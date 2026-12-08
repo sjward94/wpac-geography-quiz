@@ -26,7 +26,8 @@ flowchart LR
 | `quiz/QuestionGenerator` | Picks targets and builds multiple-choice options. Distractors come from the same category first. Takes an injectable RNG for repeatable tests. |
 | `quiz/QuizSession` | Pure state for one round: answers, score, skips, time limit. Takes an injectable clock. |
 | `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |
-| `map/MapView` | The only Leaflet code. Draws the unlabeled basemap and quiz shapes and reports taps. Large shapes are drawn first so small ones stay tappable on top. |
+| `map/MapView` | The only Leaflet code. Draws depth shading, the unlabeled basemap and quiz shapes, and turns map taps into ranked hits. |
+| `geo/hitTest` | Pure pixel-space hit testing: ranks every shape within 28 px of a tap (inside an area = 0 px; points, then smaller areas win ties). |
 | `storage/ScoreStore` | Best score per mode and category set. Tolerates blocked storage (private browsing). |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |
 
@@ -49,7 +50,17 @@ sequenceDiagram
   Q->>R: next()
 ```
 
+## Tapping and overlaps
+Shapes are not clickable on their own. A tap on the map is projected to pixels and `rankHits` returns every shape within 28 px, best first. This makes small straits, reefs and bases easy to hit with a finger.
+
+- **Quiz:** if the target is anywhere in the hit list, the answer is correct. So tapping a strait that lies inside the target sea still counts as the sea. Otherwise the top hit is the (wrong) answer.
+- **Study:** the top hit is shown, and other shapes under the same tap are listed as "Also here" buttons.
+
+## Hints and giving up
+One hint per question. Map-click zooms toward the target's general area (offset so it is not dead centre). Multiple choice removes two wrong options. Hinted correct answers still score; the results screen shows how many hints were used. "I give up" reveals the answer and counts as missed, so it appears in "Retry missed".
+
 ## Design decisions
+- **Depth shading.** Natural Earth 1:10m bathymetry (public domain), 11 bands from 200 m to 10,000 m, drawn on a canvas under the land. No labels. Built by `scripts/build-bathymetry.mjs`; about 300 KB gzipped.
 - **No tiles, no labels.** A labeled basemap would give away answers, and third-party tiles would add tracking and need network. The basemap is a 170 KB GeoJSON.
 - **No build step.** Native ES modules keep hosting trivial (any static host) and the code easy for others in the unit to edit.
 - **Offline first.** `sw.js` caches the app and data and serves cache-first, refreshing in the background. Bump `CACHE` in `sw.js` when adding new files.

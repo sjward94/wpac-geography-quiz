@@ -42,6 +42,15 @@ describe('QuizSession', () => {
     expect(s.summary()).toMatchObject({ timedOut: true, elapsedMs: 60_000 });
   });
 
+  it('tracks hints per question and still scores a hinted correct answer', () => {
+    const s = new QuizSession(questions);
+    expect(s.useHint()).toBe(true);
+    expect(s.useHint()).toBe(false);
+    expect(s.answer('a')).toMatchObject({ correct: true, hinted: true });
+    expect(s.useHint()).toBe(false); // already answered
+    expect(s.summary().hintsUsed).toBe(1);
+  });
+
   it('has no remaining time without a limit', () => {
     expect(new QuizSession(questions).remainingMs()).toBeNull();
   });

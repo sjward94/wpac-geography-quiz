@@ -30,6 +30,7 @@ export function fakeMapView() {
     setState(id, state) { this.states.set(id, state); calls.push(['setState', id, state]); },
     setAllStates: rec('setAllStates'),
     focus: rec('focus'),
+    focusArea: rec('focusArea'),
     showRegion: rec('showRegion'),
     refreshSize: rec('refreshSize'),
   };

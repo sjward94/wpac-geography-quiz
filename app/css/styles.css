@@ -8,7 +8,7 @@
 html, body { margin: 0; height: 100%; }
 
 /* Phones: map on top, panel below. Wide screens: panel on the side. */
-.layout { display: grid; grid-template-rows: 58dvh 1fr; height: 100dvh; }
+.layout { display: grid; grid-template-rows: 66dvh 1fr; height: 100dvh; }
 @media (min-width: 900px) {
   .layout { grid-template-rows: 1fr; grid-template-columns: 1fr 380px; }
 }
@@ -43,6 +43,14 @@ button.ghost { background: transparent; }
 .choice.bad, .bad, .error { border-color: var(--bad); color: var(--bad); }
 .status { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }
 .feedback { min-height: 1.4em; font-weight: 600; }
+.feedback.hint { color: #ffd166; }
+button.small { min-height: 36px; padding: 4px 10px; font-size: 0.9rem; margin: 2px 4px 2px 0; }
 .missed { margin: 0; padding-left: 20px; }
 
-.leaflet-container { background: var(--ocean); font: inherit; }
+.leaflet-container { font: inherit; }
+.depth-legend { background: rgba(13, 27, 42, 0.85); color: var(--text); padding: 6px 8px; border-radius: 6px;
+  font-size: 0.7rem; line-height: 1.3; display: flex; flex-direction: column; gap: 1px; }
+.depth-legend span { display: flex; align-items: center; gap: 6px; }
+.depth-legend { cursor: pointer; }
+.depth-legend.collapsed span { display: none; }
+.depth-legend i { width: 14px; height: 10px; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }

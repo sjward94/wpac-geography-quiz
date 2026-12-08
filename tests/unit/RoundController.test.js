@@ -10,7 +10,7 @@ const byId = new Map([[a.id, a], [b.id, b]]);
 
 function setup({ mode = MODES.MAP_CLICK, questions = [{ target: a }, { target: b }], timeLimitMs = null, now } = {}) {
   const mapView = fakeMapView();
-  const quizView = { renderQuestion: vi.fn(), showResult: vi.fn(), setTimer: vi.fn() };
+  const quizView = { renderQuestion: vi.fn(), showResult: vi.fn(), setTimer: vi.fn(), showHint: vi.fn(), eliminate: vi.fn() };
   const onFinish = vi.fn();
   const session = new QuizSession(questions, { timeLimitMs, now });
   const round = new RoundController({ session, mode, pool: [a, b], mapView, quizView, lookup: (id) => byId.get(id), onFinish });
@@ -28,6 +28,51 @@ describe('RoundController', () => {
     expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: false, message: 'That was B. This is A.' }));
     round.choose('a'); // a second tap must not change the answer
     expect(quizView.showResult).toHaveBeenCalledTimes(1);
+  });
+
+  it('includes the ICAO code in feedback when the place has one', () => {
+    const yokota = loc('yokota', 'base', { name: 'Yokota Air Base', icao: 'RJTY' });
+    const mapView = fakeMapView();
+    const quizView = { renderQuestion: vi.fn(), showResult: vi.fn(), setTimer: vi.fn(), showHint: vi.fn(), eliminate: vi.fn() };
+    const session = new QuizSession([{ target: yokota }]);
+    new RoundController({ session, mode: MODES.MAP_CLICK, pool: [yokota], mapView, quizView, lookup: () => yokota, onFinish: vi.fn() }).start();
+    mapView.onSelect('yokota');
+    expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ message: 'Correct: Yokota Air Base (RJTY)' }));
+  });
+
+  // Overlaps: tapping a strait that sits inside the target sea must still count as the sea.
+  it('accepts the target when it is anywhere under the tap, not just the top match', () => {
+    const { mapView, quizView } = setup();
+    mapView.onSelect('b', ['b', 'a']);
+    expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: true, chosenId: 'a' }));
+  });
+
+  it('map-click hint zooms toward the target, once per question', () => {
+    const { round, mapView, quizView } = setup();
+    round.hint();
+    round.hint();
+    expect(mapView.calls.filter((c) => c[0] === 'focusArea')).toEqual([['focusArea', 'a']]);
+    expect(quizView.showHint).toHaveBeenCalledTimes(1);
+  });
+
+  it('multiple-choice hint removes two wrong options and never the answer', () => {
+    const c = loc('c');
+    const d = loc('d');
+    const { round, quizView } = setup({ mode: MODES.MULTIPLE_CHOICE, questions: [{ target: a, choices: [b, a, c, d] }] });
+    round.hint();
+    const removed = quizView.eliminate.mock.calls[0][0];
+    expect(removed).toHaveLength(2);
+    expect(removed).not.toContain('a');
+  });
+
+  it('giving up reveals the answer and counts as missed', () => {
+    const { round, mapView, quizView, onFinish } = setup({ questions: [{ target: a }] });
+    round.giveUp();
+    expect(mapView.states.get('a')).toBe('correct');
+    expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: false, gaveUp: true, message: 'Answer: A' }));
+    mapView.onSelect('a'); // tapping the right answer afterwards must not score
+    round.next();
+    expect(onFinish.mock.calls[0][0]).toMatchObject({ score: 0, missed: ['a'] });
   });
 
   it('in multiple-choice mode, shows only the target and offers choices', () => {

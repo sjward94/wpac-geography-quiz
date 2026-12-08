@@ -1,8 +1,15 @@
 import { drawOrder } from '../geo/bounds.js';
-import { STATE_STYLES, BASEMAP_STYLE, POINT_RADIUS, LINE_WEIGHT } from './styles.js';
+import { rankHits } from '../geo/hitTest.js';
+
+/** How far (px) from a shape a tap may land and still pick it. Generous for fingers. */
+const TAP_TOLERANCE = 28;
+import { STATE_STYLES, BASEMAP_STYLE, POINT_RADIUS, LINE_WEIGHT, depthColor, DEPTH_BANDS, SHELF_COLOR } from './styles.js';
 
 /** Region shown on load: [[south, west], [north, east]]. */
 export const REGION_BOUNDS = [[-12, 92], [62, 178]];
+
+/** Extent of the bundled basemap and bathymetry (see scripts/build-basemap.mjs REGION_BBOX). */
+export const DATA_BOUNDS = [[-15, 90], [66, 180]];
 
 /**
  * Wraps Leaflet. Draws the unlabeled basemap and the quiz shapes, reports taps,
@@ -13,8 +20,9 @@ export class MapView {
    * @param {HTMLElement} element
    * @param {object} basemapFc GeoJSON countries
    * @param {typeof import('leaflet')} L Leaflet namespace (injected for testability)
+   * @param {object|null} [bathymetryFc] GeoJSON depth bands with `properties.depth`
    */
-  constructor(element, basemapFc, L) {
+  constructor(element, basemapFc, L, bathymetryFc = null) {
     this.L = L;
     this.map = L.map(element, {
       zoomControl: true,
@@ -26,11 +34,51 @@ export class MapView {
       worldCopyJump: false,
     });
     this.map.attributionControl.setPrefix(false).addAttribution('Map data: Natural Earth (public domain)');
+    if (bathymetryFc) this.addBathymetry(bathymetryFc);
     L.geoJSON(basemapFc, { style: BASEMAP_STYLE, interactive: false }).addTo(this.map);
     this.overlay = L.layerGroup().addTo(this.map);
     this.layers = new Map();
     this.locations = new Map();
+    this.onSelect = null;
+    // Shapes are not clickable themselves; a map tap is snapped to the nearest shape instead.
+    this.map.on('click', (e) => this.handleTap(e.containerPoint));
     this.showRegion();
+  }
+
+  /** Unlabeled depth shading on a canvas (fast with many polygons), plus a legend. */
+  addBathymetry(fc) {
+    const renderer = this.L.canvas({ padding: 0.2 });
+    // Water shallower than 200 m has no polygon in the source data, so paint the data's extent as shelf first.
+    this.L.rectangle(DATA_BOUNDS, { stroke: false, fillColor: SHELF_COLOR, fillOpacity: 1, interactive: false, renderer }).addTo(this.map);
+    this.L.geoJSON(fc, {
+      interactive: false,
+      renderer,
+      style: (f) => ({ stroke: false, fillColor: depthColor(f.properties.depth), fillOpacity: 1 }),
+    }).addTo(this.map);
+    this.addDepthLegend();
+  }
+
+  addDepthLegend() {
+    const legend = this.L.control({ position: 'bottomleft' });
+    legend.onAdd = () => {
+      const div = this.L.DomUtil.create('div', 'depth-legend');
+      // Starts collapsed on small screens; tap to open or close.
+      if (window.matchMedia?.('(max-width: 600px)').matches) div.classList.add('collapsed');
+      this.L.DomEvent.disableClickPropagation(div);
+      div.addEventListener('click', () => div.classList.toggle('collapsed'));
+      const rows = [['0', SHELF_COLOR], ...DEPTH_BANDS.filter(([d]) => d % 2000 === 0 || d === 200).map(([d, c]) => [d.toLocaleString('en-US'), c])];
+      div.title = 'Sea-floor depth in metres';
+      div.append(Object.assign(document.createElement('strong'), { textContent: 'Depth (m)' }));
+      for (const [label, color] of rows) {
+        const row = document.createElement('span');
+        const swatch = document.createElement('i');
+        swatch.style.background = color;
+        row.append(swatch, document.createTextNode(label));
+        div.append(row);
+      }
+      return div;
+    };
+    legend.addTo(this.map);
   }
 
   showRegion() {
@@ -40,18 +88,15 @@ export class MapView {
   /**
    * Replaces the quiz shapes.
    * @param {import('../data/Location.js').Location[]} locations
-   * @param {{onSelect?: (id: string) => void, state?: string}} [opts]
+   * @param {{onSelect?: (bestId: string, allHitIds: string[]) => void, state?: string}} [opts]
    */
   showLocations(locations, { onSelect, state = 'idle' } = {}) {
     this.overlay.clearLayers();
     this.layers.clear();
     this.locations = new Map(locations.map((l) => [l.id, l]));
+    this.onSelect = onSelect ?? null;
     for (const loc of drawOrder(locations)) {
       const layer = this.createLayer(loc, state);
-      if (onSelect) layer.on('click', (e) => {
-        this.L.DomEvent.stopPropagation(e);
-        onSelect(loc.id);
-      });
       layer.addTo(this.overlay);
       this.layers.set(loc.id, layer);
     }
@@ -61,9 +106,33 @@ export class MapView {
     const style = this.styleFor(loc, state);
     if (loc.isPoint) {
       const [lon, lat] = loc.geometry.coordinates;
-      return this.L.circleMarker([lat, lon], { ...style, radius: POINT_RADIUS, bubblingMouseEvents: false });
+      return this.L.circleMarker([lat, lon], { ...style, radius: POINT_RADIUS, interactive: false });
     }
-    return this.L.geoJSON(loc.geometry, { style: () => style, bubblingMouseEvents: false });
+    return this.L.geoJSON(loc.geometry, { style: () => style, interactive: false });
+  }
+
+  handleTap(point) {
+    if (!this.onSelect) return;
+    const tap = [point.x, point.y];
+    const candidates = [...this.locations.values()].map((loc) => this.project(loc));
+    const hits = rankHits(tap, candidates, { tolerance: TAP_TOLERANCE, pointRadius: POINT_RADIUS });
+    if (hits.length) this.onSelect(hits[0], hits);
+  }
+
+  /** Converts a location to container pixels for hit testing. */
+  project(loc) {
+    const px = ([lon, lat]) => {
+      const p = this.map.latLngToContainerPoint([lat, lon]);
+      return [p.x, p.y];
+    };
+    const g = loc.geometry;
+    switch (g.type) {
+      case 'Point': return { id: loc.id, kind: 'point', at: px(g.coordinates) };
+      case 'LineString': return { id: loc.id, kind: 'line', paths: [g.coordinates.map(px)] };
+      case 'MultiLineString': return { id: loc.id, kind: 'line', paths: g.coordinates.map((l) => l.map(px)) };
+      case 'Polygon': return { id: loc.id, kind: 'area', polygons: [g.coordinates.map((r) => r.map(px))] };
+      default: return { id: loc.id, kind: 'area', polygons: g.coordinates.map((poly) => poly.map((r) => r.map(px))) };
+    }
   }
 
   styleFor(loc, state) {
@@ -91,6 +160,20 @@ export class MapView {
     } else {
       this.map.flyToBounds(layer.getBounds().pad(0.6), { maxZoom, duration: 0.6 });
     }
+  }
+
+  /** Hint: zooms toward the shape with lots of surrounding context, so it narrows the search without giving it away. */
+  focusArea(id) {
+    const layer = this.layers.get(id);
+    if (!layer) return;
+    const center = layer.getLatLng ? layer.getLatLng() : layer.getBounds().getCenter();
+    // Offset the view a little so the target is not dead centre.
+    const span = 6;
+    const lat = center.lat + (Math.random() - 0.5) * span * 0.6;
+    const lng = center.lng + (Math.random() - 0.5) * span * 0.6;
+    const bounds = this.L.latLngBounds([lat - span, lng - span], [lat + span, lng + span]);
+    if (!layer.getLatLng) bounds.extend(layer.getBounds());
+    this.map.flyToBounds(bounds, { maxZoom: 6, duration: 0.6 });
   }
 
   refreshSize() {

@@ -4,7 +4,7 @@ import { el, formatDuration, replace } from './dom.js';
 export class QuizView {
   /**
    * @param {HTMLElement} root
-   * @param {{onChoose: (id: string) => void, onNext: () => void, onQuit: () => void}} handlers
+   * @param {{onChoose, onNext, onQuit, onHint, onGiveUp}} handlers
    */
   constructor(root, handlers) {
     this.root = root;
@@ -15,6 +15,8 @@ export class QuizView {
     this.feedback = el('p', { class: 'feedback', 'aria-live': 'polite' });
     this.timer = el('span', { class: 'timer' });
     this.nextBtn = el('button', { class: 'primary', text: 'Skip', onClick: () => this.handlers.onNext() });
+    this.hintBtn = el('button', { text: 'Hint', onClick: () => this.handlers.onHint() });
+    this.giveUpBtn = el('button', { text: 'I give up', onClick: () => this.handlers.onGiveUp() });
     this.choiceButtons = (choices ?? []).map((c) =>
       el('button', { class: 'choice', 'data-id': c.id, text: c.name, onClick: () => this.handlers.onChoose(c.id) }));
     replace(this.root,
@@ -23,13 +25,27 @@ export class QuizView {
       this.choiceButtons.length ? el('div', { class: 'choices' }, this.choiceButtons) : null,
       this.feedback,
       el('div', { class: 'actions' },
-        el('button', { class: 'ghost', text: 'Quit', onClick: () => this.handlers.onQuit() }), this.nextBtn));
+        el('button', { class: 'ghost', text: 'Quit', onClick: () => this.handlers.onQuit() }),
+        this.hintBtn, this.giveUpBtn, this.nextBtn));
+  }
+
+  showHint(text) {
+    this.feedback.textContent = text;
+    this.feedback.className = 'feedback hint';
+    this.hintBtn.disabled = true;
+  }
+
+  /** Disables wrong options removed by a hint. */
+  eliminate(ids) {
+    for (const b of this.choiceButtons) if (ids.includes(b.dataset.id)) b.disabled = true;
   }
 
   /** Shows the outcome and locks the choices until Next. */
   showResult({ correct, message, chosenId, correctId, isLast }) {
     this.feedback.textContent = message;
     this.feedback.className = `feedback ${correct ? 'ok' : 'bad'}`;
+    this.hintBtn.hidden = true;
+    this.giveUpBtn.hidden = true;
     for (const b of this.choiceButtons) {
       b.disabled = true;
       if (b.dataset.id === correctId) b.classList.add('ok');

@@ -13,9 +13,13 @@ async function loadJSON(url) {
 async function main() {
   const panel = document.getElementById('panel');
   try {
-    const [basemap, locations] = await Promise.all([loadJSON('data/basemap.geojson'), loadJSON('data/locations.geojson')]);
+    const [basemap, locations, bathymetry] = await Promise.all([
+      loadJSON('data/basemap.geojson'),
+      loadJSON('data/locations.geojson'),
+      loadJSON('data/bathymetry.geojson').catch(() => null), // optional: app still works without it
+    ]);
     const repo = LocationRepository.fromGeoJSON(locations, basemap, (msg) => console.warn(msg));
-    const mapView = new MapView(document.getElementById('map'), basemap, L);
+    const mapView = new MapView(document.getElementById('map'), basemap, L, bathymetry);
     const app = new App({ panel, repo, mapView, scores: new ScoreStore(window.localStorage) });
     app.showMenu();
     window.addEventListener('resize', () => mapView.refreshSize());

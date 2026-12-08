@@ -8,6 +8,9 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - **Find it on the map**: tap the named place among the outlined shapes.
 - **Name the highlighted place**: multiple choice with plausible options from the same category.
 - **Study**: tap any shape to see its name, other names, and a short fact.
+- Hint and "I give up" buttons on every question.
+- Sea-floor depth shading (unlabeled) so trenches, ridges and shelves are visible.
+- Taps snap to the nearest shape, so small straits and bases are easy to hit on a phone.
 - Optional 2 or 5 minute timer, "retry missed" after each round, best score saved on the device.
 - Installable to a phone home screen (PWA). No map tiles or trackers; everything is served from the site itself.
 
@@ -26,6 +29,7 @@ app/                     # the deployable static site
   index.html, sw.js, manifest.webmanifest
   css/styles.css
   data/basemap.geojson   # Natural Earth countries, clipped to the region
+  data/bathymetry.geojson # Natural Earth depth bands, clipped to the region
   data/locations.geojson # quiz items (question bank)
   js/data/               # Location, validation, repository
   js/geo/                # bounding boxes and draw order
@@ -45,6 +49,6 @@ docs/                    # architecture, data format, deployment
 - [Deployment](docs/deployment.md)
 
 ## Data and licences
-- Basemap: [Natural Earth](https://www.naturalearthdata.com/) 1:50m admin-0 countries, public domain.
+- Basemap: [Natural Earth](https://www.naturalearthdata.com/) 1:50m admin-0 countries and 1:10m bathymetry, public domain.
 - Map library: [Leaflet](https://leafletjs.com/), BSD-2-Clause (see `app/vendor/leaflet/LICENSE`).
 - Quiz items: compiled from public sources listed per item in `sources`.

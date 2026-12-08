@@ -27,6 +27,8 @@ export class App {
       onChoose: (id) => this.round?.choose(id),
       onNext: () => this.round?.next(),
       onQuit: () => this.showMenu(),
+      onHint: () => this.round?.hint(),
+      onGiveUp: () => this.round?.giveUp(),
     });
     this.results = new ResultsView(panel, {
       onRetryMissed: () => this.startRound(this.lastMissed),
@@ -54,11 +56,17 @@ export class App {
   startStudy(pool) {
     this.study.render();
     this.mapView.showLocations(pool, {
-      onSelect: (id) => {
-        this.mapView.setAllStates('idle');
-        this.mapView.setState(id, 'selected');
-        this.study.show(this.repo.get(id));
-      },
+      onSelect: (id, hits = [id]) => this.studySelect(id, hits),
+    });
+  }
+
+  /** Shows one place; other shapes under the same tap are offered as "Also here". */
+  studySelect(id, hits) {
+    this.mapView.setAllStates('idle');
+    this.mapView.setState(id, 'selected');
+    this.study.show(this.repo.get(id), {
+      alsoHere: hits.filter((h) => h !== id).map((h) => this.repo.get(h)),
+      onPick: (other) => this.studySelect(other, hits),
     });
   }
 

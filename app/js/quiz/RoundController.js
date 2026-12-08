@@ -22,7 +22,10 @@ export class RoundController {
 
   start() {
     if (this.mode === MODES.MAP_CLICK) {
-      this.mapView.showLocations(this.pool, { onSelect: (id) => this.choose(id) });
+      // Overlaps: if the target is anywhere under the tap (e.g. a sea around a tapped strait), it counts.
+      this.mapView.showLocations(this.pool, {
+        onSelect: (best, hits = [best]) => this.choose(hits.includes(this.session.current?.target.id) ? this.session.current.target.id : best),
+      });
       this.mapView.showRegion();
     }
     this.showQuestion();
@@ -60,9 +63,43 @@ export class RoundController {
     }
     this.quizView.showResult({
       ...result,
-      message: result.correct ? `Correct: ${correct.name}` : `That was ${chosen?.name ?? 'not it'}. This is ${correct.name}.`,
-      isLast: this.session.index === this.session.questions.length - 1,
+      message: result.correct ? `Correct: ${correct.displayName}` : `That was ${chosen?.displayName ?? 'not it'}. This is ${correct.displayName}.`,
+      isLast: this.isLast(),
     });
+  }
+
+  /**
+   * One hint per question. Map-click: zoom toward the target's area.
+   * Multiple choice: remove two wrong options.
+   */
+  hint() {
+    if (this.finished || !this.session.useHint()) return;
+    const q = this.session.current;
+    if (this.mode === MODES.MAP_CLICK) {
+      this.mapView.focusArea(q.target.id);
+      this.quizView.showHint('Zoomed in to the general area.');
+    } else {
+      const wrong = q.choices.filter((c) => c.id !== q.target.id).slice(0, Math.max(0, q.choices.length - 2));
+      this.quizView.eliminate(wrong.map((c) => c.id));
+      this.quizView.showHint(`Removed ${wrong.length} wrong answer${wrong.length === 1 ? '' : 's'}.`);
+    }
+  }
+
+  /** Shows the answer and counts the question as missed. */
+  giveUp() {
+    if (this.finished) return;
+    const result = this.session.giveUp();
+    if (!result) return;
+    const target = this.lookup(result.correctId);
+    if (this.mode === MODES.MAP_CLICK) {
+      this.mapView.setState(result.correctId, 'correct');
+      this.mapView.focus(result.correctId);
+    }
+    this.quizView.showResult({ ...result, message: `Answer: ${target.displayName}`, isLast: this.isLast() });
+  }
+
+  isLast() {
+    return this.session.index === this.session.questions.length - 1;
   }
 
   next() {

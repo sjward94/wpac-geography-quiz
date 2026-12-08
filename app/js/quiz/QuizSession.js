@@ -12,6 +12,7 @@ export class QuizSession {
     this.startedAt = now();
     this.index = 0;
     this.answers = [];
+    this.hinted = new Set(); // question indexes where a hint was used
   }
 
   get current() {
@@ -42,11 +43,26 @@ export class QuizSession {
     return this.timeLimitMs == null ? null : Math.max(0, this.timeLimitMs - this.elapsedMs());
   }
 
+  /** Marks the current question as hinted. Returns false if a hint was already used or it is answered. */
+  useHint() {
+    if (this.isFinished || this.hasAnsweredCurrent || this.hinted.has(this.index)) return false;
+    this.hinted.add(this.index);
+    return true;
+  }
+
+  /** Reveals the answer; the question counts as missed. */
+  giveUp() {
+    return this.answer(null, { gaveUp: true });
+  }
+
   /** Records an answer for the current question. Ignores repeat answers. */
-  answer(chosenId) {
+  answer(chosenId, { gaveUp = false } = {}) {
     if (this.isFinished || this.hasAnsweredCurrent) return null;
     const correctId = this.current.target.id;
-    const result = { questionIndex: this.index, chosenId, correctId, correct: chosenId === correctId };
+    const result = {
+      questionIndex: this.index, chosenId, correctId, gaveUp,
+      correct: !gaveUp && chosenId === correctId, hinted: this.hinted.has(this.index),
+    };
     this.answers.push(result);
     return result;
   }
@@ -56,7 +72,7 @@ export class QuizSession {
     if (this.isFinished) return;
     if (!this.hasAnsweredCurrent) {
       const correctId = this.current.target.id;
-      this.answers.push({ questionIndex: this.index, chosenId: null, correctId, correct: false });
+      this.answers.push({ questionIndex: this.index, chosenId: null, correctId, correct: false, gaveUp: false, hinted: this.hinted.has(this.index) });
     }
     this.index += 1;
   }
@@ -67,6 +83,7 @@ export class QuizSession {
       total: this.questions.length,
       elapsedMs: Math.min(this.elapsedMs(), this.timeLimitMs ?? Infinity),
       timedOut: this.isTimedOut,
+      hintsUsed: this.hinted.size,
       missed: this.answers.filter((a) => !a.correct).map((a) => a.correctId),
     };
   }

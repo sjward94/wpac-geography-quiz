@@ -65,11 +65,29 @@ describe('App with real data and views', () => {
     expect(app.round.session.questions).toHaveLength(3);
   });
 
+  it('lets a player ask for a hint and then give up', () => {
+    startWith({ mode: 'multiple-choice', categories: ['base'] });
+    click('button', 'Hint');
+    expect(panel.querySelectorAll('button.choice:disabled')).toHaveLength(2);
+    click('button', 'I give up');
+    const target = app.round.session.current.target;
+    expect(panel.querySelector('.feedback').textContent).toBe(`Answer: ${target.name}`);
+    expect(panel.querySelector('button.choice.ok').dataset.id).toBe(target.id);
+  });
+
   it('shows details for a tapped shape in study mode', () => {
     startWith({ mode: 'study', categories: ['base'] });
     mapView.onSelect('yulin-naval-base');
     expect(panel.querySelector('.info h3').textContent).toBe('Yulin Naval Base');
     expect(mapView.states.get('yulin-naval-base')).toBe('selected');
+  });
+
+  it('offers the other shapes under a tap in study mode', () => {
+    startWith({ mode: 'study', categories: ['island', 'base'] });
+    mapView.onSelect('yulin-naval-base', ['yulin-naval-base', 'hainan']);
+    click('.also button', 'Hainan');
+    expect(panel.querySelector('.info h3').textContent).toBe('Hainan');
+    expect(mapView.states.get('hainan')).toBe('selected');
   });
 
   it('ends a timed round when time runs out', () => {

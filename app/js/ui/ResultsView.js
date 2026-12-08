@@ -7,11 +7,11 @@ export class ResultsView {
     this.handlers = { onRetryMissed, onAgain, onMenu };
   }
 
-  render({ score, total, elapsedMs, timedOut, isBest, missedNames }) {
+  render({ score, total, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames }) {
     const pct = total ? Math.round((score / total) * 100) : 0;
     replace(this.root,
       el('h2', { text: `${score} / ${total} (${pct}%)` }),
-      el('p', { text: `${timedOut ? "Time's up. " : ''}Time ${formatDuration(elapsedMs)}` }),
+      el('p', { text: `${timedOut ? "Time's up. " : ''}Time ${formatDuration(elapsedMs)}${hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'}` : ''}` }),
       isBest ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
       missedNames.length
         ? el('div', {}, el('h3', { text: 'Review these' }), el('ul', { class: 'missed' }, missedNames.map((n) => el('li', { text: n }))))

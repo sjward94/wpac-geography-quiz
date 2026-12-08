@@ -1,8 +1,13 @@
 /** One quiz item: a named place with a geometry. Immutable. */
 export class Location {
-  constructor({ id, name, aliases = [], category, subcategory = null, region, fact = '', sources = [], geometry }) {
-    Object.assign(this, { id, name, aliases, category, subcategory, region, fact, sources, geometry });
+  constructor({ id, name, aliases = [], category, subcategory = null, region, fact = '', sources = [], icao = null, geometry }) {
+    Object.assign(this, { id, name, aliases, category, subcategory, region, fact, sources, icao, geometry });
     Object.freeze(this);
+  }
+
+  /** Name plus airfield code when known, e.g. "Yokota Air Base (RJTY)". */
+  get displayName() {
+    return this.icao ? `${this.name} (${this.icao})` : this.name;
   }
 
   get isPoint() {

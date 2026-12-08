@@ -16,12 +16,18 @@ export class StudyView {
       el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
   }
 
-  /** @param {import('../data/Location.js').Location} loc */
-  show(loc) {
+  /**
+   * @param {import('../data/Location.js').Location} loc
+   * @param {{alsoHere?: object[], onPick?: (id: string) => void}} [opts] other shapes under the same tap
+   */
+  show(loc, { alsoHere = [], onPick } = {}) {
     replace(this.info,
       el('h3', { text: loc.name }),
       el('p', { class: 'tag', text: LABELS.get(loc.category) ?? loc.category }),
       loc.aliases.length ? el('p', { text: `Also: ${loc.aliases.join(', ')}` }) : null,
-      loc.fact ? el('p', { text: loc.fact }) : null);
+      loc.icao ? el('p', { text: `ICAO: ${loc.icao}` }) : null,
+      loc.fact ? el('p', { text: loc.fact }) : null,
+      alsoHere.length ? el('div', { class: 'also' }, el('p', { class: 'tag', text: 'Also here:' }),
+        alsoHere.map((o) => el('button', { class: 'ghost small', text: o.name, onClick: () => onPick?.(o.id) }))) : null);
   }
 }

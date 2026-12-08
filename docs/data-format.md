@@ -12,6 +12,7 @@ Quiz items live in `app/data/locations.geojson`, a GeoJSON `FeatureCollection` i
 | `aliases` | no | Array of other names, shown in Study mode. |
 | `fact` | no | One short public fact. |
 | `sources` | no | Array of URLs. |
+| `icao` | no | 4-letter airfield code. Shown in Study mode and in answer feedback. |
 | `subcategory`, `iso_a3`, `difficulty`, `needs_review`, ... | no | Extra properties are kept or ignored. `iso_a3` is used to find country shapes. |
 
 ## Geometry
@@ -32,6 +33,9 @@ Keep coordinates to 3 decimals and the file under about 2 MB so it loads quickly
 The question bank is compiled separately (public sources only) and delivered as `locations.geojson`. Items flagged `needs_review: true` have hand-drawn outlines or approximate points that may still change; ids stay stable so saved scores are unaffected.
 
 Integration tests use `tests/fixtures/locations.sample.geojson`, not the live data, so updating the question bank never breaks UI tests. A separate test checks that the bundled data loads without warnings.
+
+## Rebuilding the depth shading
+Download `ne_10m_bathymetry_all.zip` from `https://naturalearth.s3.amazonaws.com/10m_physical/`, unzip it, and run `node scripts/build-bathymetry.mjs <folder>`.
 
 ## Rebuilding the basemap
 Download `ne_50m_admin_0_countries.geojson` from the Natural Earth repository and run `npm run build:basemap -- <path>`. The clip box is `REGION_BBOX` in `scripts/build-basemap.mjs`.
