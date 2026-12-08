@@ -29,7 +29,9 @@ jobs:
       - run: npm test
 
   deploy:
-    if: github.event_name != 'pull_request'
+    # Manual-only until the real question bank replaces the sample data.
+    # Then change this to: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     needs: test
     runs-on: ubuntu-latest
     environment:
