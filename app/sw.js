@@ -1,6 +1,6 @@
 // Offline support: cache the app shell and data, serve cache-first,
 // and refresh data in the background so updates arrive on the next visit.
-const CACHE = 'wpac-quiz-v2';
+const CACHE = 'wpac-quiz-v3';
 const ASSETS = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icons/icon.svg',
   'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet-src.esm.js',
