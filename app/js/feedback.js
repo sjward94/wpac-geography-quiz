@@ -4,8 +4,8 @@
  * "Get pre-filled link". Buttons stay hidden while `formUrl` is empty.
  */
 export const FEEDBACK_CONFIG = Object.freeze({
-  formUrl: '',
-  entries: { type: '', item: '', details: '', device: '' },
+  formUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfyVga_NxfqCJ8DxO75agwi3CgUVCKa7HtvZHWCh3iQp_v8Jw/viewform',
+  entries: { type: 'entry.1420114278', item: 'entry.123718133', details: 'entry.90921872', device: 'entry.1651067631' },
   types: { bug: 'Bug', wrongAnswer: 'Wrong answer or location', feature: 'Feature request', other: 'Other' },
 });
 
