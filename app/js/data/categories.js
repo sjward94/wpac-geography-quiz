@@ -7,7 +7,7 @@ export const CATEGORIES = Object.freeze([
   { id: 'country', label: 'Countries' },
   { id: 'base', label: 'Naval bases' },
   { id: 'port', label: 'Ports' },
-  { id: 'other', label: 'Other' },
+  { id: 'other', label: 'Capitals & other' },
 ]);
 
 export const CATEGORY_IDS = new Set(CATEGORIES.map((c) => c.id));

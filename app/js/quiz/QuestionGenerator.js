@@ -23,12 +23,16 @@ export class QuestionGenerator {
     return picked.map((target) => ({ target, choices: this.choicesFor(target, pool, choiceCount) }));
   }
 
-  /** Target plus distractors, preferring the target's own category so options are plausible. */
+  /**
+   * Target plus distractors. Prefers the same subcategory (a capital among capitals),
+   * then the same category, then anything, so options stay plausible.
+   */
   choicesFor(target, pool, choiceCount) {
     const others = pool.filter((l) => l.id !== target.id);
-    const same = shuffle(others.filter((l) => l.category === target.category), this.rng);
-    const rest = shuffle(others.filter((l) => l.category !== target.category), this.rng);
-    const distractors = [...same, ...rest].slice(0, choiceCount - 1);
+    const sameSub = (l) => l.category === target.category && target.subcategory != null && l.subcategory === target.subcategory;
+    const sameCat = (l) => l.category === target.category && !sameSub(l);
+    const tiers = [others.filter(sameSub), others.filter(sameCat), others.filter((l) => l.category !== target.category)];
+    const distractors = tiers.flatMap((t) => shuffle(t, this.rng)).slice(0, choiceCount - 1);
     return shuffle([target, ...distractors], this.rng);
   }
 }

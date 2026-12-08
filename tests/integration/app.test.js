@@ -7,7 +7,10 @@ import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
 
-const read = (p) => JSON.parse(readFileSync(resolve(process.cwd(), 'app/data', p), 'utf8'));
+const readFile = (...parts) => JSON.parse(readFileSync(resolve(process.cwd(), ...parts), 'utf8'));
+const read = (p) => readFile('app/data', p);
+// UI flows run on a small fixed fixture so they do not break when the question bank changes.
+const fixture = () => readFile('tests/fixtures', 'locations.sample.geojson');
 
 describe('App with real data and views', () => {
   let panel, mapView, app, repo;
@@ -17,7 +20,7 @@ describe('App with real data and views', () => {
     localStorage.clear();
     document.body.innerHTML = '<section id="panel"></section>';
     panel = document.getElementById('panel');
-    repo = LocationRepository.fromGeoJSON(read('locations.geojson'), read('basemap.geojson'));
+    repo = LocationRepository.fromGeoJSON(fixture(), read('basemap.geojson'));
     mapView = fakeMapView();
     app = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), generator: new QuestionGenerator(seededRng(3)) });
     app.showMenu();
@@ -78,6 +81,12 @@ describe('App with real data and views', () => {
 });
 
 describe('bundled data', () => {
+  it('the fixture also loads cleanly', () => {
+    const warnings = [];
+    LocationRepository.fromGeoJSON(fixture(), read('basemap.geojson'), (w) => warnings.push(w));
+    expect(warnings).toEqual([]);
+  });
+
   it('loads every feature without warnings', () => {
     const warnings = [];
     LocationRepository.fromGeoJSON(read('locations.geojson'), read('basemap.geojson'), (w) => warnings.push(w));

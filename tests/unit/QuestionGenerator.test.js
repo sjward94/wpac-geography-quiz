@@ -30,6 +30,13 @@ describe('QuestionGenerator', () => {
     expect(q.choices.map((c) => c.id)).toContain('s2');
   });
 
+  it('prefers the same subcategory, e.g. capitals over undersea features', () => {
+    const capitals = ['tokyo', 'seoul', 'manila', 'hanoi'].map((id) => loc(id, 'other', { subcategory: 'capital' }));
+    const undersea = ['trench-1', 'trench-2', 'trench-3'].map((id) => loc(id, 'other', { subcategory: 'undersea' }));
+    const q = gen.buildRound({ targets: [capitals[0]], pool: [...undersea, ...capitals], mode: MODES.MULTIPLE_CHOICE })[0];
+    expect(q.choices.every((c) => c.subcategory === 'capital')).toBe(true);
+  });
+
   it('draws distractors from the wider pool when retrying a few missed items', () => {
     const q = gen.buildRound({ targets: [seas[0]], pool: seas, mode: MODES.MULTIPLE_CHOICE })[0];
     expect(q.choices).toHaveLength(4);

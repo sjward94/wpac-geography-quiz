@@ -28,5 +28,10 @@ Keep coordinates to 3 decimals and the file under about 2 MB so it loads quickly
 3. Run `npm test`.
 4. Bump `CACHE` in `app/sw.js` (e.g. `wpac-quiz-v2`) so phones pick up the new data.
 
+## Where the data comes from
+The question bank is compiled separately (public sources only) and delivered as `locations.geojson`. Items flagged `needs_review: true` have hand-drawn outlines or approximate points that may still change; ids stay stable so saved scores are unaffected.
+
+Integration tests use `tests/fixtures/locations.sample.geojson`, not the live data, so updating the question bank never breaks UI tests. A separate test checks that the bundled data loads without warnings.
+
 ## Rebuilding the basemap
 Download `ne_50m_admin_0_countries.geojson` from the Natural Earth repository and run `npm run build:basemap -- <path>`. The clip box is `REGION_BBOX` in `scripts/build-basemap.mjs`.
