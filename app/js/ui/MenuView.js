@@ -1,6 +1,7 @@
 import { el, replace } from './dom.js';
 import { CATEGORIES } from '../data/categories.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
+import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 
 export const STUDY = 'study';
 
@@ -43,7 +44,8 @@ export class MenuView {
       el('p', { class: 'error', role: 'alert' }),
       el('button', { type: 'submit', class: 'primary', text: 'Start' }));
     replace(this.root, el('h1', { text: 'Western Pacific Geography' }), this.form,
-      el('p', { class: 'fine', text: 'Unclassified. Built from public sources only.' }));
+      el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
+        feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })));
     this.updateBest();
   }
 

@@ -63,6 +63,7 @@ export class RoundController {
     }
     this.quizView.showResult({
       ...result,
+      target: correct,
       message: result.correct ? `Correct: ${correct.displayName}` : `That was ${chosen?.displayName ?? 'not it'}. This is ${correct.displayName}.`,
       isLast: this.isLast(),
     });
@@ -95,7 +96,7 @@ export class RoundController {
       this.mapView.setState(result.correctId, 'correct');
       this.mapView.focus(result.correctId);
     }
-    this.quizView.showResult({ ...result, message: `Answer: ${target.displayName}`, isLast: this.isLast() });
+    this.quizView.showResult({ ...result, target, message: `Answer: ${target.displayName}`, isLast: this.isLast() });
   }
 
   isLast() {
