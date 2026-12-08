@@ -1,0 +1,86 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { App } from '../../app/js/ui/App.js';
+import { LocationRepository } from '../../app/js/data/LocationRepository.js';
+import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
+import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
+import { fakeMapView, seededRng } from '../helpers.js';
+
+const read = (p) => JSON.parse(readFileSync(resolve(process.cwd(), 'app/data', p), 'utf8'));
+
+describe('App with real data and views', () => {
+  let panel, mapView, app, repo;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    localStorage.clear();
+    document.body.innerHTML = '<section id="panel"></section>';
+    panel = document.getElementById('panel');
+    repo = LocationRepository.fromGeoJSON(read('locations.geojson'), read('basemap.geojson'));
+    mapView = fakeMapView();
+    app = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), generator: new QuestionGenerator(seededRng(3)) });
+    app.showMenu();
+  });
+
+  const click = (selector, text) => {
+    const btn = [...panel.querySelectorAll(selector)].find((b) => !text || b.textContent === text);
+    btn.click();
+  };
+
+  function startWith({ mode, categories }) {
+    panel.querySelectorAll('input[name=category]').forEach((i) => { i.checked = categories.includes(i.value); });
+    panel.querySelector(`input[name=mode][value=${mode}]`).checked = true;
+    panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+  }
+
+  it('plays a perfect multiple-choice round and saves the best score', () => {
+    startWith({ mode: 'multiple-choice', categories: ['base'] });
+    for (let i = 0; i < 4; i++) {
+      const target = app.round.session.current.target;
+      click('button.choice', target.name);
+      expect(panel.querySelector('.feedback').textContent).toBe(`Correct: ${target.name}`);
+      click('button.primary');
+    }
+    expect(panel.querySelector('h2').textContent).toBe('4 / 4 (100%)');
+    expect(panel.textContent).toContain('New best on this device.');
+    expect(new ScoreStore(localStorage).best('multiple-choice', ['base'])).toMatchObject({ score: 4, total: 4 });
+  });
+
+  it('offers a retry of only the missed items after a map-click round', () => {
+    startWith({ mode: 'map-click', categories: ['strait'] });
+    const firstTarget = app.round.session.current.target.id;
+    const wrong = repo.inCategories(['strait']).find((l) => l.id !== firstTarget).id;
+    mapView.onSelect(wrong);
+    expect(mapView.states.get(wrong)).toBe('wrong');
+    click('button.primary'); // Next
+    click('button.primary'); // Skip
+    click('button.primary'); // Skip -> results
+    expect(panel.querySelectorAll('.missed li')).toHaveLength(3);
+
+    click('button', 'Retry missed');
+    expect(app.round.session.questions).toHaveLength(3);
+  });
+
+  it('shows details for a tapped shape in study mode', () => {
+    startWith({ mode: 'study', categories: ['base'] });
+    mapView.onSelect('yulin-naval-base');
+    expect(panel.querySelector('.info h3').textContent).toBe('Yulin Naval Base');
+    expect(mapView.states.get('yulin-naval-base')).toBe('selected');
+  });
+
+  it('ends a timed round when time runs out', () => {
+    panel.querySelector('select[name=timer]').value = '2';
+    startWith({ mode: 'map-click', categories: ['sea'] });
+    vi.advanceTimersByTime(2 * 60_000 + 500);
+    expect(panel.textContent).toContain("Time's up.");
+  });
+});
+
+describe('bundled data', () => {
+  it('loads every feature without warnings', () => {
+    const warnings = [];
+    LocationRepository.fromGeoJSON(read('locations.geojson'), read('basemap.geojson'), (w) => warnings.push(w));
+    expect(warnings).toEqual([]);
+  });
+});

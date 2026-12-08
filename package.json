@@ -1,0 +1,27 @@
+{
+  "name": "wpac-geography-quiz",
+  "version": "1.0.0",
+  "description": "Unclassified Western Pacific geography quiz (static web app)",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "serve": "python3 -m http.server 8080 --directory app",
+    "build:basemap": "node scripts/build-basemap.mjs",
+    "vendor": "node scripts/vendor-leaflet.mjs",
+    "check:data": "node scripts/check-data.mjs"
+  },
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@turf/bbox-clip": "^7.5.1",
+    "@turf/simplify": "^7.5.1",
+    "@turf/truncate": "^7.5.1",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
+  },
+  "private": true,
+  "type": "module"
+}

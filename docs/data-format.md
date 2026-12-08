@@ -1,0 +1,32 @@
+# Data format
+
+Quiz items live in `app/data/locations.geojson`, a GeoJSON `FeatureCollection` in WGS84.
+
+## Feature properties
+| Property | Required | Notes |
+|---|---|---|
+| `id` | yes | Unique, kebab-case. |
+| `name` | yes | Shown to users. |
+| `category` | yes | `strait`, `sea`, `island`, `island_chain`, `country`, `base`, `port`, `other` |
+| `region` | yes | `nwpac` or `wpac` |
+| `aliases` | no | Array of other names, shown in Study mode. |
+| `fact` | no | One short public fact. |
+| `sources` | no | Array of URLs. |
+| `subcategory`, `iso_a3`, `difficulty`, `needs_review`, ... | no | Extra properties are kept or ignored. `iso_a3` is used to find country shapes. |
+
+## Geometry
+- `Polygon` / `MultiPolygon` for seas, straits, islands, island chains.
+- `Point` for bases and ports.
+- `LineString` / `MultiLineString` for line concepts (e.g. First Island Chain).
+- `null` is allowed only for `country`; the shape is taken from `basemap.geojson`.
+
+Keep coordinates to 3 decimals and the file under about 2 MB so it loads quickly on phones.
+
+## Updating the questions
+1. Replace `app/data/locations.geojson`.
+2. Run `npm run check:data` and fix anything it reports.
+3. Run `npm test`.
+4. Bump `CACHE` in `app/sw.js` (e.g. `wpac-quiz-v2`) so phones pick up the new data.
+
+## Rebuilding the basemap
+Download `ne_50m_admin_0_countries.geojson` from the Natural Earth repository and run `npm run build:basemap -- <path>`. The clip box is `REGION_BBOX` in `scripts/build-basemap.mjs`.

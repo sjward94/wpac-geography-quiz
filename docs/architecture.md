@@ -1,0 +1,56 @@
+# Architecture
+
+The app is a static site with no backend. Modules are small and talk through plain interfaces so that everything except `MapView` can be tested without a browser map.
+
+```mermaid
+flowchart LR
+  main[main.js] --> Repo[LocationRepository]
+  main --> MapView
+  main --> App
+  App --> MenuView & QuizView & ResultsView & StudyView
+  App --> Gen[QuestionGenerator]
+  App --> Store[ScoreStore]
+  App --> RC[RoundController]
+  RC --> Session[QuizSession]
+  RC --> MapView
+  RC --> QuizView
+  MapView --> Leaflet[(Leaflet)]
+  Repo --> data[(basemap.geojson + locations.geojson)]
+  Store --> LS[(localStorage)]
+```
+
+## Components
+| Module | Job |
+|---|---|
+| `data/LocationRepository` | Loads and validates the question bank, fills country shapes from the basemap (by `iso_a3`, then `id`), answers lookups. Invalid items are skipped with a console warning rather than breaking the app. |
+| `quiz/QuestionGenerator` | Picks targets and builds multiple-choice options. Distractors come from the same category first. Takes an injectable RNG for repeatable tests. |
+| `quiz/QuizSession` | Pure state for one round: answers, score, skips, time limit. Takes an injectable clock. |
+| `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |
+| `map/MapView` | The only Leaflet code. Draws the unlabeled basemap and quiz shapes and reports taps. Large shapes are drawn first so small ones stay tappable on top. |
+| `storage/ScoreStore` | Best score per mode and category set. Tolerates blocked storage (private browsing). |
+| `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |
+
+## Round sequence (map-click)
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant M as MapView
+  participant R as RoundController
+  participant S as QuizSession
+  participant Q as QuizView
+  R->>M: showLocations(pool, onSelect)
+  R->>Q: renderQuestion("Tap: Luzon Strait")
+  U->>M: tap shape
+  M->>R: onSelect(id)
+  R->>S: answer(id)
+  R->>M: setState(wrong/correct), focus(correct)
+  R->>Q: showResult
+  U->>Q: Next
+  Q->>R: next()
+```
+
+## Design decisions
+- **No tiles, no labels.** A labeled basemap would give away answers, and third-party tiles would add tracking and need network. The basemap is a 170 KB GeoJSON.
+- **No build step.** Native ES modules keep hosting trivial (any static host) and the code easy for others in the unit to edit.
+- **Offline first.** `sw.js` caches the app and data and serves cache-first, refreshing in the background. Bump `CACHE` in `sw.js` when adding new files.
+- **Security.** A strict Content-Security-Policy allows only same-origin scripts, styles and data.

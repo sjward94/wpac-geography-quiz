@@ -1,0 +1,79 @@
+import { el, replace } from './dom.js';
+import { CATEGORIES } from '../data/categories.js';
+import { MODES } from '../quiz/QuestionGenerator.js';
+
+export const STUDY = 'study';
+
+const MODE_OPTIONS = [
+  { id: MODES.MAP_CLICK, label: 'Find it on the map' },
+  { id: MODES.MULTIPLE_CHOICE, label: 'Name the highlighted place' },
+  { id: STUDY, label: 'Study (tap to learn)' },
+];
+const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
+const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
+
+/** Start screen: pick categories, mode, round length and timer. */
+export class MenuView {
+  /**
+   * @param {HTMLElement} root
+   * @param {{available: Set<string>, bestFor: (mode: string, cats: string[]) => object|null, onStart: (cfg: object) => void}} deps
+   */
+  constructor(root, { available, bestFor, onStart }) {
+    this.root = root;
+    this.available = available;
+    this.bestFor = bestFor;
+    this.onStart = onStart;
+  }
+
+  render(prev = {}) {
+    const cats = CATEGORIES.filter((c) => this.available.has(c.id));
+    const chosen = new Set(prev.categories ?? cats.map((c) => c.id));
+    this.bestLine = el('p', { class: 'best' });
+    this.form = el('form', { onSubmit: (e) => this.submit(e), onChange: () => this.updateBest() },
+      el('fieldset', {}, el('legend', { text: 'Categories' }),
+        cats.map((c) => el('label', { class: 'chip' },
+          el('input', { type: 'checkbox', name: 'category', value: c.id, checked: chosen.has(c.id) }), c.label))),
+      el('fieldset', {}, el('legend', { text: 'Mode' }),
+        MODE_OPTIONS.map((m) => el('label', { class: 'row' },
+          el('input', { type: 'radio', name: 'mode', value: m.id, checked: (prev.mode ?? MODES.MAP_CLICK) === m.id }), m.label))),
+      el('div', { class: 'inline' },
+        el('label', {}, 'Questions ', select('count', COUNT_OPTIONS, prev.count ?? 10, (n) => (n ? String(n) : 'All'))),
+        el('label', {}, 'Timer ', select('timer', TIMER_OPTIONS, prev.timerMin ?? 0, (n) => (n ? `${n} min` : 'Off')))),
+      this.bestLine,
+      el('p', { class: 'error', role: 'alert' }),
+      el('button', { type: 'submit', class: 'primary', text: 'Start' }));
+    replace(this.root, el('h1', { text: 'Western Pacific Geography' }), this.form,
+      el('p', { class: 'fine', text: 'Unclassified. Built from public sources only.' }));
+    this.updateBest();
+  }
+
+  readConfig() {
+    const data = new FormData(this.form);
+    return {
+      categories: data.getAll('category'),
+      mode: data.get('mode'),
+      count: Number(data.get('count')),
+      timerMin: Number(data.get('timer')),
+    };
+  }
+
+  updateBest() {
+    const { mode, categories } = this.readConfig();
+    const best = mode !== STUDY && categories.length ? this.bestFor(mode, categories) : null;
+    this.bestLine.textContent = best ? `Best on this device: ${best.score}/${best.total}` : '';
+  }
+
+  submit(event) {
+    event.preventDefault();
+    const cfg = this.readConfig();
+    if (!cfg.categories.length) {
+      this.form.querySelector('.error').textContent = 'Pick at least one category.';
+      return;
+    }
+    this.onStart(cfg);
+  }
+}
+
+function select(name, values, current, label) {
+  return el('select', { name }, values.map((v) => el('option', { value: v, selected: v === current, text: label(v) })));
+}

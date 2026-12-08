@@ -1,0 +1,50 @@
+# Western Pacific Geography Quiz
+
+A small web app to practice **unclassified** geography of the Western and Northwestern Pacific: straits, seas, islands, island chains, countries, and publicly known naval bases. It runs on phones and computers, works offline after the first visit, and needs no accounts.
+
+> All content comes from public sources. Do not add anything from work systems or anything that is not already public.
+
+## Features
+- **Find it on the map**: tap the named place among the outlined shapes.
+- **Name the highlighted place**: multiple choice with plausible options from the same category.
+- **Study**: tap any shape to see its name, other names, and a short fact.
+- Optional 2 or 5 minute timer, "retry missed" after each round, best score saved on the device.
+- Installable to a phone home screen (PWA). No map tiles or trackers; everything is served from the site itself.
+
+## Quick start
+```bash
+npm install          # dev tools only (tests, data scripts)
+npm run serve        # http://localhost:8080
+npm test             # unit + integration tests
+npm run check:data   # validate app/data/locations.geojson
+```
+The site in `app/` is plain HTML, CSS and ES modules. There is no build step.
+
+## Project structure
+```
+app/                     # the deployable static site
+  index.html, sw.js, manifest.webmanifest
+  css/styles.css
+  data/basemap.geojson   # Natural Earth countries, clipped to the region
+  data/locations.geojson # quiz items (question bank)
+  js/data/               # Location, validation, repository
+  js/geo/                # bounding boxes and draw order
+  js/map/                # Leaflet wrapper and styles
+  js/quiz/               # question generation, session, round controller
+  js/storage/            # best scores in localStorage
+  js/ui/                 # menu, quiz, results, study views and App controller
+  vendor/leaflet/        # vendored Leaflet 1.9.4 (BSD-2-Clause)
+scripts/                 # basemap build, data check, Leaflet vendoring
+tests/unit, tests/integration
+docs/                    # architecture, data format, deployment
+```
+
+## Docs
+- [Architecture](docs/architecture.md)
+- [Data format and updating questions](docs/data-format.md)
+- [Deployment](docs/deployment.md)
+
+## Data and licences
+- Basemap: [Natural Earth](https://www.naturalearthdata.com/) 1:50m admin-0 countries, public domain.
+- Map library: [Leaflet](https://leafletjs.com/), BSD-2-Clause (see `app/vendor/leaflet/LICENSE`).
+- Quiz items: compiled from public sources listed per item in `sources`.

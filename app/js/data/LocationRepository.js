@@ -1,0 +1,53 @@
+import { Location } from './Location.js';
+import { validateFeature } from './validateFeature.js';
+
+/** Holds the quiz locations and answers lookups by id and category. */
+export class LocationRepository {
+  /** @param {Location[]} locations */
+  constructor(locations) {
+    this.locations = locations;
+    this.byId = new Map(locations.map((l) => [l.id, l]));
+  }
+
+  /**
+   * Builds a repository from the question-bank and basemap GeoJSON.
+   * Invalid features are skipped and reported through `onWarning`.
+   */
+  static fromGeoJSON(locationsFc, basemapFc, onWarning = () => {}) {
+    const byIso = new Map(basemapFc.features.map((f) => [f.properties.iso_a3, f.geometry]));
+    const byId = new Map(basemapFc.features.map((f) => [f.properties.id, f.geometry]));
+    const countryShape = (p) => byIso.get(p?.iso_a3) ?? byId.get(p?.id);
+    const seen = new Set();
+    const locations = [];
+
+    for (const feature of locationsFc.features) {
+      const id = feature?.properties?.id;
+      const errors = validateFeature(feature);
+      if (seen.has(id)) errors.push('duplicate id');
+      const geometry = feature?.geometry ?? countryShape(feature?.properties);
+      if (!errors.length && !geometry) errors.push('no basemap country with this id');
+      if (errors.length) {
+        onWarning(`Skipped "${id ?? '?'}": ${errors.join(', ')}`);
+        continue;
+      }
+      seen.add(id);
+      locations.push(new Location({ ...feature.properties, geometry }));
+    }
+    return new LocationRepository(locations);
+  }
+
+  get(id) {
+    return this.byId.get(id);
+  }
+
+  /** @param {string[]} categories */
+  inCategories(categories) {
+    const wanted = new Set(categories);
+    return this.locations.filter((l) => wanted.has(l.category));
+  }
+
+  /** Category ids that have at least one location. */
+  availableCategories() {
+    return new Set(this.locations.map((l) => l.category));
+  }
+}

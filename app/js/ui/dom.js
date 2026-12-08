@@ -1,0 +1,25 @@
+/**
+ * Creates an element. Text goes through textContent, never innerHTML,
+ * so location names and facts cannot inject markup.
+ */
+export function el(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value == null || value === false) continue;
+    if (key.startsWith('on')) node.addEventListener(key.slice(2).toLowerCase(), value);
+    else if (key === 'text') node.textContent = value;
+    else node.setAttribute(key, value === true ? '' : value);
+  }
+  node.append(...children.flat().filter((c) => c != null));
+  return node;
+}
+
+export function formatDuration(ms) {
+  const total = Math.round(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+}
+
+/** Like root.replaceChildren, but skips null/false so conditional parts never render as "null". */
+export function replace(root, ...children) {
+  root.replaceChildren(...children.flat().filter((c) => c != null && c !== false));
+}
