@@ -81,7 +81,11 @@ export class SessionMode {
   /** Leader (token) or app owner (admin key) view of one session. */
   async openHost(code, token) {
     const s = await this.client.get(code);
-    if (!s.ok) { this.app.panel.replaceChildren(el('p', { class: 'error', text: sessionErrorText(s.error) })); return; }
+    if (!s.ok) {
+      this.app.panel.replaceChildren(el('p', { class: 'error', text: sessionErrorText(s.error) }),
+        el('div', { class: 'actions' }, el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: () => this.app.showMenu() })));
+      return;
+    }
     this.hostToken = token;
     this.hostView.render(s);
   }

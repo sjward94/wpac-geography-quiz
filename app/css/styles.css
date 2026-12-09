@@ -1,6 +1,6 @@
 :root {
   --bg: #14213d; --panel: #1b2a4a; --text: #eef2f7; --muted: #a9b4c7;
-  --accent: #4cc9f0; --ok: #06d6a0; --bad: #ef476f; --ocean: #0d1b2a;
+  --accent: #4cc9f0; --ok: #06d6a0; --bad: #ff7a93; --ocean: #0d1b2a;
   --border: #34466e; --button: #24365e; --surface: #0f1a33; --on-accent: #0b132b; --gold: #ffd166;
   color-scheme: dark;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -9,13 +9,13 @@
 /* Light theme: chosen in the menu, or following the phone when set to Auto. The map keeps its sea colours. */
 html[data-theme="light"] {
   --bg: #e9eef5; --panel: #ffffff; --text: #14213d; --muted: #55617a;
-  --accent: #0077b6; --ok: #0a7f58; --bad: #c9184a; --border: #c5cfdf; --button: #eef2f8;
+  --accent: #005f8f; --ok: #08694a; --bad: #c9184a; --border: #c5cfdf; --button: #eef2f8;
   --surface: #f1f5fb; --on-accent: #ffffff; --gold: #9a6200; color-scheme: light;
 }
 @media (prefers-color-scheme: light) {
   html:not([data-theme]) {
     --bg: #e9eef5; --panel: #ffffff; --text: #14213d; --muted: #55617a;
-    --accent: #0077b6; --ok: #0a7f58; --bad: #c9184a; --border: #c5cfdf; --button: #eef2f8;
+    --accent: #005f8f; --ok: #08694a; --bad: #c9184a; --border: #c5cfdf; --button: #eef2f8;
     --surface: #f1f5fb; --on-accent: #ffffff; --gold: #9a6200; color-scheme: light;
   }
 }
@@ -220,12 +220,12 @@ details.custom[open] > summary { margin-bottom: 6px; }
   outline: 3px solid #fff; outline-offset: 2px; }
 .base-marker.op-us.state-target span, .base-marker.op-us.state-correct span, .base-marker.op-us.state-wrong span, .base-marker.op-us.state-selected span {
   outline: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
-.base-marker.state-correct span { outline-color: #06d6a0; }
-.base-marker.state-wrong span { outline-color: #ff006e; }
-.base-marker.state-target span { outline-color: #ff9f1c; }
-.base-marker.op-us.state-correct span { filter: drop-shadow(0 0 3px #06d6a0) drop-shadow(0 0 3px #06d6a0); }
-.base-marker.op-us.state-wrong span { filter: drop-shadow(0 0 3px #ff006e) drop-shadow(0 0 3px #ff006e); }
-.base-marker.op-us.state-target span { filter: drop-shadow(0 0 3px #ff9f1c) drop-shadow(0 0 3px #ff9f1c); }
+.base-marker.state-correct span { outline-color: #2fd6a6; outline-style: solid; outline-width: 4px; }
+.base-marker.state-wrong span { outline-color: #ff7eb6; outline-style: dotted; }
+.base-marker.state-target span { outline-color: #ffffff; outline-style: dashed; }
+.base-marker.op-us.state-correct span { filter: drop-shadow(0 0 3px #2fd6a6) drop-shadow(0 0 3px #2fd6a6); }
+.base-marker.op-us.state-wrong span { filter: drop-shadow(0 0 3px #ff7eb6) drop-shadow(0 0 3px #ff7eb6); }
+.base-marker.op-us.state-target span { filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 3px #ffffff); }
 .base-marker.state-hidden { display: none; }
 
 /* Shapes in the menu chips and legend */
@@ -280,3 +280,33 @@ h3.section { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; letter-sp
 .join-code { font-size: 2.4rem; letter-spacing: 0.18em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--gold); line-height: 1.1; }
 .code-input { text-transform: uppercase; letter-spacing: 0.2em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.3rem !important; max-width: 9em; }
 .session-sent { margin: 8px 0; }
+
+/* Accessibility and tap targets (small phones) */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+h2.app-title { font-size: 1.3rem; margin: 4px 0 8px; }
+select { min-height: 40px; padding: 4px 8px; border-radius: 8px; }
+input[type=text], input[type=search], input[type=password], .field input { min-height: 44px; }
+details.custom > summary { min-height: 44px; display: flex; align-items: center; }
+.chip { min-height: 40px; }
+.chip input, .row input[type=checkbox], .row input[type=radio] { width: 20px; height: 20px; }
+/* Inline text links get a taller tap area without changing the line. */
+.feedback-link { display: inline-block; padding: 10px 0; margin: -10px 0; }
+.leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; font-size: 22px; }
+.depth-legend { min-height: 40px; min-width: 64px; justify-content: center; }
+.badge { opacity: 1; }
+.badge:not(.earned) .badge-icon, .badge:not(.earned) strong { opacity: 0.65; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+/* First-run walkthrough */
+.tip { text-align: center; padding: 8px 4px; }
+.tip-icon { font-size: 2.6rem; line-height: 1.2; margin: 4px 0; }
+.tip p { font-size: 1.02rem; line-height: 1.45; }
+.tip-dots { display: flex; justify-content: center; gap: 6px; margin: 4px 0; }
+.tip-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
+.tip-dots i.on { background: var(--accent); width: 22px; border-radius: 4px; }
+.preset.start-here { width: 100%; border-color: var(--ok); border-width: 2px; margin: 0 0 6px; }
+.preset.start-here strong { color: var(--ok); }
+h2.place-name { font-size: 1.05rem; margin: 6px 0 4px; }
+button.wide { width: 100%; min-height: 50px; font-size: 1.1rem; margin-top: 6px; }
+/* Map credit stays small (it is not scaled by Larger text) so it never covers the Legend. */
+.leaflet-control-attribution { font-size: 10px !important; line-height: 1.4; max-width: calc(100vw - 90px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

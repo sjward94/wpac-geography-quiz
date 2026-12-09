@@ -23,9 +23,9 @@ export class StudyView {
     replace(this.root,
       this.onSearch ? this.searchBox() : null,
       el('div', { class: 'study-nav' },
-        el('button', { 'aria-label': 'Previous', text: '◀ Prev', onClick: () => this.onPrev?.() }),
+        el('button', { text: '◀ Prev', onClick: () => this.onPrev?.() }),
         this.position,
-        el('button', { class: 'primary', 'aria-label': 'Next', text: 'Next ▶', onClick: () => this.onNext?.() })),
+        el('button', { class: 'primary', text: 'Next ▶', onClick: () => this.onNext?.() })),
       this.info,
       el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
   }
@@ -34,7 +34,7 @@ export class StudyView {
   searchBox() {
     this.results = el('div', { class: 'search-results', 'aria-live': 'polite' });
     this.searchInput = el('input', {
-      type: 'search', name: 'place-search', placeholder: '🔎 Find a place: name, other name or ICAO', 'aria-label': 'Find a place',
+      type: 'search', name: 'place-search', placeholder: '🔎 Find a place', 'aria-label': 'Find a place',
       autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search',
       onInput: () => this.showResults(this.searchInput.value),
     });
@@ -80,7 +80,7 @@ export class StudyView {
    */
   show(loc, { alsoHere = [], onPick } = {}) {
     replace(this.info,
-      el('h3', { text: loc.name }),
+      el('h2', { class: 'place-name', text: loc.name }),
       this.lists ? starButton(this.lists, loc) : null,
       ...placeDetails(loc),
       el('p', { class: 'fine' }, feedbackLink('Report a problem with this item', {

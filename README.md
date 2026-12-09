@@ -26,7 +26,9 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Mode switch (On map / Name it / Type it / Cards / Study) and Level switch (Basic / Intermediate / Advanced, each includes the easier ones) above the quick-start buttons, both remembered per device.
 - Every answer, right or wrong, shows the place's category, other names and a short fact.
 - Smart review: a 10-question round that brings back places you missed, spaced out over days as you get them right, then adds new places easiest first. Progress stays on the device.
-- Quick-start presets plus a Custom round with categories, mode, level (Basic/Intermediate/Advanced), area, length and timer.
+- First run: 3 short cards ending in **Start here** (5 easy questions); the menu keeps a "New here? Start here" card until the first answer.
+- Quick-start presets plus a Custom round that adds topics, area, length and timer to the Mode and Level switches.
+- Colourblind-safe answer colours with dashed/solid/dotted outlines, screen-reader headings and labels, large tap targets ([details](docs/accessibility.md)).
 - The answer's name is shown on the map after each question; first-run tips; larger-text option; bases use shape as well as colour.
 - **Find it on the map**: tap the named place among the outlined shapes.
 - **Name the highlighted place**: multiple choice with plausible options from the same category.
@@ -73,6 +75,7 @@ docs/                    # architecture, data format, deployment
 ## Docs
 - [Unit leaderboard setup](docs/leaderboard.md)
 - [Group sessions](docs/group-sessions.md)
+- [Accessibility and small screens](docs/accessibility.md)
 - [Architecture](docs/architecture.md)
 - [Data format and updating questions](docs/data-format.md)
 - [Deployment](docs/deployment.md)

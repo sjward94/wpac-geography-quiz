@@ -8,13 +8,6 @@ import { CARDS } from '../modes/CardsMode.js';
 
 export const STUDY = 'study';
 
-const MODE_OPTIONS = [
-  { id: MODES.MAP_CLICK, label: 'Find it on the map' },
-  { id: MODES.MULTIPLE_CHOICE, label: 'Name the highlighted place' },
-  { id: MODES.TYPE_NAME, label: 'Type the name (other names and ICAO codes count)' },
-  { id: CARDS, label: 'Flashcards (map first, then flip for the name)' },
-  { id: STUDY, label: 'Study (tap to learn)' },
-];
 /** Short labels for the mode switch above the quick-start buttons. */
 export const QUICK_MODES = Object.freeze([
   { id: MODES.MAP_CLICK, label: 'On map' },
@@ -25,7 +18,6 @@ export const QUICK_MODES = Object.freeze([
 ]);
 const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
 const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
-const DIFFICULTY_OPTIONS = [[1, 'Basic'], [2, 'Basic + Intermediate'], [3, 'All levels']];
 /** Level switch on the menu. Each level includes the easier ones. */
 export const LEVELS = Object.freeze([
   { id: '1', label: 'Basic', hint: 'The essentials' },
@@ -57,8 +49,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null, onJoinSession = null, onRunSession = null, openSession = null, onOpenSession = null }) {
-    Object.assign(this, { root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing, onJoinSession, onRunSession, openSession, onOpenSession });
+  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null, onJoinSession = null, onRunSession = null, openSession = null, onOpenSession = null, onStartHere = null, isNew = null }) {
+    Object.assign(this, { root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing, onJoinSession, onRunSession, openSession, onOpenSession, onStartHere, isNew });
   }
 
   /**
@@ -71,7 +63,8 @@ export class MenuView {
       el('summary', { text: 'Custom round' }), this.form);
     const challenges = this.challenges();
     replace(this.root,
-      el('h1', { text: 'Western Pacific Geography' }),
+      el('h2', { class: 'app-title', text: 'Western Pacific Geography' }),
+      this.startHereCard(),
       this.daily || this.openSession ? section('Today', this.sessionStrip(), this.daily ? this.dailyButton() : null, this.boardStrip()) : null,
       section('Practice',
         this.quickModeSwitch(),
@@ -96,6 +89,13 @@ export class MenuView {
         : null);
     this.updateBest();
     this.paintOffline();
+  }
+
+  /** Shown until the first answer: one obvious way in for a new user. */
+  startHereCard() {
+    if (!this.onStartHere || !this.isNew?.()) return null;
+    return el('button', { type: 'button', class: 'preset start-here', onClick: () => this.onStartHere() },
+      el('strong', { text: '👋 New here? Start here' }), el('span', { text: '5 easy questions to learn how it works' }));
   }
 
   /** Equal tiles for the screens about you and the app, instead of a pile of small buttons. */
@@ -197,22 +197,16 @@ export class MenuView {
       this.levelLocal = Number(v);
       this.settings?.setLevel(Number(v));
       paint();
-      this.syncFormLevel();
+      this.updateBest();
     } });
     paint();
     return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Level' }), note), control);
   }
 
-  /** Keeps Custom round's Level box in step with the switch. */
-  syncFormLevel() {
-    const box = this.form?.querySelector('select[name=difficulty]');
-    if (box) { box.value = String(this.level); this.updateBest(); }
-  }
-
   /** "On map | Name it | Study" segmented switch above the presets. */
   quickModeSwitch() {
     return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Mode' })),
-      segmented({ name: 'quick-mode', label: 'Mode for quick start', options: QUICK_MODES, current: this.quickMode, onChange: (m) => this.setQuickMode(m) }));
+      segmented({ name: 'quick-mode', label: 'Mode', options: QUICK_MODES, current: this.quickMode, onChange: (m) => { this.setQuickMode(m); this.updateBest(); } }));
   }
 
   customForm(prev) {
@@ -221,7 +215,7 @@ export class MenuView {
     const myLists = this.lists?.all() ?? [];
     this.bestLine = el('p', { class: 'best' });
     return el('form', { onSubmit: (e) => this.submit(e), onChange: () => this.updateBest() },
-      el('fieldset', {}, el('legend', { text: 'Categories' }),
+      el('fieldset', {}, el('legend', { text: 'Topics' }),
         cats.map((c) => el('label', { class: 'chip' },
           el('input', { type: 'checkbox', name: 'category', value: c.id, checked: chosen.has(c.id) }),
           c.color ? el('i', { class: `dot op-${c.id.slice(5)}`, style: { background: c.color } }) : null, c.label)),
@@ -230,16 +224,11 @@ export class MenuView {
           `★ ${l.name} (${l.ids.length})`)),
         el('div', { class: 'quick' },
           el('button', { type: 'button', class: 'ghost small', text: 'All', onClick: () => this.setCategories(() => true) }),
-          el('button', { type: 'button', class: 'ghost small', text: 'Bases only', onClick: () => this.setCategories((id) => id.startsWith('base_')) }),
           el('button', { type: 'button', class: 'ghost small', text: 'None', onClick: () => this.setCategories(() => false) })),
         this.lists && !myLists.length ? el('p', { class: 'fine', text: 'Tip: tap ☆ in Study mode or after an answer to save places to your own lists.' }) : null),
-      el('fieldset', {}, el('legend', { text: 'Mode' }),
-        MODE_OPTIONS.map((m) => el('label', { class: 'row' },
-          el('input', { type: 'radio', name: 'mode', value: m.id, checked: (prev.mode ?? MODES.MAP_CLICK) === m.id }), m.label))),
+      el('p', { class: 'fine', text: 'Uses the Mode and Level chosen above.' }),
       el('div', { class: 'inline' },
-        el('label', {}, 'Level ', select('difficulty', DIFFICULTY_OPTIONS, prev.custom ? (prev.maxDifficulty ?? this.level) : this.level)),
-        el('label', {}, 'Area ', select('region', REGION_OPTIONS, prev.region ?? 'both'))),
-      el('div', { class: 'inline' },
+        el('label', {}, 'Area ', select('region', REGION_OPTIONS, prev.region ?? 'both')),
         el('label', {}, 'Questions ', select('count', COUNT_OPTIONS.map((n) => [n, n ? String(n) : 'All']), prev.count ?? 10)),
         el('label', {}, 'Timer ', select('timer', TIMER_OPTIONS.map((n) => [n, n ? `${n} min` : 'Off']), prev.timerMin ?? 0))),
       this.reviewStatus ? el('label', { class: 'row' },
@@ -260,6 +249,7 @@ export class MenuView {
   }
 
   showError(text) {
+    if (!this.form?.isConnected) this.render();
     const box = this.form.querySelector('.error');
     box.textContent = text;
     this.form.closest('details')?.setAttribute('open', '');
@@ -275,10 +265,10 @@ export class MenuView {
     const data = new FormData(this.form);
     return {
       categories: data.getAll('category'),
-      mode: data.get('mode'),
+      mode: this.quickMode,
       count: Number(data.get('count')),
       timerMin: Number(data.get('timer')),
-      maxDifficulty: Number(data.get('difficulty')) || 3,
+      maxDifficulty: this.level,
       region: data.get('region') || 'both',
       smart: data.get('smart') === 'on',
       custom: true,

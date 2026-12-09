@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.20.0",
+    "date": "2026-12-09",
+    "notes": [
+      "New first-run walkthrough: 3 short cards, then Start here for 5 easy questions",
+      "Custom round is simpler: it uses the Mode and Level switches above it",
+      "Colourblind-friendly map: the target has a dashed white outline, right answers a solid one, wrong picks a dotted one",
+      "Bigger tap targets, clearer contrast, and screen-reader headings and labels throughout",
+      "Larger text now fits small phones without the map credit covering the Legend"
+    ]
+  },
+  {
     "version": "1.19.0",
     "date": "2026-12-09",
     "notes": [

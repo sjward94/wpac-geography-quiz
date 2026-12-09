@@ -1,28 +1,33 @@
 import { el, replace } from './dom.js';
 
+/** Three short cards on first launch (and from Settings & help → How to use). The last one offers an easy first round. */
 export const TIPS = Object.freeze([
-  { title: 'Welcome', text: 'Practice Western Pacific geography: straits, seas, islands, bases and the sea floor. Pick a mode (On map, Name it, Type it or Study), then tap Quick 10. To drill one area, zoom the map there and tap This map view.' },
-  { title: 'Answering', text: 'Tap anywhere near a shape and it snaps to the closest one. For tiny targets, hold your finger down for a magnifier and lift to pick. Pinch to zoom. Need more room for text? Drag the bar under the map, or tap it to change size. Stuck? Use Hint, or I give up to see the answer.' },
-  { title: 'Make it yours', text: 'Tap ☆ to save places to your own lists, then quiz just those. Use Study mode with ◀ ▶ to walk through places one by one.' },
+  { icon: '🌏', title: 'Welcome aboard', text: 'Learn the straits, seas, islands, ports and bases of the Western Pacific. Everything here is unclassified and from public sources.' },
+  { icon: '👆', title: 'How to answer', text: 'Tap near a shape on the map and it snaps to the closest one. Hold your finger down for a magnifier, and pinch to zoom. Stuck? Tap Hint, or I give up to see the answer.' },
+  { icon: '🚀', title: 'Your first round', text: 'Start with 5 easy questions where you pick the name of the highlighted place. After that, try the Daily challenge, or choose a mode and level on the menu.' },
 ]);
 
-/** A few cards shown on first launch, and again from "How to use". */
 export class OnboardingView {
-  constructor(root, { onDone }) {
-    this.root = root;
-    this.onDone = onDone;
+  /** @param {HTMLElement} root @param {{onDone: () => void, onStartHere?: () => void}} handlers */
+  constructor(root, { onDone, onStartHere = null }) {
+    Object.assign(this, { root, onDone, onStartHere });
   }
 
   render(index = 0) {
     const tip = TIPS[index];
     const last = index === TIPS.length - 1;
     replace(this.root,
-      el('div', { class: 'tip' },
-        el('p', { class: 'fine', text: `${index + 1} of ${TIPS.length}` }),
+      el('div', { class: 'tip', role: 'group', 'aria-label': `Step ${index + 1} of ${TIPS.length}` },
+        el('div', { class: 'tip-dots', 'aria-hidden': 'true' }, TIPS.map((_, i) => el('i', { class: i === index ? 'on' : null }))),
+        el('div', { class: 'tip-icon', text: tip.icon, 'aria-hidden': 'true' }),
         el('h2', { text: tip.title }),
         el('p', { text: tip.text })),
+      last && this.onStartHere ? el('button', { class: 'primary wide', text: '▶ Start here', onClick: () => this.onStartHere() }) : null,
       el('div', { class: 'actions' },
-        last ? null : el('button', { class: 'ghost', text: 'Skip', onClick: this.onDone }),
-        el('button', { class: 'primary', text: last ? 'Get started' : 'Next', onClick: () => (last ? this.onDone() : this.render(index + 1)) })));
+        index > 0 ? el('button', { class: 'ghost', text: 'Back', onClick: () => this.render(index - 1) })
+          : el('button', { class: 'ghost', text: 'Skip', onClick: this.onDone }),
+        last
+          ? el('button', { class: this.onStartHere ? 'ghost' : 'primary', text: this.onStartHere ? 'Go to menu' : 'Done', onClick: this.onDone })
+          : el('button', { class: 'primary', text: 'Next', onClick: () => this.render(index + 1) })));
   }
 }

@@ -40,10 +40,13 @@ describe('App with real data and views', () => {
     btn.click();
   };
 
+  /** Picks an option in one of the menu's segmented switches. */
+  const pick = (name, value) => panel.querySelector(`input[name=${name}][value="${value}"]`).dispatchEvent(new Event('change', { bubbles: true }));
+
   function startWith({ mode, categories }) {
     panel.querySelectorAll('input[name=category]').forEach((i) => { i.checked = categories.includes(i.value); });
-    panel.querySelector(`input[name=mode][value=${mode}]`).checked = true;
-    panel.querySelector('select[name=difficulty]').value = '3';
+    pick('quick-mode', mode);
+    pick('level', '3');
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
   }
 
@@ -54,6 +57,37 @@ describe('App with real data and views', () => {
     expect(app.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
   });
 
+  it('walks a new user through 3 steps and into an easy first round', () => {
+    const settings = new Settings(localStorage, null);
+    const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
+    fresh.showStart();
+    expect(panel.querySelector('.tip h2').textContent).toBe('Welcome aboard');
+    click('button', 'Next');
+    click('button', 'Back');
+    expect(panel.querySelector('.tip h2').textContent).toBe('Welcome aboard');
+    click('button', 'Next');
+    click('button', 'Next');
+    expect(panel.querySelector('.tip').getAttribute('aria-label')).toBe('Step 3 of 3');
+    click('button', '▶ Start here');
+    expect(settings.onboarded).toBe(true);
+    expect(fresh.config).toMatchObject({ mode: 'multiple-choice', count: 5 });
+    expect(fresh.round.session.questions).toHaveLength(5);
+    // Easiest level that has enough places (the fixture is small).
+    const easiest = [1, 2, 3].find((lv) => repo.locations.filter((l) => l.difficulty <= lv).length >= 5);
+    expect(fresh.config.maxDifficulty).toBe(easiest);
+  });
+
+  it('offers "Start here" on the menu until the first answer', () => {
+    const progress = new ProgressStore(localStorage);
+    const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });
+    fresh.showMenu();
+    click('button.start-here');
+    expect(fresh.config.preset).toBe('Start here');
+    click('button.choice', fresh.round.session.current.target.name);
+    fresh.showMenu();
+    expect(panel.querySelector('button.start-here')).toBeNull();
+  });
+
   it('quick-start rounds follow the Level switch, which shows how many places it covers', () => {
     const settings = new Settings(localStorage, null);
     const leveled = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
@@ -61,7 +95,6 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('.level-note').textContent).toMatch(/^Basic plus more · \d+ places$/);
     panel.querySelector('input[name=level][value="3"]').dispatchEvent(new Event('change', { bubbles: true }));
     expect(settings.level).toBe(3);
-    expect(panel.querySelector('select[name=difficulty]').value).toBe('3');
     expect(panel.querySelector('.level-note').textContent).toBe(`Every place · ${repo.locations.length} places`);
     click('button.preset');
     expect(leveled.config.maxDifficulty).toBe(3);
@@ -78,7 +111,7 @@ describe('App with real data and views', () => {
     const hit = [...panel.querySelectorAll('button.hit')].find((b) => b.querySelector('strong').textContent === target.name);
     expect(hit.textContent).toContain(`aka ${target.aliases[0]}`);
     hit.click();
-    expect(panel.querySelector('.info h3').textContent).toBe(target.name);
+    expect(panel.querySelector('.info .place-name').textContent).toBe(target.name);
     expect(fresh.studyList.some((l) => l.id === target.id)).toBe(true);
     expect(mapView.calls).toContainEqual(['focus', target.id]);
     input.value = 'Diego Garcia';
@@ -167,7 +200,7 @@ describe('App with real data and views', () => {
     expect(settings.effects).toBe(false);
     expect(panel.textContent).toContain('Share & install');
     click('button', 'Done');
-    expect(panel.querySelector('h1').textContent).toBe('Western Pacific Geography');
+    expect(panel.querySelector('.app-title').textContent).toBe('Western Pacific Geography');
     delete document.documentElement.dataset.theme;
     document.documentElement.classList.remove('large-text');
   });
@@ -414,7 +447,7 @@ describe('App with real data and views', () => {
     first.showStart();
     expect(panel.textContent).toContain('Welcome');
     click('button', 'Skip');
-    expect(panel.querySelector('h1').textContent).toBe('Western Pacific Geography');
+    expect(panel.querySelector('.app-title').textContent).toBe('Western Pacific Geography');
     new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings }).showStart();
     expect(panel.textContent).not.toContain('Welcome');
   });
@@ -470,7 +503,7 @@ describe('App with real data and views', () => {
   it('shows details for a tapped shape in study mode', () => {
     startWith({ mode: 'study', categories: ['base_cn', 'base_ru'] });
     mapView.onSelect('yulin-naval-base');
-    expect(panel.querySelector('.info h3').textContent).toBe('Yulin Naval Base');
+    expect(panel.querySelector('.info .place-name').textContent).toBe('Yulin Naval Base');
     expect(mapView.states.get('yulin-naval-base')).toBe('selected');
   });
 
@@ -478,13 +511,13 @@ describe('App with real data and views', () => {
     startWith({ mode: 'study', categories: ['base_cn', 'base_ru'] });
     const names = studyOrder(repo.inCategories(['base_cn', 'base_ru'])).map((l) => l.name);
     click('button', 'Next ▶');
-    expect(panel.querySelector('.info h3').textContent).toBe(names[0]);
+    expect(panel.querySelector('.info .place-name').textContent).toBe(names[0]);
     expect(panel.querySelector('.position').textContent).toBe(`1 of ${names.length}`);
     click('button', 'Next ▶');
-    expect(panel.querySelector('.info h3').textContent).toBe(names[1]);
+    expect(panel.querySelector('.info .place-name').textContent).toBe(names[1]);
     click('button', '◀ Prev');
     click('button', '◀ Prev'); // wraps to the last item
-    expect(panel.querySelector('.info h3').textContent).toBe(names.at(-1));
+    expect(panel.querySelector('.info .place-name').textContent).toBe(names.at(-1));
     expect(mapView.calls.filter((c) => c[0] === 'focus')).toHaveLength(4);
   });
 
@@ -516,7 +549,7 @@ describe('App with real data and views', () => {
     expect(panel.textContent).toContain('★ Chokepoints (1)');
     const week1 = lists.all().find((l) => l.name === 'Week 1');
     panel.querySelectorAll('input[name=category]').forEach((i) => { i.checked = i.value === `list:${week1.id}`; });
-    panel.querySelector('input[name=mode][value=map-click]').checked = true;
+    pick('quick-mode', 'map-click');
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
 
     expect(app.round.session.questions.map((q) => q.target.id)).toEqual(['luzon-strait']);
@@ -564,7 +597,7 @@ describe('App with real data and views', () => {
     startWith({ mode: 'study', categories: ['island', 'base_cn'] });
     mapView.onSelect('yulin-naval-base', ['yulin-naval-base', 'hainan']);
     click('.also button', 'Hainan');
-    expect(panel.querySelector('.info h3').textContent).toBe('Hainan');
+    expect(panel.querySelector('.info .place-name').textContent).toBe('Hainan');
     expect(mapView.states.get('hainan')).toBe('selected');
   });
 
