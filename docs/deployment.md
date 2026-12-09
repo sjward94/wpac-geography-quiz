@@ -7,6 +7,17 @@ The `app/` folder is the whole site. Any static host works.
 2. A GitHub Actions workflow runs the tests, then publishes `app/` to Pages on each push to `main`.
 3. Share the Pages URL with the unit. Users can "Add to Home Screen" for an app-like icon and offline use.
 
+## Releases, versions and updates
+1. Add an entry at the top of `app/changelog.json` (`version`, `date`, `notes`) and set the same `version` in `package.json`. A test fails if they differ.
+2. Push to `main`. The workflow stamps `app/build.json` with the commit id and deploy time, and renames the service worker cache to the commit id.
+3. On each phone, the changed service worker installs in the background. The app shows **"A new version is available. Update"**. Tapping it reloads into the new version, then shows the new changelog entries once under "What's new".
+4. The app checks for updates on launch and whenever it comes back to the foreground.
+
+The menu shows `v<version> · Updated <deploy date>` with a link to all release notes.
+
+## Sharing
+The menu's **Share & install** screen shows a QR code (`app/icons/qr.svg`), a Share/Copy link button, and Add to Home Screen steps for iPhone and Android. Regenerate the QR with `npm run qr -- <url> qr.png` if the address changes.
+
 ## Before publishing
 - Confirm every item is from a public source.
 - Run `npm run check:data` and `npm test`.

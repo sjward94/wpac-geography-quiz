@@ -11,6 +11,8 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Hint and "I give up" buttons on every question.
 - Sea-floor depth shading (unlabeled) so trenches, ridges and shelves are visible.
 - Taps snap to the nearest shape, so small straits and bases are easy to hit on a phone.
+- Version and last-updated date on the menu; an Update banner and What's new notes when a new version is deployed.
+- Share & install screen with a QR code and Add to Home Screen steps.
 - Optional 2 or 5 minute timer, "retry missed" after each round, best score saved on the device.
 - Installable to a phone home screen (PWA). No map tiles or trackers; everything is served from the site itself.
 

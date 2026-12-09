@@ -17,13 +17,10 @@ const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
 export class MenuView {
   /**
    * @param {HTMLElement} root
-   * @param {{available: Set<string>, bestFor: (mode: string, cats: string[]) => object|null, onStart: (cfg: object) => void}} deps
+   * @param {{available: Set<string>, bestFor: Function, onStart: Function, onShare?: Function, onWhatsNew?: Function, versionText?: string}} deps
    */
-  constructor(root, { available, bestFor, onStart }) {
-    this.root = root;
-    this.available = available;
-    this.bestFor = bestFor;
-    this.onStart = onStart;
+  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '' }) {
+    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText });
   }
 
   render(prev = {}) {
@@ -44,8 +41,14 @@ export class MenuView {
       el('p', { class: 'error', role: 'alert' }),
       el('button', { type: 'submit', class: 'primary', text: 'Start' }));
     replace(this.root, el('h1', { text: 'Western Pacific Geography' }), this.form,
+      el('div', { class: 'actions start' },
+        this.onShare ? el('button', { class: 'ghost', text: 'Share & install', onClick: this.onShare }) : null),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
-        feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })));
+        feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
+      this.versionText
+        ? el('p', { class: 'fine version' }, this.versionText, ' · ',
+          el('a', { href: '#', class: 'feedback-link', text: "What's new", onClick: (e) => { e.preventDefault(); this.onWhatsNew?.(); } }))
+        : null);
     this.updateBest();
   }
 

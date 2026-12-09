@@ -55,3 +55,12 @@ button.small { min-height: 36px; padding: 4px 10px; font-size: 0.9rem; margin: 2
 .depth-legend { cursor: pointer; }
 .depth-legend.collapsed span { display: none; }
 .depth-legend i { width: 14px; height: 10px; display: inline-block; border: 1px solid rgba(255,255,255,0.2); }
+
+.banner { position: fixed; top: 0; left: 0; right: 0; z-index: 2000; display: flex; align-items: center; gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 12px 8px; background: #ffd166; color: #0b132b; font-weight: 600; }
+.banner span { flex: 1; }
+.banner button.ghost { color: #0b132b; border-color: transparent; min-height: 36px; }
+.actions.start { justify-content: flex-start; }
+.qr { display: block; margin: 8px auto; background: #fff; border-radius: 8px; padding: 6px; }
+.url { text-align: center; word-break: break-all; color: var(--muted); font-size: 0.85rem; }
+.version { margin-top: 2px; }

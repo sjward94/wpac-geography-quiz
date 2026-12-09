@@ -2,6 +2,8 @@ import { MenuView, STUDY } from './MenuView.js';
 import { QuizView } from './QuizView.js';
 import { ResultsView } from './ResultsView.js';
 import { StudyView } from './StudyView.js';
+import { ShareView } from './ShareView.js';
+import { WhatsNewView } from './WhatsNewView.js';
 import { QuestionGenerator } from '../quiz/QuestionGenerator.js';
 import { QuizSession } from '../quiz/QuizSession.js';
 import { RoundController } from '../quiz/RoundController.js';
@@ -11,10 +13,17 @@ const TICK_MS = 250;
 /** Top-level controller: switches screens and starts rounds. */
 export class App {
   /**
-   * @param {{panel: HTMLElement, repo: object, mapView: object, scores: object, generator?: QuestionGenerator}} deps
+   * @param {object} deps
+   * @param {HTMLElement} deps.panel
+   * @param {object} deps.repo
+   * @param {object} deps.mapView
+   * @param {object} deps.scores
+   * @param {QuestionGenerator} [deps.generator]
+   * @param {{label: string, changelog: object[]}} [deps.release] version text and notes
+   * @param {string} [deps.shareUrl]
    */
-  constructor({ panel, repo, mapView, scores, generator = new QuestionGenerator() }) {
-    Object.assign(this, { panel, repo, mapView, scores, generator });
+  constructor({ panel, repo, mapView, scores, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, generator, release });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -22,7 +31,12 @@ export class App {
       available: repo.availableCategories(),
       bestFor: (mode, cats) => scores.best(mode, cats),
       onStart: (cfg) => this.start(cfg),
+      onShare: () => this.share.render(),
+      onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
+      versionText: release.label,
     });
+    this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
+    this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
     this.quizView = new QuizView(panel, {
       onChoose: (id) => this.round?.choose(id),
       onNext: () => this.round?.next(),
@@ -44,6 +58,11 @@ export class App {
     this.mapView.showLocations([]);
     this.mapView.showRegion();
     this.menu.render(this.config ?? {});
+  }
+
+  showWhatsNew(entries, title) {
+    this.stopTimer();
+    this.whatsNew.render(entries, title);
   }
 
   start(cfg) {

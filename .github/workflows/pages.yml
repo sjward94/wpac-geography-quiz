@@ -38,6 +38,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Stamp build id and time
+        # A new cache name per deploy makes phones see the update banner.
+        run: |
+          SHORT_SHA="${GITHUB_SHA::7}"
+          sed -i "s/__BUILD__/${SHORT_SHA}/" app/sw.js
+          printf '{"sha":"%s","builtAt":"%s"}\n' "$SHORT_SHA" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > app/build.json
       - uses: actions/upload-pages-artifact@v3
         with:
           path: app

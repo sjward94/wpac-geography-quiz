@@ -1,19 +1,29 @@
-// Offline support: cache the app shell and data, serve cache-first,
-// and refresh data in the background so updates arrive on the next visit.
-const CACHE = 'wpac-quiz-v9';
+// Offline support. The deploy workflow replaces __BUILD__ with the commit id, so every
+// deploy installs a fresh cache. The new worker waits until the page asks it to take over
+// (the "Update" banner), then old caches are deleted.
+const CACHE = 'wpac-quiz-__BUILD__';
 const ASSETS = [
-  './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icons/icon.svg',
+  './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/qr.svg',
+  'changelog.json', 'build.json',
   'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet-src.esm.js',
   'data/basemap.geojson', 'data/locations.geojson', 'data/bathymetry.geojson',
   'js/main.js', 'js/feedback.js', 'js/data/categories.js', 'js/data/Location.js', 'js/data/validateFeature.js',
-  'js/data/LocationRepository.js', 'js/geo/bounds.js', 'js/map/styles.js', 'js/map/MapView.js',
+  'js/data/LocationRepository.js', 'js/geo/bounds.js', 'js/geo/hitTest.js', 'js/map/styles.js', 'js/map/MapView.js',
   'js/quiz/random.js', 'js/quiz/QuestionGenerator.js', 'js/quiz/QuizSession.js', 'js/quiz/RoundController.js',
-  'js/storage/ScoreStore.js', 'js/ui/dom.js', 'js/ui/MenuView.js', 'js/ui/QuizView.js',
-  'js/ui/ResultsView.js', 'js/ui/StudyView.js', 'js/ui/App.js',
+  'js/storage/ScoreStore.js', 'js/pwa/version.js', 'js/pwa/UpdateManager.js',
+  'js/ui/dom.js', 'js/ui/MenuView.js', 'js/ui/QuizView.js', 'js/ui/ResultsView.js', 'js/ui/StudyView.js',
+  'js/ui/ShareView.js', 'js/ui/WhatsNewView.js', 'js/ui/Banner.js', 'js/ui/App.js',
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: 'reload' bypasses the HTTP cache so the new version never mixes in stale files.
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(
+    ASSETS.map((a) => fetch(new Request(a, { cache: 'reload' })).then((r) => (r.ok ? c.put(a, r) : null)).catch(() => null)),
+  )));
+});
+
+self.addEventListener('message', (e) => {
+  if (e.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (e) => {
@@ -22,14 +32,12 @@ self.addEventListener('activate', (e) => {
     .then(() => self.clients.claim()));
 });
 
+// Cache-first from this version's cache; network for anything not cached.
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async (cache) => {
-    const cached = await cache.match(e.request);
-    const fresh = fetch(e.request).then((res) => {
-      if (res.ok) cache.put(e.request, res.clone());
-      return res;
-    }).catch(() => cached);
-    return cached ?? fresh;
+    const cached = await cache.match(e.request, { ignoreSearch: true });
+    return cached ?? fetch(e.request);
   }));
 });

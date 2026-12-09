@@ -22,4 +22,5 @@ export function formatDuration(ms) {
 /** Like root.replaceChildren, but skips null/false so conditional parts never render as "null". */
 export function replace(root, ...children) {
   root.replaceChildren(...children.flat().filter((c) => c != null && c !== false));
+  root.scrollTop = 0; // each new screen starts at the top
 }
