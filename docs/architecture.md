@@ -48,6 +48,7 @@ flowchart LR
 | `modes/TransitMode` + `quiz/transit` | Transit challenge: routes in `app/data/routes.json` (question-bank ids, in order, with `accept` stand-ins). Each step is a map-click question with its own `prompt` (never names the answer) and `marks` (route so far in green). Best per route in `storage/RouteStore`. |
 | `modes/CardsMode` + `ui/CardsView` | Flashcards: map side, flip for name and facts, Knew it / Again feed `ProgressStore`; an Again card returns once at the end. |
 | `quiz/achievements` + `storage/BadgeStore` | Ranks (Seaman Recruit to Admiral by % mastered) and badges, as pure rules over a stats snapshot (`buildStats`). `BadgeStore` keeps badges once earned and the highest rank, so results can announce new ones. |
+| `leaderboard/*` + `ui/LeaderboardView` | Optional weekly unit leaderboard over a Google Apps Script web app; hidden while `LEADERBOARD_URL` is empty. See [leaderboard.md](leaderboard.md). |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |
 
 ## Round sequence (map-click)

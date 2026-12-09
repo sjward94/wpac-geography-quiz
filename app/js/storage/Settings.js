@@ -4,6 +4,8 @@ const MAP_SHARE = 'wpac-quiz:map-share';
 const QUICK_MODE = 'wpac-quiz:quick-mode';
 const EFFECTS = 'wpac-quiz:effects';
 const THEME = 'wpac-quiz:theme';
+const NICKNAME = 'wpac-quiz:nickname';
+const DEVICE = 'wpac-quiz:device';
 
 /** Auto follows the phone or computer's light/dark setting. */
 export const THEMES = Object.freeze(['auto', 'light', 'dark']);
@@ -69,6 +71,24 @@ export class Settings {
   get effects() { return this.read(EFFECTS) !== '0'; }
 
   setEffects(on) { this.write(EFFECTS, on ? '1' : '0'); }
+
+  /** Leaderboard nickname, or null. */
+  get nickname() { return this.read(NICKNAME); }
+
+  setNickname(name) { this.write(NICKNAME, name); }
+
+  /**
+   * Random id for this phone, so the leaderboard takes one score per phone per day.
+   * Not linked to the person.
+   */
+  get deviceId() {
+    let id = this.read(DEVICE);
+    if (!id) {
+      id = globalThis.crypto?.randomUUID?.() ?? `d-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+      this.write(DEVICE, id);
+    }
+    return id;
+  }
 
   get onboarded() { return this.read(ONBOARDED) === '1'; }
 

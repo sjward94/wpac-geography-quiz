@@ -50,8 +50,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null }) {
-    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit });
+  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null }) {
+    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard });
   }
 
   render(prev = {}) {
@@ -69,6 +69,7 @@ export class MenuView {
       custom,
       el('div', { class: 'actions start' },
         this.onProgress ? el('button', { type: 'button', class: 'ghost small', text: '📈 Progress', onClick: () => this.onProgress() }) : null,
+        this.onLeaderboard ? el('button', { type: 'button', class: 'ghost small', text: '🏅 Leaderboard', onClick: () => this.onLeaderboard() }) : null,
         this.lists ? el('button', { type: 'button', class: 'ghost small', text: '★ My lists…', onClick: () => this.onManageLists?.() }) : null,
         this.onShare ? el('button', { type: 'button', class: 'ghost small', text: 'Share & install', onClick: this.onShare }) : null,
         this.onHowTo ? el('button', { type: 'button', class: 'ghost small', text: 'How to use', onClick: this.onHowTo }) : null,

@@ -6,6 +6,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 
 ## Features
 - Resizable panel on phones: drag or tap the bar under the map to give the questions more room. The size is remembered.
+- Unit leaderboard for the daily challenge: weekly totals, nicknames only, stored in a Google Sheet the unit owns ([setup](docs/leaderboard.md)).
 - Ranks from Seaman Recruit to Admiral and 12 badges (all straits, 7-day streak, perfect daily...), on the Progress screen.
 - 60-second blitz with a personal best.
 - Transit challenge: name the chokepoints in order along 10 real routes (e.g. Qingdao to the Philippine Sea).
@@ -68,6 +69,7 @@ docs/                    # architecture, data format, deployment
 ```
 
 ## Docs
+- [Unit leaderboard setup](docs/leaderboard.md)
 - [Architecture](docs/architecture.md)
 - [Data format and updating questions](docs/data-format.md)
 - [Deployment](docs/deployment.md)

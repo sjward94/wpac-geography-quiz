@@ -217,6 +217,33 @@ describe('App with real data and views', () => {
       expect(daily.get(DAY).score).toBe(9);
     });
 
+    it('posts the first daily score to the unit leaderboard under a nickname', async () => {
+      const leaderboard = {
+        post: vi.fn(async () => ({ ok: true })),
+        week: vi.fn(async () => ({ ok: true, week: '2026-W50', rows: [{ nickname: 'Bubblehead', points: 18, days: 2, perfect: 1 }, { nickname: 'Sub Hunter', points: 9, days: 1, perfect: 0 }] })),
+      };
+      const settings = new Settings(localStorage, null);
+      const withBoard = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, daily, settings, leaderboard, today: () => DAY, generator: new QuestionGenerator(seededRng(3)) });
+      full = withBoard;
+      withBoard.showMenu();
+      playDaily(() => true);
+      const form = panel.querySelector('.post-score');
+      form.querySelector('input').value = 'Sub Hunter';
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+      await vi.waitFor(() => expect(form.textContent).toContain('Posted ✓'));
+      expect(leaderboard.post).toHaveBeenCalledWith(expect.objectContaining({ day: DAY, nickname: 'Sub Hunter', score: 10, total: 10, device: settings.deviceId }));
+      expect(daily.get(DAY).posted).toBe(true);
+      click('button', 'Menu');
+      click('button', '🏅 Leaderboard');
+      await vi.waitFor(() => expect(panel.querySelector('tbody')).toBeTruthy());
+      expect(panel.querySelector('.post-score')).toBeNull(); // already posted today
+      expect(panel.querySelector('tr.me').textContent).toContain('Sub Hunter');
+    });
+
+    it('hides the leaderboard when no script URL is set', () => {
+      expect(panel.textContent).not.toContain('Leaderboard');
+    });
+
     it('shows progress by category and practices the places missed most', () => {
       const missedId = dailyPick(repo.locations, DAY)[0].id;
       playDaily((id) => id !== missedId);
