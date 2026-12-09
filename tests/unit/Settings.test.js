@@ -19,4 +19,19 @@ describe('Settings', () => {
     s.markOnboarded();
     expect(new Settings(localStorage, null).onboarded).toBe(true);
   });
+
+  it('cycles the theme Auto, Light, Dark and remembers it', () => {
+    const root = document.createElement('html');
+    const s = new Settings(localStorage, root);
+    expect(s.theme).toBe('auto');
+    expect(root.dataset.theme).toBeUndefined();
+    s.cycleTheme();
+    expect(root.dataset.theme).toBe('light');
+    s.cycleTheme();
+    expect(new Settings(localStorage, root).theme).toBe('dark');
+    s.cycleTheme();
+    expect(root.dataset.theme).toBeUndefined();
+    localStorage.setItem('wpac-quiz:theme', 'purple');
+    expect(new Settings(localStorage, null).theme).toBe('auto');
+  });
 });

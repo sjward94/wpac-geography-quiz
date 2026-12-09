@@ -3,6 +3,10 @@ const ONBOARDED = 'wpac-quiz:onboarded';
 const MAP_SHARE = 'wpac-quiz:map-share';
 const QUICK_MODE = 'wpac-quiz:quick-mode';
 const EFFECTS = 'wpac-quiz:effects';
+const THEME = 'wpac-quiz:theme';
+
+/** Auto follows the phone or computer's light/dark setting. */
+export const THEMES = Object.freeze(['auto', 'light', 'dark']);
 
 /** Per-device display preferences and first-run state. */
 export class Settings {
@@ -14,6 +18,8 @@ export class Settings {
     this.storage = storage;
     this.root = root;
     this.largeText = this.read(LARGE_TEXT) === '1';
+    const theme = this.read(THEME);
+    this.theme = THEMES.includes(theme) ? theme : 'auto';
     this.apply();
   }
 
@@ -31,8 +37,19 @@ export class Settings {
     this.apply();
   }
 
+  /** Steps Auto -> Light -> Dark -> Auto. */
+  cycleTheme() {
+    this.theme = THEMES[(THEMES.indexOf(this.theme) + 1) % THEMES.length];
+    this.write(THEME, this.theme);
+    this.apply();
+    return this.theme;
+  }
+
   apply() {
     this.root?.classList.toggle('large-text', this.largeText);
+    if (!this.root) return;
+    if (this.theme === 'auto') delete this.root.dataset.theme;
+    else this.root.dataset.theme = this.theme;
   }
 
   /** Saved map height on phones, as a percent of the screen, or null if never set. */

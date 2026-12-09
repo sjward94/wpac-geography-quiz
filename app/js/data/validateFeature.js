@@ -15,6 +15,7 @@ export function validateFeature(feature) {
   if (!CATEGORY_IDS.has(p.category)) errors.push(`unknown category "${p.category}"`);
   if (!REGIONS.has(p.region)) errors.push(`unknown region "${p.region}"`);
   if (p.aliases !== undefined && !Array.isArray(p.aliases)) errors.push('aliases must be an array');
+  if (p.significance != null && typeof p.significance !== 'string') errors.push('significance must be text');
 
   const g = feature?.geometry;
   if (g == null) {

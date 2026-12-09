@@ -69,7 +69,8 @@ export class MenuView {
         this.onShare ? el('button', { type: 'button', class: 'ghost small', text: 'Share & install', onClick: this.onShare }) : null,
         this.onHowTo ? el('button', { type: 'button', class: 'ghost small', text: 'How to use', onClick: this.onHowTo }) : null,
         this.settings ? this.largeTextToggle() : null,
-        this.settings ? this.effectsToggle() : null),
+        this.settings ? this.effectsToggle() : null,
+        this.settings ? this.themeToggle() : null),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
       this.versionText
@@ -170,6 +171,16 @@ export class MenuView {
       btn.setAttribute('aria-pressed', String(this.settings.effects));
     };
     btn.addEventListener('click', () => { this.settings.setEffects(!this.settings.effects); paint(); });
+    paint();
+    return btn;
+  }
+
+  /** "◐ Theme: Auto" -> Light -> Dark. */
+  themeToggle() {
+    const names = { auto: 'Auto', light: 'Light', dark: 'Dark' };
+    const btn = el('button', { type: 'button', class: 'ghost small', 'aria-label': 'Change theme' });
+    const paint = () => { btn.textContent = `◐ Theme: ${names[this.settings.theme]}`; };
+    btn.addEventListener('click', () => { this.settings.cycleTheme(); paint(); });
     paint();
     return btn;
   }

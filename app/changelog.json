@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.11.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Light theme: Auto follows your phone's light or dark setting; switch with \u25d0 Theme on the menu",
+      "Why it matters: every strait now says why it's important (shipping, submarine transit, ASW), shown after the answer and in Study",
+      "Name it: the wrong options are nearby places of the same type, so you can't guess from the region"
+    ]
+  },
+  {
     "version": "1.10.0",
     "date": "2026-12-09",
     "notes": [

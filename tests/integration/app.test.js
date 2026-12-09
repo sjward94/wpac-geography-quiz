@@ -85,6 +85,25 @@ describe('App with real data and views', () => {
     expect(panel.querySelectorAll('.answer-info')).toHaveLength(1);
   });
 
+  it('shows "why it matters" after answering a strait that has one', () => {
+    const geo = fixture();
+    geo.features.find((f) => f.properties.id === 'luzon-strait').properties.significance = 'Main deep-water route between the Pacific and the South China Sea.';
+    const repo2 = LocationRepository.fromGeoJSON(geo, read('basemap.geojson'));
+    const app2 = new App({ panel, repo: repo2, mapView, scores: new ScoreStore(localStorage), generator: new QuestionGenerator(seededRng(3)) });
+    app2.practice([repo2.get('luzon-strait')]);
+    app2.round.giveUp();
+    expect(panel.querySelector('.answer-info .why').textContent).toBe('Why it matters: Main deep-water route between the Pacific and the South China Sea.');
+  });
+
+  it('switches theme from the menu', () => {
+    const settings = new Settings(localStorage, document.documentElement);
+    new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings }).showMenu();
+    click('button', '◐ Theme: Auto');
+    expect(document.documentElement.dataset.theme).toBe('light');
+    expect(panel.textContent).toContain('◐ Theme: Light');
+    delete document.documentElement.dataset.theme;
+  });
+
   it('plays a type-the-name round, accepting other names', () => {
     startWith({ mode: 'type-name', categories: ['strait'] });
     const target = app.round.session.current.target;
