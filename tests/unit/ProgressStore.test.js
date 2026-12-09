@@ -54,4 +54,19 @@ describe('ProgressStore', () => {
     localStorage.setItem('wpac-quiz:progress', '[1,2]');
     expect(new ProgressStore(localStorage, now).summary(['a'])).toEqual({ seen: 0, due: 0, mastered: 0, fresh: 1 });
   });
+
+  it('counts a streak of days in a row, still alive until today ends', () => {
+    const DAY = 24 * 3600 * 1000;
+    t = new Date(2026, 11, 1, 12).getTime();
+    const p = new ProgressStore(localStorage, now);
+    expect(p.streak()).toBe(0);
+    p.record('a', { correct: true });
+    t += DAY; p.record('a', { correct: true });
+    t += DAY; p.record('a', { correct: true });
+    expect(p.streak()).toBe(3);
+    t += DAY; // nothing played yet today
+    expect(p.streak()).toBe(3);
+    t += DAY; // missed a whole day
+    expect(new ProgressStore(localStorage, now).streak()).toBe(0);
+  });
 });

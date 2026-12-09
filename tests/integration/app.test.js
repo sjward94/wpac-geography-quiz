@@ -7,6 +7,8 @@ import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
 import { ListsStore } from '../../app/js/storage/ListsStore.js';
 import { Settings } from '../../app/js/storage/Settings.js';
 import { ProgressStore } from '../../app/js/storage/ProgressStore.js';
+import { DailyStore } from '../../app/js/storage/DailyStore.js';
+import { dailyPick } from '../../app/js/quiz/daily.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
 
@@ -100,6 +102,75 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('button.preset.smart').textContent).toContain('1 due now');
     panel.querySelector('button.preset.smart').click();
     expect(smart.round.session.questions.map((q) => q.target.id)).toContain(first);
+  });
+
+  describe('daily challenge and progress', () => {
+    let daily, progress, full, clipboard;
+    const DAY = '2026-12-09';
+    const make = () => new App({
+      panel, repo, mapView, scores: new ScoreStore(localStorage), progress, daily, today: () => DAY,
+      generator: new QuestionGenerator(seededRng(3)), shareUrl: 'https://x.test/',
+    });
+    const playDaily = (answerRight) => {
+      click('button.preset.daily');
+      while (full.round && !full.round.finished) {
+        const target = full.round.session.current.target.id;
+        mapView.onSelect(answerRight(target) ? target : (target === 'guam' ? 'hainan' : 'guam'));
+        click('button', full.round.isLast() ? 'See results' : 'Next');
+      }
+    };
+
+    beforeEach(() => {
+      progress = new ProgressStore(localStorage);
+      daily = new DailyStore(localStorage);
+      clipboard = vi.fn(() => Promise.resolve());
+      full = make();
+      full.results.nav = { clipboard: { writeText: clipboard } };
+      full.showMenu();
+    });
+
+    it('plays the same 10 for the day, keeps the first score and offers share text', async () => {
+      const expected = dailyPick(repo.locations, DAY).map((l) => l.id);
+      expect(panel.querySelector('button.preset.daily').textContent).toContain('9 Dec 2026');
+      click('button.preset.daily');
+      expect(full.round.session.questions.map((q) => q.target.id)).toEqual(expected);
+      full.showMenu();
+      playDaily((id) => id !== expected[0]);
+      expect(panel.querySelector('.share-text').textContent).toBe(`WPAC Geography daily, 9 Dec 2026: 9/10\n🟥${'🟩'.repeat(9)}\nhttps://x.test/`);
+      click('button', 'Copy score');
+      await Promise.resolve();
+      expect(clipboard).toHaveBeenCalledWith(expect.stringContaining('9/10'));
+      click('button', 'Menu');
+      expect(panel.querySelector('button.preset.daily').textContent).toContain('Done: 9/10');
+      playDaily(() => true); // a replay doesn't change the day's result
+      expect(panel.textContent).toContain('first try today (9/10)');
+      expect(daily.get(DAY).score).toBe(9);
+    });
+
+    it('shows progress by category and practices the places missed most', () => {
+      const missedId = dailyPick(repo.locations, DAY)[0].id;
+      playDaily((id) => id !== missedId);
+      click('button', 'Menu');
+      click('button', '📈 Progress');
+      expect(panel.querySelector('h2').textContent).toBe('Your progress');
+      expect(panel.querySelector('.stats').textContent).toContain('🔥 1');
+      expect(panel.querySelectorAll('.cat-row').length).toBeGreaterThan(3);
+      expect(panel.querySelector('.missed').textContent).toContain(repo.get(missedId).name);
+      click('button', 'Practice these');
+      expect(full.round.session.questions.map((q) => q.target.id)).toEqual([missedId]);
+    });
+
+    it('resets progress only after confirming', () => {
+      playDaily(() => false);
+      click('button', 'Menu');
+      click('button', '📈 Progress');
+      full.progressView.confirm = () => false;
+      click('button', 'Reset progress');
+      expect(progress.summary(repo.locations.map((l) => l.id)).seen).toBe(10);
+      full.progressView.confirm = () => true;
+      click('button', 'Reset progress');
+      expect(progress.summary(repo.locations.map((l) => l.id)).seen).toBe(0);
+    });
   });
 
   it('shows the tips on first launch only', () => {

@@ -14,8 +14,15 @@ import { ListsView } from './ListsView.js';
 import { OnboardingView } from './OnboardingView.js';
 import { LocationRepository } from '../data/LocationRepository.js';
 import { smartPick } from '../quiz/smartPick.js';
+import { ProgressView } from './ProgressView.js';
+import { MODES } from '../quiz/QuestionGenerator.js';
+import { dailyPick, answerMarks, dailyShareText } from '../quiz/daily.js';
+import { dayKey, dayLabel } from '../time/day.js';
 
 const TICK_MS = 250;
+const DAILY_SIZE = 10;
+/** Every category, all levels, whole area, find on map. */
+const WHOLE_MAP = Object.freeze({ categories: CATEGORIES.map((c) => c.id), mode: MODES.MAP_CLICK, timerMin: 0, maxDifficulty: 3, region: 'both' });
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
 
 /** Best scores are kept per category set, level and area, so an easier round can't beat a harder one. */
@@ -43,8 +50,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, generator, release });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, today, generator, release, shareUrl });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -58,9 +65,15 @@ export class App {
       onHowTo: () => this.onboarding.render(),
       reviewStatus: progress ? () => progress.summary(repo.locations.map((l) => l.id)) : null,
       settings,
+      daily: daily ? () => ({ label: dayLabel(this.today()), result: daily.get(this.today()) }) : null,
+      onDaily: () => this.startDaily(),
+      onProgress: progress ? () => this.progressView.render() : null,
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
     });
+    this.progressView = progress ? new ProgressView(panel, {
+      repo, progress, onBack: () => this.showMenu(), onPractice: (locs) => this.practice(locs),
+    }) : null;
     this.onboarding = new OnboardingView(panel, { onDone: () => { settings?.markOnboarded(); this.showMenu(); } });
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
@@ -74,10 +87,10 @@ export class App {
       onGiveUp: () => this.round?.giveUp(),
     });
     this.results = new ResultsView(panel, {
-      onRetryMissed: () => this.startRound(this.lastMissed),
+      onRetryMissed: () => { this.config = { ...this.config, daily: null }; this.startRound(this.lastMissed); },
       lists,
       missedIds: () => this.lastMissed.map((l) => l.id),
-      onAgain: () => this.start(this.config),
+      onAgain: () => (this.again ? this.again() : this.start(this.config)),
       onMenu: () => this.showMenu(),
     });
     this.study = new StudyView(panel, {
@@ -112,11 +125,27 @@ export class App {
 
   start(cfg) {
     this.config = cfg;
+    this.again = null;
     const pool = this.poolFor(cfg.categories);
     if (!pool.length) return this.menu.showError('Nothing to show yet. Star some places first.');
     // Smart review in Study mode walks through the places you need most.
     if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length) : pool);
     else this.startRound(pool);
+  }
+
+  /** Today's challenge: the same 10 places, in the same order, on every device. */
+  startDaily() {
+    const day = this.today();
+    this.config = { ...WHOLE_MAP, count: DAILY_SIZE, daily: day };
+    this.again = () => this.startDaily();
+    this.startRound(dailyPick(this.repo.locations, day, DAILY_SIZE));
+  }
+
+  /** A map-click round on chosen places (e.g. "Missed most" on the Progress screen). */
+  practice(locs) {
+    this.config = { ...WHOLE_MAP, count: 0 };
+    this.again = () => this.practice(locs);
+    this.startRound(locs);
   }
 
   /** First launch shows the tips; afterwards the menu. */
@@ -187,7 +216,8 @@ export class App {
     // Map-click shows every shape in the targets' categories, so a retry still has distractors.
     const pool = this.contextFor(targets);
     const n = count || targets.length;
-    const picked = this.config.smart && this.progress ? smartPick(targets, this.progress, n) : null;
+    const picked = this.config.daily ? targets
+      : this.config.smart && this.progress ? smartPick(targets, this.progress, n) : null;
     const questions = this.generator.buildRound({ targets, pool, mode, count: n, picked });
     const session = new QuizSession(questions, { timeLimitMs: timerMin ? timerMin * 60_000 : null });
     this.round = new RoundController({
@@ -202,9 +232,26 @@ export class App {
 
   finishRound(summary) {
     this.stopTimer();
+    if (this.config.daily) return this.finishDaily(summary);
     const isBest = this.scores.record(this.config.mode, scoreKey(this.config), summary);
     this.lastMissed = summary.missed.map((id) => this.repo.get(id));
     this.results.render({ ...summary, isBest, missedNames: this.lastMissed.map((l) => l.name) });
+  }
+
+  /** Saves the first try of the day and offers the score as share text. */
+  finishDaily(summary) {
+    const day = this.config.daily;
+    const result = { score: summary.score, total: summary.total, marks: answerMarks(this.round.session.answers) };
+    const first = this.daily?.record(day, result) ?? true;
+    const shown = first ? result : this.daily.get(day);
+    this.lastMissed = summary.missed.map((id) => this.repo.get(id));
+    this.results.render({
+      ...summary, isBest: false, missedNames: this.lastMissed.map((l) => l.name), againText: 'Play again',
+      share: {
+        text: dailyShareText({ day, ...shown }, this.shareUrl),
+        note: first ? null : `This was a replay. Your first try today (${shown.score}/${shown.total}) is the one that counts.`,
+      },
+    });
   }
 
   startTimer() {

@@ -27,11 +27,15 @@ flowchart LR
 | `quiz/QuizSession` | Pure state for one round: answers, score, skips, time limit. Takes an injectable clock. |
 | `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |
 | `quiz/smartPick` | Chooses a Smart review round: places due for review (weakest, most overdue first), then never-seen places (easiest first), then those due soonest. The chosen set is shuffled. |
+| `quiz/daily` | Daily challenge: `dailyPick` seeds a shuffle from the local date (FNV-1a hash into Mulberry32), over places sorted by id, so every device gets the same 10 in the same order (4 Basic, 4 Intermediate, 2 Advanced). Also builds the 🟩🟨🟥 share text. No backend: everyone needs the same question-bank version. |
+| `quiz/progressReport` | Pure summaries of `ProgressStore` for the Progress screen: seen and mastered per category, and the places missed most. |
 | `map/MapView` | The only Leaflet code. Draws depth shading, the unlabeled basemap and quiz shapes, and turns map taps into ranked hits. |
 | `geo/hitTest` | Pure pixel-space hit testing: ranks every shape within 28 px of a tap (inside an area = 0 px; points, then smaller areas win ties). |
 | `storage/ListsStore` | The player's named lists of place ids in localStorage (migrates the v1.3 single list). Each list is a menu pseudo-category `list:<id>`; `App.poolFor` merges the chosen lists' places, and `App.contextFor` draws and picks distractors from every place in the targets' categories. Ids come from a stored counter so a deleted list's id (and best score) is never reused. |
-| `storage/ProgressStore` | Per-place learning history on the device (Leitner boxes). Right moves a place up a box (due again after 10 min, 1, 3, 7, 21 days); wrong, give-up or skip sends it to box 0; right after a hint keeps its box. `RoundController.onAnswer` feeds it every answer, in every round type. |
+| `storage/ProgressStore` | Per-place learning history on the device (Leitner boxes). Right moves a place up a box (due again after 10 min, 1, 3, 7, 21 days); wrong, give-up or skip sends it to box 0; right after a hint keeps its box. `RoundController.onAnswer` feeds it every answer, in every round type. Also keeps the local days with practice for the streak (a streak stays alive until the end of today). |
+| `storage/DailyStore` | First daily-challenge result per local day (score, total, marks); replays don't overwrite it. Keeps 60 days. |
 | `storage/ScoreStore` | Best score per mode and category set. Tolerates blocked storage (private browsing). |
+| `ui/ProgressView` | Progress screen: streak, % mastered, places seen, a bar per category, the places missed most with "Practice these", and Reset progress (with confirmation). |
 | `ui/placeDetails` | Category, other names, ICAO code and fact for a place. Shared by Study mode and the quiz, which shows it after every answer (right, wrong or gave up). |
 | `ui/PanelSplitter` | The bar between map and panel on phones. Drag to resize (map 25–80% of the screen), tap to step through 35/58/72%, or use arrow keys. Sets the `--map-share` CSS variable on `.layout`, saves it in `Settings`, and redraws the map. Hidden on wide screens, where the panel sits beside the map. |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |

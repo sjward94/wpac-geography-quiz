@@ -1,4 +1,8 @@
+import { dayKey, previousDay } from '../time/day.js';
+
 const KEY = 'wpac-quiz:progress';
+const DAYS_KEY = 'wpac-quiz:active-days';
+const KEEP_DAYS = 400;
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 
@@ -16,6 +20,38 @@ export class ProgressStore {
     this.storage = storage;
     this.now = now;
     this.items = this.load();
+    this.days = new Set(this.loadDays());
+  }
+
+  loadDays() {
+    try {
+      const data = JSON.parse(this.storage.getItem(DAYS_KEY));
+      return Array.isArray(data) ? data.filter((d) => typeof d === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /** Marks today as a day with practice (for the streak). */
+  markActive() {
+    const today = dayKey(this.now());
+    if (this.days.has(today)) return;
+    this.days.add(today);
+    const kept = [...this.days].sort().slice(-KEEP_DAYS);
+    this.days = new Set(kept);
+    try { this.storage.setItem(DAYS_KEY, JSON.stringify(kept)); } catch { /* storage blocked */ }
+  }
+
+  /**
+   * Days in a row with at least one answer, ending today. A streak that ended
+   * yesterday still counts until today is over.
+   */
+  streak() {
+    let day = dayKey(this.now());
+    if (!this.days.has(day)) day = previousDay(day);
+    let n = 0;
+    while (this.days.has(day)) { n += 1; day = previousDay(day); }
+    return n;
   }
 
   load() {
@@ -42,6 +78,7 @@ export class ProgressStore {
     const box = !correct ? 0 : hinted ? prev.box : Math.min(prev.box + 1, MASTERED_BOX);
     this.items[id] = { box, seen: prev.seen + 1, right: prev.right + (correct ? 1 : 0), due: this.now() + BOX_INTERVALS[box] };
     this.save();
+    this.markActive();
   }
 
   isDue(id) {
@@ -67,6 +104,7 @@ export class ProgressStore {
     return { seen, due, mastered, fresh };
   }
 
+  /** Clears learning history (boxes). The streak's days are kept. */
   reset() {
     this.items = {};
     this.save();
