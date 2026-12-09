@@ -13,7 +13,7 @@ describe('SessionClient', () => {
     const [url, init] = fetchFn.mock.calls[0];
     expect(url).toBe('https://abc.supabase.co/rest/v1/rpc/create_session');
     expect(init.headers.apikey).toBe('sb_publishable_x');
-    expect(JSON.parse(init.body)).toEqual({ p_title: 'Drill', p_leader: 'LCDR Ward', p_group: 'SUBGRU 7', p_mode: 'map-click', p_minutes: 10, p_level: 2, p_ids: ['a'] });
+    expect(JSON.parse(init.body)).toEqual({ p_title: 'Drill', p_leader: 'LCDR Ward', p_group: 'SUBGRU 7', p_mode: 'map-click', p_minutes: 10, p_level: 2, p_ids: ['a'], p_anonymous: false });
   });
 
   it('sends whole-millisecond times with results', async () => {

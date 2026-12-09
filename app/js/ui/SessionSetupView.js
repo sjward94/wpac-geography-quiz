@@ -45,6 +45,8 @@ export class SessionSetupView {
       el('div', { class: 'inline' },
         el('label', {}, 'Questions ', select('count', COUNTS.map((n) => [n, String(n)]), 15)),
         el('label', {}, 'Time limit ', select('minutes', MINUTES.map((n) => [n, `${n} min`]), 10))),
+      el('label', { class: 'row' }, el('input', { type: 'checkbox', name: 'anonymous' }),
+        el('span', {}, el('strong', { text: 'Anonymous' }), ": don't ask for names. You see group totals and weak areas only.")),
       this.error,
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: this.onBack }), this.button));
     const led = this.led();
@@ -66,7 +68,7 @@ export class SessionSetupView {
     return {
       title: String(f.get('title') ?? '').trim(), leader: String(f.get('leader') ?? '').trim(), group: String(f.get('group') ?? '').trim(),
       categories: f.getAll('category'), level: Number(f.get('level')), mode: f.get('mode'),
-      count: Number(f.get('count')), minutes: Number(f.get('minutes')),
+      count: Number(f.get('count')), minutes: Number(f.get('minutes')), anonymous: f.get('anonymous') === 'on',
     };
   }
 

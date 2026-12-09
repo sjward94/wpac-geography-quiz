@@ -89,7 +89,7 @@ export class SessionMode {
   /** Runs the session's questions in order, with its time limit. */
   start(session, name) {
     const { app } = this;
-    this.store.setName(name);
+    if (name) this.store.setName(name);
     this.store.addGroup(session.group);
     const targets = session.ids.map((id) => app.repo.get(id)).filter(Boolean);
     app.config = { ...app.wholeMap(), mode: session.mode, count: targets.length, timerMin: session.minutes, session: session.code };

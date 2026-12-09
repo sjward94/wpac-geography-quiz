@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.19.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Anonymous group sessions: the leader can tick Anonymous so no names are collected and only group totals and weak areas are shown"
+    ]
+  },
+  {
     "version": "1.18.0",
     "date": "2026-12-09",
     "notes": [
