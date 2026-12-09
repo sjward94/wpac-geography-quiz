@@ -1,0 +1,59 @@
+# Group sessions
+
+A training leader runs a timed quiz for a group, everyone takes it on their own phone, and the leader sees the results and weak areas live for the debrief.
+
+```mermaid
+sequenceDiagram
+  participant L as Leader's phone
+  participant DB as Supabase functions
+  participant M as Member's phone
+  L->>DB: create_session(title, leader, group, mode, minutes, level, question ids)
+  DB-->>L: join code (e.g. KX7PM) + private leader token
+  Note over L: Shows code, link (#join=KX7PM), Share/Copy
+  M->>DB: open_sessions(groups joined before)  [menu banner]
+  M->>DB: get_session(code)
+  M->>M: same questions in the same order, timer
+  M->>DB: submit_session_result(code, name, device, answers)
+  DB-->>M: score (worked out on the server) + group average
+  loop every 5 s while the screen is open
+    L->>DB: session_results(code, token)
+    DB-->>L: everyone's answers
+  end
+  L->>L: weak areas: % right by category, places missed most
+```
+
+## Using it
+- **Leader:** Menu → Group training → **Run a session**. Enter a title, your Rank/Rate and last name, a group (e.g. SUBGRU 7), topics, level, mode (On map, Name it or Type it), number of questions and time limit. **Start session** shows a large join code and a link to share.
+- **Members:** Menu → **Join a session**, enter the code (or open the link), enter Rank/Rate and last name, tap **Start**. Results are sent when the round ends; if the signal drops there is a **Try again** button.
+- **Session open banner:** a phone that has joined (or led) a group sees "👥 Session open" at the top of the menu while a session for that group is open (up to 3 hours after it starts).
+- **Debrief:** the leader's screen shows finished count, average, % right by category (worst first), the 10 places missed most, and everyone's score and time. **Review these on the map** opens the missed places in Study mode for walking through on a projector.
+- **Close session** stops new results. Sessions also stop taking results 12 hours after they start.
+- **Recent sessions** you led are listed under Run a session, so you can reopen the results later on the same phone.
+
+## Admin (app owner)
+Settings & help → **🔑 Admin**, then enter the admin key. It lists every session from the last 30 days with its leader, group, count and average; tap one for its full results.
+
+The key is only stored in the database as a SHA-256 hash (`session_admins`). To replace it, run in the Supabase SQL editor:
+
+```sql
+delete from public.session_admins;
+insert into public.session_admins (key_hash) values (encode(sha256(convert_to('NEW-KEY-HERE', 'UTF8')), 'hex'));
+```
+
+## Data and security
+- Schema: [`supabase/sessions.sql`](../supabase/sessions.sql). Same model as the [leaderboard](leaderboard.md): tables have RLS on with no policies and no grants; the publishable key can only call the checked functions.
+- Stored per result: the name typed (Rank/Rate Lastname), a random device id, which places were right or wrong (and hinted), the score and the time. No accounts, emails or phone details.
+- Leader tokens are random 64-character strings returned once at creation; only their hash is stored. They live on the leader's phone (`SessionStore`), so results can only be opened from that phone or with the admin key.
+- The server checks every answer is one of the session's questions, once each, and counts the score itself. One result per phone per session; 300 results per session; 200 new sessions per hour overall.
+- Names must start with a letter or number (letters, numbers, space . ' / -), which blocks spreadsheet formulas if results are ever exported.
+- Sessions and their results are deleted 30 days after they start (each new session clears older ones; no scheduled job).
+
+## Code
+| Part | Job |
+|---|---|
+| `supabase/SupabaseRpc` | Shared REST call with timeout; never throws. Also used by the leaderboard. |
+| `sessions/SessionClient` | One method per database function, plus plain-English error text. |
+| `sessions/SessionStore` | This phone's name, groups, led sessions and tokens, results sent, admin key. |
+| `sessions/sessionReport` | Picks questions; turns answers into the server format; `weakAreas` for the leader. |
+| `modes/SessionMode` | Ties the views to the App: create, host, join, run the round, send results, admin. |
+| `ui/SessionSetupView`, `SessionHostView`, `SessionJoinView`, `AdminView` | The four screens. The host view polls every 5 s and stops when you leave it or the session closes. |

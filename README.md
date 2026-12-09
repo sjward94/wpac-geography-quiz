@@ -6,6 +6,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 
 ## Features
 - Resizable panel on phones: drag or tap the bar under the map to give the questions more room. The size is remembered.
+- Group sessions for training: a leader starts a timed quiz with a join code, everyone takes it on their phone, and the leader sees live results and the group's weak areas, then reviews missed places on the map ([how it works](docs/group-sessions.md)).
 - Unit leaderboard for the daily challenge: weekly totals, nicknames only, stored in a free Supabase project ([setup](docs/leaderboard.md)).
 - Ranks from Seaman Recruit to Admiral and 12 badges (all straits, 7-day streak, perfect daily...), on the Progress screen.
 - 60-second blitz with a personal best.
@@ -71,6 +72,7 @@ docs/                    # architecture, data format, deployment
 
 ## Docs
 - [Unit leaderboard setup](docs/leaderboard.md)
+- [Group sessions](docs/group-sessions.md)
 - [Architecture](docs/architecture.md)
 - [Data format and updating questions](docs/data-format.md)
 - [Deployment](docs/deployment.md)

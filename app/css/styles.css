@@ -268,3 +268,15 @@ h3.section { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; letter-sp
 .hit { width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 1px; padding: 6px 12px; min-height: 44px; }
 .hit span { color: var(--muted); font-size: 0.8rem; }
 .not-found { margin: 6px 0 8px; font-size: 0.95rem; }
+
+/* Group sessions */
+[hidden] { display: none !important; }
+.session-open { border-color: var(--ok); }
+.session-open strong { color: var(--ok); }
+.field { display: flex; flex-direction: column; gap: 3px; margin: 0 0 10px; }
+.field input { font-size: 1rem; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.join-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
+.join-code { font-size: 2.4rem; letter-spacing: 0.18em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--gold); line-height: 1.1; }
+.code-input { text-transform: uppercase; letter-spacing: 0.2em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.3rem !important; max-width: 9em; }
+.session-sent { margin: 8px 0; }

@@ -57,8 +57,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null }) {
-    Object.assign(this, { root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing });
+  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null, onJoinSession = null, onRunSession = null, openSession = null, onOpenSession = null }) {
+    Object.assign(this, { root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing, onJoinSession, onRunSession, openSession, onOpenSession });
   }
 
   /**
@@ -72,7 +72,7 @@ export class MenuView {
     const challenges = this.challenges();
     replace(this.root,
       el('h1', { text: 'Western Pacific Geography' }),
-      this.daily ? section('Today', this.dailyButton(), this.boardStrip()) : null,
+      this.daily || this.openSession ? section('Today', this.sessionStrip(), this.daily ? this.dailyButton() : null, this.boardStrip()) : null,
       section('Practice',
         this.quickModeSwitch(),
         this.levelSwitch(),
@@ -81,6 +81,11 @@ export class MenuView {
         }, el('strong', { text: p.label }), el('span', { text: p.smart ? this.reviewHint(p.hint) : p.hint })))),
         custom),
       challenges ? section('Challenges', challenges) : null,
+      this.onJoinSession ? section('Group training', el('div', { class: 'challenges' },
+        el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onJoinSession() },
+          el('strong', { text: '👥 Join a session' }), el('span', { text: 'Enter the code your leader gives you' })),
+        el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onRunSession() },
+          el('strong', { text: '📋 Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
       this.tiles(),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
@@ -103,6 +108,20 @@ export class MenuView {
     return items.length ? el('nav', { class: 'tiles', 'aria-label': 'More' }, items.map(([icon, label, onClick]) =>
       el('button', { type: 'button', class: 'tile', onClick, 'aria-label': label },
         el('span', { class: 'tile-icon', text: icon, 'aria-hidden': 'true' }), el('span', { text: label })))) : null;
+  }
+
+  /** "👥 Session open: Straits drill" at the top when a leader in your group has one running. */
+  sessionStrip() {
+    if (!this.openSession) return null;
+    const strip = el('button', { type: 'button', class: 'board-strip session-open', hidden: true },
+      el('strong', { text: '👥 Session open' }), el('span', { class: 'board-detail' }), el('i', { text: '›', 'aria-hidden': 'true' }));
+    this.openSession().then((s) => {
+      if (!s) return;
+      strip.querySelector('.board-detail').textContent = `${s.title} · ${s.leader} · tap to start`;
+      strip.addEventListener('click', () => this.onOpenSession?.(s.code));
+      strip.hidden = false;
+    }).catch(() => {});
+    return strip;
   }
 
   /** "🏅 You're #2 of 7 this week ›" under the daily challenge; fills in once the board answers. */

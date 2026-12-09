@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.18.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Group sessions: a leader starts a timed quiz and gets a join code to share; everyone takes the same questions on their own phone",
+      "The leader sees results live: average, % right by category, the places missed most, and everyone's score",
+      "Review these on the map: walk the group through the missed places in Study mode",
+      "A Session open alert appears on the menu for groups you have joined",
+      "Admin view for the app owner: every session from the last 30 days"
+    ]
+  },
+  {
     "version": "1.17.0",
     "date": "2026-12-09",
     "notes": [
