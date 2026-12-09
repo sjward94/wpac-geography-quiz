@@ -1,7 +1,7 @@
 /** One quiz item: a named place with a geometry. Immutable. */
 export class Location {
-  constructor({ id, name, aliases = [], category, subcategory = null, region, fact = '', sources = [], icao = null, geometry }) {
-    Object.assign(this, { id, name, aliases, category, subcategory, region, fact, sources, icao, geometry });
+  constructor({ id, name, aliases = [], category, subcategory = null, region, fact = '', sources = [], icao = null, difficulty = 2, labelAt = null, geometry }) {
+    Object.assign(this, { id, name, aliases, category, subcategory, region, fact, sources, icao, difficulty, labelAt, geometry });
     Object.freeze(this);
   }
 

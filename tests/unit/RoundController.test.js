@@ -75,6 +75,15 @@ describe('RoundController', () => {
     expect(onFinish.mock.calls[0][0]).toMatchObject({ score: 0, missed: ['a'] });
   });
 
+  it('labels the right answer on the map after answering, and clears it for the next question', () => {
+    const { round, mapView } = setup();
+    mapView.onSelect('b');
+    expect(mapView.calls).toContainEqual(['showLabel', 'a']);
+    round.next();
+    expect(mapView.calls.at(-1)).not.toEqual(['showLabel', 'a']);
+    expect(mapView.calls.filter((c) => c[0] === 'clearLabel').length).toBeGreaterThanOrEqual(2);
+  });
+
   it('in multiple-choice mode, shows only the target and offers choices', () => {
     const { mapView, quizView } = setup({ mode: MODES.MULTIPLE_CHOICE, questions: [{ target: a, choices: [a, b] }] });
     expect(mapView.calls).toContainEqual(['showLocations', ['a'], 'target']);

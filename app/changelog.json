@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.5.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Quick start: Quick 10, Naval bases and Straits & seas start a round in one tap; all options moved under Custom round",
+      "Level (Basic / Intermediate / All) and Area (NW Pacific / W Pacific) filters",
+      "After each answer the place's name appears on the map",
+      "Three quick tips on first launch; replay them from How to use",
+      "Bases have a shape as well as a colour: US triangle, Chinese square, Russian diamond, allied circle",
+      "Larger text option on the menu"
+    ]
+  },
+  {
     "version": "1.4.0",
     "date": "2026-12-09",
     "notes": [

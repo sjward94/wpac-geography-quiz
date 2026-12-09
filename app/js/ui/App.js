@@ -11,9 +11,17 @@ import { RoundController } from '../quiz/RoundController.js';
 import { CATEGORIES } from '../data/categories.js';
 import { isListCategory, listIdOf } from '../storage/ListsStore.js';
 import { ListsView } from './ListsView.js';
+import { OnboardingView } from './OnboardingView.js';
+import { LocationRepository } from '../data/LocationRepository.js';
 
 const TICK_MS = 250;
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
+
+/** Best scores are kept per category set, level and area, so an easier round can't beat a harder one. */
+export function scoreKey({ categories, maxDifficulty = 3, region = 'both' }) {
+  const extra = [maxDifficulty < 3 ? `level<=${maxDifficulty}` : null, region !== 'both' ? `area:${region}` : null];
+  return [...categories, ...extra.filter(Boolean)];
+}
 
 /** Study walks through items by category (menu order), then by name. */
 export function studyOrder(locations) {
@@ -34,21 +42,24 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, generator, release });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, generator, release });
     this.config = null;
     this.round = null;
     this.timerId = null;
     this.menu = new MenuView(panel, {
       available: repo.availableCategories(),
-      bestFor: (mode, cats) => scores.best(mode, cats),
+      bestFor: (cfg) => scores.best(cfg.mode, scoreKey(cfg)),
       onStart: (cfg) => this.start(cfg),
       lists,
       onShare: () => this.share.render(),
       onManageLists: () => this.listsView.render(),
+      onHowTo: () => this.onboarding.render(),
+      settings,
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
     });
+    this.onboarding = new OnboardingView(panel, { onDone: () => { settings?.markOnboarded(); this.showMenu(); } });
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
@@ -105,9 +116,18 @@ export class App {
     else this.startRound(pool);
   }
 
-  /** Locations for the chosen categories plus every place in the chosen lists, without duplicates. */
-  poolFor(categories) {
-    const picked = this.repo.inCategories(categories.filter((c) => !isListCategory(c)));
+  /** First launch shows the tips; afterwards the menu. */
+  showStart() {
+    if (this.settings && !this.settings.onboarded) this.onboarding.render();
+    else this.showMenu();
+  }
+
+  /**
+   * Locations for the chosen categories (narrowed by level and area) plus every place
+   * in the chosen lists, without duplicates.
+   */
+  poolFor(categories, filters = this.config ?? {}) {
+    const picked = LocationRepository.filter(this.repo.inCategories(categories.filter((c) => !isListCategory(c))), filters);
     const ids = new Set(picked.map((l) => l.id));
     for (const cat of categories.filter(isListCategory)) {
       for (const id of this.lists?.idsIn(listIdOf(cat), this.repo) ?? []) {
@@ -142,6 +162,7 @@ export class App {
     if (zoom) this.mapView.focus(id);
     this.mapView.setAllStates('idle');
     this.mapView.setState(id, 'selected');
+    this.mapView.showLabel(id);
     this.study.show(this.repo.get(id), {
       alsoHere: hits.filter((h) => h !== id).map((h) => this.repo.get(h)),
       onPick: (other) => this.studySelect(other, hits),
@@ -175,7 +196,7 @@ export class App {
 
   finishRound(summary) {
     this.stopTimer();
-    const isBest = this.scores.record(this.config.mode, this.config.categories, summary);
+    const isBest = this.scores.record(this.config.mode, scoreKey(this.config), summary);
     this.lastMissed = summary.missed.map((id) => this.repo.get(id));
     this.results.render({ ...summary, isBest, missedNames: this.lastMissed.map((l) => l.name) });
   }
