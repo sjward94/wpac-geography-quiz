@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { App } from '../../app/js/ui/App.js';
+import { App, studyOrder } from '../../app/js/ui/App.js';
 import { LocationRepository } from '../../app/js/data/LocationRepository.js';
 import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
@@ -38,7 +38,7 @@ describe('App with real data and views', () => {
   }
 
   it('plays a perfect multiple-choice round and saves the best score', () => {
-    startWith({ mode: 'multiple-choice', categories: ['base'] });
+    startWith({ mode: 'multiple-choice', categories: ['base_cn', 'base_ru'] });
     for (let i = 0; i < 4; i++) {
       const target = app.round.session.current.target;
       click('button.choice', target.name);
@@ -47,7 +47,7 @@ describe('App with real data and views', () => {
     }
     expect(panel.querySelector('h2').textContent).toBe('4 / 4 (100%)');
     expect(panel.textContent).toContain('New best on this device.');
-    expect(new ScoreStore(localStorage).best('multiple-choice', ['base'])).toMatchObject({ score: 4, total: 4 });
+    expect(new ScoreStore(localStorage).best('multiple-choice', ['base_cn', 'base_ru'])).toMatchObject({ score: 4, total: 4 });
   });
 
   it('offers a retry of only the missed items after a map-click round', () => {
@@ -66,7 +66,7 @@ describe('App with real data and views', () => {
   });
 
   it('lets a player ask for a hint and then give up', () => {
-    startWith({ mode: 'multiple-choice', categories: ['base'] });
+    startWith({ mode: 'multiple-choice', categories: ['base_cn', 'base_ru'] });
     click('button', 'Hint');
     expect(panel.querySelectorAll('button.choice:disabled')).toHaveLength(2);
     click('button', 'I give up');
@@ -76,14 +76,35 @@ describe('App with real data and views', () => {
   });
 
   it('shows details for a tapped shape in study mode', () => {
-    startWith({ mode: 'study', categories: ['base'] });
+    startWith({ mode: 'study', categories: ['base_cn', 'base_ru'] });
     mapView.onSelect('yulin-naval-base');
     expect(panel.querySelector('.info h3').textContent).toBe('Yulin Naval Base');
     expect(mapView.states.get('yulin-naval-base')).toBe('selected');
   });
 
+  it('steps through study items with Next and Previous, zooming to each', () => {
+    startWith({ mode: 'study', categories: ['base_cn', 'base_ru'] });
+    const names = studyOrder(repo.inCategories(['base_cn', 'base_ru'])).map((l) => l.name);
+    click('button', 'Next ▶');
+    expect(panel.querySelector('.info h3').textContent).toBe(names[0]);
+    expect(panel.querySelector('.position').textContent).toBe(`1 of ${names.length}`);
+    click('button', 'Next ▶');
+    expect(panel.querySelector('.info h3').textContent).toBe(names[1]);
+    click('button', '◀ Prev');
+    click('button', '◀ Prev'); // wraps to the last item
+    expect(panel.querySelector('.info h3').textContent).toBe(names.at(-1));
+    expect(mapView.calls.filter((c) => c[0] === 'focus')).toHaveLength(4);
+  });
+
+  it('continues Next from a tapped item', () => {
+    startWith({ mode: 'study', categories: ['base_cn', 'base_ru'] });
+    const names = studyOrder(repo.inCategories(['base_cn', 'base_ru'])).map((l) => l.name);
+    mapView.onSelect('vladivostok');
+    expect(panel.querySelector('.position').textContent).toBe(`${names.indexOf('Vladivostok') + 1} of ${names.length}`);
+  });
+
   it('offers the other shapes under a tap in study mode', () => {
-    startWith({ mode: 'study', categories: ['island', 'base'] });
+    startWith({ mode: 'study', categories: ['island', 'base_cn'] });
     mapView.onSelect('yulin-naval-base', ['yulin-naval-base', 'hainan']);
     click('.also button', 'Hainan');
     expect(panel.querySelector('.info h3').textContent).toBe('Hainan');

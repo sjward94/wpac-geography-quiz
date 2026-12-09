@@ -64,3 +64,10 @@ button.small { min-height: 36px; padding: 4px 10px; font-size: 0.9rem; margin: 2
 .qr { display: block; margin: 8px auto; background: #fff; border-radius: 8px; padding: 6px; }
 .url { text-align: center; word-break: break-all; color: var(--muted); font-size: 0.85rem; }
 .version { margin-top: 2px; }
+.study-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 6px; }
+.study-nav .position { color: var(--muted); font-size: 0.9rem; }
+i.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.4); }
+.depth-legend i.dot { width: 10px; border-radius: 50%; }
+.depth-legend strong.sub, .depth-legend strong + strong { font-weight: 600; margin-top: 3px; }
+.depth-legend.collapsed strong:not(:first-child) { display: none; }
+.quick { margin-top: 4px; }

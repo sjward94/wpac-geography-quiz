@@ -3,13 +3,14 @@ import { rankHits } from '../geo/hitTest.js';
 
 /** How far (px) from a shape a tap may land and still pick it. Generous for fingers. */
 const TAP_TOLERANCE = 28;
+import { BASE_GROUPS } from '../data/categories.js';
 import { STATE_STYLES, BASEMAP_STYLE, POINT_RADIUS, LINE_WEIGHT, depthColor, DEPTH_BANDS, SHELF_COLOR } from './styles.js';
 
 /** Region shown on load: [[south, west], [north, east]]. */
 export const REGION_BOUNDS = [[-12, 92], [62, 178]];
 
 /** Extent of the bundled basemap and bathymetry (see scripts/build-basemap.mjs REGION_BBOX). */
-export const DATA_BOUNDS = [[-15, 90], [66, 180]];
+export const DATA_BOUNDS = [[-45, 60], [75, 240]];
 
 /**
  * Wraps Leaflet. Draws the unlabeled basemap and the quiz shapes, reports taps,
@@ -30,7 +31,7 @@ export class MapView {
       minZoom: 2,
       maxZoom: 10,
       zoomSnap: 0.25,
-      maxBounds: [[-40, 60], [80, 220]],
+      maxBounds: [[-55, 45], [82, 255]],
       worldCopyJump: false,
     });
     this.map.attributionControl.setPrefix(false).addAttribution('Map data: Natural Earth (public domain)');
@@ -68,14 +69,19 @@ export class MapView {
       div.addEventListener('click', () => div.classList.toggle('collapsed'));
       const rows = [['0', SHELF_COLOR], ...DEPTH_BANDS.filter(([d]) => d % 2000 === 0 || d === 200).map(([d, c]) => [d.toLocaleString('en-US'), c])];
       div.title = 'Sea-floor depth in metres';
-      div.append(Object.assign(document.createElement('strong'), { textContent: 'Depth (m)' }));
-      for (const [label, color] of rows) {
+      div.append(Object.assign(document.createElement('strong'), { textContent: 'Legend' }));
+      div.append(Object.assign(document.createElement('strong'), { textContent: 'Depth (m)', className: 'sub' }));
+      const addRow = (label, color, round = false) => {
         const row = document.createElement('span');
         const swatch = document.createElement('i');
         swatch.style.background = color;
+        if (round) swatch.className = 'dot';
         row.append(swatch, document.createTextNode(label));
         div.append(row);
-      }
+      };
+      rows.forEach(([label, color]) => addRow(label, color));
+      div.append(Object.assign(document.createElement('strong'), { textContent: 'Bases' }));
+      BASE_GROUPS.forEach((g) => addRow(g.label.replace(' bases', ''), g.color, true));
       return div;
     };
     legend.addTo(this.map);
@@ -136,7 +142,8 @@ export class MapView {
   }
 
   styleFor(loc, state) {
-    const style = STATE_STYLES[state];
+    const group = state === 'idle' && BASE_GROUPS.find((g) => g.id === loc?.category);
+    const style = group ? { ...STATE_STYLES.idle, color: group.color, fillColor: group.color, fillOpacity: 0.35 } : STATE_STYLES[state];
     return loc?.isLine && state !== 'hidden' ? { ...style, weight: LINE_WEIGHT } : style;
   }
 

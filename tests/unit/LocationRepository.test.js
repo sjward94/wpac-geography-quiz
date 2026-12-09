@@ -37,12 +37,24 @@ describe('LocationRepository.fromGeoJSON', () => {
     expect(warnings.join('\n')).toMatch(/no basemap country/);
   });
 
+  it('splits bases by operator: explicit operator first, then subcategory', () => {
+    const pt = { type: 'Point', coordinates: [120, 20] };
+    const repo = LocationRepository.fromGeoJSON(fc(
+      feature({ id: 'yulin', name: 'Yulin', category: 'base', subcategory: 'plan_base' }, pt),
+      feature({ id: 'rybachiy', name: 'Rybachiy', category: 'base', subcategory: 'rfn_base' }, pt),
+      feature({ id: 'guam', name: 'Guam', category: 'base', subcategory: 'us_sub_base' }, pt),
+      feature({ id: 'subic', name: 'Subic', category: 'base', subcategory: 'edca_site' }, pt),
+      feature({ id: 'x', name: 'X', category: 'base', subcategory: 'allied_base', operator: 'us' }, pt),
+    ), basemap);
+    expect(repo.locations.map((l) => l.category)).toEqual(['base_cn', 'base_ru', 'base_us', 'base_other', 'base_us']);
+  });
+
   it('filters by category and lists available categories', () => {
     const repo = LocationRepository.fromGeoJSON(fc(
       feature({ id: 's1', name: 'S1', category: 'strait' }),
       feature({ id: 'b1', name: 'B1', category: 'base' }, { type: 'Point', coordinates: [120, 20] }),
     ), basemap);
-    expect(repo.inCategories(['base']).map((l) => l.id)).toEqual(['b1']);
-    expect([...repo.availableCategories()].sort()).toEqual(['base', 'strait']);
+    expect(repo.inCategories(['base_other']).map((l) => l.id)).toEqual(['b1']);
+    expect([...repo.availableCategories()].sort()).toEqual(['base_other', 'strait']);
   });
 });

@@ -60,7 +60,8 @@ Shapes are not clickable on their own. A tap on the map is projected to pixels a
 One hint per question. Map-click zooms toward the target's general area (offset so it is not dead centre). Multiple choice removes two wrong options. Hinted correct answers still score; the results screen shows how many hints were used. "I give up" reveals the answer and counts as missed, so it appears in "Retry missed".
 
 ## Design decisions
-- **Depth shading.** Natural Earth 1:10m bathymetry (public domain), 11 bands from 200 m to 10,000 m, drawn on a canvas under the land. No labels. Built by `scripts/build-bathymetry.mjs`; about 300 KB gzipped.
+- **Depth shading.** Natural Earth 1:10m bathymetry (public domain), 8 bands from 200 m to 10,000 m, drawn on a canvas under the land. No labels. Built by `scripts/build-bathymetry.mjs`; about 470 KB gzipped.
+- **Map extent.** Land and depth data cover 60°E to 120°W (written as 240°E) and 45°S to 75°N, from India to Hawaii and Alaska. Shapes west of the date line are shifted by +360° so the Pacific is one continuous map.
 - **No tiles, no labels.** A labeled basemap would give away answers, and third-party tiles would add tracking and need network. The basemap is a 170 KB GeoJSON.
 - **No build step.** Native ES modules keep hosting trivial (any static host) and the code easy for others in the unit to edit.
 - **Offline first.** `sw.js` caches the app and data and serves cache-first, refreshing in the background. Bump `CACHE` in `sw.js` when adding new files.

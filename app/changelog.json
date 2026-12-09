@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.1.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Bases are colour-coded by operator (US blue, Chinese red, Russian purple, allied and other grey) with a map legend",
+      "Quick filters: pick US, Chinese, Russian or allied bases on their own, or tap Bases only / All / None",
+      "Study mode: Prev and Next arrows step through every item and zoom to it (arrow keys work on a computer)",
+      "The map now reaches from India to Hawaii and Alaska, and south to New Zealand, so zooming out no longer hits blank edges",
+      "Sea-floor shading covers the wider area"
+    ]
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-09",
     "notes": [

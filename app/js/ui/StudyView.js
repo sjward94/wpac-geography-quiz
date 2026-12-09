@@ -6,15 +6,26 @@ const LABELS = new Map(CATEGORIES.map((c) => [c.id, c.label]));
 
 /** Study panel: shows details for whatever shape was tapped. */
 export class StudyView {
-  constructor(root, { onBack }) {
-    this.root = root;
-    this.onBack = onBack;
+  /** @param {HTMLElement} root @param {{onBack: Function, onPrev?: Function, onNext?: Function}} handlers */
+  constructor(root, { onBack, onPrev, onNext }) {
+    Object.assign(this, { root, onBack, onPrev, onNext });
   }
 
   render() {
-    this.info = el('div', { class: 'info', 'aria-live': 'polite' }, el('p', { text: 'Tap any outline or dot on the map.' }));
-    replace(this.root, el('h2', { text: 'Study' }), this.info,
+    this.info = el('div', { class: 'info', 'aria-live': 'polite' }, el('p', { text: 'Tap any outline or dot on the map, or use the arrows.' }));
+    this.position = el('span', { class: 'position' });
+    replace(this.root,
+      el('div', { class: 'study-nav' },
+        el('button', { 'aria-label': 'Previous', text: '◀ Prev', onClick: () => this.onPrev?.() }),
+        this.position,
+        el('button', { class: 'primary', 'aria-label': 'Next', text: 'Next ▶', onClick: () => this.onNext?.() })),
+      this.info,
       el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+  }
+
+  /** "3 of 52" */
+  setPosition(index, total) {
+    this.position.textContent = index >= 0 ? `${index + 1} of ${total}` : `${total} items`;
   }
 
   /**

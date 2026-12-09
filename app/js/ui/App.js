@@ -8,7 +8,16 @@ import { QuestionGenerator } from '../quiz/QuestionGenerator.js';
 import { QuizSession } from '../quiz/QuizSession.js';
 import { RoundController } from '../quiz/RoundController.js';
 
+import { CATEGORIES } from '../data/categories.js';
+
 const TICK_MS = 250;
+const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
+
+/** Study walks through items by category (menu order), then by name. */
+export function studyOrder(locations) {
+  return [...locations].sort((a, b) =>
+    (CATEGORY_RANK.get(a.category) - CATEGORY_RANK.get(b.category)) || a.name.localeCompare(b.name));
+}
 
 /** Top-level controller: switches screens and starts rounds. */
 export class App {
@@ -49,11 +58,24 @@ export class App {
       onAgain: () => this.start(this.config),
       onMenu: () => this.showMenu(),
     });
-    this.study = new StudyView(panel, { onBack: () => this.showMenu() });
+    this.study = new StudyView(panel, {
+      onBack: () => this.showMenu(),
+      onPrev: () => this.studyStep(-1),
+      onNext: () => this.studyStep(1),
+    });
+    this.studyList = [];
+    this.studyIndex = -1;
+    // Arrow keys step through Study mode on a computer.
+    globalThis.addEventListener?.('keydown', (e) => {
+      if (!this.studyList.length || e.target?.closest?.('input, select, textarea')) return;
+      if (e.key === 'ArrowRight') this.studyStep(1);
+      if (e.key === 'ArrowLeft') this.studyStep(-1);
+    });
   }
 
   showMenu() {
     this.stopTimer();
+    this.studyList = [];
     this.round = null;
     this.mapView.showLocations([]);
     this.mapView.showRegion();
@@ -73,20 +95,34 @@ export class App {
   }
 
   startStudy(pool) {
+    this.studyList = studyOrder(pool);
+    this.studyIndex = -1;
     this.study.render();
+    this.study.setPosition(-1, this.studyList.length);
     this.mapView.showLocations(pool, {
       onSelect: (id, hits = [id]) => this.studySelect(id, hits),
     });
   }
 
   /** Shows one place; other shapes under the same tap are offered as "Also here". */
-  studySelect(id, hits) {
+  studySelect(id, hits = [id], { zoom = false } = {}) {
+    this.studyIndex = this.studyList.findIndex((l) => l.id === id);
+    if (zoom) this.mapView.focus(id);
     this.mapView.setAllStates('idle');
     this.mapView.setState(id, 'selected');
     this.study.show(this.repo.get(id), {
       alsoHere: hits.filter((h) => h !== id).map((h) => this.repo.get(h)),
       onPick: (other) => this.studySelect(other, hits),
     });
+    this.study.setPosition(this.studyIndex, this.studyList.length);
+  }
+
+  /** Moves to the next or previous item in Study mode, wrapping around, and zooms to it. */
+  studyStep(delta) {
+    const n = this.studyList.length;
+    if (!n) return;
+    const next = this.studyIndex < 0 ? (delta > 0 ? 0 : n - 1) : (this.studyIndex + delta + n) % n;
+    this.studySelect(this.studyList[next].id, undefined, { zoom: true });
   }
 
   /** @param {object[]} targets locations to ask about */

@@ -30,7 +30,12 @@ export class MenuView {
     this.form = el('form', { onSubmit: (e) => this.submit(e), onChange: () => this.updateBest() },
       el('fieldset', {}, el('legend', { text: 'Categories' }),
         cats.map((c) => el('label', { class: 'chip' },
-          el('input', { type: 'checkbox', name: 'category', value: c.id, checked: chosen.has(c.id) }), c.label))),
+          el('input', { type: 'checkbox', name: 'category', value: c.id, checked: chosen.has(c.id) }),
+          c.color ? el('i', { class: 'dot', style: { background: c.color } }) : null, c.label)),
+        el('div', { class: 'quick' },
+          el('button', { type: 'button', class: 'ghost small', text: 'All', onClick: () => this.setCategories(() => true) }),
+          el('button', { type: 'button', class: 'ghost small', text: 'Bases only', onClick: () => this.setCategories((id) => id.startsWith('base_')) }),
+          el('button', { type: 'button', class: 'ghost small', text: 'None', onClick: () => this.setCategories(() => false) }))),
       el('fieldset', {}, el('legend', { text: 'Mode' }),
         MODE_OPTIONS.map((m) => el('label', { class: 'row' },
           el('input', { type: 'radio', name: 'mode', value: m.id, checked: (prev.mode ?? MODES.MAP_CLICK) === m.id }), m.label))),
@@ -49,6 +54,11 @@ export class MenuView {
         ? el('p', { class: 'fine version' }, this.versionText, ' · ',
           el('a', { href: '#', class: 'feedback-link', text: "What's new", onClick: (e) => { e.preventDefault(); this.onWhatsNew?.(); } }))
         : null);
+    this.updateBest();
+  }
+
+  setCategories(predicate) {
+    this.form.querySelectorAll('input[name=category]').forEach((i) => { i.checked = predicate(i.value); });
     this.updateBest();
   }
 

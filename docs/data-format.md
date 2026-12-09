@@ -12,6 +12,7 @@ Quiz items live in `app/data/locations.geojson`, a GeoJSON `FeatureCollection` i
 | `aliases` | no | Array of other names, shown in Study mode. |
 | `fact` | no | One short public fact. |
 | `sources` | no | Array of URLs. |
+| `operator` | no | Bases only: `us`, `cn`, `ru` or `other`. If missing, derived from `subcategory` (`us_*` US, `plan_base` China, `rfn_base` Russia, else other). The app splits bases into these four menu categories. |
 | `icao` | no | 4-letter airfield code. Shown in Study mode and in answer feedback. |
 | `subcategory`, `iso_a3`, `difficulty`, `needs_review`, ... | no | Extra properties are kept or ignored. `iso_a3` is used to find country shapes. |
 

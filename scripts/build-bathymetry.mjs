@@ -5,15 +5,15 @@
 import { readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { read } from 'shapefile';
-import bboxClip from '@turf/bbox-clip';
 import simplify from '@turf/simplify';
 import truncate from '@turf/truncate';
-import { REGION_BBOX } from './build-basemap.mjs';
+import { REGION_BBOX, clipAcrossDateLine } from './build-basemap.mjs';
 import { bboxArea } from '../app/js/geo/bounds.js';
 
-export const DEPTHS = [200, 1000, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000];
-const TOLERANCE = 0.04; // degrees; about 4 km
-const MIN_PART_AREA = 0.04; // square degrees; drops specks invisible at quiz zoom
+// 5000, 7000 and 9000 m are left out to keep the file small; the remaining bands still show shelves, slopes, basins and trenches.
+export const DEPTHS = [200, 1000, 2000, 3000, 4000, 6000, 8000, 10000];
+const TOLERANCE = 0.06; // degrees; about 6 km
+const MIN_PART_AREA = 0.1; // square degrees; drops specks invisible at quiz zoom
 
 /** Natural Earth names files like ne_10m_bathymetry_K_200.shp. */
 export function depthFromFilename(name) {
@@ -24,9 +24,7 @@ export function depthFromFilename(name) {
 export function clipLayer(features, depth, bbox = REGION_BBOX) {
   const out = [];
   for (const f of features) {
-    const clipped = bboxClip(f, bbox);
-    const parts = clipped.geometry.type === 'Polygon' ? [clipped.geometry.coordinates] : clipped.geometry.coordinates;
-    const kept = parts.filter((rings) => rings[0]?.length >= 4 && bboxArea({ type: 'Polygon', coordinates: rings }) >= MIN_PART_AREA);
+    const kept = clipAcrossDateLine(f, bbox).filter((rings) => bboxArea({ type: 'Polygon', coordinates: rings }) >= MIN_PART_AREA);
     if (!kept.length) continue;
     const geometry = { type: 'MultiPolygon', coordinates: kept };
     const small = truncate(simplify({ type: 'Feature', properties: {}, geometry }, { tolerance: TOLERANCE }), { precision: 2 });

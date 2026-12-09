@@ -8,6 +8,8 @@ export function el(tag, attrs = {}, ...children) {
     if (value == null || value === false) continue;
     if (key.startsWith('on')) node.addEventListener(key.slice(2).toLowerCase(), value);
     else if (key === 'text') node.textContent = value;
+    // Styles go through the CSSOM: the Content-Security-Policy blocks inline style attributes.
+    else if (key === 'style') Object.assign(node.style, value);
     else node.setAttribute(key, value === true ? '' : value);
   }
   node.append(...children.flat().filter((c) => c != null));
