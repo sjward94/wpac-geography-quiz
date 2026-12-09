@@ -46,4 +46,26 @@ describe('QuestionGenerator', () => {
     const q = gen.buildRound({ targets: straits, mode: MODES.MULTIPLE_CHOICE })[0];
     expect(q.choices).toHaveLength(2);
   });
+
+  it('picks wrong options from places of the same type near the target', () => {
+    const at = (id, lon, lat) => loc(id, 'strait', { labelAt: [lon, lat] });
+    const target = at('miyako', 125, 25);
+    const near = ['tokara', 'osumi', 'yonaguni', 'tsushima', 'tsugaru', 'soya'].map((id, i) => at(id, 126 + i, 26 + i));
+    const far = ['malacca', 'sunda', 'lombok', 'makassar'].map((id, i) => at(id, 100 + i, -5 - i));
+    const gen = new QuestionGenerator(seededRng(9));
+    for (let i = 0; i < 10; i++) {
+      const ids = gen.choicesFor(target, [target, ...far, ...near], 4).map((c) => c.id);
+      expect(ids.filter((id) => far.some((f) => f.id === id))).toEqual([]);
+    }
+  });
+
+  it('still varies the nearby options between rounds', () => {
+    const at = (id, lon, lat) => loc(id, 'sea', { labelAt: [lon, lat] });
+    const target = at('t', 130, 30);
+    const others = Array.from({ length: 8 }, (_, i) => at(`n${i}`, 130 + i * 0.5, 30));
+    const gen = new QuestionGenerator(seededRng(2));
+    const seen = new Set();
+    for (let i = 0; i < 20; i++) gen.choicesFor(target, [target, ...others], 4).forEach((c) => seen.add(c.id));
+    expect(seen.size).toBe(7); // target + the 6 nearest, never the 2 farthest
+  });
 });

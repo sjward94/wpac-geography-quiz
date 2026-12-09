@@ -1,4 +1,8 @@
 import { shuffle } from './random.js';
+import { bbox } from '../geo/bounds.js';
+
+/** Wrong options are drawn at random from this many of the nearest places of the same type. */
+export const NEARBY_POOL = 6;
 
 export const MODES = Object.freeze({ MAP_CLICK: 'map-click', MULTIPLE_CHOICE: 'multiple-choice', TYPE_NAME: 'type-name' });
 
@@ -26,14 +30,46 @@ export class QuestionGenerator {
 
   /**
    * Target plus distractors. Prefers the same subcategory (a capital among capitals),
-   * then the same category, then anything, so options stay plausible.
+   * then the same category, then anything, so options stay plausible. Within a type,
+   * options come from the places nearest the target (a Ryukyu strait among Ryukyu
+   * straits), picked at random from the closest few so rounds still vary.
    */
   choicesFor(target, pool, choiceCount) {
     const others = pool.filter((l) => l.id !== target.id);
     const sameSub = (l) => l.category === target.category && target.subcategory != null && l.subcategory === target.subcategory;
     const sameCat = (l) => l.category === target.category && !sameSub(l);
-    const tiers = [others.filter(sameSub), others.filter(sameCat), others.filter((l) => l.category !== target.category)];
-    const distractors = tiers.flatMap((t) => shuffle(t, this.rng)).slice(0, choiceCount - 1);
+    const tiers = [
+      this.nearbyFirst(target, others.filter(sameSub)),
+      this.nearbyFirst(target, others.filter(sameCat)),
+      shuffle(others.filter((l) => l.category !== target.category), this.rng),
+    ];
+    const distractors = tiers.flat().slice(0, choiceCount - 1);
     return shuffle([target, ...distractors], this.rng);
   }
+
+  /** The nearest NEARBY_POOL places in random order, then the rest in random order. */
+  nearbyFirst(target, places) {
+    const from = anchor(target);
+    if (!from) return shuffle(places, this.rng);
+    const byDistance = places
+      .map((l) => ({ l, d: distance(from, anchor(l)) }))
+      .sort((a, b) => a.d - b.d)
+      .map((x) => x.l);
+    return [...shuffle(byDistance.slice(0, NEARBY_POOL), this.rng), ...shuffle(byDistance.slice(NEARBY_POOL), this.rng)];
+  }
+}
+
+/** A place's label point, else the middle of its shape. */
+function anchor(loc) {
+  if (loc.labelAt) return loc.labelAt;
+  if (!loc.geometry) return null;
+  const [w, s, e, n] = bbox(loc.geometry);
+  return Number.isFinite(w) ? [(w + e) / 2, (s + n) / 2] : null;
+}
+
+/** Rough distance in degrees, with longitude shrunk by latitude. Places with no shape sort last. */
+function distance(a, b) {
+  if (!b) return Infinity;
+  const dx = (a[0] - b[0]) * Math.cos(((a[1] + b[1]) / 2) * (Math.PI / 180));
+  return Math.hypot(dx, a[1] - b[1]);
 }

@@ -31,4 +31,9 @@ describe('validateFeature', () => {
     const g = { type: 'GeometryCollection', geometries: [] };
     expect(validateFeature(feature({ id: 'x', name: 'X' }, g))).toContain('unsupported geometry "GeometryCollection"');
   });
+
+  it('allows an optional text "why it matters" note', () => {
+    expect(validateFeature(feature({ id: 'x', name: 'X', significance: 'Main exit for submarines.' }))).toEqual([]);
+    expect(validateFeature(feature({ id: 'x', name: 'X', significance: 5 }))).toContain('significance must be text');
+  });
 });

@@ -40,3 +40,6 @@ Download `ne_10m_bathymetry_all.zip` from `https://naturalearth.s3.amazonaws.com
 
 ## Rebuilding the basemap
 Download `ne_50m_admin_0_countries.geojson` from the Natural Earth repository and run `npm run build:basemap -- <path>`. The clip box is `REGION_BBOX` in `scripts/build-basemap.mjs`.
+
+## Optional: `significance`
+One line (25 words or fewer, public sources) on why a strait or chokepoint matters: shipping, submarine transit or ASW. Shown after the answer and in Study as "Why it matters". Supplied by the question bank on all straits.
