@@ -3,6 +3,7 @@ import { CATEGORIES } from '../data/categories.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { listCategory } from '../storage/ListsStore.js';
+import { CARDS } from '../modes/CardsMode.js';
 
 export const STUDY = 'study';
 
@@ -10,6 +11,7 @@ const MODE_OPTIONS = [
   { id: MODES.MAP_CLICK, label: 'Find it on the map' },
   { id: MODES.MULTIPLE_CHOICE, label: 'Name the highlighted place' },
   { id: MODES.TYPE_NAME, label: 'Type the name (other names and ICAO codes count)' },
+  { id: CARDS, label: 'Flashcards (map first, then flip for the name)' },
   { id: STUDY, label: 'Study (tap to learn)' },
 ];
 /** Short labels for the mode switch above the quick-start buttons. */
@@ -17,6 +19,7 @@ export const QUICK_MODES = Object.freeze([
   { id: MODES.MAP_CLICK, label: 'On map' },
   { id: MODES.MULTIPLE_CHOICE, label: 'Name it' },
   { id: MODES.TYPE_NAME, label: 'Type it' },
+  { id: CARDS, label: 'Cards' },
   { id: STUDY, label: 'Study' },
 ]);
 const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
@@ -47,8 +50,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null, reviewStatus = null, daily = null, onDaily, onProgress }) {
-    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings, reviewStatus, daily, onDaily, onProgress });
+  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null }) {
+    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit });
   }
 
   render(prev = {}) {
@@ -58,6 +61,7 @@ export class MenuView {
     replace(this.root,
       el('h1', { text: 'Western Pacific Geography' }),
       this.daily ? this.dailyButton() : null,
+      this.challenges(),
       this.quickModeSwitch(),
       el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
         type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, mode: this.quickMode, preset: p.label }),
@@ -103,6 +107,18 @@ export class MenuView {
     const hint = result ? `Done: ${result.score}/${result.total} ${result.marks} · tap to play again` : 'Same 10 places for everyone today · Find on map';
     return el('button', { type: 'button', class: `preset daily${result ? ' done' : ''}`, onClick: () => this.onDaily?.() },
       el('strong', { text: `Daily challenge · ${label}` }), el('span', { text: hint }));
+  }
+
+  /** Blitz and transit: their own rules, so they sit apart from the mode switch. */
+  challenges() {
+    const best = this.blitzBest();
+    const buttons = [
+      this.onBlitz ? el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onBlitz() },
+        el('strong', { text: '⚡ 60-second blitz' }), el('span', { text: best ? `Best: ${best} right` : 'Name as many as you can' })) : null,
+      this.onTransit ? el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onTransit() },
+        el('strong', { text: '🧭 Transit challenge' }), el('span', { text: 'Chokepoints in order on real routes' })) : null,
+    ].filter(Boolean);
+    return buttons.length ? el('div', { class: 'challenges' }, buttons) : null;
   }
 
   /** Mode used by the quick-start buttons; remembered per device when settings exist. */

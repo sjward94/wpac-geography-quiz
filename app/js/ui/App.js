@@ -19,6 +19,12 @@ import { MODES } from '../quiz/QuestionGenerator.js';
 import { dailyPick, answerMarks, dailyShareText } from '../quiz/daily.js';
 import { dayKey, dayLabel } from '../time/day.js';
 import { locationsInView } from '../geo/inView.js';
+import { BlitzMode } from '../modes/BlitzMode.js';
+import { TransitMode } from '../modes/TransitMode.js';
+import { CardsMode, CARDS } from '../modes/CardsMode.js';
+import { RoutesView } from './RoutesView.js';
+import { CardsView } from './CardsView.js';
+import { BADGES, buildStats, rankFor } from '../quiz/achievements.js';
 
 const TICK_MS = 250;
 const DAILY_SIZE = 10;
@@ -56,8 +62,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, today, generator, release, shareUrl });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, blitz = null, routes = [], routeStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, blitz, routes, routeStore, today, generator, release, shareUrl });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -74,12 +80,24 @@ export class App {
       daily: daily ? () => ({ label: dayLabel(this.today()), result: daily.get(this.today()) }) : null,
       onDaily: () => this.startDaily(),
       onProgress: progress ? () => this.progressView.render() : null,
+      onBlitz: blitz ? () => this.blitzMode.start() : null,
+      blitzBest: () => blitz?.best ?? 0,
+      onTransit: routes.length && routeStore ? () => this.transitMode.showRoutes() : null,
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
     });
     this.progressView = progress ? new ProgressView(panel, {
       repo, progress, onBack: () => this.showMenu(), onPractice: (locs) => this.practice(locs),
+      achievements: badges ? () => this.achievements() : null,
     }) : null;
+    this.blitzMode = blitz ? new BlitzMode(this, blitz) : null;
+    this.transitMode = routeStore ? new TransitMode(this, {
+      routes, store: routeStore,
+      view: new RoutesView(panel, { routes, store: routeStore, onPick: (r) => this.transitMode.start(r), onBack: () => this.showMenu() }),
+    }) : null;
+    this.cardsMode = new CardsMode(this, new CardsView(panel, {
+      onFlip: () => this.cardsMode.flip(), onGrade: (knew) => this.cardsMode.grade(knew), onQuit: () => this.showMenu(),
+    }));
     this.onboarding = new OnboardingView(panel, { onDone: () => { settings?.markOnboarded(); this.showMenu(); } });
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
@@ -117,12 +135,22 @@ export class App {
   }
 
   showMenu() {
+    this.resetMap();
+    this.menu.render(this.config ?? {});
+  }
+
+  /** Clears any round or study session and shows the whole area. */
+  resetMap() {
     this.stopTimer();
     this.studyList = [];
     this.round = null;
     this.mapView.showLocations([]);
     this.mapView.showRegion();
-    this.menu.render(this.config ?? {});
+  }
+
+  /** Every category, all levels, whole area, find on map. */
+  wholeMap() {
+    return { ...WHOLE_MAP };
   }
 
   showWhatsNew(entries, title) {
@@ -143,6 +171,7 @@ export class App {
     }
     // Smart review in Study mode walks through the places you need most.
     if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length) : pool);
+    else if (cfg.mode === CARDS) this.cardsMode.start(pool);
     else this.startRound(pool);
   }
 
@@ -235,27 +264,63 @@ export class App {
     const picked = this.config.daily ? targets
       : this.config.smart && this.progress ? smartPick(targets, this.progress, n) : null;
     const questions = this.generator.buildRound({ targets, pool, mode, count: n, picked });
-    const session = new QuizSession(questions, { timeLimitMs: timerMin ? timerMin * 60_000 : null });
+    this.runRound({
+      questions, mode, pool, timeLimitMs: timerMin ? timerMin * 60_000 : null,
+      onFinish: (summary) => this.finishRound(summary),
+      regionBounds: this.config.view ? viewToLatLngBounds(this.config.view) : null,
+    });
+  }
+
+  /** Starts a round of ready-made questions; every answer feeds Smart review and sound. */
+  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null }) {
+    this.studyList = [];
+    const session = new QuizSession(questions, { timeLimitMs });
     this.round = new RoundController({
       session, mode, pool, mapView: this.mapView, quizView: this.quizView,
       lookup: (id) => this.repo.get(id),
-      onFinish: (summary) => this.finishRound(summary),
+      onFinish: (summary) => { this.stopTimer(); onFinish(summary); },
       onAnswer: (r) => {
         this.progress?.record(r.correctId, { correct: r.correct, hinted: r.hinted });
         this.effects?.answer(r);
       },
-      regionBounds: this.config.view ? viewToLatLngBounds(this.config.view) : null,
+      regionBounds, autoAdvanceMs,
     });
     this.round.start();
     this.startTimer();
+  }
+
+  /** Results screen for any round, with any new badge or promotion. */
+  showResults(summary) {
+    this.lastMissed = summary.missed.map((id) => this.repo.get(id));
+    this.results.render({ ...summary, missedNames: this.lastMissed.map((l) => l.name), celebrate: this.checkAchievements() });
+  }
+
+  /** New badges and promotions since last time, for the results screen. */
+  checkAchievements() {
+    if (!this.badges || !this.progress) return null;
+    const { badges, rankUp } = this.badges.update(this.stats());
+    return { badges: BADGES.filter((b) => badges.includes(b.id)), rankUp };
+  }
+
+  stats() {
+    return buildStats({ locations: this.repo.locations, progress: this.progress, daily: this.daily, blitz: this.blitz, routes: this.routes, routeStore: this.routeStore });
+  }
+
+  /** Rank and every badge (earned or not) for the Progress screen. */
+  achievements() {
+    const stats = this.stats();
+    this.badges.update(stats);
+    return {
+      rank: rankFor(stats),
+      badges: BADGES.map((b) => ({ ...b, how: b.how(stats), earnedAt: this.badges.earnedAt(b.id) })),
+    };
   }
 
   finishRound(summary) {
     this.stopTimer();
     if (this.config.daily) return this.finishDaily(summary);
     const isBest = this.scores.record(this.config.mode, scoreKey(this.config), summary);
-    this.lastMissed = summary.missed.map((id) => this.repo.get(id));
-    this.results.render({ ...summary, isBest, missedNames: this.lastMissed.map((l) => l.name) });
+    this.showResults({ ...summary, isBest });
   }
 
   /** Saves the first try of the day and offers the score as share text. */
@@ -264,9 +329,8 @@ export class App {
     const result = { score: summary.score, total: summary.total, marks: answerMarks(this.round.session.answers) };
     const first = this.daily?.record(day, result) ?? true;
     const shown = first ? result : this.daily.get(day);
-    this.lastMissed = summary.missed.map((id) => this.repo.get(id));
-    this.results.render({
-      ...summary, isBest: false, missedNames: this.lastMissed.map((l) => l.name), againText: 'Play again',
+    this.showResults({
+      ...summary, isBest: false, againText: 'Play again',
       share: {
         text: dailyShareText({ day, ...shown }, this.shareUrl),
         note: first ? null : `This was a replay. Your first try today (${shown.score}/${shown.total}) is the one that counts.`,

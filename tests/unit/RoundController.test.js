@@ -153,4 +153,34 @@ describe('RoundController', () => {
       expect(quizView.showHint).toHaveBeenCalledWith('Starts with "A", 1 letter');
     });
   });
+
+  describe('route questions and blitz', () => {
+    it('uses the question prompt, keeps marks, and accepts stand-in ids', () => {
+      const questions = [{ target: a, prompt: 'Step 1: next waters', accept: ['b'], marks: { b: 'selected' } }];
+      const { mapView, quizView } = setup({ questions });
+      expect(quizView.renderQuestion).toHaveBeenCalledWith(expect.objectContaining({ prompt: 'Step 1: next waters' }));
+      expect(mapView.states.get('b')).toBe('selected');
+      mapView.onSelect('b', ['b']);
+      expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
+    });
+
+    it('moves on by itself in a blitz, later after a miss', () => {
+      vi.useFakeTimers();
+      const mapView = fakeMapView();
+      const quizView = { renderQuestion: vi.fn(), showResult: vi.fn(), setTimer: vi.fn(), showHint: vi.fn(), eliminate: vi.fn() };
+      const session = new QuizSession([{ target: a, choices: [a, b] }, { target: b, choices: [a, b] }, { target: a, choices: [a, b] }]);
+      const round = new RoundController({ session, mode: MODES.MULTIPLE_CHOICE, pool: [a, b], mapView, quizView, lookup: (id) => byId.get(id), onFinish: vi.fn(), autoAdvanceMs: { right: 100, wrong: 300 } });
+      round.start();
+      expect(quizView.renderQuestion).toHaveBeenLastCalledWith(expect.objectContaining({ compact: true }));
+      round.choose('a');
+      vi.advanceTimersByTime(100);
+      expect(session.index).toBe(1);
+      round.choose('a'); // wrong
+      vi.advanceTimersByTime(100);
+      expect(session.index).toBe(1);
+      vi.advanceTimersByTime(200);
+      expect(session.index).toBe(2);
+      vi.useRealTimers();
+    });
+  });
 });

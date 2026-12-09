@@ -14,7 +14,7 @@ export class QuizView {
     this.handlers = handlers;
   }
 
-  renderQuestion({ prompt, choices, progress, score, typing = false }) {
+  renderQuestion({ prompt, choices, progress, score, typing = false, compact = false }) {
     this.feedback = el('p', { class: 'feedback', 'aria-live': 'polite' });
     this.timer = el('span', { class: 'timer' });
     this.nextBtn = el('button', { class: 'primary', text: 'Skip', onClick: () => this.handlers.onNext() });
@@ -31,7 +31,7 @@ export class QuizView {
       this.feedback,
       el('div', { class: 'actions' },
         el('button', { class: 'ghost', text: 'Quit', onClick: () => this.handlers.onQuit() }),
-        this.hintBtn, this.giveUpBtn, this.nextBtn));
+        compact ? null : this.hintBtn, compact ? null : this.giveUpBtn, this.nextBtn));
   }
 
   /** Text box for type-the-name; no autocorrect, so the phone doesn't "fix" place names. */

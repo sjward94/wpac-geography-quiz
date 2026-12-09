@@ -1,0 +1,26 @@
+{
+  "_note": "Transit challenge routes: the waters and chokepoints a ship passes, in order. Ids are question-bank ids; accept lists other ids that count for a step (e.g. a channel inside a strait). Common, publicly charted routes only.",
+  "routes": [
+    { "id": "qingdao-philippine-sea", "name": "Qingdao to the Philippine Sea", "from": "jianggezhuang-naval-base", "to": "Philippine Sea",
+      "steps": [{ "id": "yellow-sea" }, { "id": "east-china-sea" }, { "id": "miyako-strait" }, { "id": "philippine-sea" }] },
+    { "id": "vladivostok-okhotsk", "name": "Vladivostok to the Pacific via the Kurils", "from": "vladivostok", "to": "the Pacific",
+      "steps": [{ "id": "peter-the-great-gulf" }, { "id": "sea-of-japan" }, { "id": "la-perouse-strait" }, { "id": "sea-of-okhotsk" }, { "id": "bussol-strait" }] },
+    { "id": "vladivostok-tsugaru", "name": "Vladivostok to the Pacific via Tsugaru", "from": "vladivostok", "to": "the Pacific",
+      "steps": [{ "id": "peter-the-great-gulf" }, { "id": "sea-of-japan" }, { "id": "tsugaru-strait" }] },
+    { "id": "busan-vladivostok", "name": "Busan to Vladivostok", "from": "busan", "to": "Vladivostok",
+      "steps": [{ "id": "korea-strait", "accept": ["tsushima-strait"] }, { "id": "sea-of-japan" }, { "id": "peter-the-great-gulf" }] },
+    { "id": "sasebo-scs", "name": "Sasebo to the South China Sea", "from": "sasebo", "to": "South China Sea",
+      "steps": [{ "id": "east-china-sea" }, { "id": "taiwan-strait" }, { "id": "south-china-sea" }] },
+    { "id": "yokosuka-guam", "name": "Yokosuka to Guam", "from": "yokosuka", "to": "Guam",
+      "steps": [{ "id": "tokyo-bay" }, { "id": "philippine-sea" }, { "id": "mariana-islands" }, { "id": "guam", "accept": ["naval-base-guam"] }] },
+    { "id": "malacca-luzon", "name": "Malacca to the Philippine Sea", "from": "port-klang", "to": "Philippine Sea",
+      "steps": [{ "id": "strait-of-malacca" }, { "id": "singapore-strait" }, { "id": "south-china-sea" },
+        { "id": "luzon-strait", "accept": ["bashi-channel", "balintang-channel", "babuyan-channel"] }, { "id": "philippine-sea" }] },
+    { "id": "yulin-indian-ocean", "name": "Yulin to the Indian Ocean", "from": "yulin-naval-base", "to": "the Indian Ocean",
+      "steps": [{ "id": "south-china-sea" }, { "id": "singapore-strait" }, { "id": "strait-of-malacca" }] },
+    { "id": "alki-2", "name": "Indonesian sea lane ALKI II (Lombok to the Celebes Sea)", "from": null, "to": "Celebes Sea",
+      "steps": [{ "id": "lombok-strait" }, { "id": "makassar-strait" }, { "id": "celebes-sea" }] },
+    { "id": "petropavlovsk-okhotsk", "name": "Vilyuchinsk to the Sea of Okhotsk", "from": "vilyuchinsk-rybachiy", "to": "Sea of Okhotsk",
+      "steps": [{ "id": "avacha-bay" }, { "id": "first-kuril-strait" }, { "id": "sea-of-okhotsk" }] }
+  ]
+}

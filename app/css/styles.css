@@ -143,6 +143,25 @@ html.large-text .place-label { font-size: 1rem; }
 .offline-badge { font-size: 0.85rem; margin: 4px 0; color: var(--muted); }
 .offline-badge.ready { color: var(--ok); font-weight: 600; }
 
+/* Challenges, cards, ranks and badges */
+.challenges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; }
+.preset.challenge strong { color: var(--gold); }
+.routes { display: grid; gap: 8px; margin: 8px 0; }
+.preset.route.cleared { border-color: var(--ok); }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin: 8px 0; min-height: 110px; }
+.card.front { cursor: pointer; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+.bad-btn { border-color: var(--bad); color: var(--bad); }
+.tip-line strong { color: var(--accent); }
+.rank-card { display: flex; flex-direction: column; gap: 2px; background: var(--surface); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
+.rank-card strong { font-size: 1.2rem; color: var(--gold); }
+.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.badge { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 10px; border: 1px dashed var(--border); opacity: 0.6; font-size: 0.85rem; }
+.badge.earned { opacity: 1; border-style: solid; border-color: var(--gold); }
+.badge .badge-icon { font-size: 1.4rem; }
+.badge span:last-child { color: var(--muted); font-size: 0.8rem; }
+.celebrate { background: var(--surface); border: 1px solid var(--gold); border-radius: 10px; padding: 6px 12px; margin: 8px 0; }
+.celebrate p { margin: 4px 0; font-weight: 600; }
+
 /* Daily challenge */
 .preset.daily { width: 100%; margin: 4px 0 6px; border-color: var(--gold); }
 .preset.daily strong { color: var(--gold); }

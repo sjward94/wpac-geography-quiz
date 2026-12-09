@@ -6,13 +6,13 @@ const ASSETS = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/qr.svg',
   'changelog.json', 'build.json',
   'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet-src.esm.js',
-  'data/basemap.geojson', 'data/locations.geojson', 'data/bathymetry.geojson',
+  'data/basemap.geojson', 'data/locations.geojson', 'data/bathymetry.geojson', 'data/routes.json',
   'js/main.js', 'js/feedback.js', 'js/data/categories.js', 'js/data/Location.js', 'js/data/validateFeature.js',
   'js/data/LocationRepository.js', 'js/geo/bounds.js', 'js/geo/hitTest.js', 'js/geo/dateline.js', 'js/map/styles.js', 'js/map/MapView.js',
   'js/quiz/random.js', 'js/quiz/QuestionGenerator.js', 'js/quiz/QuizSession.js', 'js/quiz/RoundController.js',
   'js/storage/ScoreStore.js', 'js/storage/ListsStore.js', 'js/storage/Settings.js', 'js/storage/ProgressStore.js', 'js/quiz/smartPick.js', 'js/ui/OnboardingView.js', 'js/ui/ListPicker.js', 'js/ui/ListsView.js', 'js/pwa/version.js', 'js/pwa/UpdateManager.js',
   'js/ui/dom.js', 'js/ui/MenuView.js', 'js/ui/QuizView.js', 'js/ui/ResultsView.js', 'js/ui/StudyView.js',
-  'js/ui/ShareView.js', 'js/ui/WhatsNewView.js', 'js/ui/Banner.js', 'js/ui/App.js', 'js/ui/PanelSplitter.js', 'js/ui/placeDetails.js', 'js/ui/ProgressView.js', 'js/quiz/daily.js', 'js/quiz/progressReport.js', 'js/storage/DailyStore.js', 'js/time/day.js', 'js/quiz/answerMatch.js', 'js/geo/inView.js', 'js/ui/Effects.js', 'js/map/LongPress.js', 'js/map/Magnifier.js', 'js/pwa/OfflineStatus.js',
+  'js/ui/ShareView.js', 'js/ui/WhatsNewView.js', 'js/ui/Banner.js', 'js/ui/App.js', 'js/ui/PanelSplitter.js', 'js/ui/placeDetails.js', 'js/ui/ProgressView.js', 'js/quiz/daily.js', 'js/quiz/progressReport.js', 'js/storage/DailyStore.js', 'js/time/day.js', 'js/quiz/answerMatch.js', 'js/geo/inView.js', 'js/ui/Effects.js', 'js/map/LongPress.js', 'js/map/Magnifier.js', 'js/pwa/OfflineStatus.js', 'js/modes/BlitzMode.js', 'js/modes/TransitMode.js', 'js/modes/CardsMode.js', 'js/quiz/transit.js', 'js/quiz/achievements.js', 'js/storage/BadgeStore.js', 'js/storage/BlitzStore.js', 'js/storage/RouteStore.js', 'js/ui/RoutesView.js', 'js/ui/CardsView.js',
 ];
 
 self.addEventListener('install', (e) => {
