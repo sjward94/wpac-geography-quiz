@@ -12,7 +12,7 @@ const ASSETS = [
   'js/quiz/random.js', 'js/quiz/QuestionGenerator.js', 'js/quiz/QuizSession.js', 'js/quiz/RoundController.js',
   'js/storage/ScoreStore.js', 'js/storage/ListsStore.js', 'js/storage/Settings.js', 'js/storage/ProgressStore.js', 'js/quiz/smartPick.js', 'js/ui/OnboardingView.js', 'js/ui/ListPicker.js', 'js/ui/ListsView.js', 'js/pwa/version.js', 'js/pwa/UpdateManager.js',
   'js/ui/dom.js', 'js/ui/MenuView.js', 'js/ui/QuizView.js', 'js/ui/ResultsView.js', 'js/ui/StudyView.js',
-  'js/ui/ShareView.js', 'js/ui/WhatsNewView.js', 'js/ui/Banner.js', 'js/ui/App.js', 'js/ui/PanelSplitter.js', 'js/ui/placeDetails.js',
+  'js/ui/ShareView.js', 'js/ui/WhatsNewView.js', 'js/ui/Banner.js', 'js/ui/App.js', 'js/ui/PanelSplitter.js', 'js/ui/placeDetails.js', 'js/ui/ProgressView.js', 'js/quiz/daily.js', 'js/quiz/progressReport.js', 'js/storage/DailyStore.js', 'js/time/day.js',
 ];
 
 self.addEventListener('install', (e) => {

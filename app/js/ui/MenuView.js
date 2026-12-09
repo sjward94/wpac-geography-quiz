@@ -43,8 +43,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null, reviewStatus = null }) {
-    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings, reviewStatus });
+  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null, reviewStatus = null, daily = null, onDaily, onProgress }) {
+    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings, reviewStatus, daily, onDaily, onProgress });
   }
 
   render(prev = {}) {
@@ -53,12 +53,14 @@ export class MenuView {
       el('summary', { text: 'Custom round' }), this.form);
     replace(this.root,
       el('h1', { text: 'Western Pacific Geography' }),
+      this.daily ? this.dailyButton() : null,
       this.quickModeSwitch(),
       el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
         type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, mode: this.quickMode, preset: p.label }),
       }, el('strong', { text: p.label }), el('span', { text: p.smart ? this.reviewHint(p.hint) : p.hint })))),
       custom,
       el('div', { class: 'actions start' },
+        this.onProgress ? el('button', { type: 'button', class: 'ghost small', text: '📈 Progress', onClick: () => this.onProgress() }) : null,
         this.lists ? el('button', { type: 'button', class: 'ghost small', text: '★ My lists…', onClick: () => this.onManageLists?.() }) : null,
         this.onShare ? el('button', { type: 'button', class: 'ghost small', text: 'Share & install', onClick: this.onShare }) : null,
         this.onHowTo ? el('button', { type: 'button', class: 'ghost small', text: 'How to use', onClick: this.onHowTo }) : null,
@@ -70,6 +72,14 @@ export class MenuView {
           el('a', { href: '#', class: 'feedback-link', text: "What's new", onClick: (e) => { e.preventDefault(); this.onWhatsNew?.(); } }))
         : null);
     this.updateBest();
+  }
+
+  /** Today's challenge: same 10 places for everyone; shows today's result once played. */
+  dailyButton() {
+    const { label, result } = this.daily();
+    const hint = result ? `Done: ${result.score}/${result.total} ${result.marks} · tap to play again` : 'Same 10 places for everyone today · Find on map';
+    return el('button', { type: 'button', class: `preset daily${result ? ' done' : ''}`, onClick: () => this.onDaily?.() },
+      el('strong', { text: `Daily challenge · ${label}` }), el('span', { text: hint }));
   }
 
   /** Mode used by the quick-start buttons; remembered per device when settings exist. */

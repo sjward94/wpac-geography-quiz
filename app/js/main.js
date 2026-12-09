@@ -5,6 +5,7 @@ import { ScoreStore } from './storage/ScoreStore.js';
 import { ListsStore } from './storage/ListsStore.js';
 import { Settings } from './storage/Settings.js';
 import { ProgressStore } from './storage/ProgressStore.js';
+import { DailyStore } from './storage/DailyStore.js';
 import { App } from './ui/App.js';
 import { PanelSplitter } from './ui/PanelSplitter.js';
 import { Banner } from './ui/Banner.js';
@@ -42,7 +43,7 @@ async function main() {
     const settings = new Settings(window.localStorage);
     startSplitter(settings, mapView);
     const app = new App({
-      panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage),
+      panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage),
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });
     app.showStart();

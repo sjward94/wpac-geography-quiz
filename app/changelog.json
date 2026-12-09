@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.9.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Daily challenge: the same 10 places for everyone each day; share your score with the group (\ud83d\udfe9 right, \ud83d\udfe8 right with a hint, \ud83d\udfe5 missed)",
+      "Your first try of the day is the one that counts; you can replay for practice",
+      "Progress screen (\ud83d\udcc8 on the menu): day streak, % mastered per category, places seen",
+      "Missed most: the places you get wrong most often, with Practice these to drill them"
+    ]
+  },
+  {
     "version": "1.8.1",
     "date": "2026-12-09",
     "notes": [
