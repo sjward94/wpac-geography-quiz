@@ -229,10 +229,26 @@ details.custom[open] > summary { margin-bottom: 6px; }
 .base-marker.op-us.state-wrong span { filter: drop-shadow(0 0 3px #ff7eb6) drop-shadow(0 0 3px #ff7eb6); }
 .base-marker.op-us.state-target span { filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 3px #ffffff); }
 .base-marker.state-hidden { display: none; }
+/* Capitals are gold stars, ports dark dots with a white rim. State cues are glows on the wrapper
+   (a clip-path would cut an outline off the star); answers also say right or wrong in words. */
+.place-marker { display: flex; align-items: center; justify-content: center; filter: drop-shadow(0 0 1px #0b132b) drop-shadow(0 0 1px #0b132b); }
+.place-marker span { display: block; box-sizing: border-box; }
+.place-marker.capital span { width: 20px; height: 20px; background: #ffd166;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+.place-marker.port span { width: 11px; height: 11px; background: #0b132b; border: 2px solid #ffffff; border-radius: 50%; }
+.place-marker.state-target { filter: drop-shadow(0 0 3px #ffffff) drop-shadow(0 0 3px #ffffff); }
+.place-marker.state-selected { filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #ffffff); }
+.place-marker.state-correct { filter: drop-shadow(0 0 3px #2fd6a6) drop-shadow(0 0 3px #2fd6a6) drop-shadow(0 0 2px #2fd6a6); }
+.place-marker.state-wrong { filter: drop-shadow(0 0 3px #ff7eb6) drop-shadow(0 0 3px #ff7eb6); }
+.place-marker.state-target span, .place-marker.state-correct span, .place-marker.state-wrong span, .place-marker.state-selected span { transform: scale(1.3); }
+.place-marker.state-hidden { display: none; }
 
 /* Shapes in the menu chips and legend */
 i.dot.op-us { width: 0; height: 0; border-radius: 0; border: 6px solid transparent; border-bottom: 10px solid #3d8bfd; border-top: 0; background: none !important; }
 i.dot.op-cn { border-radius: 0; }
+i.dot.capital { width: 12px; height: 12px; border: 0; border-radius: 0; background: #ffd166 !important;
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+i.dot.port { background: #0b132b !important; border: 2px solid #ffffff; }
 i.dot.op-kp { background: transparent !important; border: 3px solid #ffa630; }
 i.dot.op-ru { border-radius: 0; transform: rotate(45deg); width: 8px; height: 8px; }
 

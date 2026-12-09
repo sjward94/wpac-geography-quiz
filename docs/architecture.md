@@ -83,7 +83,7 @@ Shapes are not clickable on their own. A tap on the map is projected to pixels a
 - `ui/SettingsView` holds theme, text size and sound as `segmented()` switches (`ui/segmented.js`, also used for the quick-start mode), plus How to use, Share & install, What's new and feedback.
 - `LocationRepository.filter` narrows by `difficulty` (1-3 from the question bank) and `region`. Places in a user's lists are never filtered out.
 - Best scores are keyed by `scoreKey(config)`: categories plus level and area, so an easier round can't overwrite a harder best.
-- Bases are drawn as `divIcon` markers with a CSS shape per operator (`.base-marker.op-*`) and state classes, so colour is not the only cue.
+- Bases, capitals and ports are drawn as `divIcon` markers (`markerKind`): a CSS shape per base operator (`.base-marker.op-*`), a star for capitals and a dark dot for ports (`.place-marker.*`), plus state classes, so colour is not the only cue.
 - `storage/Settings` holds the larger-text setting (`html.large-text`) and the first-run tips flag.
 
 ## Hints and giving up

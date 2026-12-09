@@ -32,3 +32,18 @@ describe('MapView.styleFor seabed features', () => {
     expect(styleFor({ id: 'bowers-ridge', category: 'seabed', isLine: true }, 'idle').weight).toBeGreaterThan(SEABED_IDLE.weight);
   });
 });
+
+describe('markerKind', () => {
+  it('draws capitals as stars and ports as dark dots, distinct from bases', async () => {
+    const { markerKind, markerClass } = await import('../../app/js/map/MapView.js');
+    expect(markerKind({ category: 'other', subcategory: 'capital' })).toBe('place-marker capital');
+    expect(markerKind({ category: 'port', subcategory: 'port' })).toBe('place-marker port');
+    expect(markerKind({ category: 'base_kp', subcategory: 'dprk_base' })).toBe('base-marker op-kp');
+    expect(markerClass({ category: 'other', subcategory: 'capital' }, 'target')).toBe('place-marker capital state-target');
+  });
+
+  it('leaves other points (e.g. Challenger Deep) as plain circles', async () => {
+    const { markerKind } = await import('../../app/js/map/MapView.js');
+    expect(markerKind({ category: 'seabed', subcategory: 'undersea' })).toBeNull();
+  });
+});

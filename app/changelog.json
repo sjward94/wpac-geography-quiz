@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.23.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Capitals are gold stars and port cities are black dots with a white rim, so they stand apart from bases",
+      "The Legend has a new Places section for capitals and port cities"
+    ]
+  },
+  {
     "version": "1.22.0",
     "date": "2026-12-09",
     "notes": [
