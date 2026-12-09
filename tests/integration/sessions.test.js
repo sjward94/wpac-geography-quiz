@@ -19,7 +19,7 @@ function fakeSessionServer() {
     sessions, results,
     create: vi.fn(async (s) => {
       const code = 'ABCDE';
-      sessions.set(code, { ok: true, code, open: true, title: s.title, leader: s.leader, group: s.group, mode: s.mode, minutes: s.minutes, level: s.level, ids: s.ids });
+      sessions.set(code, { ok: true, code, open: true, title: s.title, leader: s.leader, group: s.group, mode: s.mode, minutes: s.minutes, level: s.level, ids: s.ids, anonymous: !!s.anonymous });
       results.set(code, []);
       return { ok: true, code, token: 'leader-token' };
     }),
@@ -28,7 +28,7 @@ function fakeSessionServer() {
     submit: vi.fn(async (r) => {
       const list = results.get(r.code);
       const score = r.answers.filter((a) => a.ok).length;
-      list.push({ name: r.name, score, total: sessions.get(r.code).ids.length, elapsedMs: r.elapsedMs, answers: r.answers });
+      list.push({ name: sessions.get(r.code).anonymous ? 'Anonymous' : r.name, score, total: sessions.get(r.code).ids.length, elapsedMs: r.elapsedMs, answers: r.answers });
       return { ok: true, score, total: sessions.get(r.code).ids.length, group: { count: list.length, avgPct: 50 } };
     }),
     results: vi.fn(async (code, token) => (token === 'leader-token' || token === 'admin' ? { ok: true, open: sessions.get(code).open, results: results.get(code) } : { ok: false, error: 'not-leader' })),
@@ -150,5 +150,36 @@ describe('Group sessions', () => {
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.textContent).toContain('LCDR Ward · G1'));
     expect(app.sessionMode.store.adminKey).toBe('admin');
+  });
+
+  it('runs an anonymous session: no name asked, no roster for the leader', async () => {
+    const leader = makeApp(localStorage);
+    click('button.preset', 'Run a session');
+    panel.querySelector('input[name=leader]').value = 'XO Smith';
+    panel.querySelector('input[name=group]').value = 'Wardroom';
+    panel.querySelector('select[name=level]').value = '3';
+    panel.querySelector('input[name=anonymous]').checked = true;
+    panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
+    await vi.waitFor(() => expect(panel.querySelector('.join-code')).toBeTruthy());
+    expect(server.create.mock.calls[0][0].anonymous).toBe(true);
+    expect(panel.textContent).toContain('🕶 Anonymous');
+
+    const mem = new Map();
+    const member = makeApp({ getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) });
+    member.openLink('#join=ABCDE');
+    await vi.waitFor(() => expect(panel.textContent).toContain('no names are collected'));
+    expect(panel.querySelector('input[name=name]').closest('label').hidden).toBe(true);
+    click('button', 'Start');
+    while (member.round && !member.round.finished) {
+      mapView.onSelect(member.round.session.current.target.id);
+      click('button', member.round.isLast() ? 'See results' : 'Next');
+    }
+    await vi.waitFor(() => expect(server.submit).toHaveBeenCalled());
+    expect(server.submit.mock.calls[0][0].name).toBe('');
+
+    leader.sessionMode.openHost('ABCDE', 'leader-token');
+    await vi.waitFor(() => expect(panel.textContent).toContain('1finished'));
+    expect(panel.querySelector('tbody')).toBeNull();
+    expect(panel.textContent).not.toContain('Everyone');
   });
 });

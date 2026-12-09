@@ -28,7 +28,7 @@ export class SessionHostView {
     const url = this.joinUrl(session.code);
     replace(this.root,
       el('h2', { text: `📋 ${session.title}` }),
-      el('p', { class: 'fine', text: `${session.group} · ${session.ids.length} questions · ${session.minutes} min` }),
+      el('p', { class: 'fine', text: `${session.group} · ${session.ids.length} questions · ${session.minutes} min${session.anonymous ? ' · 🕶 Anonymous' : ''}` }),
       el('div', { class: 'join-card' },
         el('span', { class: 'fine', text: 'Join code' }),
         el('strong', { class: 'join-code', text: session.code }),
@@ -72,8 +72,8 @@ export class SessionHostView {
         el('li', { text: `${p.loc.name} (missed by ${p.missed} of ${report.count})` }))) : null,
       report.mostMissed.length ? el('div', { class: 'actions start' },
         el('button', { type: 'button', class: 'primary', text: '🗺 Review these on the map', onClick: () => this.onReview(report.mostMissed.map((p) => p.loc)) })) : null,
-      el('h3', { class: 'section', text: 'Everyone' }),
-      el('div', { class: 'board' }, el('table', {},
+      this.session.anonymous ? null : el('h3', { class: 'section', text: 'Everyone' }),
+      this.session.anonymous ? null : el('div', { class: 'board' }, el('table', {},
         el('thead', {}, el('tr', {}, ['Name', 'Score', 'Time'].map((h) => el('th', { text: h })))),
         el('tbody', {}, results.map((r) => el('tr', {},
           el('td', { text: r.name }), el('td', { text: `${r.score}/${r.total}` }), el('td', { text: formatDuration(r.elapsedMs) })))))));

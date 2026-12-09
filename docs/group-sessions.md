@@ -27,6 +27,7 @@ sequenceDiagram
 - **Members:** Menu → **Join a session**, enter the code (or open the link), enter Rank/Rate and last name, tap **Start**. Results are sent when the round ends; if the signal drops there is a **Try again** button.
 - **Session open banner:** a phone that has joined (or led) a group sees "👥 Session open" at the top of the menu while a session for that group is open (up to 3 hours after it starts).
 - **Debrief:** the leader's screen shows finished count, average, % right by category (worst first), the 10 places missed most, and everyone's score and time. **Review these on the map** opens the missed places in Study mode for walking through on a projector.
+- **Anonymous sessions:** tick **Anonymous** at setup and members aren't asked for a name. The server stores every result as "Anonymous" whatever a phone sends, and the leader's screen shows only the totals and weak areas, with no roster. Other members never see anyone's score in any session, only their own score and the group average.
 - **Close session** stops new results. Sessions also stop taking results 12 hours after they start.
 - **Recent sessions** you led are listed under Run a session, so you can reopen the results later on the same phone.
 
@@ -41,8 +42,8 @@ insert into public.session_admins (key_hash) values (encode(sha256(convert_to('N
 ```
 
 ## Data and security
-- Schema: [`supabase/sessions.sql`](../supabase/sessions.sql). Same model as the [leaderboard](leaderboard.md): tables have RLS on with no policies and no grants; the publishable key can only call the checked functions.
-- Stored per result: the name typed (Rank/Rate Lastname), a random device id, which places were right or wrong (and hinted), the score and the time. No accounts, emails or phone details.
+- Schema: [`supabase/sessions.sql`](../supabase/sessions.sql), then [`supabase/sessions_anonymous.sql`](../supabase/sessions_anonymous.sql) (anonymous flag; the old 7-argument `create_session` stays callable for older app versions). Same model as the [leaderboard](leaderboard.md): tables have RLS on with no policies and no grants; the publishable key can only call the checked functions.
+- Stored per result: the name typed (Rank/Rate Lastname, or "Anonymous"), a random device id, which places were right or wrong (and hinted), the score and the time. No accounts, emails or phone details.
 - Leader tokens are random 64-character strings returned once at creation; only their hash is stored. They live on the leader's phone (`SessionStore`), so results can only be opened from that phone or with the admin key.
 - The server checks every answer is one of the session's questions, once each, and counts the score itself. One result per phone per session; 300 results per session; 200 new sessions per hour overall.
 - Names must start with a letter or number (letters, numbers, space . ' / -), which blocks spreadsheet formulas if results are ever exported.

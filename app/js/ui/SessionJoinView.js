@@ -20,12 +20,13 @@ export class SessionJoinView {
       autocomplete: 'off', autocorrect: 'off', autocapitalize: 'characters', spellcheck: 'false', class: 'code-input' });
     this.nameInput = el('input', { type: 'text', name: 'name', maxlength: '30', value: this.name(), placeholder: 'e.g. STS2 Smith', autocomplete: 'off' });
     this.found = el('div', { 'aria-live': 'polite' });
+    this.nameField = el('label', { class: 'field' }, el('span', { class: 'setting-label', text: 'Your Rank/Rate and last name' }), this.nameInput,
+      el('span', { class: 'fine', text: 'Your leader sees this with your score.' }));
     replace(this.root,
       el('h2', { text: '👥 Join a session' }),
       el('form', { class: 'session-join', onSubmit: (e) => { e.preventDefault(); this.lookUp(); } },
         el('label', { class: 'field' }, el('span', { class: 'setting-label', text: 'Join code' }), this.codeInput),
-        el('label', { class: 'field' }, el('span', { class: 'setting-label', text: 'Your Rank/Rate and last name' }), this.nameInput,
-          el('span', { class: 'fine', text: 'Your leader sees this with your score.' })),
+        this.nameField,
         el('div', { class: 'actions start' }, el('button', { type: 'submit', class: 'primary', text: 'Find session' }))),
       this.found,
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: this.onBack })));
@@ -39,11 +40,13 @@ export class SessionJoinView {
     const s = await this.find(code);
     if (!s.ok) { replace(this.found, el('p', { class: 'error', text: sessionErrorText(s.error) })); return; }
     const done = this.done(s.code);
+    this.nameField.hidden = !!s.anonymous;
     replace(this.found,
       el('div', { class: 'join-card' },
         el('strong', { text: s.title }),
         el('span', { text: `${s.leader} · ${s.group}` }),
         el('span', { class: 'fine', text: `${s.ids.length} questions · ${s.minutes} min · ${MODE_LABEL.get(s.mode) ?? s.mode}` }),
+        s.anonymous ? el('span', { class: 'ok', text: '🕶 Anonymous: no names are collected. Your leader sees only group totals.' }) : null,
         done ? el('p', { class: 'ok', text: `You already sent your results: ${done.score}/${done.total}.` })
           : !s.open ? el('p', { class: 'error', text: sessionErrorText('closed') })
             : el('button', { type: 'button', class: 'primary', text: '▶ Start', onClick: () => this.start(s) })),
@@ -51,6 +54,7 @@ export class SessionJoinView {
   }
 
   start(session) {
+    if (session.anonymous) { this.onStart(session, ''); return; }
     const name = this.nameInput.value.trim().replace(/\s+/g, ' ');
     if (!/^[A-Za-z0-9][A-Za-z0-9 .'/-]{1,29}$/.test(name)) { this.error.textContent = sessionErrorText('bad-name'); this.nameInput.focus(); return; }
     this.onStart(session, name);
