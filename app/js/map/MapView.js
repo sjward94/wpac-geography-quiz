@@ -8,11 +8,20 @@ const TAP_TOLERANCE = 28;
 import { BASE_GROUPS } from '../data/categories.js';
 import { STATE_STYLES, SEABED_IDLE, BASEMAP_STYLE, POINT_RADIUS, LINE_WEIGHT, depthColor, DEPTH_BANDS, SHELF_COLOR } from './styles.js';
 
-const isBase = (loc) => loc.category.startsWith('base_');
+/**
+ * Marker kind for points drawn as icons rather than plain circles: bases (shape per operator),
+ * capitals (star) and ports (dark dot), so the three read differently at a glance.
+ */
+export function markerKind(loc) {
+  if (loc.category.startsWith('base_')) return `base-marker op-${loc.category.slice('base_'.length)}`;
+  if (loc.subcategory === 'capital') return 'place-marker capital';
+  if (loc.category === 'port') return 'place-marker port';
+  return null;
+}
 
-/** CSS classes for a base marker: operator shape/colour plus display state. */
-export function baseMarkerClass(loc, state) {
-  return `base-marker op-${loc.category.slice('base_'.length)} state-${state}`;
+/** CSS classes for an icon marker: its kind plus display state. */
+export function markerClass(loc, state) {
+  return `${markerKind(loc)} state-${state}`;
 }
 
 /** Region shown on load: [[south, west], [north, east]]. */
@@ -119,7 +128,7 @@ export class MapView {
         const row = document.createElement('span');
         const swatch = document.createElement('i');
         swatch.style.background = color;
-        if (round) swatch.className = `dot op-${round}`;
+        if (round) swatch.className = ['capital', 'port'].includes(round) ? `dot ${round}` : `dot op-${round}`;
         row.append(swatch, document.createTextNode(label));
         div.append(row);
       };
@@ -128,6 +137,9 @@ export class MapView {
       const edge = Object.assign(document.createElement('i'), { className: 'seabed-swatch' });
       seabed.append(edge, document.createTextNode('Seabed'));
       div.append(seabed);
+      div.append(Object.assign(document.createElement('strong'), { textContent: 'Places' }));
+      addRow('Capital', '', 'capital');
+      addRow('Port city', '', 'port');
       div.append(Object.assign(document.createElement('strong'), { textContent: 'Bases' }));
       BASE_GROUPS.forEach((g) => addRow(g.label.replace(' bases', ''), g.color, g.id.slice('base_'.length)));
       return div;
@@ -163,11 +175,11 @@ export class MapView {
     const style = this.styleFor(loc, state);
     if (loc.isPoint) {
       const [lon, lat] = loc.geometry.coordinates;
-      if (isBase(loc)) {
-        // Bases get a shape per operator as well as a colour, so they're distinguishable without colour vision.
-        const icon = this.L.divIcon({ className: baseMarkerClass(loc, state), iconSize: [22, 22], html: '<span></span>' });
+      if (markerKind(loc)) {
+        // Bases, capitals and ports get a shape as well as a colour, so they're distinguishable without colour vision.
+        const icon = this.L.divIcon({ className: markerClass(loc, state), iconSize: [22, 22], html: '<span></span>' });
         const marker = this.L.marker([lat, lon], { icon, interactive: false, keyboard: false });
-        marker.isBaseMarker = true;
+        marker.isIconMarker = true;
         return marker;
       }
       return this.L.circleMarker([lat, lon], { ...style, radius: POINT_RADIUS, interactive: false });
@@ -212,9 +224,9 @@ export class MapView {
     if (!layer) return;
     this.states.set(id, state);
     const loc = this.locations.get(id);
-    if (layer.isBaseMarker) {
+    if (layer.isIconMarker) {
       const el = layer.getElement?.();
-      if (el) el.className = `${baseMarkerClass(loc, state)} leaflet-marker-icon`;
+      if (el) el.className = `${markerClass(loc, state)} leaflet-marker-icon`;
       layer.setZIndexOffset(state === 'idle' ? 0 : 1000);
       return;
     }
