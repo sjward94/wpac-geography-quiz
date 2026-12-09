@@ -10,7 +10,7 @@ const ASSETS = [
   'js/main.js', 'js/feedback.js', 'js/data/categories.js', 'js/data/Location.js', 'js/data/validateFeature.js',
   'js/data/LocationRepository.js', 'js/geo/bounds.js', 'js/geo/hitTest.js', 'js/geo/dateline.js', 'js/map/styles.js', 'js/map/MapView.js',
   'js/quiz/random.js', 'js/quiz/QuestionGenerator.js', 'js/quiz/QuizSession.js', 'js/quiz/RoundController.js',
-  'js/storage/ScoreStore.js', 'js/storage/ListsStore.js', 'js/ui/ListPicker.js', 'js/ui/ListsView.js', 'js/pwa/version.js', 'js/pwa/UpdateManager.js',
+  'js/storage/ScoreStore.js', 'js/storage/ListsStore.js', 'js/storage/Settings.js', 'js/ui/OnboardingView.js', 'js/ui/ListPicker.js', 'js/ui/ListsView.js', 'js/pwa/version.js', 'js/pwa/UpdateManager.js',
   'js/ui/dom.js', 'js/ui/MenuView.js', 'js/ui/QuizView.js', 'js/ui/ResultsView.js', 'js/ui/StudyView.js',
   'js/ui/ShareView.js', 'js/ui/WhatsNewView.js', 'js/ui/Banner.js', 'js/ui/App.js',
 ];

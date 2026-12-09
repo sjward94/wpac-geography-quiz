@@ -6,6 +6,13 @@ const TAP_TOLERANCE = 28;
 import { BASE_GROUPS } from '../data/categories.js';
 import { STATE_STYLES, BASEMAP_STYLE, POINT_RADIUS, LINE_WEIGHT, depthColor, DEPTH_BANDS, SHELF_COLOR } from './styles.js';
 
+const isBase = (loc) => loc.category.startsWith('base_');
+
+/** CSS classes for a base marker: operator shape/colour plus display state. */
+export function baseMarkerClass(loc, state) {
+  return `base-marker op-${loc.category.slice('base_'.length)} state-${state}`;
+}
+
 /** Region shown on load: [[south, west], [north, east]]. */
 export const REGION_BOUNDS = [[-12, 92], [62, 178]];
 
@@ -75,13 +82,13 @@ export class MapView {
         const row = document.createElement('span');
         const swatch = document.createElement('i');
         swatch.style.background = color;
-        if (round) swatch.className = 'dot';
+        if (round) swatch.className = `dot op-${round}`;
         row.append(swatch, document.createTextNode(label));
         div.append(row);
       };
       rows.forEach(([label, color]) => addRow(label, color));
       div.append(Object.assign(document.createElement('strong'), { textContent: 'Bases' }));
-      BASE_GROUPS.forEach((g) => addRow(g.label.replace(' bases', ''), g.color, true));
+      BASE_GROUPS.forEach((g) => addRow(g.label.replace(' bases', ''), g.color, g.id.slice('base_'.length)));
       return div;
     };
     legend.addTo(this.map);
@@ -99,6 +106,7 @@ export class MapView {
   showLocations(locations, { onSelect, state = 'idle' } = {}) {
     this.overlay.clearLayers();
     this.layers.clear();
+    this.clearLabel();
     this.locations = new Map(locations.map((l) => [l.id, l]));
     this.onSelect = onSelect ?? null;
     for (const loc of drawOrder(locations)) {
@@ -112,6 +120,13 @@ export class MapView {
     const style = this.styleFor(loc, state);
     if (loc.isPoint) {
       const [lon, lat] = loc.geometry.coordinates;
+      if (isBase(loc)) {
+        // Bases get a shape per operator as well as a colour, so they're distinguishable without colour vision.
+        const icon = this.L.divIcon({ className: baseMarkerClass(loc, state), iconSize: [22, 22], html: '<span></span>' });
+        const marker = this.L.marker([lat, lon], { icon, interactive: false, keyboard: false });
+        marker.isBaseMarker = true;
+        return marker;
+      }
       return this.L.circleMarker([lat, lon], { ...style, radius: POINT_RADIUS, interactive: false });
     }
     return this.L.geoJSON(loc.geometry, { style: () => style, interactive: false });
@@ -150,7 +165,14 @@ export class MapView {
   setState(id, state) {
     const layer = this.layers.get(id);
     if (!layer) return;
-    layer.setStyle(this.styleFor(this.locations.get(id), state));
+    const loc = this.locations.get(id);
+    if (layer.isBaseMarker) {
+      const el = layer.getElement?.();
+      if (el) el.className = `${baseMarkerClass(loc, state)} leaflet-marker-icon`;
+      layer.setZIndexOffset(state === 'idle' ? 0 : 1000);
+      return;
+    }
+    layer.setStyle(this.styleFor(loc, state));
     if (state !== 'idle' && state !== 'hidden') layer.bringToFront?.();
   }
 
@@ -181,6 +203,25 @@ export class MapView {
     const bounds = this.L.latLngBounds([lat - span, lng - span], [lat + span, lng + span]);
     if (!layer.getLatLng) bounds.extend(layer.getBounds());
     this.map.flyToBounds(bounds, { maxZoom: 6, duration: 0.6 });
+  }
+
+  /** Shows the place's name on the map, e.g. after an answer. One label at a time. */
+  showLabel(id) {
+    this.clearLabel();
+    const loc = this.locations.get(id);
+    const layer = this.layers.get(id);
+    if (!loc || !layer) return;
+    const at = loc.labelAt
+      ? this.L.latLng(loc.labelAt[1], loc.labelAt[0])
+      : (layer.getLatLng?.() ?? layer.getBounds().getCenter());
+    this.label = this.L.tooltip({ permanent: true, direction: 'top', offset: [0, -10], className: 'place-label' })
+      .setLatLng(at).setContent(loc.name);
+    this.label.addTo(this.map);
+  }
+
+  clearLabel() {
+    this.label?.remove();
+    this.label = null;
   }
 
   refreshSize() {

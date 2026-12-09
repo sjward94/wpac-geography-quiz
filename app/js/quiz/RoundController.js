@@ -35,6 +35,7 @@ export class RoundController {
     const q = this.session.current;
     const { index, questions, score } = this.session;
     const isMapClick = this.mode === MODES.MAP_CLICK;
+    this.mapView.clearLabel();
     if (isMapClick) {
       this.mapView.setAllStates('idle');
     } else {
@@ -61,6 +62,7 @@ export class RoundController {
       this.mapView.setState(result.correctId, 'correct');
       if (!result.correct) this.mapView.focus(result.correctId);
     }
+    this.mapView.showLabel(result.correctId); // learn where it is, right or wrong
     this.quizView.showResult({
       ...result,
       target: correct,
@@ -96,6 +98,7 @@ export class RoundController {
       this.mapView.setState(result.correctId, 'correct');
       this.mapView.focus(result.correctId);
     }
+    this.mapView.showLabel(result.correctId);
     this.quizView.showResult({ ...result, target, message: `Answer: ${target.displayName}`, isLast: this.isLast() });
   }
 

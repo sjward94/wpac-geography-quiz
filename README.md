@@ -5,6 +5,8 @@ A small web app to practice **unclassified** geography of the Western and Northw
 > All content comes from public sources. Do not add anything from work systems or anything that is not already public.
 
 ## Features
+- Quick-start presets plus a Custom round with categories, mode, level (Basic/Intermediate/Advanced), area, length and timer.
+- The answer's name is shown on the map after each question; first-run tips; larger-text option; bases use shape as well as colour.
 - **Find it on the map**: tap the named place among the outlined shapes.
 - **Name the highlighted place**: multiple choice with plausible options from the same category.
 - **Study**: tap any shape to see its name, other names, and a short fact.

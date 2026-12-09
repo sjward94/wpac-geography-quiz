@@ -49,6 +49,27 @@ describe('LocationRepository.fromGeoJSON', () => {
     expect(repo.locations.map((l) => l.category)).toEqual(['base_cn', 'base_ru', 'base_us', 'base_other', 'base_us']);
   });
 
+  it('keeps difficulty and a label point, shifting it across the date line', () => {
+    const repo = LocationRepository.fromGeoJSON(fc(
+      feature({ id: 'a', name: 'A', difficulty: 1, lon: -157.9, lat: 21.3 }),
+      feature({ id: 'b', name: 'B', difficulty: 'hard' }),
+    ), basemap);
+    expect(repo.get('a')).toMatchObject({ difficulty: 1, labelAt: [202.1, 21.3] });
+    expect(repo.get('b')).toMatchObject({ difficulty: 2, labelAt: null });
+  });
+
+  it('filters by maximum difficulty and region', () => {
+    const repo = LocationRepository.fromGeoJSON(fc(
+      feature({ id: 'easy-n', name: 'x', difficulty: 1, region: 'nwpac' }),
+      feature({ id: 'hard-n', name: 'x', difficulty: 3, region: 'nwpac' }),
+      feature({ id: 'easy-w', name: 'x', difficulty: 1, region: 'wpac' }),
+    ), basemap);
+    const ids = (f) => LocationRepository.filter(repo.locations, f).map((l) => l.id);
+    expect(ids({ maxDifficulty: 1 })).toEqual(['easy-n', 'easy-w']);
+    expect(ids({ region: 'nwpac' })).toEqual(['easy-n', 'hard-n']);
+    expect(ids({})).toHaveLength(3);
+  });
+
   it('filters by category and lists available categories', () => {
     const repo = LocationRepository.fromGeoJSON(fc(
       feature({ id: 's1', name: 'S1', category: 'strait' }),

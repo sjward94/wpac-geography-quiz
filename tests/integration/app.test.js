@@ -5,6 +5,7 @@ import { App, studyOrder } from '../../app/js/ui/App.js';
 import { LocationRepository } from '../../app/js/data/LocationRepository.js';
 import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
 import { ListsStore } from '../../app/js/storage/ListsStore.js';
+import { Settings } from '../../app/js/storage/Settings.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
 
@@ -38,6 +39,24 @@ describe('App with real data and views', () => {
     panel.querySelector(`input[name=mode][value=${mode}]`).checked = true;
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
   }
+
+  it('starts a round from a quick-start preset in one tap', () => {
+    click('button.preset'); // the first preset is Quick 10
+    expect(app.round).toBeTruthy();
+    expect(app.config).toMatchObject({ maxDifficulty: 2, mode: 'map-click' });
+    expect(app.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
+  });
+
+  it('shows the tips on first launch only', () => {
+    const settings = new Settings(localStorage, null);
+    const first = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
+    first.showStart();
+    expect(panel.textContent).toContain('Welcome');
+    click('button', 'Skip');
+    expect(panel.querySelector('h1').textContent).toBe('Western Pacific Geography');
+    new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings }).showStart();
+    expect(panel.textContent).not.toContain('Welcome');
+  });
 
   it('plays a perfect multiple-choice round and saves the best score', () => {
     startWith({ mode: 'multiple-choice', categories: ['base_cn', 'base_ru'] });

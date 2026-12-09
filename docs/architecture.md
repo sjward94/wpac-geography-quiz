@@ -57,6 +57,13 @@ Shapes are not clickable on their own. A tap on the map is projected to pixels a
 - **Quiz:** if the target is anywhere in the hit list, the answer is correct. So tapping a strait that lies inside the target sea still counts as the sea. Otherwise the top hit is the (wrong) answer.
 - **Study:** the top hit is shown, and other shapes under the same tap are listed as "Also here" buttons.
 
+## Menu, filters and accessibility
+- `MenuView.PRESETS` start a round in one tap; everything else is under "Custom round".
+- `LocationRepository.filter` narrows by `difficulty` (1-3 from the question bank) and `region`. Places in a user's lists are never filtered out.
+- Best scores are keyed by `scoreKey(config)`: categories plus level and area, so an easier round can't overwrite a harder best.
+- Bases are drawn as `divIcon` markers with a CSS shape per operator (`.base-marker.op-*`) and state classes, so colour is not the only cue.
+- `storage/Settings` holds the larger-text toggle (`html.large-text`) and the first-run tips flag.
+
 ## Hints and giving up
 One hint per question. Map-click zooms toward the target's general area (offset so it is not dead centre). Multiple choice removes two wrong options. Hinted correct answers still score; the results screen shows how many hints were used. "I give up" reveals the answer and counts as missed, so it appears in "Retry missed".
 

@@ -33,7 +33,13 @@ export class LocationRepository {
         continue;
       }
       seen.add(id);
-      locations.push(new Location({ ...feature.properties, category: quizCategory(feature.properties), geometry: toPacificLongitudes(geometry) }));
+      const p = feature.properties;
+      const labelAt = Number.isFinite(p.lon) && Number.isFinite(p.lat)
+        ? toPacificLongitudes({ type: 'Point', coordinates: [p.lon, p.lat] }).coordinates : null;
+      locations.push(new Location({
+        ...p, category: quizCategory(p), difficulty: [1, 2, 3].includes(p.difficulty) ? p.difficulty : 2,
+        labelAt, geometry: toPacificLongitudes(geometry),
+      }));
     }
     return new LocationRepository(locations);
   }
@@ -46,6 +52,15 @@ export class LocationRepository {
   inCategories(categories) {
     const wanted = new Set(categories);
     return this.locations.filter((l) => wanted.has(l.category));
+  }
+
+  /**
+   * Narrows locations by difficulty and region.
+   * @param {object[]} locations
+   * @param {{maxDifficulty?: number, region?: 'both'|'nwpac'|'wpac'}} filters
+   */
+  static filter(locations, { maxDifficulty = 3, region = 'both' } = {}) {
+    return locations.filter((l) => l.difficulty <= maxDifficulty && (region === 'both' || l.region === region));
   }
 
   /** Category ids that have at least one location. */

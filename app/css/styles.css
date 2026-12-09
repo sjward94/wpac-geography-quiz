@@ -80,3 +80,51 @@ button.star.on { color: #ffd166; border-color: #ffd166; }
 .list-row { border-top: 1px solid #34466e; padding: 6px 0; }
 .list-row .inline { align-items: center; gap: 6px; margin-bottom: 0; flex-wrap: nowrap; }
 button.danger { color: var(--bad); }
+
+/* Larger text option */
+html.large-text { font-size: 118%; }
+html.large-text .place-label { font-size: 1rem; }
+
+/* Menu presets */
+.presets { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 6px 0 10px; }
+@media (min-width: 420px) { .presets { grid-template-columns: repeat(3, 1fr); } }
+.preset { display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 2px;
+  background: #24365e; border-color: var(--accent); padding: 10px 12px; }
+.preset strong { color: var(--accent); font-size: 1.05rem; }
+.preset span { color: var(--muted); font-size: 0.85rem; }
+details.custom { border: 1px solid #34466e; border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
+details.custom > summary { cursor: pointer; font-weight: 600; padding: 6px 0; min-height: 32px; }
+details.custom[open] > summary { margin-bottom: 6px; }
+
+/* Answer label on the map */
+.place-label { background: #0b132b; color: #fff; border: 1px solid #ffd166; font-weight: 600; font-size: 0.85rem;
+  padding: 3px 8px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
+.place-label::before { border-top-color: #ffd166 !important; }
+
+/* Onboarding */
+.tip { min-height: 140px; }
+
+/* Base markers: a shape per operator, so colour is not the only cue */
+.base-marker { display: flex; align-items: center; justify-content: center; }
+.base-marker span { display: block; width: 14px; height: 14px; border: 2px solid #0b132b; box-sizing: border-box; }
+.base-marker.op-us span { width: 0; height: 0; border: 9px solid transparent; border-bottom: 16px solid #3d8bfd; border-top: 0;
+  filter: drop-shadow(0 0 1px #0b132b) drop-shadow(0 0 1px #0b132b); }
+.base-marker.op-cn span { background: #ff4d4d; }
+.base-marker.op-ru span { background: #c77dff; transform: rotate(45deg); width: 13px; height: 13px; }
+.base-marker.op-other span { background: #b0b7c3; border-radius: 50%; }
+.base-marker.state-target span, .base-marker.state-correct span, .base-marker.state-wrong span, .base-marker.state-selected span {
+  outline: 3px solid #fff; outline-offset: 2px; }
+.base-marker.op-us.state-target span, .base-marker.op-us.state-correct span, .base-marker.op-us.state-wrong span, .base-marker.op-us.state-selected span {
+  outline: none; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff); }
+.base-marker.state-correct span { outline-color: #06d6a0; }
+.base-marker.state-wrong span { outline-color: #ff006e; }
+.base-marker.state-target span { outline-color: #ff9f1c; }
+.base-marker.op-us.state-correct span { filter: drop-shadow(0 0 3px #06d6a0) drop-shadow(0 0 3px #06d6a0); }
+.base-marker.op-us.state-wrong span { filter: drop-shadow(0 0 3px #ff006e) drop-shadow(0 0 3px #ff006e); }
+.base-marker.op-us.state-target span { filter: drop-shadow(0 0 3px #ff9f1c) drop-shadow(0 0 3px #ff9f1c); }
+.base-marker.state-hidden { display: none; }
+
+/* Shapes in the menu chips and legend */
+i.dot.op-us { width: 0; height: 0; border-radius: 0; border: 6px solid transparent; border-bottom: 10px solid #3d8bfd; border-top: 0; background: none !important; }
+i.dot.op-cn { border-radius: 0; }
+i.dot.op-ru { border-radius: 0; transform: rotate(45deg); width: 8px; height: 8px; }
