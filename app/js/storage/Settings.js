@@ -2,6 +2,7 @@ const LARGE_TEXT = 'wpac-quiz:large-text';
 const ONBOARDED = 'wpac-quiz:onboarded';
 const MAP_SHARE = 'wpac-quiz:map-share';
 const QUICK_MODE = 'wpac-quiz:quick-mode';
+const EFFECTS = 'wpac-quiz:effects';
 
 /** Per-device display preferences and first-run state. */
 export class Settings {
@@ -46,6 +47,11 @@ export class Settings {
   get quickMode() { return this.read(QUICK_MODE); }
 
   setQuickMode(mode) { this.write(QUICK_MODE, mode); }
+
+  /** Sound and vibration on answers; on unless turned off. */
+  get effects() { return this.read(EFFECTS) !== '0'; }
+
+  setEffects(on) { this.write(EFFECTS, on ? '1' : '0'); }
 
   get onboarded() { return this.read(ONBOARDED) === '1'; }
 

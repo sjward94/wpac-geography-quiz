@@ -27,6 +27,8 @@ export function fakeMapView() {
     states: new Map(),
     onSelect: null,
     showLocations(locs, opts = {}) { calls.push(['showLocations', locs.map((l) => l.id), opts.state]); this.onSelect = opts.onSelect; },
+    view: [100, 0, 160, 50],
+    viewBounds() { return this.view; },
     setState(id, state) { this.states.set(id, state); calls.push(['setState', id, state]); },
     setAllStates: rec('setAllStates'),
     focus: rec('focus'),

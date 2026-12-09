@@ -1,6 +1,6 @@
 import { shuffle } from './random.js';
 
-export const MODES = Object.freeze({ MAP_CLICK: 'map-click', MULTIPLE_CHOICE: 'multiple-choice' });
+export const MODES = Object.freeze({ MAP_CLICK: 'map-click', MULTIPLE_CHOICE: 'multiple-choice', TYPE_NAME: 'type-name' });
 
 /** Builds rounds of questions from a pool of locations. */
 export class QuestionGenerator {
@@ -20,7 +20,7 @@ export class QuestionGenerator {
   buildRound({ targets, pool = targets, mode, count = 10, choiceCount = 4, picked: preset = null }) {
     // `picked`: targets already chosen (e.g. by Smart review); otherwise pick at random.
     const picked = preset ?? shuffle(targets, this.rng).slice(0, Math.min(count, targets.length));
-    if (mode === MODES.MAP_CLICK) return picked.map((target) => ({ target }));
+    if (mode === MODES.MAP_CLICK || mode === MODES.TYPE_NAME) return picked.map((target) => ({ target }));
     return picked.map((target) => ({ target, choices: this.choicesFor(target, pool, choiceCount) }));
   }
 

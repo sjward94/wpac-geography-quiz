@@ -1,4 +1,8 @@
 import { MODES } from './QuestionGenerator.js';
+import { matchAnswer, normalize, typingHint } from './answerMatch.js';
+
+/** Stands in for the chosen id when typed text doesn't match. */
+const TYPED_WRONG = '(typed)';
 
 /**
  * Runs one round: connects a QuizSession to the map and quiz panel.
@@ -15,8 +19,8 @@ export class RoundController {
    * @param {(id: string) => object} deps.lookup id -> Location
    * @param {(summary: object) => void} deps.onFinish
    */
-  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {} }) {
-    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer });
+  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null }) {
+    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds });
     this.finished = false;
   }
 
@@ -26,7 +30,7 @@ export class RoundController {
       this.mapView.showLocations(this.pool, {
         onSelect: (best, hits = [best]) => this.choose(hits.includes(this.session.current?.target.id) ? this.session.current.target.id : best),
       });
-      this.mapView.showRegion();
+      this.mapView.showRegion(this.regionBounds ?? undefined);
     }
     this.showQuestion();
   }
@@ -42,9 +46,11 @@ export class RoundController {
       this.mapView.showLocations([q.target], { state: 'target' });
       this.mapView.focus(q.target.id);
     }
+    const typing = this.mode === MODES.TYPE_NAME;
     this.quizView.renderQuestion({
-      prompt: isMapClick ? `Tap: ${q.target.name}` : 'What is the highlighted place?',
-      choices: isMapClick ? null : q.choices,
+      prompt: isMapClick ? `Tap: ${q.target.name}` : typing ? 'Type the name of the highlighted place' : 'What is the highlighted place?',
+      choices: isMapClick || typing ? null : q.choices,
+      typing,
       progress: `${index + 1}/${questions.length}`,
       score,
     });
@@ -73,6 +79,25 @@ export class RoundController {
   }
 
   /**
+   * Type-the-name: checks the text against the name, other names and ICAO code.
+   * Empty input is ignored. A forgiven typo still shows the right spelling.
+   */
+  typeAnswer(text) {
+    if (this.finished || this.session.hasAnsweredCurrent) return;
+    const target = this.session.current.target;
+    const { correct, exact } = matchAnswer(target, text);
+    if (!normalize(text)) return;
+    const result = this.session.answer(correct ? target.id : TYPED_WRONG);
+    if (!result) return;
+    this.onAnswer(result);
+    this.mapView.showLabel(target.id);
+    const message = correct
+      ? (exact ? `Correct: ${target.displayName}` : `Correct. Spelled: ${target.displayName}`)
+      : `You typed "${text.trim()}". This is ${target.displayName}.`;
+    this.quizView.showResult({ ...result, target, message, isLast: this.isLast() });
+  }
+
+  /**
    * One hint per question. Map-click: zoom toward the target's area.
    * Multiple choice: remove two wrong options.
    */
@@ -82,6 +107,8 @@ export class RoundController {
     if (this.mode === MODES.MAP_CLICK) {
       this.mapView.focusArea(q.target.id);
       this.quizView.showHint('Zoomed in to the general area.');
+    } else if (this.mode === MODES.TYPE_NAME) {
+      this.quizView.showHint(typingHint(q.target.name));
     } else {
       const wrong = q.choices.filter((c) => c.id !== q.target.id).slice(0, Math.max(0, q.choices.length - 2));
       this.quizView.eliminate(wrong.map((c) => c.id));

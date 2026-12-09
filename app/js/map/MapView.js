@@ -94,8 +94,9 @@ export class MapView {
     legend.addTo(this.map);
   }
 
-  showRegion() {
-    this.map.fitBounds(REGION_BOUNDS);
+  /** Fits the whole quiz area, or the given [[south, west], [north, east]] bounds. */
+  showRegion(bounds = REGION_BOUNDS) {
+    this.map.fitBounds(bounds);
   }
 
   /**
@@ -222,6 +223,12 @@ export class MapView {
   clearLabel() {
     this.label?.remove();
     this.label = null;
+  }
+
+  /** What's on screen now: [west, south, east, north] in the map's longitudes. */
+  viewBounds() {
+    const b = this.map.getBounds();
+    return [b.getWest(), b.getSouth(), b.getEast(), b.getNorth()];
   }
 
   refreshSize() {

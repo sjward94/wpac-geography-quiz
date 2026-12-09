@@ -85,6 +85,43 @@ describe('App with real data and views', () => {
     expect(panel.querySelectorAll('.answer-info')).toHaveLength(1);
   });
 
+  it('plays a type-the-name round, accepting other names', () => {
+    startWith({ mode: 'type-name', categories: ['strait'] });
+    const target = app.round.session.current.target;
+    const input = panel.querySelector('.type-answer input');
+    input.value = target.aliases[0] ?? target.name;
+    panel.querySelector('.type-answer').dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(panel.querySelector('.feedback').className).toContain('ok');
+    expect(input.disabled).toBe(true);
+    expect(panel.querySelector('.answer-info').textContent).toContain(target.fact);
+  });
+
+  it('drills only what the map shows now, and keeps that view for the round', () => {
+    mapView.view = [128, 30, 135, 40]; // around Tsushima and Korea
+    click('button.preset', 'This map viewZoom the map to an area first, then tap');
+    const ids = app.round.session.questions.map((q) => q.target.id);
+    expect(ids).toContain('tsushima-strait');
+    expect(ids).not.toContain('malacca-strait');
+    expect(mapView.calls).toContainEqual(['showRegion', [[30, 128], [40, 135]]]);
+    app.showMenu();
+    mapView.view = [170, -40, 175, -35]; // empty ocean
+    click('button.preset', 'This map viewZoom the map to an area first, then tap');
+    expect(panel.querySelector('.error').textContent).toContain('No places in this map view');
+  });
+
+  it('plays sound and vibration on answers, with a mute toggle on the menu', () => {
+    const settings = new Settings(localStorage, null);
+    const effects = { answer: vi.fn() };
+    const withFx = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings, effects, generator: new QuestionGenerator(seededRng(3)) });
+    withFx.showMenu();
+    click('button', '🔊 Sound on');
+    expect(settings.effects).toBe(false);
+    expect(panel.textContent).toContain('🔇 Sound off');
+    click('button.preset');
+    mapView.onSelect(withFx.round.session.current.target.id);
+    expect(effects.answer).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
+  });
+
   it('Smart review records answers and brings missed places back first', () => {
     const progress = new ProgressStore(localStorage, () => Date.now());
     const smart = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, generator: new QuestionGenerator(seededRng(3)) });
