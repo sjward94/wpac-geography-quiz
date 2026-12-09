@@ -21,6 +21,8 @@ const BASES = ALL.filter((id) => id.startsWith('base_'));
 
 /** One-tap rounds at the top of the menu, so a new user can start without reading options. */
 export const PRESETS = Object.freeze([
+  { label: 'Smart review', smart: true, hint: 'What you need most, new places first',
+    config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both', smart: true } },
   { label: 'Quick 10', hint: 'Everything, Basic + Intermediate',
     config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 2, region: 'both' } },
   { label: 'Naval bases', hint: 'US, Chinese, Russian, allied',
@@ -35,8 +37,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null }) {
-    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings });
+  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null, reviewStatus = null }) {
+    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings, reviewStatus });
   }
 
   render(prev = {}) {
@@ -45,9 +47,9 @@ export class MenuView {
       el('summary', { text: 'Custom round' }), this.form);
     replace(this.root,
       el('h1', { text: 'Western Pacific Geography' }),
-      el('div', { class: 'presets' }, PRESETS.map((p) => el('button', {
-        type: 'button', class: 'preset', onClick: () => this.onStart({ ...p.config, preset: p.label }),
-      }, el('strong', { text: p.label }), el('span', { text: p.hint })))),
+      el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
+        type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, preset: p.label }),
+      }, el('strong', { text: p.label }), el('span', { text: p.smart ? this.reviewHint(p.hint) : p.hint })))),
       custom,
       el('div', { class: 'actions start' },
         this.lists ? el('button', { type: 'button', class: 'ghost small', text: '★ My lists…', onClick: () => this.onManageLists?.() }) : null,
@@ -90,10 +92,21 @@ export class MenuView {
       el('div', { class: 'inline' },
         el('label', {}, 'Questions ', select('count', COUNT_OPTIONS.map((n) => [n, n ? String(n) : 'All']), prev.count ?? 10)),
         el('label', {}, 'Timer ', select('timer', TIMER_OPTIONS.map((n) => [n, n ? `${n} min` : 'Off']), prev.timerMin ?? 0))),
+      this.reviewStatus ? el('label', { class: 'row' },
+        el('input', { type: 'checkbox', name: 'smart', checked: !!prev.smart }), 'Smart order: places you need most first') : null,
       el('p', { class: 'fine', text: 'Level and area apply to categories; places in your lists are always included.' }),
       this.bestLine,
       el('p', { class: 'error', role: 'alert' }),
       el('button', { type: 'submit', class: 'primary', text: 'Start' }));
+  }
+
+  /** e.g. "12 due · 30 of 376 mastered" once the player has history. */
+  reviewHint(fallback) {
+    const { seen, due, mastered, fresh } = this.reviewStatus();
+    if (!seen) return fallback;
+    const parts = [`${due} due now`, `${mastered} mastered`];
+    if (fresh) parts.push(`${fresh} new`);
+    return parts.join(' · ');
   }
 
   largeTextToggle() {
@@ -127,6 +140,7 @@ export class MenuView {
       timerMin: Number(data.get('timer')),
       maxDifficulty: Number(data.get('difficulty')) || 3,
       region: data.get('region') || 'both',
+      smart: data.get('smart') === 'on',
       custom: true,
     };
   }

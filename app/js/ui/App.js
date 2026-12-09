@@ -13,6 +13,7 @@ import { isListCategory, listIdOf } from '../storage/ListsStore.js';
 import { ListsView } from './ListsView.js';
 import { OnboardingView } from './OnboardingView.js';
 import { LocationRepository } from '../data/LocationRepository.js';
+import { smartPick } from '../quiz/smartPick.js';
 
 const TICK_MS = 250;
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
@@ -42,8 +43,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, generator, release });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, generator, release });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -55,6 +56,7 @@ export class App {
       onShare: () => this.share.render(),
       onManageLists: () => this.listsView.render(),
       onHowTo: () => this.onboarding.render(),
+      reviewStatus: progress ? () => progress.summary(repo.locations.map((l) => l.id)) : null,
       settings,
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
@@ -183,12 +185,15 @@ export class App {
     const { mode, count, timerMin } = this.config;
     // Map-click shows every shape in the targets' categories, so a retry still has distractors.
     const pool = this.contextFor(targets);
-    const questions = this.generator.buildRound({ targets, pool, mode, count: count || targets.length });
+    const n = count || targets.length;
+    const picked = this.config.smart && this.progress ? smartPick(targets, this.progress, n) : null;
+    const questions = this.generator.buildRound({ targets, pool, mode, count: n, picked });
     const session = new QuizSession(questions, { timeLimitMs: timerMin ? timerMin * 60_000 : null });
     this.round = new RoundController({
       session, mode, pool, mapView: this.mapView, quizView: this.quizView,
       lookup: (id) => this.repo.get(id),
       onFinish: (summary) => this.finishRound(summary),
+      onAnswer: (r) => this.progress?.record(r.correctId, { correct: r.correct, hinted: r.hinted }),
     });
     this.round.start();
     this.startTimer();

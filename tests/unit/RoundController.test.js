@@ -8,12 +8,12 @@ const a = loc('a');
 const b = loc('b');
 const byId = new Map([[a.id, a], [b.id, b]]);
 
-function setup({ mode = MODES.MAP_CLICK, questions = [{ target: a }, { target: b }], timeLimitMs = null, now } = {}) {
+function setup({ mode = MODES.MAP_CLICK, questions = [{ target: a }, { target: b }], timeLimitMs = null, now, onAnswer } = {}) {
   const mapView = fakeMapView();
   const quizView = { renderQuestion: vi.fn(), showResult: vi.fn(), setTimer: vi.fn(), showHint: vi.fn(), eliminate: vi.fn() };
   const onFinish = vi.fn();
   const session = new QuizSession(questions, { timeLimitMs, now });
-  const round = new RoundController({ session, mode, pool: [a, b], mapView, quizView, lookup: (id) => byId.get(id), onFinish });
+  const round = new RoundController({ session, mode, pool: [a, b], mapView, quizView, lookup: (id) => byId.get(id), onFinish, onAnswer });
   round.start();
   return { round, mapView, quizView, onFinish };
 }
@@ -109,5 +109,18 @@ describe('RoundController', () => {
     round.tick();
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(onFinish.mock.calls[0][0].timedOut).toBe(true);
+  });
+
+  // Smart review learns from every outcome: right, wrong, gave up, or skipped.
+  it('reports each answer once, counting give-ups and skips as misses', () => {
+    const onAnswer = vi.fn();
+    const { round, mapView } = setup({ onAnswer, questions: [{ target: a }, { target: b }, { target: a }] });
+    mapView.onSelect('a');
+    round.choose('a');
+    round.next();
+    round.giveUp();
+    round.next();
+    round.next(); // skip the last question
+    expect(onAnswer.mock.calls.map(([r]) => [r.correctId, r.correct])).toEqual([['a', true], ['b', false], ['a', false]]);
   });
 });
