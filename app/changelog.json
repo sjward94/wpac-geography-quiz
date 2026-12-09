@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.22.0",
+    "date": "2026-12-09",
+    "notes": [
+      "North Korean bases are their own group (orange ring on the map), no longer mixed in with Allied & other",
+      "6 more public North Korean naval bases: Nampo, Haeju, Toejo-dong, Wonsan, Mayang-do and Chaho"
+    ]
+  },
+  {
     "version": "1.21.0",
     "date": "2026-12-09",
     "notes": [

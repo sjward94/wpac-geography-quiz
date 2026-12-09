@@ -49,6 +49,16 @@ describe('LocationRepository.fromGeoJSON', () => {
     expect(repo.locations.map((l) => l.category)).toEqual(['base_cn', 'base_ru', 'base_us', 'base_other', 'base_us']);
   });
 
+  it('puts North Korean bases in their own group, not with allied and other bases', () => {
+    const pt = { type: 'Point', coordinates: [128, 40] };
+    const repo = LocationRepository.fromGeoJSON(fc(
+      feature({ id: 'sinpo', name: 'Sinpo', category: 'base', subcategory: 'dprk_base' }, pt),
+      feature({ id: 'nampo', name: 'Nampo', category: 'base', subcategory: 'dprk_base', operator: 'kp' }, pt),
+      feature({ id: 'jinhae', name: 'Jinhae', category: 'base', subcategory: 'allied_base' }, pt),
+    ), basemap);
+    expect(repo.locations.map((l) => l.category)).toEqual(['base_kp', 'base_kp', 'base_other']);
+  });
+
   it('keeps difficulty and a label point, shifting it across the date line', () => {
     const repo = LocationRepository.fromGeoJSON(fc(
       feature({ id: 'a', name: 'A', difficulty: 1, lon: -157.9, lat: 21.3 }),

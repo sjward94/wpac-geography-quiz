@@ -217,6 +217,7 @@ details.custom[open] > summary { margin-bottom: 6px; }
 .base-marker.op-cn span { background: #ff4d4d; }
 .base-marker.op-ru span { background: #c77dff; transform: rotate(45deg); width: 13px; height: 13px; }
 .base-marker.op-other span { background: #b0b7c3; border-radius: 50%; }
+.base-marker.op-kp span { background: #0b132b; border: 4px solid #ffa630; border-radius: 50%; width: 15px; height: 15px; }
 .base-marker.state-target span, .base-marker.state-correct span, .base-marker.state-wrong span, .base-marker.state-selected span {
   outline: 3px solid #fff; outline-offset: 2px; }
 .base-marker.op-us.state-target span, .base-marker.op-us.state-correct span, .base-marker.op-us.state-wrong span, .base-marker.op-us.state-selected span {
@@ -232,6 +233,7 @@ details.custom[open] > summary { margin-bottom: 6px; }
 /* Shapes in the menu chips and legend */
 i.dot.op-us { width: 0; height: 0; border-radius: 0; border: 6px solid transparent; border-bottom: 10px solid #3d8bfd; border-top: 0; background: none !important; }
 i.dot.op-cn { border-radius: 0; }
+i.dot.op-kp { background: transparent !important; border: 3px solid #ffa630; }
 i.dot.op-ru { border-radius: 0; transform: rotate(45deg); width: 8px; height: 8px; }
 
 /* Menu sections and tiles */
