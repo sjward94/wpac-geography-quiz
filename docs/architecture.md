@@ -28,6 +28,7 @@ flowchart LR
 | `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |
 | `map/MapView` | The only Leaflet code. Draws depth shading, the unlabeled basemap and quiz shapes, and turns map taps into ranked hits. |
 | `geo/hitTest` | Pure pixel-space hit testing: ranks every shape within 28 px of a tap (inside an area = 0 px; points, then smaller areas win ties). |
+| `storage/MyListStore` | The player's starred place ids in localStorage. "My list" is a pseudo-category (`my_list`) in the menu; `App.poolFor` adds the starred places, and `App.contextFor` draws and picks distractors from every place in the targets' categories. |
 | `storage/ScoreStore` | Best score per mode and category set. Tolerates blocked storage (private browsing). |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |
 

@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.3.0",
+    "date": "2026-12-09",
+    "notes": [
+      "My list: tap \u2606 in Study mode or after any answer to save a place to your own list",
+      "Pick \u2605 My list on the menu to study or quiz on just those places (other places still appear on the map so it is a real test)",
+      "After a round, add everything you missed to My list in one tap",
+      "My list is saved on your device"
+    ]
+  },
+  {
     "version": "1.2.0",
     "date": "2026-12-09",
     "notes": [

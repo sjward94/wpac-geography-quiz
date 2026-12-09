@@ -2,6 +2,7 @@ import * as L from '../vendor/leaflet/leaflet-src.esm.js';
 import { LocationRepository } from './data/LocationRepository.js';
 import { MapView } from './map/MapView.js';
 import { ScoreStore } from './storage/ScoreStore.js';
+import { MyListStore } from './storage/MyListStore.js';
 import { App } from './ui/App.js';
 import { Banner } from './ui/Banner.js';
 import { UpdateManager } from './pwa/UpdateManager.js';
@@ -36,7 +37,7 @@ async function main() {
     const repo = LocationRepository.fromGeoJSON(locations, basemap, (msg) => console.warn(msg));
     const mapView = new MapView(document.getElementById('map'), basemap, L, bathymetry);
     const app = new App({
-      panel, repo, mapView, scores: new ScoreStore(window.localStorage),
+      panel, repo, mapView, scores: new ScoreStore(window.localStorage), myList: new MyListStore(window.localStorage),
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });
     app.showMenu();

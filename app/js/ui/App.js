@@ -9,6 +9,7 @@ import { QuizSession } from '../quiz/QuizSession.js';
 import { RoundController } from '../quiz/RoundController.js';
 
 import { CATEGORIES } from '../data/categories.js';
+import { MY_LIST } from './MenuView.js';
 
 const TICK_MS = 250;
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
@@ -30,9 +31,10 @@ export class App {
    * @param {QuestionGenerator} [deps.generator]
    * @param {{label: string, changelog: object[]}} [deps.release] version text and notes
    * @param {string} [deps.shareUrl]
+   * @param {import('../storage/MyListStore.js').MyListStore} [deps.myList]
    */
-  constructor({ panel, repo, mapView, scores, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, generator, release });
+  constructor({ panel, repo, mapView, scores, myList = null, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, myList, generator, release });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -40,6 +42,7 @@ export class App {
       available: repo.availableCategories(),
       bestFor: (mode, cats) => scores.best(mode, cats),
       onStart: (cfg) => this.start(cfg),
+      myList,
       onShare: () => this.share.render(),
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
@@ -47,6 +50,7 @@ export class App {
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
     this.quizView = new QuizView(panel, {
+      myList,
       onChoose: (id) => this.round?.choose(id),
       onNext: () => this.round?.next(),
       onQuit: () => this.showMenu(),
@@ -55,10 +59,12 @@ export class App {
     });
     this.results = new ResultsView(panel, {
       onRetryMissed: () => this.startRound(this.lastMissed),
+      onStarMissed: () => this.myList?.addAll(this.lastMissed.map((l) => l.id)),
       onAgain: () => this.start(this.config),
       onMenu: () => this.showMenu(),
     });
     this.study = new StudyView(panel, {
+      myList,
       onBack: () => this.showMenu(),
       onPrev: () => this.studyStep(-1),
       onNext: () => this.studyStep(1),
@@ -89,9 +95,28 @@ export class App {
 
   start(cfg) {
     this.config = cfg;
-    const pool = this.repo.inCategories(cfg.categories);
+    const pool = this.poolFor(cfg.categories);
+    if (!pool.length) return this.menu.showError('Nothing to show yet. Star some places first.');
     if (cfg.mode === STUDY) this.startStudy(pool);
     else this.startRound(pool);
+  }
+
+  /** Locations for the chosen categories, plus the starred places when "My list" is chosen. */
+  poolFor(categories) {
+    const picked = this.repo.inCategories(categories.filter((c) => c !== MY_LIST));
+    if (!categories.includes(MY_LIST) || !this.myList) return picked;
+    const ids = new Set(picked.map((l) => l.id));
+    const starred = this.myList.idsIn(this.repo).filter((id) => !ids.has(id)).map((id) => this.repo.get(id));
+    return [...picked, ...starred];
+  }
+
+  /**
+   * Shapes drawn and used as wrong options: every place in the targets' categories,
+   * so a short "My list" round is still a real test.
+   */
+  contextFor(targets) {
+    const cats = new Set([...targets.map((t) => t.category), ...this.config.categories.filter((c) => c !== MY_LIST)]);
+    return this.repo.inCategories([...cats]);
   }
 
   startStudy(pool) {
@@ -127,9 +152,9 @@ export class App {
 
   /** @param {object[]} targets locations to ask about */
   startRound(targets) {
-    const { mode, count, timerMin, categories } = this.config;
-    // Map-click shows every shape in the chosen categories, so a retry still has distractors.
-    const pool = this.repo.inCategories(categories);
+    const { mode, count, timerMin } = this.config;
+    // Map-click shows every shape in the targets' categories, so a retry still has distractors.
+    const pool = this.contextFor(targets);
     const questions = this.generator.buildRound({ targets, pool, mode, count: count || targets.length });
     const session = new QuizSession(questions, { timeLimitMs: timerMin ? timerMin * 60_000 : null });
     this.round = new RoundController({

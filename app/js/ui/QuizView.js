@@ -1,5 +1,6 @@
 import { el, formatDuration, replace } from './dom.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
+import { starButton } from './StarButton.js';
 
 /** In-round panel: prompt, choices, feedback, progress and timer. */
 export class QuizView {
@@ -48,7 +49,8 @@ export class QuizView {
     const report = target && feedbackLink('Report this question', {
       type: FEEDBACK_CONFIG.types.wrongAnswer, item: `${target.name} [${target.id}]`,
     });
-    if (report) this.feedback.after(el('p', { class: 'fine report' }, report));
+    const star = target && this.handlers.myList ? starButton(this.handlers.myList, target) : null;
+    if (report || star) this.feedback.after(el('p', { class: 'fine report' }, star, ' ', report));
     this.hintBtn.hidden = true;
     this.giveUpBtn.hidden = true;
     for (const b of this.choiceButtons) {

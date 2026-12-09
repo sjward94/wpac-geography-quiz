@@ -71,3 +71,5 @@ i.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; bo
 .depth-legend strong.sub, .depth-legend strong + strong { font-weight: 600; margin-top: 3px; }
 .depth-legend.collapsed strong:not(:first-child) { display: none; }
 .quick { margin-top: 4px; }
+.chip.mine { border-color: #ffd166; }
+button.star.on { color: #ffd166; border-color: #ffd166; }
