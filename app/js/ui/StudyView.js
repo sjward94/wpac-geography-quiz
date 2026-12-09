@@ -1,9 +1,7 @@
 import { el, replace } from './dom.js';
-import { CATEGORIES } from '../data/categories.js';
+import { placeDetails } from './placeDetails.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { starButton } from './ListPicker.js';
-
-const LABELS = new Map(CATEGORIES.map((c) => [c.id, c.label]));
 
 /** Study panel: shows details for whatever shape was tapped. */
 export class StudyView {
@@ -36,11 +34,8 @@ export class StudyView {
   show(loc, { alsoHere = [], onPick } = {}) {
     replace(this.info,
       el('h3', { text: loc.name }),
-      el('p', { class: 'tag', text: LABELS.get(loc.category) ?? loc.category }),
       this.lists ? starButton(this.lists, loc) : null,
-      loc.aliases.length ? el('p', { text: `Also: ${loc.aliases.join(', ')}` }) : null,
-      loc.icao ? el('p', { text: `ICAO: ${loc.icao}` }) : null,
-      loc.fact ? el('p', { text: loc.fact }) : null,
+      ...placeDetails(loc),
       el('p', { class: 'fine' }, feedbackLink('Report a problem with this item', {
         type: FEEDBACK_CONFIG.types.wrongAnswer, item: `${loc.name} [${loc.id}]`,
       })),

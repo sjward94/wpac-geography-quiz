@@ -1,6 +1,7 @@
 const LARGE_TEXT = 'wpac-quiz:large-text';
 const ONBOARDED = 'wpac-quiz:onboarded';
 const MAP_SHARE = 'wpac-quiz:map-share';
+const QUICK_MODE = 'wpac-quiz:quick-mode';
 
 /** Per-device display preferences and first-run state. */
 export class Settings {
@@ -40,6 +41,11 @@ export class Settings {
   }
 
   setMapShare(percent) { this.write(MAP_SHARE, String(percent)); }
+
+  /** Mode last picked for the quick-start buttons, or null. */
+  get quickMode() { return this.read(QUICK_MODE); }
+
+  setQuickMode(mode) { this.write(QUICK_MODE, mode); }
 
   get onboarded() { return this.read(ONBOARDED) === '1'; }
 

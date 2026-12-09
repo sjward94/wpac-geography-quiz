@@ -6,6 +6,8 @@ A small web app to practice **unclassified** geography of the Western and Northw
 
 ## Features
 - Resizable panel on phones: drag or tap the bar under the map to give the questions more room. The size is remembered.
+- Mode switch (Find on map / Name it / Study) above the quick-start buttons, remembered per device.
+- Every answer, right or wrong, shows the place's category, other names and a short fact.
 - Smart review: a 10-question round that brings back places you missed, spaced out over days as you get them right, then adds new places easiest first. Progress stays on the device.
 - Quick-start presets plus a Custom round with categories, mode, level (Basic/Intermediate/Advanced), area, length and timer.
 - The answer's name is shown on the map after each question; first-run tips; larger-text option; bases use shape as well as colour.
