@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { App, studyOrder } from '../../app/js/ui/App.js';
 import { LocationRepository } from '../../app/js/data/LocationRepository.js';
 import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
-import { MyListStore } from '../../app/js/storage/MyListStore.js';
+import { ListsStore } from '../../app/js/storage/ListsStore.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
 
@@ -14,7 +14,7 @@ const read = (p) => readFile('app/data', p);
 const fixture = () => readFile('tests/fixtures', 'locations.sample.geojson');
 
 describe('App with real data and views', () => {
-  let panel, mapView, app, repo, myList;
+  let panel, mapView, app, repo, lists;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -23,8 +23,8 @@ describe('App with real data and views', () => {
     panel = document.getElementById('panel');
     repo = LocationRepository.fromGeoJSON(fixture(), read('basemap.geojson'));
     mapView = fakeMapView();
-    myList = new MyListStore(localStorage);
-    app = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), myList, generator: new QuestionGenerator(seededRng(3)) });
+    lists = new ListsStore(localStorage);
+    app = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), lists, generator: new QuestionGenerator(seededRng(3)) });
     app.showMenu();
   });
 
@@ -105,15 +105,27 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('.position').textContent).toBe(`${names.indexOf('Vladivostok') + 1} of ${names.length}`);
   });
 
-  it('builds My list from Study mode and quizzes on just those places', () => {
+  const typeAndCreate = (name) => {
+    const input = panel.querySelector('.list-picker input[type=text]');
+    input.value = name;
+    click('.list-picker button', '+ New list');
+  };
+
+  it('saves places into named lists from Study mode and quizzes on one list', () => {
     startWith({ mode: 'study', categories: ['strait'] });
     mapView.onSelect('luzon-strait');
     click('button.star');
-    expect(panel.querySelector('button.star').textContent).toBe('★ In My list');
+    typeAndCreate('Week 1');
+    expect(panel.querySelector('button.star').textContent).toBe('★ In 1 list');
+    mapView.onSelect('malacca-strait');
+    click('button.star');
+    typeAndCreate('Chokepoints');
     click('button', 'Menu');
 
-    expect(panel.textContent).toContain('★ My list (1)');
-    click('button', '★ My list only');
+    expect(panel.textContent).toContain('★ Week 1 (1)');
+    expect(panel.textContent).toContain('★ Chokepoints (1)');
+    const week1 = lists.all().find((l) => l.name === 'Week 1');
+    panel.querySelectorAll('input[name=category]').forEach((i) => { i.checked = i.value === `list:${week1.id}`; });
     panel.querySelector('input[name=mode][value=map-click]').checked = true;
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
 
@@ -123,20 +135,39 @@ describe('App with real data and views', () => {
     expect(drawn).toEqual(expect.arrayContaining(repo.inCategories(['strait']).map((l) => l.id)));
   });
 
-  it('adds missed places to My list from the results screen', () => {
-    startWith({ mode: 'map-click', categories: ['sea'] });
-    while (app.round && !app.round.finished) click('button.primary');
-    click('button', '☆ Add these to My list');
-    expect(myList.size).toBe(repo.inCategories(['sea']).length);
+  it('puts a place in several lists from the same picker', () => {
+    lists.create('A');
+    lists.create('B');
+    startWith({ mode: 'study', categories: ['island'] });
+    mapView.onSelect('guam');
+    click('button.star');
+    panel.querySelectorAll('.list-picker input[type=checkbox]').forEach((c) => { c.checked = true; c.dispatchEvent(new Event('change', { bubbles: true })); });
+    expect(lists.listsWith('guam').map((l) => l.name)).toEqual(['A', 'B']);
+    expect(panel.querySelector('button.star').textContent).toBe('★ In 2 lists');
   });
 
-  it('asks before clearing My list', () => {
-    myList.addAll(['guam']);
+  it('saves all missed places to a list from the results screen', () => {
+    startWith({ mode: 'map-click', categories: ['sea'] });
+    while (app.round && !app.round.finished) click('button.primary');
+    click('button', '☆ Save these to a list');
+    typeAndCreate('Missed seas');
+    expect(lists.all()[0].ids).toHaveLength(repo.inCategories(['sea']).length);
+  });
+
+  it('manages lists: rename and delete (with confirmation)', () => {
+    lists.create('Old name');
     app.showMenu();
+    click('button', '★ My lists…');
+    panel.querySelector('.list-row input').value = 'New name';
+    click('.list-row button', 'Rename');
+    expect(lists.all()[0].name).toBe('New name');
+    globalThis.confirm = vi.fn(() => false);
+    click('.list-row button', 'Delete');
+    expect(lists.all()).toHaveLength(1);
     globalThis.confirm = vi.fn(() => true);
-    click('button', 'Clear My list');
-    expect(myList.size).toBe(0);
-    expect(panel.textContent).toContain('★ My list (0)');
+    click('.list-row button', 'Delete');
+    expect(lists.all()).toHaveLength(0);
+    expect(panel.textContent).toContain('No lists yet.');
   });
 
   it('offers the other shapes under a tap in study mode', () => {

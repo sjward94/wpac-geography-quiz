@@ -73,3 +73,10 @@ i.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; bo
 .quick { margin-top: 4px; }
 .chip.mine { border-color: #ffd166; }
 button.star.on { color: #ffd166; border-color: #ffd166; }
+.list-picker { border: 1px solid #34466e; border-radius: 8px; padding: 6px 10px; margin: 6px 0; background: #16233f; }
+.list-picker .row { padding: 4px 0; }
+.new-list { display: flex; gap: 6px; margin: 6px 0; }
+.new-list input, .list-row input[type=text] { flex: 1; min-width: 0; font-size: 1rem; padding: 6px; border-radius: 6px; border: 1px solid #34466e; background: #0d1b2a; color: var(--text); }
+.list-row { border-top: 1px solid #34466e; padding: 6px 0; }
+.list-row .inline { align-items: center; gap: 6px; margin-bottom: 0; flex-wrap: nowrap; }
+button.danger { color: var(--bad); }

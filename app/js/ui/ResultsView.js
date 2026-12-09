@@ -1,10 +1,26 @@
 import { el, formatDuration, replace } from './dom.js';
+import { listPicker } from './ListPicker.js';
 
 /** End-of-round summary with retry options. */
 export class ResultsView {
-  constructor(root, { onRetryMissed, onAgain, onMenu, onStarMissed }) {
+  constructor(root, { onRetryMissed, onAgain, onMenu, lists = null, missedIds = () => [] }) {
     this.root = root;
-    this.handlers = { onRetryMissed, onAgain, onMenu, onStarMissed };
+    this.handlers = { onRetryMissed, onAgain, onMenu };
+    Object.assign(this, { lists, missedIds });
+  }
+
+  /** "☆ Save these to a list" opens the list picker; ticking a list adds every missed place. */
+  saveMissedButton() {
+    const wrap = el('div', {});
+    const btn = el('button', { class: 'ghost small', text: '☆ Save these to a list', onClick: () => {
+      btn.remove();
+      wrap.append(listPicker(this.lists, {
+        isChecked: (id) => this.missedIds().every((p) => this.lists.has(id, p)),
+        onToggle: (id, checked) => { if (checked) this.lists.addAll(id, this.missedIds()); },
+      }));
+    } });
+    wrap.append(btn);
+    return wrap;
   }
 
   render({ score, total, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames }) {
@@ -15,11 +31,7 @@ export class ResultsView {
       isBest ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
       missedNames.length
         ? el('div', {}, el('h3', { text: 'Review these' }), el('ul', { class: 'missed' }, missedNames.map((n) => el('li', { text: n }))),
-          this.handlers.onStarMissed ? el('button', { class: 'ghost small', text: '☆ Add these to My list', onClick: (e) => {
-            this.handlers.onStarMissed();
-            e.target.textContent = '★ Added to My list';
-            e.target.disabled = true;
-          } }) : null)
+          this.lists ? this.saveMissedButton() : null)
         : el('p', { text: 'Perfect round.' }),
       el('div', { class: 'actions' },
         el('button', { class: 'ghost', text: 'Menu', onClick: this.handlers.onMenu }),

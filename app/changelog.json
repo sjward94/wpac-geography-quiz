@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.4.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Several lists: save places to as many named lists as you like (for example Week 1 or Sub bases)",
+      "Tap \u2606 to pick lists or make a new one on the spot; a place can be in more than one list",
+      "Each list is its own menu chip, so you can study or quiz one list or mix several",
+      "My lists\u2026 on the menu lets you rename or delete lists and see what is in them",
+      "Your old My list carries over automatically"
+    ]
+  },
+  {
     "version": "1.3.0",
     "date": "2026-12-09",
     "notes": [

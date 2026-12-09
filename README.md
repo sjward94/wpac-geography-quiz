@@ -9,7 +9,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - **Name the highlighted place**: multiple choice with plausible options from the same category.
 - **Study**: tap any shape to see its name, other names, and a short fact.
 - Hint and "I give up" buttons on every question.
-- **My list**: star any place (Study mode, after an answer, or all missed items) and study or quiz on just those. Saved on the device.
+- **My lists**: save places to named lists (Study mode, after an answer, or all missed items) and study or quiz on one list or several. Rename and delete under My lists…. Saved on the device.
 - Sea-floor depth shading (unlabeled) so trenches, ridges and shelves are visible.
 - Taps snap to the nearest shape, so small straits and bases are easy to hit on a phone.
 - Version and last-updated date on the menu; an Update banner and What's new notes when a new version is deployed.
