@@ -13,13 +13,14 @@ export const CATEGORIES = Object.freeze([
   { id: 'base_ru', label: 'Russian bases', color: '#c77dff' },
   { id: 'base_other', label: 'Allied & other bases', color: '#b0b7c3' },
   { id: 'port', label: 'Ports' },
+  { id: 'seabed', label: 'Seabed features', color: '#56b4e9' },
   { id: 'other', label: 'Capitals & other' },
 ]);
 
 export const BASE_GROUPS = CATEGORIES.filter((c) => c.id.startsWith('base_'));
 
 /** Categories allowed in the source data (question-bank contract). */
-export const CATEGORY_IDS = new Set(['strait', 'sea', 'island', 'island_chain', 'country', 'base', 'port', 'other']);
+export const CATEGORY_IDS = new Set(['strait', 'sea', 'island', 'island_chain', 'country', 'base', 'port', 'seabed', 'other']);
 export const REGIONS = new Set(['nwpac', 'wpac']);
 
 const OPERATOR_BY_SUBCATEGORY = { plan_base: 'cn', rfn_base: 'ru' };

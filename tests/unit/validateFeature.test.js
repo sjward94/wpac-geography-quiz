@@ -20,6 +20,10 @@ describe('validateFeature', () => {
     expect(validateFeature(feature({ id: 'fic', name: 'First Island Chain', category: 'other' }, line))).toEqual([]);
   });
 
+  it('accepts seabed features as their own category', () => {
+    expect(validateFeature(feature({ id: 'japan-trench', name: 'Japan Trench', category: 'seabed' }))).toEqual([]);
+  });
+
   it('reports every contract problem at once', () => {
     const errors = validateFeature(feature({ id: '', name: 5, category: 'lake', region: 'atl', aliases: 'a' }));
     expect(errors).toEqual(expect.arrayContaining([

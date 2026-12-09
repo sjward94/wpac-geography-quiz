@@ -7,7 +7,7 @@ Quiz items live in `app/data/locations.geojson`, a GeoJSON `FeatureCollection` i
 |---|---|---|
 | `id` | yes | Unique, kebab-case. |
 | `name` | yes | Shown to users. |
-| `category` | yes | `strait`, `sea`, `island`, `island_chain`, `country`, `base`, `port`, `other` |
+| `category` | yes | `strait`, `sea`, `island`, `island_chain`, `country`, `base`, `port`, `seabed`, `other` |
 | `region` | yes | `nwpac` or `wpac` |
 | `aliases` | no | Array of other names, shown in Study mode. |
 | `fact` | no | One short public fact. |
@@ -19,6 +19,7 @@ Quiz items live in `app/data/locations.geojson`, a GeoJSON `FeatureCollection` i
 ## Geometry
 - `Polygon` / `MultiPolygon` for seas, straits, islands, island chains.
 - `Point` for bases and ports.
+- `seabed` (trenches, basins, rises, banks, seamounts) may be any type: polygons traced from Natural Earth 1:10m depth contours by the question bank (`src/seabed.py`), lines for ridges and seamount chains, and points only for single spots (Challenger Deep, the Hawaiian-Emperor Bend).
 - `LineString` / `MultiLineString` for line concepts (e.g. First Island Chain).
 - `null` is allowed only for `country`; the shape is taken from `basemap.geojson`.
 

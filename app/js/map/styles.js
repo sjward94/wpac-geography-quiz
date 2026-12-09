@@ -13,6 +13,12 @@ export const STATE_STYLES = Object.freeze({
   hidden: { opacity: 0, fillOpacity: 0, dashArray: null },
 });
 
+/**
+ * Idle look for seabed features (trenches, basins, rises): sky blue with a dashed edge, so they
+ * read as "under the water" next to the solid yellow seas and straits.
+ */
+export const SEABED_IDLE = Object.freeze({ ...STATE_STYLES.idle, color: '#56b4e9', fillColor: '#56b4e9', fillOpacity: 0.14, dashArray: '6 4' });
+
 export const BASEMAP_STYLE = Object.freeze({
   color: '#6b7d5e', weight: 0.8, fillColor: '#3f4f38', fillOpacity: 1, interactive: false,
 });
