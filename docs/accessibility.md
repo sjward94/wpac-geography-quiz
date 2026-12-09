@@ -1,0 +1,32 @@
+# Accessibility and small screens
+
+How the app stays usable on small phones, with larger text, for colourblind users and with screen readers. Checked with axe-core and a tap-target scan at 360×640 in light and dark themes (v1.20.0: no axe violations on the onboarding, menu, quiz, study, progress, settings and session screens).
+
+## Map colours (colourblind-safe)
+Colour is never the only cue. `map/styles.js` `STATE_STYLES`:
+
+| State | Outline | Fill |
+|---|---|---|
+| Idle | thin yellow, solid | faint yellow |
+| Target (the one asked about) | **white, dashed** | amber |
+| Correct | **thick teal, solid** | teal |
+| Wrong pick | **pink, dotted** | vermillion |
+| Study selection | white, solid | yellow |
+
+Base markers use a **shape per operator** (US triangle, China square, Russia diamond, other circle) and the same solid/dotted/dashed outline rules. The feedback line always says in words whether an answer was right. Hues follow the Okabe-Ito palette, lightened for the dark sea.
+
+## Screen readers
+- A hidden page heading (`h1`) on every screen; each screen's title is an `h2`, sections `h3`.
+- The map region is labelled; the panel handle is a labelled `separator`; quiz feedback and live results use `aria-live`.
+- Onboarding cards are labelled "Step N of 3"; badges carry "earned / not yet" labels.
+- Known gap: **On map** questions need a tap on the map. Screen-reader users should use **Name it**, **Type it** or **Cards**, which work fully from the panel.
+
+## Tap targets and text size
+- Buttons are at least 44 px tall (small secondary buttons 36 px); inputs 44 px; selects 40 px; map zoom buttons 40 px; inline links get a taller invisible tap area.
+- **Larger text** (Settings & help) scales the whole panel; the map credit stays 10 px so it never covers the Legend. Checked at 360 px wide with no sideways scrolling.
+- Light-theme accent and dark-theme error colours meet 4.5:1 contrast.
+
+## Simplifications in v1.20.0
+- First-run walkthrough cut to 3 plain cards, ending in **Start here** (5 easy Name it questions). The menu shows a **New here? Start here** card until the first answer.
+- Custom round no longer repeats Mode and Level: it uses the switches above it and only adds topics, area, length and timer. The redundant "Bases only" button is gone (use the Naval bases round).
+- Dead end fixed: a missing group session now offers a Menu button.

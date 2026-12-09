@@ -33,6 +33,7 @@ import { SessionMode } from '../modes/SessionMode.js';
 const TICK_MS = 250;
 const DAILY_SIZE = 10;
 const STANDING_TTL_MS = 60_000;
+const START_HERE_COUNT = 5;
 /** Every category, all levels, whole area, find on map. */
 const WHOLE_MAP = Object.freeze({ categories: CATEGORIES.map((c) => c.id), mode: MODES.MAP_CLICK, timerMin: 0, maxDifficulty: 3, region: 'both' });
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
@@ -79,6 +80,8 @@ export class App {
       lists,
       onManageLists: () => this.listsView.render(),
       onSettings: () => this.settingsView.render(),
+      onStartHere: () => this.startHere(),
+      isNew: progress ? () => progress.summary(repo.locations.map((l) => l.id)).seen === 0 : null,
       levelCount: (level) => repo.locations.filter((l) => l.difficulty <= level).length,
       reviewStatus: progress ? () => progress.summary(repo.locations.map((l) => l.id)) : null,
       settings,
@@ -112,7 +115,10 @@ export class App {
     this.cardsMode = new CardsMode(this, new CardsView(panel, {
       onFlip: () => this.cardsMode.flip(), onGrade: (knew) => this.cardsMode.grade(knew), onQuit: () => this.showMenu(),
     }));
-    this.onboarding = new OnboardingView(panel, { onDone: () => { settings?.markOnboarded(); this.showMenu(); } });
+    this.onboarding = new OnboardingView(panel, {
+      onDone: () => { settings?.markOnboarded(); this.showMenu(); },
+      onStartHere: () => { settings?.markOnboarded(); this.startHere(); },
+    });
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
     this.sessionMode = sessions && sessionStore ? new SessionMode(this, { client: sessions, store: sessionStore, shareUrl }) : null;
     this.settingsView = new SettingsView(panel, {
@@ -168,6 +174,13 @@ export class App {
     this.round = null;
     this.mapView.showLocations([]);
     this.mapView.showRegion();
+  }
+
+  /** The easiest possible first round: 5 Basic places, pick the name of the highlighted one. */
+  startHere() {
+    // Basic, unless the data has too few Basic places for a round.
+    const level = [1, 2, 3].find((lv) => this.repo.locations.filter((l) => l.difficulty <= lv).length >= START_HERE_COUNT) ?? 3;
+    this.start({ ...WHOLE_MAP, mode: MODES.MULTIPLE_CHOICE, count: START_HERE_COUNT, maxDifficulty: level, preset: 'Start here' });
   }
 
   /** Study mode on given places, e.g. what a group session missed most. */

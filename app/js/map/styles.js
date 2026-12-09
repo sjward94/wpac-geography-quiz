@@ -1,11 +1,16 @@
-/** Leaflet path styles per display state. */
+/**
+ * Leaflet path styles per display state. Colour is never the only cue (colourblind users):
+ * the target has a white dashed outline, a wrong pick a dotted outline, a right answer a solid
+ * thick one, and the feedback text always says whether the answer was right.
+ * Colours are from the Okabe-Ito colourblind-safe palette, lightened for the dark sea.
+ */
 export const STATE_STYLES = Object.freeze({
-  idle: { color: '#ffd166', weight: 1.5, opacity: 0.9, fillColor: '#ffd166', fillOpacity: 0.12 },
-  target: { color: '#ff9f1c', weight: 3, opacity: 1, fillColor: '#ff9f1c', fillOpacity: 0.45 },
-  correct: { color: '#06d6a0', weight: 3, opacity: 1, fillColor: '#06d6a0', fillOpacity: 0.5 },
-  wrong: { color: '#ff006e', weight: 3, opacity: 1, fillColor: '#ff006e', fillOpacity: 0.5 },
-  selected: { color: '#ffffff', weight: 3, opacity: 1, fillColor: '#ffd166', fillOpacity: 0.35 },
-  hidden: { opacity: 0, fillOpacity: 0 },
+  idle: { color: '#ffd166', weight: 1.5, opacity: 0.9, fillColor: '#ffd166', fillOpacity: 0.12, dashArray: null },
+  target: { color: '#ffffff', weight: 3.5, opacity: 1, fillColor: '#f0a830', fillOpacity: 0.45, dashArray: '8 5' },
+  correct: { color: '#2fd6a6', weight: 4, opacity: 1, fillColor: '#2fd6a6', fillOpacity: 0.5, dashArray: null },
+  wrong: { color: '#ff7eb6', weight: 3.5, opacity: 1, fillColor: '#d55e00', fillOpacity: 0.55, dashArray: '2 6' },
+  selected: { color: '#ffffff', weight: 3, opacity: 1, fillColor: '#ffd166', fillOpacity: 0.35, dashArray: null },
+  hidden: { opacity: 0, fillOpacity: 0, dashArray: null },
 });
 
 export const BASEMAP_STYLE = Object.freeze({
