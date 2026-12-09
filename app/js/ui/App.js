@@ -9,7 +9,8 @@ import { QuizSession } from '../quiz/QuizSession.js';
 import { RoundController } from '../quiz/RoundController.js';
 
 import { CATEGORIES } from '../data/categories.js';
-import { MY_LIST } from './MenuView.js';
+import { isListCategory, listIdOf } from '../storage/ListsStore.js';
+import { ListsView } from './ListsView.js';
 
 const TICK_MS = 250;
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
@@ -31,10 +32,10 @@ export class App {
    * @param {QuestionGenerator} [deps.generator]
    * @param {{label: string, changelog: object[]}} [deps.release] version text and notes
    * @param {string} [deps.shareUrl]
-   * @param {import('../storage/MyListStore.js').MyListStore} [deps.myList]
+   * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, myList = null, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, myList, generator, release });
+  constructor({ panel, repo, mapView, scores, lists = null, generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, generator, release });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -42,15 +43,17 @@ export class App {
       available: repo.availableCategories(),
       bestFor: (mode, cats) => scores.best(mode, cats),
       onStart: (cfg) => this.start(cfg),
-      myList,
+      lists,
       onShare: () => this.share.render(),
+      onManageLists: () => this.listsView.render(),
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
     });
+    this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
     this.quizView = new QuizView(panel, {
-      myList,
+      lists,
       onChoose: (id) => this.round?.choose(id),
       onNext: () => this.round?.next(),
       onQuit: () => this.showMenu(),
@@ -59,12 +62,13 @@ export class App {
     });
     this.results = new ResultsView(panel, {
       onRetryMissed: () => this.startRound(this.lastMissed),
-      onStarMissed: () => this.myList?.addAll(this.lastMissed.map((l) => l.id)),
+      lists,
+      missedIds: () => this.lastMissed.map((l) => l.id),
       onAgain: () => this.start(this.config),
       onMenu: () => this.showMenu(),
     });
     this.study = new StudyView(panel, {
-      myList,
+      lists,
       onBack: () => this.showMenu(),
       onPrev: () => this.studyStep(-1),
       onNext: () => this.studyStep(1),
@@ -101,13 +105,16 @@ export class App {
     else this.startRound(pool);
   }
 
-  /** Locations for the chosen categories, plus the starred places when "My list" is chosen. */
+  /** Locations for the chosen categories plus every place in the chosen lists, without duplicates. */
   poolFor(categories) {
-    const picked = this.repo.inCategories(categories.filter((c) => c !== MY_LIST));
-    if (!categories.includes(MY_LIST) || !this.myList) return picked;
+    const picked = this.repo.inCategories(categories.filter((c) => !isListCategory(c)));
     const ids = new Set(picked.map((l) => l.id));
-    const starred = this.myList.idsIn(this.repo).filter((id) => !ids.has(id)).map((id) => this.repo.get(id));
-    return [...picked, ...starred];
+    for (const cat of categories.filter(isListCategory)) {
+      for (const id of this.lists?.idsIn(listIdOf(cat), this.repo) ?? []) {
+        if (!ids.has(id)) { ids.add(id); picked.push(this.repo.get(id)); }
+      }
+    }
+    return picked;
   }
 
   /**
@@ -115,7 +122,7 @@ export class App {
    * so a short "My list" round is still a real test.
    */
   contextFor(targets) {
-    const cats = new Set([...targets.map((t) => t.category), ...this.config.categories.filter((c) => c !== MY_LIST)]);
+    const cats = new Set([...targets.map((t) => t.category), ...this.config.categories.filter((c) => !isListCategory(c))]);
     return this.repo.inCategories([...cats]);
   }
 
