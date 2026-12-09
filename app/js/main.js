@@ -10,7 +10,7 @@ import { BadgeStore } from './storage/BadgeStore.js';
 import { BlitzStore } from './storage/BlitzStore.js';
 import { RouteStore } from './storage/RouteStore.js';
 import { loadRoutes } from './quiz/transit.js';
-import { LEADERBOARD_URL } from './leaderboard/config.js';
+import { LEADERBOARD } from './leaderboard/config.js';
 import { LeaderboardClient } from './leaderboard/LeaderboardClient.js';
 import { App } from './ui/App.js';
 import { PanelSplitter } from './ui/PanelSplitter.js';
@@ -55,7 +55,7 @@ async function main() {
       panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage), effects: new Effects(settings),
       badges: new BadgeStore(window.localStorage), blitz: new BlitzStore(window.localStorage),
       routes: loadRoutes(routeData, repo, (msg) => console.warn(msg)), routeStore: new RouteStore(window.localStorage),
-      leaderboard: LEADERBOARD_URL ? new LeaderboardClient(LEADERBOARD_URL) : null,
+      leaderboard: LEADERBOARD.url && LEADERBOARD.key ? new LeaderboardClient(LEADERBOARD) : null,
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });
     app.showStart();
