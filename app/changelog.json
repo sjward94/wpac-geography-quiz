@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.8.1",
+    "date": "2026-12-09",
+    "notes": [
+      "Name it: the two answers a hint removes are now faded, struck through and marked with \u2715"
+    ]
+  },
+  {
     "version": "1.8.0",
     "date": "2026-12-09",
     "notes": [

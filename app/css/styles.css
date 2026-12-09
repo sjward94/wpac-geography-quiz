@@ -45,6 +45,8 @@ button.primary { background: var(--accent); color: #0b132b; border-color: var(--
 button.ghost { background: transparent; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
 .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.choice.eliminated { opacity: 0.35; text-decoration: line-through; border-style: dashed; background: transparent; }
+.choice.eliminated::before { content: "✕ "; text-decoration: none; display: inline-block; margin-right: 4px; }
 .choice.ok, .ok { border-color: var(--ok); color: var(--ok); }
 .choice.bad, .bad, .error { border-color: var(--bad); color: var(--bad); }
 .status { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }

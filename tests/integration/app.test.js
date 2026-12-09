@@ -141,6 +141,16 @@ describe('App with real data and views', () => {
     expect(app.round.session.questions).toHaveLength(3);
   });
 
+  // Stephen: in Name it, the two answers a hint removes were hard to tell apart.
+  it('marks choices ruled out by a hint so they stand out', () => {
+    startWith({ mode: 'multiple-choice', categories: ['strait', 'sea'] });
+    click('button', 'Hint');
+    const out = [...panel.querySelectorAll('.choices button.eliminated')];
+    expect(out).toHaveLength(2);
+    expect(out.every((b) => b.disabled && b.getAttribute('aria-label').endsWith('(ruled out)'))).toBe(true);
+    expect(out.map((b) => b.dataset.id)).not.toContain(app.round.session.current.target.id);
+  });
+
   it('lets a player ask for a hint and then give up', () => {
     startWith({ mode: 'multiple-choice', categories: ['base_cn', 'base_ru'] });
     click('button', 'Hint');

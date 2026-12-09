@@ -38,9 +38,17 @@ export class QuizView {
     this.hintBtn.disabled = true;
   }
 
-  /** Disables wrong options removed by a hint. */
+  /**
+   * Rules out wrong options removed by a hint: disabled, faded, struck through and
+   * marked with ✕, so they stand out without relying on colour.
+   */
   eliminate(ids) {
-    for (const b of this.choiceButtons) if (ids.includes(b.dataset.id)) b.disabled = true;
+    for (const b of this.choiceButtons) {
+      if (!ids.includes(b.dataset.id)) continue;
+      b.disabled = true;
+      b.classList.add('eliminated');
+      b.setAttribute('aria-label', `${b.textContent} (ruled out)`);
+    }
   }
 
   /** Shows the outcome and locks the choices until Next. */
