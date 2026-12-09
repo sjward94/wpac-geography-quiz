@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.14.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Unit leaderboard ready: post your first daily challenge score each day under a nickname and see this week's standings (switched on once the unit's sheet is connected)"
+    ]
+  },
+  {
     "version": "1.13.0",
     "date": "2026-12-09",
     "notes": [

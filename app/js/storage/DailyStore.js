@@ -20,6 +20,13 @@ export class DailyStore {
 
   get(day) { return this.results[day] ?? null; }
 
+  /** Marks a day's result as posted to the unit leaderboard. */
+  markPosted(day) {
+    if (!this.results[day]) return;
+    this.results[day].posted = true;
+    try { this.storage.setItem(KEY, JSON.stringify(this.results)); } catch { /* storage blocked */ }
+  }
+
   /** Any first try with every answer right. */
   hasPerfect() { return Object.values(this.results).some((r) => r.total > 0 && r.score >= r.total); }
 

@@ -162,6 +162,13 @@ html.large-text .place-label { font-size: 1rem; }
 .celebrate { background: var(--surface); border: 1px solid var(--gold); border-radius: 10px; padding: 6px 12px; margin: 8px 0; }
 .celebrate p { margin: 4px 0; font-weight: 600; }
 
+/* Leaderboard */
+.board table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.95rem; }
+.board th, .board td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+.board th { color: var(--muted); font-weight: 600; font-size: 0.85rem; }
+.board tr.me td { color: var(--gold); font-weight: 600; }
+.post-score { margin: 8px 0; }
+
 /* Daily challenge */
 .preset.daily { width: 100%; margin: 4px 0 6px; border-color: var(--gold); }
 .preset.daily strong { color: var(--gold); }

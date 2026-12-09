@@ -25,6 +25,7 @@ import { CardsMode, CARDS } from '../modes/CardsMode.js';
 import { RoutesView } from './RoutesView.js';
 import { CardsView } from './CardsView.js';
 import { BADGES, buildStats, rankFor } from '../quiz/achievements.js';
+import { LeaderboardView, postForm } from './LeaderboardView.js';
 
 const TICK_MS = 250;
 const DAILY_SIZE = 10;
@@ -62,8 +63,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, blitz = null, routes = [], routeStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, blitz, routes, routeStore, today, generator, release, shareUrl });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, blitz = null, routes = [], routeStore = null, leaderboard = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, blitz, routes, routeStore, leaderboard, today, generator, release, shareUrl });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -83,6 +84,7 @@ export class App {
       onBlitz: blitz ? () => this.blitzMode.start() : null,
       blitzBest: () => blitz?.best ?? 0,
       onTransit: routes.length && routeStore ? () => this.transitMode.showRoutes() : null,
+      onLeaderboard: leaderboard && daily && settings ? () => this.leaderboardView.render() : null,
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
     });
@@ -94,6 +96,9 @@ export class App {
     this.transitMode = routeStore ? new TransitMode(this, {
       routes, store: routeStore,
       view: new RoutesView(panel, { routes, store: routeStore, onPick: (r) => this.transitMode.start(r), onBack: () => this.showMenu() }),
+    }) : null;
+    this.leaderboardView = leaderboard && daily && settings ? new LeaderboardView(panel, {
+      client: leaderboard, settings, pending: () => this.unpostedDaily(), onPost: (nick) => this.postDaily(nick), onBack: () => this.showMenu(),
     }) : null;
     this.cardsMode = new CardsMode(this, new CardsView(panel, {
       onFlip: () => this.cardsMode.flip(), onGrade: (knew) => this.cardsMode.grade(knew), onQuit: () => this.showMenu(),
@@ -335,7 +340,25 @@ export class App {
         text: dailyShareText({ day, ...shown }, this.shareUrl),
         note: first ? null : `This was a replay. Your first try today (${shown.score}/${shown.total}) is the one that counts.`,
       },
+      extra: this.leaderboardView && this.unpostedDaily() ? postForm(this.settings, (nick) => this.postDaily(nick)) : null,
     });
+  }
+
+  /** Today's first-try daily result if it hasn't gone to the leaderboard yet. */
+  unpostedDaily() {
+    const day = this.today();
+    const result = this.daily?.get(day);
+    return result && !result.posted ? { day, ...result } : null;
+  }
+
+  /** Sends today's first-try score to the unit leaderboard under a nickname. */
+  async postDaily(nickname) {
+    const entry = this.unpostedDaily();
+    if (!entry) return { ok: false, error: 'already-posted' };
+    this.settings.setNickname(nickname);
+    const res = await this.leaderboard.post({ ...entry, nickname, device: this.settings.deviceId });
+    if (res.ok || res.error === 'already-posted') this.daily.markPosted(entry.day);
+    return res;
   }
 
   startTimer() {

@@ -52,7 +52,7 @@ export class ResultsView {
       badges.map((b) => el('p', { class: 'new-badge', text: `${b.icon} New badge: ${b.name}` })));
   }
 
-  render({ score, total, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null }) {
+  render({ score, total, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null }) {
     const pct = total ? Math.round((score / total) * 100) : 0;
     replace(this.root,
       el('h2', { text: title ?? `${score} / ${total} (${pct}%)` }),
@@ -60,6 +60,7 @@ export class ResultsView {
       celebrate ? this.celebration(celebrate) : null,
       isBest ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
       share ? this.shareBlock(share) : null,
+      extra,
       missedNames.length
         ? el('div', {}, el('h3', { text: 'Review these' }), el('ul', { class: 'missed' }, missedNames.map((n) => el('li', { text: n }))),
           this.lists ? this.saveMissedButton() : null)
