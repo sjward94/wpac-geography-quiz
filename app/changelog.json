@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.7.0",
+    "date": "2026-12-09",
+    "notes": [
+      "More room under the map: the panel starts bigger on phones",
+      "Drag the bar under the map to make the panel bigger or smaller, or tap it to switch between three sizes",
+      "Your size is remembered on this device"
+    ]
+  },
+  {
     "version": "1.6.0",
     "date": "2026-12-09",
     "notes": [

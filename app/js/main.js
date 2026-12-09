@@ -6,6 +6,7 @@ import { ListsStore } from './storage/ListsStore.js';
 import { Settings } from './storage/Settings.js';
 import { ProgressStore } from './storage/ProgressStore.js';
 import { App } from './ui/App.js';
+import { PanelSplitter } from './ui/PanelSplitter.js';
 import { Banner } from './ui/Banner.js';
 import { UpdateManager } from './pwa/UpdateManager.js';
 import { versionLabel, whatsNew, SeenVersionStore } from './pwa/version.js';
@@ -38,8 +39,10 @@ async function main() {
     ]);
     const repo = LocationRepository.fromGeoJSON(locations, basemap, (msg) => console.warn(msg));
     const mapView = new MapView(document.getElementById('map'), basemap, L, bathymetry);
+    const settings = new Settings(window.localStorage);
+    startSplitter(settings, mapView);
     const app = new App({
-      panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings: new Settings(window.localStorage), progress: new ProgressStore(window.localStorage),
+      panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage),
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });
     app.showStart();
@@ -49,6 +52,17 @@ async function main() {
     panel.textContent = `Failed to start: ${err.message}`;
     throw err;
   }
+}
+
+/** Lets phone users drag or tap the bar under the map to give the panel more room. */
+function startSplitter(settings, mapView) {
+  let pending = false;
+  const redraw = () => {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(() => { pending = false; mapView.refreshSize(); });
+  };
+  new PanelSplitter({ layout: document.querySelector('.layout'), handle: document.getElementById('panel-handle'), settings, onResize: redraw });
 }
 
 /** After an update, show the notes for versions this device has not seen yet. */
