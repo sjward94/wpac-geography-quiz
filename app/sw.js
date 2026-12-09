@@ -8,7 +8,7 @@ const ASSETS = [
   'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet-src.esm.js',
   'data/basemap.geojson', 'data/locations.geojson', 'data/bathymetry.geojson',
   'js/main.js', 'js/feedback.js', 'js/data/categories.js', 'js/data/Location.js', 'js/data/validateFeature.js',
-  'js/data/LocationRepository.js', 'js/geo/bounds.js', 'js/geo/hitTest.js', 'js/map/styles.js', 'js/map/MapView.js',
+  'js/data/LocationRepository.js', 'js/geo/bounds.js', 'js/geo/hitTest.js', 'js/geo/dateline.js', 'js/map/styles.js', 'js/map/MapView.js',
   'js/quiz/random.js', 'js/quiz/QuestionGenerator.js', 'js/quiz/QuizSession.js', 'js/quiz/RoundController.js',
   'js/storage/ScoreStore.js', 'js/pwa/version.js', 'js/pwa/UpdateManager.js',
   'js/ui/dom.js', 'js/ui/MenuView.js', 'js/ui/QuizView.js', 'js/ui/ResultsView.js', 'js/ui/StudyView.js',

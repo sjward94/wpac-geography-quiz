@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.2.0",
+    "date": "2026-12-09",
+    "notes": [
+      "North Pacific and Bering Sea: Aleutian and Hawaiian Islands, Aleutian Trench, Emperor Seamounts, Bowers and Shirshov Ridges and more",
+      "Pearl Harbor and MCB Hawaii Kaneohe Bay added",
+      "Bering Sea now covers the whole sea, across the date line"
+    ]
+  },
+  {
     "version": "1.1.1",
     "date": "2026-12-09",
     "notes": [

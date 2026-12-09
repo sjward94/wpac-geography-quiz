@@ -1,6 +1,7 @@
 import { Location } from './Location.js';
 import { validateFeature } from './validateFeature.js';
 import { quizCategory } from './categories.js';
+import { toPacificLongitudes } from '../geo/dateline.js';
 
 /** Holds the quiz locations and answers lookups by id and category. */
 export class LocationRepository {
@@ -32,7 +33,7 @@ export class LocationRepository {
         continue;
       }
       seen.add(id);
-      locations.push(new Location({ ...feature.properties, category: quizCategory(feature.properties), geometry }));
+      locations.push(new Location({ ...feature.properties, category: quizCategory(feature.properties), geometry: toPacificLongitudes(geometry) }));
     }
     return new LocationRepository(locations);
   }
