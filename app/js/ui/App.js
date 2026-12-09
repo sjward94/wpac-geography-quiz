@@ -28,6 +28,7 @@ import { BADGES, buildStats, rankFor } from '../quiz/achievements.js';
 import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
 import { SettingsView } from './SettingsView.js';
 import { searchPlaces } from '../quiz/placeSearch.js';
+import { SessionMode } from '../modes/SessionMode.js';
 
 const TICK_MS = 250;
 const DAILY_SIZE = 10;
@@ -66,8 +67,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, blitz = null, routes = [], routeStore = null, leaderboard = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, blitz, routes, routeStore, leaderboard, today, generator, release, shareUrl });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, blitz = null, routes = [], routeStore = null, leaderboard = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, blitz, routes, routeStore, leaderboard, sessions, sessionStore, today, generator, release, shareUrl });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -89,6 +90,10 @@ export class App {
       onTransit: routes.length && routeStore ? () => this.transitMode.showRoutes() : null,
       onLeaderboard: leaderboard && daily && settings ? () => this.leaderboardView.render() : null,
       standing: leaderboard && daily && settings ? () => this.weeklyStanding() : null,
+      onJoinSession: sessions && sessionStore ? () => this.sessionMode.showJoin() : null,
+      onRunSession: sessions && sessionStore ? () => this.sessionMode.showSetup() : null,
+      openSession: sessions && sessionStore ? () => this.sessionMode.openSession() : null,
+      onOpenSession: (code) => this.sessionMode.showJoin(code),
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
     });
@@ -109,8 +114,9 @@ export class App {
     }));
     this.onboarding = new OnboardingView(panel, { onDone: () => { settings?.markOnboarded(); this.showMenu(); } });
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
+    this.sessionMode = sessions && sessionStore ? new SessionMode(this, { client: sessions, store: sessionStore, shareUrl }) : null;
     this.settingsView = new SettingsView(panel, {
-      settings, versionText: release.label, onBack: () => this.showMenu(),
+      settings, onAdmin: this.sessionMode ? () => this.sessionMode.showAdmin() : null, versionText: release.label, onBack: () => this.showMenu(),
       onHowTo: () => this.onboarding.render(), onShare: () => this.share.render(),
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
     });
@@ -162,6 +168,20 @@ export class App {
     this.round = null;
     this.mapView.showLocations([]);
     this.mapView.showRegion();
+  }
+
+  /** Study mode on given places, e.g. what a group session missed most. */
+  studyPlaces(locs) {
+    this.config = { ...WHOLE_MAP, mode: STUDY, count: 0 };
+    this.startStudy(locs);
+  }
+
+  /** Handles links like ...#join=ABCDE; returns true when it opened something. */
+  openLink(hash) {
+    const code = /^#join=([A-Za-z2-9]{5})$/.exec(hash ?? '')?.[1];
+    if (!code || !this.sessionMode) return false;
+    this.sessionMode.showJoin(code.toUpperCase());
+    return true;
   }
 
   /** Every category, all levels, whole area, find on map. */

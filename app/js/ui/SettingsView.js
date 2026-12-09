@@ -12,8 +12,8 @@ export class SettingsView {
    * @param {HTMLElement} root
    * @param {{settings: object|null, onBack: () => void, onHowTo: () => void, onWhatsNew: () => void, onShare: () => void, versionText?: string}} deps
    */
-  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, versionText = '' }) {
-    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, versionText });
+  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onAdmin = null, versionText = '' }) {
+    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onAdmin, versionText });
   }
 
   render() {
@@ -30,7 +30,8 @@ export class SettingsView {
       el('div', { class: 'link-list' },
         linkRow('❓ How to use', 'A 3-step tour of the app', this.onHowTo),
         linkRow('📲 Share & install', 'QR code, link, add to home screen', this.onShare),
-        linkRow("✨ What's new", this.versionText || 'Release notes', this.onWhatsNew)),
+        linkRow("✨ What's new", this.versionText || 'Release notes', this.onWhatsNew),
+        this.onAdmin ? linkRow('🔑 Admin', 'App owner: all group sessions', this.onAdmin) : null),
       el('p', { class: 'fine' }, 'Found a mistake or have an idea? ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
       el('div', { class: 'actions' }, el('button', { class: 'primary', text: 'Done', onClick: this.onBack })));
