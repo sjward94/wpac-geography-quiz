@@ -26,6 +26,12 @@ export const QUICK_MODES = Object.freeze([
 const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
 const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
 const DIFFICULTY_OPTIONS = [[1, 'Basic'], [2, 'Basic + Intermediate'], [3, 'All levels']];
+/** Level switch on the menu. Each level includes the easier ones. */
+export const LEVELS = Object.freeze([
+  { id: '1', label: 'Basic', hint: 'The essentials' },
+  { id: '2', label: 'Intermediate', hint: 'Basic plus more' },
+  { id: '3', label: 'Advanced', hint: 'Every place' },
+]);
 const REGION_OPTIONS = [['both', 'Whole area'], ['nwpac', 'NW Pacific'], ['wpac', 'W Pacific'], ['view', 'What the map shows now']];
 
 const ALL = CATEGORIES.map((c) => c.id);
@@ -35,7 +41,7 @@ const BASES = ALL.filter((id) => id.startsWith('base_'));
 export const PRESETS = Object.freeze([
   { label: 'Smart review', smart: true, hint: 'What you need most, new places first',
     config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both', smart: true } },
-  { label: 'Quick 10', hint: 'Everything, Basic + Intermediate',
+  { label: 'Quick 10', hint: 'A mix of everything',
     config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 2, region: 'both' } },
   { label: 'Naval bases', hint: 'US, Chinese, Russian, allied',
     config: { categories: BASES, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both' } },
@@ -51,8 +57,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null }) {
-    Object.assign(this, { root, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing });
+  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null }) {
+    Object.assign(this, { root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing });
   }
 
   /**
@@ -69,8 +75,9 @@ export class MenuView {
       this.daily ? section('Today', this.dailyButton(), this.boardStrip()) : null,
       section('Practice',
         this.quickModeSwitch(),
+        this.levelSwitch(),
         el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
-          type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, mode: this.quickMode, preset: p.label }),
+          type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, maxDifficulty: this.level, mode: this.quickMode, preset: p.label }),
         }, el('strong', { text: p.label }), el('span', { text: p.smart ? this.reviewHint(p.hint) : p.hint })))),
         custom),
       challenges ? section('Challenges', challenges) : null,
@@ -154,9 +161,39 @@ export class MenuView {
     this.settings?.setQuickMode(mode);
   }
 
+  /** Level for the quick-start rounds; remembered per device when settings exist. */
+  get level() {
+    return this.settings?.level ?? this.levelLocal ?? 2;
+  }
+
+  /** "Level: Basic | Intermediate | Advanced" with how many places that covers. */
+  levelSwitch() {
+    const note = el('span', { class: 'level-note' });
+    const paint = () => {
+      const info = LEVELS[this.level - 1];
+      const n = this.levelCount?.(this.level);
+      note.textContent = n ? `${info.hint} · ${n} places` : info.hint;
+    };
+    const control = segmented({ name: 'level', label: 'Level', options: LEVELS, current: String(this.level), onChange: (v) => {
+      this.levelLocal = Number(v);
+      this.settings?.setLevel(Number(v));
+      paint();
+      this.syncFormLevel();
+    } });
+    paint();
+    return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Level' }), note), control);
+  }
+
+  /** Keeps Custom round's Level box in step with the switch. */
+  syncFormLevel() {
+    const box = this.form?.querySelector('select[name=difficulty]');
+    if (box) { box.value = String(this.level); this.updateBest(); }
+  }
+
   /** "On map | Name it | Study" segmented switch above the presets. */
   quickModeSwitch() {
-    return segmented({ name: 'quick-mode', label: 'Mode for quick start', options: QUICK_MODES, current: this.quickMode, onChange: (m) => this.setQuickMode(m) });
+    return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Mode' })),
+      segmented({ name: 'quick-mode', label: 'Mode for quick start', options: QUICK_MODES, current: this.quickMode, onChange: (m) => this.setQuickMode(m) }));
   }
 
   customForm(prev) {
@@ -181,7 +218,7 @@ export class MenuView {
         MODE_OPTIONS.map((m) => el('label', { class: 'row' },
           el('input', { type: 'radio', name: 'mode', value: m.id, checked: (prev.mode ?? MODES.MAP_CLICK) === m.id }), m.label))),
       el('div', { class: 'inline' },
-        el('label', {}, 'Level ', select('difficulty', DIFFICULTY_OPTIONS, prev.maxDifficulty ?? 3)),
+        el('label', {}, 'Level ', select('difficulty', DIFFICULTY_OPTIONS, prev.custom ? (prev.maxDifficulty ?? this.level) : this.level)),
         el('label', {}, 'Area ', select('region', REGION_OPTIONS, prev.region ?? 'both'))),
       el('div', { class: 'inline' },
         el('label', {}, 'Questions ', select('count', COUNT_OPTIONS.map((n) => [n, n ? String(n) : 'All']), prev.count ?? 10)),

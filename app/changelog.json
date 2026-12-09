@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.17.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Study mode has a search box: type a name, other name or ICAO code (typos are fine) to jump to it on the map",
+      "Not in the app? Search shows a one-tap link to request it be added",
+      "Level switch (Basic / Intermediate / Advanced) right on the menu, with how many places each covers. Quick rounds use it"
+    ]
+  },
+  {
     "version": "1.16.0",
     "date": "2026-12-09",
     "notes": [

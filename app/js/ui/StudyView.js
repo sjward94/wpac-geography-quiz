@@ -2,24 +2,71 @@ import { el, replace } from './dom.js';
 import { placeDetails } from './placeDetails.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { starButton } from './ListPicker.js';
+import { CATEGORIES } from '../data/categories.js';
+
+const CATEGORY_LABEL = new Map(CATEGORIES.map((c) => [c.id, c.label]));
 
 /** Study panel: shows details for whatever shape was tapped. */
 export class StudyView {
-  /** @param {HTMLElement} root @param {{onBack: Function, onPrev?: Function, onNext?: Function}} handlers */
-  constructor(root, { onBack, onPrev, onNext, lists = null }) {
-    Object.assign(this, { root, onBack, onPrev, onNext, lists });
+  /**
+   * @param {HTMLElement} root
+   * @param {{onBack: Function, onPrev?: Function, onNext?: Function, lists?: object,
+   *   onSearch?: (text: string) => {loc: object, via: string|null}[], onFind?: (id: string) => void}} handlers
+   */
+  constructor(root, { onBack, onPrev, onNext, lists = null, onSearch = null, onFind = null }) {
+    Object.assign(this, { root, onBack, onPrev, onNext, lists, onSearch, onFind });
   }
 
   render() {
-    this.info = el('div', { class: 'info', 'aria-live': 'polite' }, el('p', { text: 'Tap any outline or dot on the map, or use the arrows.' }));
+    this.info = el('div', { class: 'info', 'aria-live': 'polite' }, el('p', { text: 'Search for a place, tap any outline or dot on the map, or use the arrows.' }));
     this.position = el('span', { class: 'position' });
     replace(this.root,
+      this.onSearch ? this.searchBox() : null,
       el('div', { class: 'study-nav' },
         el('button', { 'aria-label': 'Previous', text: '◀ Prev', onClick: () => this.onPrev?.() }),
         this.position,
         el('button', { class: 'primary', 'aria-label': 'Next', text: 'Next ▶', onClick: () => this.onNext?.() })),
       this.info,
       el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+  }
+
+  /** Search by name, other name or ICAO code; offers a pre-filled request when nothing matches. */
+  searchBox() {
+    this.results = el('div', { class: 'search-results', 'aria-live': 'polite' });
+    this.searchInput = el('input', {
+      type: 'search', name: 'place-search', placeholder: '🔎 Find a place: name, other name or ICAO', 'aria-label': 'Find a place',
+      autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search',
+      onInput: () => this.showResults(this.searchInput.value),
+    });
+    const form = el('form', { class: 'place-search', role: 'search', onSubmit: (e) => {
+      e.preventDefault();
+      this.results.querySelector('button')?.click(); // Enter opens the best match
+    } }, this.searchInput);
+    return el('div', {}, form, this.results);
+  }
+
+  showResults(text) {
+    const query = text.trim();
+    if (query.length < 2) { replace(this.results); return; }
+    const hits = this.onSearch(query);
+    if (!hits.length) {
+      replace(this.results, el('p', { class: 'not-found' }, `No place called "${query}" in the app yet. `,
+        feedbackLink('Request it be added ›', {
+          type: FEEDBACK_CONFIG.types.feature, item: query, details: `Please add "${query}" to the quiz.`,
+        })));
+      return;
+    }
+    replace(this.results, el('ul', { class: 'hits' }, hits.map(({ loc, via }) => el('li', {},
+      el('button', { type: 'button', class: 'hit', onClick: () => this.pick(loc.id) },
+        el('strong', { text: loc.name }),
+        el('span', { text: [via ? `aka ${via}` : null, CATEGORY_LABEL.get(loc.category)].filter(Boolean).join(' · ') }))))));
+  }
+
+  pick(id) {
+    this.searchInput.value = '';
+    replace(this.results);
+    this.searchInput.blur();
+    this.onFind?.(id);
   }
 
   /** "3 of 52" */

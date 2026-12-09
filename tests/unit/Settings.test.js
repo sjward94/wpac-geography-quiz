@@ -44,4 +44,13 @@ describe('Settings', () => {
     expect(s.setTheme('neon')).toBe('auto');
     expect(root.dataset.theme).toBeUndefined();
   });
+
+  it('remembers the quick-start level, Intermediate by default', () => {
+    const s = new Settings(localStorage, null);
+    expect(s.level).toBe(2);
+    s.setLevel(3);
+    expect(new Settings(localStorage, null).level).toBe(3);
+    localStorage.setItem('wpac-quiz:level', '9');
+    expect(new Settings(localStorage, null).level).toBe(2);
+  });
 });

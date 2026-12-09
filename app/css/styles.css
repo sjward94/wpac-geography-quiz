@@ -253,3 +253,18 @@ h3.section { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; letter-sp
 .link-row strong { grid-column: 1; }
 .link-row span { grid-column: 1; color: var(--muted); font-size: 0.85rem; }
 .link-row i { grid-column: 2; grid-row: 1 / span 2; }
+
+/* Mode and level switches on the menu */
+.level { margin: 0 0 8px; }
+.level .mode-switch { margin: 0; }
+.level-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.level-head .setting-label { margin: 0; font-weight: 600; }
+.level-note { color: var(--muted); font-size: 0.8rem; }
+
+/* Study search */
+.place-search input { width: 100%; box-sizing: border-box; font-size: 1rem; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.hits { list-style: none; margin: 4px 0 8px; padding: 0; display: grid; gap: 4px; }
+.hit { width: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; gap: 1px; padding: 6px 12px; min-height: 44px; }
+.hit span { color: var(--muted); font-size: 0.8rem; }
+.not-found { margin: 6px 0 8px; font-size: 0.95rem; }
