@@ -114,7 +114,8 @@ export class App {
     this.config = cfg;
     const pool = this.poolFor(cfg.categories);
     if (!pool.length) return this.menu.showError('Nothing to show yet. Star some places first.');
-    if (cfg.mode === STUDY) this.startStudy(pool);
+    // Smart review in Study mode walks through the places you need most.
+    if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length) : pool);
     else this.startRound(pool);
   }
 

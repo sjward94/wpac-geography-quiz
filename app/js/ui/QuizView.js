@@ -1,6 +1,7 @@
 import { el, formatDuration, replace } from './dom.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { starButton } from './ListPicker.js';
+import { placeDetails } from './placeDetails.js';
 
 /** In-round panel: prompt, choices, feedback, progress and timer. */
 export class QuizView {
@@ -50,7 +51,10 @@ export class QuizView {
       type: FEEDBACK_CONFIG.types.wrongAnswer, item: `${target.name} [${target.id}]`,
     });
     const star = target && this.handlers.lists ? starButton(this.handlers.lists, target) : null;
-    if (report || star) this.feedback.after(el('p', { class: 'fine report' }, star, ' ', report));
+    // Always show the facts with the answer, right or wrong, so it sticks.
+    const info = target ? el('div', { class: 'answer-info' }, ...placeDetails(target, { icao: false })) : null;
+    const links = report || star ? el('p', { class: 'fine report' }, star, ' ', report) : null;
+    this.feedback.after(...[info, links].filter(Boolean));
     this.hintBtn.hidden = true;
     this.giveUpBtn.hidden = true;
     for (const b of this.choiceButtons) {

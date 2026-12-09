@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.8.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Mode switch above the quick-start buttons: Find on map, Name it or Study, remembered on this device",
+      "Every answer now shows the place's facts, other names and type, whether you got it right or not",
+      "Smart review in Study mode walks through the places you need most"
+    ]
+  },
+  {
     "version": "1.7.0",
     "date": "2026-12-09",
     "notes": [

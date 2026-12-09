@@ -32,6 +32,7 @@ flowchart LR
 | `storage/ListsStore` | The player's named lists of place ids in localStorage (migrates the v1.3 single list). Each list is a menu pseudo-category `list:<id>`; `App.poolFor` merges the chosen lists' places, and `App.contextFor` draws and picks distractors from every place in the targets' categories. Ids come from a stored counter so a deleted list's id (and best score) is never reused. |
 | `storage/ProgressStore` | Per-place learning history on the device (Leitner boxes). Right moves a place up a box (due again after 10 min, 1, 3, 7, 21 days); wrong, give-up or skip sends it to box 0; right after a hint keeps its box. `RoundController.onAnswer` feeds it every answer, in every round type. |
 | `storage/ScoreStore` | Best score per mode and category set. Tolerates blocked storage (private browsing). |
+| `ui/placeDetails` | Category, other names, ICAO code and fact for a place. Shared by Study mode and the quiz, which shows it after every answer (right, wrong or gave up). |
 | `ui/PanelSplitter` | The bar between map and panel on phones. Drag to resize (map 25–80% of the screen), tap to step through 35/58/72%, or use arrow keys. Sets the `--map-share` CSS variable on `.layout`, saves it in `Settings`, and redraws the map. Hidden on wide screens, where the panel sits beside the map. |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |
 

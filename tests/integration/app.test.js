@@ -48,6 +48,41 @@ describe('App with real data and views', () => {
     expect(app.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
   });
 
+  it('quick-start buttons follow the mode switch, and the choice is remembered', () => {
+    const settings = new Settings(localStorage, null);
+    const withSettings = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings, generator: new QuestionGenerator(seededRng(3)) });
+    withSettings.showMenu();
+    const pick = (value) => {
+      const radio = panel.querySelector(`input[name=quick-mode][value=${value}]`);
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    pick('multiple-choice');
+    click('button.preset', 'Straits & seasChokepoints and waters');
+    expect(withSettings.config).toMatchObject({ mode: 'multiple-choice', categories: ['strait', 'sea'] });
+    expect(panel.querySelectorAll('.choices button').length).toBeGreaterThan(1);
+    withSettings.showMenu();
+    expect(panel.querySelector('input[name=quick-mode]:checked').value).toBe('multiple-choice');
+    pick('study');
+    click('button.preset');
+    expect(withSettings.studyList.length).toBeGreaterThan(0);
+    expect(panel.querySelector('.study-nav')).toBeTruthy();
+  });
+
+  // Stephen: show the extra info with the right answer every time, to help it stick.
+  it('shows the place\'s fact after every answer, right or wrong', () => {
+    startWith({ mode: 'multiple-choice', categories: ['strait'] });
+    const target = app.round.session.current.target;
+    panel.querySelector(`.choices button[data-id="${target.id}"]`).click();
+    expect(panel.querySelector('.answer-info').textContent).toContain(target.fact);
+    click('button', 'Next');
+    const second = app.round.session.current.target;
+    panel.querySelector(`.choices button:not([data-id="${second.id}"])`).click();
+    expect(panel.querySelector('.feedback').className).toContain('bad');
+    expect(panel.querySelector('.answer-info').textContent).toContain(second.fact);
+    expect(panel.querySelectorAll('.answer-info')).toHaveLength(1);
+  });
+
   it('Smart review records answers and brings missed places back first', () => {
     const progress = new ProgressStore(localStorage, () => Date.now());
     const smart = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, generator: new QuestionGenerator(seededRng(3)) });

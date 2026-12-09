@@ -11,6 +11,12 @@ const MODE_OPTIONS = [
   { id: MODES.MULTIPLE_CHOICE, label: 'Name the highlighted place' },
   { id: STUDY, label: 'Study (tap to learn)' },
 ];
+/** Short labels for the mode switch above the quick-start buttons. */
+export const QUICK_MODES = Object.freeze([
+  { id: MODES.MAP_CLICK, label: 'Find on map' },
+  { id: MODES.MULTIPLE_CHOICE, label: 'Name it' },
+  { id: STUDY, label: 'Study' },
+]);
 const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
 const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
 const DIFFICULTY_OPTIONS = [[1, 'Basic'], [2, 'Basic + Intermediate'], [3, 'All levels']];
@@ -47,8 +53,9 @@ export class MenuView {
       el('summary', { text: 'Custom round' }), this.form);
     replace(this.root,
       el('h1', { text: 'Western Pacific Geography' }),
+      this.quickModeSwitch(),
       el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
-        type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, preset: p.label }),
+        type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, mode: this.quickMode, preset: p.label }),
       }, el('strong', { text: p.label }), el('span', { text: p.smart ? this.reviewHint(p.hint) : p.hint })))),
       custom,
       el('div', { class: 'actions start' },
@@ -63,6 +70,27 @@ export class MenuView {
           el('a', { href: '#', class: 'feedback-link', text: "What's new", onClick: (e) => { e.preventDefault(); this.onWhatsNew?.(); } }))
         : null);
     this.updateBest();
+  }
+
+  /** Mode used by the quick-start buttons; remembered per device when settings exist. */
+  get quickMode() {
+    const saved = this.settings?.quickMode ?? this.quickModeLocal;
+    return QUICK_MODES.some((m) => m.id === saved) ? saved : MODES.MAP_CLICK;
+  }
+
+  setQuickMode(mode) {
+    this.quickModeLocal = mode;
+    this.settings?.setQuickMode(mode);
+  }
+
+  /** "Find on map | Name it | Study" segmented switch above the presets. */
+  quickModeSwitch() {
+    const current = this.quickMode;
+    return el('div', { class: 'mode-switch', role: 'radiogroup', 'aria-label': 'Mode for quick start' },
+      QUICK_MODES.map((m) => el('label', {},
+        el('input', { type: 'radio', name: 'quick-mode', value: m.id, checked: m.id === current,
+          onChange: () => this.setQuickMode(m.id) }),
+        el('span', { text: m.label }))));
   }
 
   customForm(prev) {
