@@ -14,7 +14,7 @@ Colour is never the only cue. `map/styles.js` `STATE_STYLES`:
 | Study selection | white, solid | yellow |
 | Idle seabed feature (`SEABED_IDLE`) | thin sky blue, **dashed** | faint sky blue |
 
-Base markers use a **shape per operator** (US triangle, China square, Russia diamond, other circle) and the same solid/dotted/dashed outline rules. The feedback line always says in words whether an answer was right. Hues follow the Okabe-Ito palette, lightened for the dark sea.
+Base markers use a **shape per operator** (US triangle, China square, Russia diamond, North Korea orange ring, allied/other solid circle) and the same solid/dotted/dashed outline rules. The feedback line always says in words whether an answer was right. Hues follow the Okabe-Ito palette, lightened for the dark sea.
 
 ## Screen readers
 - A hidden page heading (`h1`) on every screen; each screen's title is an `h2`, sections `h3`.

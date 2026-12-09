@@ -11,6 +11,7 @@ export const CATEGORIES = Object.freeze([
   { id: 'base_us', label: 'US bases', color: '#3d8bfd' },
   { id: 'base_cn', label: 'Chinese bases', color: '#ff4d4d' },
   { id: 'base_ru', label: 'Russian bases', color: '#c77dff' },
+  { id: 'base_kp', label: 'North Korean bases', color: '#ffa630' },
   { id: 'base_other', label: 'Allied & other bases', color: '#b0b7c3' },
   { id: 'port', label: 'Ports' },
   { id: 'seabed', label: 'Seabed features', color: '#56b4e9' },
@@ -23,16 +24,16 @@ export const BASE_GROUPS = CATEGORIES.filter((c) => c.id.startsWith('base_'));
 export const CATEGORY_IDS = new Set(['strait', 'sea', 'island', 'island_chain', 'country', 'base', 'port', 'seabed', 'other']);
 export const REGIONS = new Set(['nwpac', 'wpac']);
 
-const OPERATOR_BY_SUBCATEGORY = { plan_base: 'cn', rfn_base: 'ru' };
+const OPERATOR_BY_SUBCATEGORY = { plan_base: 'cn', rfn_base: 'ru', dprk_base: 'kp' };
 
 /**
- * Menu category for a base: an explicit `operator` (us, cn, ru, other) wins; otherwise
- * it is derived from the subcategory (us_* is US, plan_base China, rfn_base Russia,
+ * Menu category for a base: an explicit `operator` (us, cn, ru, kp, other) wins; otherwise
+ * it is derived from the subcategory (us_* is US, plan_base China, rfn_base Russia, dprk_base North Korea,
  * everything else allied/other).
  */
 export function baseGroup({ operator, subcategory }) {
   const op = operator ?? OPERATOR_BY_SUBCATEGORY[subcategory] ?? (subcategory?.startsWith('us_') ? 'us' : 'other');
-  return ['us', 'cn', 'ru'].includes(op) ? `base_${op}` : 'base_other';
+  return ['us', 'cn', 'ru', 'kp'].includes(op) ? `base_${op}` : 'base_other';
 }
 
 /** Category used by the app: bases are split by operator, everything else is unchanged. */
