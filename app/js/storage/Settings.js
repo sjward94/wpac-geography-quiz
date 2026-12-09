@@ -41,7 +41,12 @@ export class Settings {
 
   /** Steps Auto -> Light -> Dark -> Auto. */
   cycleTheme() {
-    this.theme = THEMES[(THEMES.indexOf(this.theme) + 1) % THEMES.length];
+    return this.setTheme(THEMES[(THEMES.indexOf(this.theme) + 1) % THEMES.length]);
+  }
+
+  /** @param {'auto'|'light'|'dark'} theme unknown values fall back to auto */
+  setTheme(theme) {
+    this.theme = THEMES.includes(theme) ? theme : 'auto';
     this.write(THEME, this.theme);
     this.apply();
     return this.theme;

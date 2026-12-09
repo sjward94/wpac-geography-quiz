@@ -1,4 +1,5 @@
 import { el, replace } from './dom.js';
+import { segmented } from './segmented.js';
 import { CATEGORIES } from '../data/categories.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
@@ -50,32 +51,30 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { available, bestFor, onStart, onShare, onWhatsNew, versionText = '', lists = null, onManageLists, onHowTo, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null }) {
-    Object.assign(this, { root, available, bestFor, onStart, onShare, onWhatsNew, versionText, lists, onManageLists, onHowTo, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard });
+  constructor(root, { available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null }) {
+    Object.assign(this, { root, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing });
   }
 
+  /**
+   * Four labelled groups, most used first: Today (daily + leaderboard), Practice,
+   * Challenges, then tiles for Progress, My lists and Settings & help.
+   */
   render(prev = {}) {
     this.form = this.customForm(prev);
     const custom = el('details', { class: 'custom', open: prev.custom === true },
       el('summary', { text: 'Custom round' }), this.form);
+    const challenges = this.challenges();
     replace(this.root,
       el('h1', { text: 'Western Pacific Geography' }),
-      this.daily ? this.dailyButton() : null,
-      this.challenges(),
-      this.quickModeSwitch(),
-      el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
-        type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, mode: this.quickMode, preset: p.label }),
-      }, el('strong', { text: p.label }), el('span', { text: p.smart ? this.reviewHint(p.hint) : p.hint })))),
-      custom,
-      el('div', { class: 'actions start' },
-        this.onProgress ? el('button', { type: 'button', class: 'ghost small', text: '📈 Progress', onClick: () => this.onProgress() }) : null,
-        this.onLeaderboard ? el('button', { type: 'button', class: 'ghost small', text: '🏅 Leaderboard', onClick: () => this.onLeaderboard() }) : null,
-        this.lists ? el('button', { type: 'button', class: 'ghost small', text: '★ My lists…', onClick: () => this.onManageLists?.() }) : null,
-        this.onShare ? el('button', { type: 'button', class: 'ghost small', text: 'Share & install', onClick: this.onShare }) : null,
-        this.onHowTo ? el('button', { type: 'button', class: 'ghost small', text: 'How to use', onClick: this.onHowTo }) : null,
-        this.settings ? this.largeTextToggle() : null,
-        this.settings ? this.effectsToggle() : null,
-        this.settings ? this.themeToggle() : null),
+      this.daily ? section('Today', this.dailyButton(), this.boardStrip()) : null,
+      section('Practice',
+        this.quickModeSwitch(),
+        el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
+          type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, mode: this.quickMode, preset: p.label }),
+        }, el('strong', { text: p.label }), el('span', { text: p.smart ? this.reviewHint(p.hint) : p.hint })))),
+        custom),
+      challenges ? section('Challenges', challenges) : null,
+      this.tiles(),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
       this.offlineBadge = el('p', { class: 'offline-badge', 'aria-live': 'polite' }),
@@ -85,6 +84,28 @@ export class MenuView {
         : null);
     this.updateBest();
     this.paintOffline();
+  }
+
+  /** Equal tiles for the screens about you and the app, instead of a pile of small buttons. */
+  tiles() {
+    const items = [
+      this.onProgress ? ['📈', 'Progress', () => this.onProgress()] : null,
+      this.lists ? ['★', 'My lists', () => this.onManageLists?.()] : null,
+      this.onSettings ? ['⚙️', 'Settings & help', () => this.onSettings()] : null,
+    ].filter(Boolean);
+    return items.length ? el('nav', { class: 'tiles', 'aria-label': 'More' }, items.map(([icon, label, onClick]) =>
+      el('button', { type: 'button', class: 'tile', onClick, 'aria-label': label },
+        el('span', { class: 'tile-icon', text: icon, 'aria-hidden': 'true' }), el('span', { text: label })))) : null;
+  }
+
+  /** "🏅 You're #2 of 7 this week ›" under the daily challenge; fills in once the board answers. */
+  boardStrip() {
+    if (!this.onLeaderboard) return null;
+    const detail = el('span', { class: 'board-detail', text: "This week's standings" });
+    const strip = el('button', { type: 'button', class: 'board-strip', onClick: () => this.onLeaderboard() },
+      el('strong', { text: '🏅 Unit leaderboard' }), detail, el('i', { text: '›', 'aria-hidden': 'true' }));
+    this.standing?.().then((s) => { if (s) detail.textContent = standingText(s); }).catch(() => {});
+    return strip;
   }
 
   /** Shows whether the app is saved for use with no signal. */
@@ -133,14 +154,9 @@ export class MenuView {
     this.settings?.setQuickMode(mode);
   }
 
-  /** "Find on map | Name it | Study" segmented switch above the presets. */
+  /** "On map | Name it | Study" segmented switch above the presets. */
   quickModeSwitch() {
-    const current = this.quickMode;
-    return el('div', { class: 'mode-switch', role: 'radiogroup', 'aria-label': 'Mode for quick start' },
-      QUICK_MODES.map((m) => el('label', {},
-        el('input', { type: 'radio', name: 'quick-mode', value: m.id, checked: m.id === current,
-          onChange: () => this.setQuickMode(m.id) }),
-        el('span', { text: m.label }))));
+    return segmented({ name: 'quick-mode', label: 'Mode for quick start', options: QUICK_MODES, current: this.quickMode, onChange: (m) => this.setQuickMode(m) });
   }
 
   customForm(prev) {
@@ -187,38 +203,6 @@ export class MenuView {
     return parts.join(' · ');
   }
 
-  largeTextToggle() {
-    const btn = el('button', { type: 'button', class: 'ghost small', 'aria-pressed': String(this.settings.largeText) });
-    const paint = () => {
-      btn.textContent = this.settings.largeText ? 'A− Normal text' : 'A+ Larger text';
-      btn.setAttribute('aria-pressed', String(this.settings.largeText));
-    };
-    btn.addEventListener('click', () => { this.settings.setLargeText(!this.settings.largeText); paint(); });
-    paint();
-    return btn;
-  }
-
-  effectsToggle() {
-    const btn = el('button', { type: 'button', class: 'ghost small' });
-    const paint = () => {
-      btn.textContent = this.settings.effects ? '🔊 Sound on' : '🔇 Sound off';
-      btn.setAttribute('aria-pressed', String(this.settings.effects));
-    };
-    btn.addEventListener('click', () => { this.settings.setEffects(!this.settings.effects); paint(); });
-    paint();
-    return btn;
-  }
-
-  /** "◐ Theme: Auto" -> Light -> Dark. */
-  themeToggle() {
-    const names = { auto: 'Auto', light: 'Light', dark: 'Dark' };
-    const btn = el('button', { type: 'button', class: 'ghost small', 'aria-label': 'Change theme' });
-    const paint = () => { btn.textContent = `◐ Theme: ${names[this.settings.theme]}`; };
-    btn.addEventListener('click', () => { this.settings.cycleTheme(); paint(); });
-    paint();
-    return btn;
-  }
-
   showError(text) {
     const box = this.form.querySelector('.error');
     box.textContent = text;
@@ -260,6 +244,18 @@ export class MenuView {
     }
     this.onStart(cfg);
   }
+}
+
+/** A labelled group of menu items; the heading is small so the buttons stay the focus. */
+function section(title, ...children) {
+  return el('section', { class: 'menu-section' }, el('h3', { class: 'section', text: title }), children);
+}
+
+/** @param {{rank: number|null, players: number}} s */
+export function standingText({ rank, players }) {
+  if (!players) return 'No scores yet this week. Be first';
+  if (rank) return `You're #${rank} of ${players} this week`;
+  return `${players} ${players === 1 ? 'player' : 'players'} this week · see who's on top`;
 }
 
 /** @param {[value, label][]} options */

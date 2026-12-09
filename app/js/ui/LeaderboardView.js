@@ -52,8 +52,9 @@ export class LeaderboardView {
 /**
  * Nickname box and Post button, shared by the leaderboard and the daily results.
  * @param {(nickname: string) => Promise<{ok: boolean, error?: string}>} onPost
+ * @param {() => void} [onView] shows the standings; offered once the post succeeds
  */
-export function postForm(settings, onPost) {
+export function postForm(settings, onPost, onView = null) {
   const input = el('input', { type: 'text', name: 'nickname', maxlength: '20', placeholder: 'Nickname (no real names needed)',
     value: settings.nickname ?? '', autocomplete: 'nickname', 'aria-label': 'Nickname' });
   const status = el('p', { class: 'fine', 'aria-live': 'polite' });
@@ -66,6 +67,13 @@ export function postForm(settings, onPost) {
     status.textContent = res.ok ? 'Posted ✓' : errorText(res.error);
     status.className = res.ok ? 'fine ok' : 'fine error';
     button.disabled = res.ok;
+    if (res.ok && onView) form.append(boardButton(onView));
   } }, el('div', { class: 'type-answer' }, input, button), status);
   return form;
+}
+
+/** "🏅 See this week's standings" link-style button. */
+export function boardButton(onView) {
+  return el('button', { type: 'button', class: 'board-strip', onClick: onView },
+    el('strong', { text: "🏅 See this week's standings" }), el('i', { text: '›', 'aria-hidden': 'true' }));
 }

@@ -7,7 +7,7 @@ flowchart LR
   main[main.js] --> Repo[LocationRepository]
   main --> MapView
   main --> App
-  App --> MenuView & QuizView & ResultsView & StudyView
+  App --> MenuView & QuizView & ResultsView & StudyView & SettingsView
   App --> Gen[QuestionGenerator]
   App --> Store[ScoreStore]
   App --> RC[RoundController]
@@ -41,7 +41,7 @@ flowchart LR
 | `storage/Settings` | Per-device preferences: larger text, theme (Auto follows the system light/dark setting via `prefers-color-scheme`; Light/Dark set `data-theme` on `<html>`), sound, quick-start mode, panel size. Colours are CSS variables, so a theme only swaps variables; the map keeps its sea colours. |
 | `storage/ScoreStore` | Best score per mode and category set. Tolerates blocked storage (private browsing). |
 | `ui/ProgressView` | Progress screen: streak, % mastered, places seen, a bar per category, the places missed most with "Practice these", and Reset progress (with confirmation). |
-| `ui/Effects` | Short Web Audio tones and vibration (where supported) for right and wrong answers; skips and give-ups are silent. Muted from the menu (`Settings.effects`). |
+| `ui/Effects` | Short Web Audio tones and vibration (where supported) for right and wrong answers; skips and give-ups are silent. Switched off in Settings & help (`Settings.effects`). |
 | `ui/placeDetails` | Category, other names, ICAO code, fact and (for straits) "Why it matters" for a place. Shared by Study mode and the quiz, which shows it after every answer (right, wrong or gave up). |
 | `ui/PanelSplitter` | The bar between map and panel on phones. Drag to resize (map 25–80% of the screen), tap to step through 35/58/72%, or use arrow keys. Sets the `--map-share` CSS variable on `.layout`, saves it in `Settings`, and redraws the map. Hidden on wide screens, where the panel sits beside the map. |
 | `modes/BlitzMode` | 60-second blitz: Name it questions from everything, auto-advancing (`RoundController.autoAdvanceMs`), no hints. Best kept in `storage/BlitzStore`. |
@@ -77,11 +77,12 @@ Shapes are not clickable on their own. A tap on the map is projected to pixels a
 - **Study:** the top hit is shown, and other shapes under the same tap are listed as "Also here" buttons.
 
 ## Menu, filters and accessibility
-- `MenuView.PRESETS` start a round in one tap; everything else is under "Custom round".
+- The menu has four groups, most used first: **Today** (daily challenge, plus a leaderboard strip with your weekly rank from `App.weeklyStanding`, cached 60 s), **Practice** (mode switch, `MenuView.PRESETS` for one-tap rounds, "Custom round" for everything else), **Challenges** (blitz, transit), then equal **tiles** for Progress, My lists and Settings & help. Small settings buttons no longer sit on the menu.
+- `ui/SettingsView` holds theme, text size and sound as `segmented()` switches (`ui/segmented.js`, also used for the quick-start mode), plus How to use, Share & install, What's new and feedback.
 - `LocationRepository.filter` narrows by `difficulty` (1-3 from the question bank) and `region`. Places in a user's lists are never filtered out.
 - Best scores are keyed by `scoreKey(config)`: categories plus level and area, so an easier round can't overwrite a harder best.
 - Bases are drawn as `divIcon` markers with a CSS shape per operator (`.base-marker.op-*`) and state classes, so colour is not the only cue.
-- `storage/Settings` holds the larger-text toggle (`html.large-text`) and the first-run tips flag.
+- `storage/Settings` holds the larger-text setting (`html.large-text`) and the first-run tips flag.
 
 ## Hints and giving up
 One hint per question. Map-click zooms toward the target's general area (offset so it is not dead centre). Multiple choice removes two wrong options. Hinted correct answers still score; the results screen shows how many hints were used. "I give up" reveals the answer and counts as missed, so it appears in "Retry missed".
