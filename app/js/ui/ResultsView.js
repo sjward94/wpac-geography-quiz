@@ -44,11 +44,20 @@ export class ResultsView {
     return wrap;
   }
 
-  render({ score, total, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round' }) {
+  /** Promotion and new badges, if any. */
+  celebration({ rankUp, badges = [] }) {
+    if (!rankUp && !badges.length) return null;
+    return el('div', { class: 'celebrate', role: 'status' },
+      rankUp ? el('p', { class: 'rank-up', text: `🎖️ Promoted to ${rankUp}!` }) : null,
+      badges.map((b) => el('p', { class: 'new-badge', text: `${b.icon} New badge: ${b.name}` })));
+  }
+
+  render({ score, total, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null }) {
     const pct = total ? Math.round((score / total) * 100) : 0;
     replace(this.root,
-      el('h2', { text: `${score} / ${total} (${pct}%)` }),
-      el('p', { text: `${timedOut ? "Time's up. " : ''}Time ${formatDuration(elapsedMs)}${hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'}` : ''}` }),
+      el('h2', { text: title ?? `${score} / ${total} (${pct}%)` }),
+      el('p', { text: subtitle ?? `${timedOut ? "Time's up. " : ''}Time ${formatDuration(elapsedMs)}${hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'}` : ''}` }),
+      celebrate ? this.celebration(celebrate) : null,
       isBest ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
       share ? this.shareBlock(share) : null,
       missedNames.length
@@ -57,6 +66,7 @@ export class ResultsView {
         : el('p', { text: 'Perfect round.' }),
       el('div', { class: 'actions' },
         el('button', { class: 'ghost', text: 'Menu', onClick: this.handlers.onMenu }),
+        extraAction ? el('button', { text: extraAction.text, onClick: extraAction.onClick }) : null,
         missedNames.length ? el('button', { text: 'Retry missed', onClick: this.handlers.onRetryMissed }) : null,
         el('button', { class: share ? '' : 'primary', text: againText, onClick: this.handlers.onAgain })));
   }

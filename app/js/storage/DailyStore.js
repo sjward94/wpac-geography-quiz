@@ -20,6 +20,9 @@ export class DailyStore {
 
   get(day) { return this.results[day] ?? null; }
 
+  /** Any first try with every answer right. */
+  hasPerfect() { return Object.values(this.results).some((r) => r.total > 0 && r.score >= r.total); }
+
   /** Keeps only the first try of a day, so replays can't change the result. Returns true if saved. */
   record(day, result) {
     if (this.results[day]) return false;

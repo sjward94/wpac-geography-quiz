@@ -8,6 +8,9 @@ import { ListsStore } from '../../app/js/storage/ListsStore.js';
 import { Settings } from '../../app/js/storage/Settings.js';
 import { ProgressStore } from '../../app/js/storage/ProgressStore.js';
 import { DailyStore } from '../../app/js/storage/DailyStore.js';
+import { BadgeStore } from '../../app/js/storage/BadgeStore.js';
+import { BlitzStore } from '../../app/js/storage/BlitzStore.js';
+import { RouteStore } from '../../app/js/storage/RouteStore.js';
 import { dailyPick } from '../../app/js/quiz/daily.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
@@ -238,6 +241,87 @@ describe('App with real data and views', () => {
       click('button', 'Reset progress');
       expect(progress.summary(repo.locations.map((l) => l.id)).seen).toBe(0);
     });
+  });
+
+  describe('blitz, transit, cards and badges', () => {
+    let full, progress, blitz, routeStore;
+    const route = { id: 'luzon-run', name: 'Luzon run', from: 'hainan', to: 'Philippine Sea',
+      steps: [{ id: 'south-china-sea' }, { id: 'luzon-strait' }, { id: 'philippine-sea' }] };
+
+    beforeEach(() => {
+      progress = new ProgressStore(localStorage);
+      blitz = new BlitzStore(localStorage);
+      routeStore = new RouteStore(localStorage);
+      full = new App({
+        panel, repo, mapView, scores: new ScoreStore(localStorage), progress, blitz, routeStore, routes: [route],
+        badges: new BadgeStore(localStorage), generator: new QuestionGenerator(seededRng(3)),
+      });
+      full.showMenu();
+    });
+
+    it('runs a 60-second blitz that moves on by itself and keeps a best', () => {
+      click('button.preset.challenge', '⚡ 60-second blitzName as many as you can');
+      expect(panel.textContent).not.toContain('I give up');
+      for (let i = 0; i < 3; i++) {
+        const target = full.round.session.current.target.id;
+        panel.querySelector(`.choices button[data-id="${target}"]`).click();
+        vi.advanceTimersByTime(700);
+      }
+      expect(full.round.session.index).toBe(3);
+      vi.advanceTimersByTime(60_000);
+      expect(panel.querySelector('h2').textContent).toBe('⚡ 3 right in 60 seconds');
+      expect(blitz.best).toBe(3);
+      click('button', 'Menu');
+      expect(panel.textContent).toContain('Best: 3 right');
+    });
+
+    it('plays a transit route in order and records a clean run', () => {
+      click('button.preset.challenge', '🧭 Transit challengeChokepoints in order on real routes');
+      click('button.preset.route');
+      expect(panel.querySelector('.prompt').textContent).toBe('Luzon run · step 1 of 3: tap the next waters or chokepoint leaving Hainan');
+      for (const id of ['south-china-sea', 'luzon-strait', 'philippine-sea']) {
+        mapView.onSelect(id, [id]);
+        click('button', full.round.isLast() ? 'See results' : 'Next');
+      }
+      expect(panel.querySelector('h2').textContent).toBe('🧭 Luzon run: clean transit!');
+      expect(routeStore.clearedCount([route])).toBe(1);
+      expect(panel.textContent).toContain('🧭 New badge: Navigator');
+      click('button', 'Other routes');
+      expect(panel.querySelector('.preset.route').textContent).toContain('✓ Best 3/3');
+    });
+
+    it('deals flashcards: flip, grade, and Again cards come back once', () => {
+      full.start({ categories: ['strait'], mode: 'cards', count: 2, timerMin: 0, maxDifficulty: 3, region: 'both' });
+      expect(panel.textContent).toContain('What is the highlighted place?');
+      const first = full.cardsMode.current;
+      click('button', 'Flip');
+      expect(panel.querySelector('.card.back h2').textContent).toBe(first.name);
+      click('button', '↺ Again');
+      click('button', 'Flip');
+      click('button', '✓ Knew it');
+      expect(full.cardsMode.current.id).toBe(first.id); // the missed card comes back at the end
+      click('button', 'Flip');
+      click('button', '✓ Knew it');
+      expect(panel.querySelector('h2').textContent).toBe('🃏 Knew 1 of 2');
+      expect(progress.get(first.id).seen).toBe(2);
+    });
+
+    it('shows rank and badges on the Progress screen', () => {
+      click('button', '📈 Progress');
+      expect(panel.querySelector('.rank-card').textContent).toContain('Seaman Recruit');
+      expect(panel.querySelector('.badges').textContent).toContain('Master all 3 straits');
+      expect(panel.querySelectorAll('.badge.earned')).toHaveLength(0);
+    });
+  });
+
+  it('shows a memory tip with the answer when the place has one', () => {
+    const geo = fixture();
+    geo.features.find((f) => f.properties.id === 'tsushima-strait').properties.mnemonic = 'TsuSHIMA: the island in the Korea Strait.';
+    const repo2 = LocationRepository.fromGeoJSON(geo, read('basemap.geojson'));
+    const app2 = new App({ panel, repo: repo2, mapView, scores: new ScoreStore(localStorage) });
+    app2.practice([repo2.get('tsushima-strait')]);
+    app2.round.giveUp();
+    expect(panel.querySelector('.answer-info .tip-line').textContent).toBe('💡 Memory tip: TsuSHIMA: the island in the Korea Strait.');
   });
 
   it('shows the tips on first launch only', () => {

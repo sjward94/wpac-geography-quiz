@@ -16,6 +16,7 @@ export function validateFeature(feature) {
   if (!REGIONS.has(p.region)) errors.push(`unknown region "${p.region}"`);
   if (p.aliases !== undefined && !Array.isArray(p.aliases)) errors.push('aliases must be an array');
   if (p.significance != null && typeof p.significance !== 'string') errors.push('significance must be text');
+  if (p.mnemonic != null && typeof p.mnemonic !== 'string') errors.push('mnemonic must be text');
 
   const g = feature?.geometry;
   if (g == null) {

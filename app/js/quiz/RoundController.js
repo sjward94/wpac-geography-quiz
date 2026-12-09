@@ -19,16 +19,31 @@ export class RoundController {
    * @param {(id: string) => object} deps.lookup id -> Location
    * @param {(summary: object) => void} deps.onFinish
    */
-  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null }) {
-    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds });
+  /**
+   * Extra options: `regionBounds` keeps a drilled map view; `autoAdvanceMs` ({right, wrong})
+   * moves on by itself after an answer (the 60-second blitz) and hides Hint and I give up.
+   * Questions may carry `prompt` (instead of "Tap: name"), `accept` (other ids that count,
+   * e.g. a channel inside a strait) and `marks` ({id: state} kept on the map, e.g. the
+   * route so far in the transit challenge).
+   */
+  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null, autoAdvanceMs = null, timers = globalThis }) {
+    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds, autoAdvanceMs, timers });
     this.finished = false;
+  }
+
+  /** The id a map tap counts as: the target (or an accepted stand-in) if anywhere under the finger. */
+  resolveTap(best, hits) {
+    const q = this.session.current;
+    if (!q) return best;
+    const ok = [q.target.id, ...(q.accept ?? [])].some((id) => hits.includes(id));
+    return ok ? q.target.id : best;
   }
 
   start() {
     if (this.mode === MODES.MAP_CLICK) {
       // Overlaps: if the target is anywhere under the tap (e.g. a sea around a tapped strait), it counts.
       this.mapView.showLocations(this.pool, {
-        onSelect: (best, hits = [best]) => this.choose(hits.includes(this.session.current?.target.id) ? this.session.current.target.id : best),
+        onSelect: (best, hits = [best]) => this.choose(this.resolveTap(best, hits)),
       });
       this.mapView.showRegion(this.regionBounds ?? undefined);
     }
@@ -42,13 +57,15 @@ export class RoundController {
     this.mapView.clearLabel();
     if (isMapClick) {
       this.mapView.setAllStates('idle');
+      for (const [id, state] of Object.entries(q.marks ?? {})) this.mapView.setState(id, state);
     } else {
       this.mapView.showLocations([q.target], { state: 'target' });
       this.mapView.focus(q.target.id);
     }
     const typing = this.mode === MODES.TYPE_NAME;
     this.quizView.renderQuestion({
-      prompt: isMapClick ? `Tap: ${q.target.name}` : typing ? 'Type the name of the highlighted place' : 'What is the highlighted place?',
+      prompt: q.prompt ?? (isMapClick ? `Tap: ${q.target.name}` : typing ? 'Type the name of the highlighted place' : 'What is the highlighted place?'),
+      compact: !!this.autoAdvanceMs,
       choices: isMapClick || typing ? null : q.choices,
       typing,
       progress: `${index + 1}/${questions.length}`,
@@ -76,6 +93,7 @@ export class RoundController {
       message: result.correct ? `Correct: ${correct.displayName}` : `That was ${chosen?.displayName ?? 'not it'}. This is ${correct.displayName}.`,
       isLast: this.isLast(),
     });
+    this.scheduleNext(result);
   }
 
   /**
@@ -95,6 +113,7 @@ export class RoundController {
       ? (exact ? `Correct: ${target.displayName}` : `Correct. Spelled: ${target.displayName}`)
       : `You typed "${text.trim()}". This is ${target.displayName}.`;
     this.quizView.showResult({ ...result, target, message, isLast: this.isLast() });
+    this.scheduleNext(result);
   }
 
   /**
@@ -129,6 +148,14 @@ export class RoundController {
     }
     this.mapView.showLabel(result.correctId);
     this.quizView.showResult({ ...result, target, message: `Answer: ${target.displayName}`, isLast: this.isLast() });
+  }
+
+  /** Blitz: go on to the next question by itself, a little later after a miss so the answer can sink in. */
+  scheduleNext(result) {
+    if (!this.autoAdvanceMs) return;
+    const index = this.session.index;
+    const delay = result.correct ? this.autoAdvanceMs.right : this.autoAdvanceMs.wrong;
+    this.timers.setTimeout(() => { if (!this.finished && this.session.index === index) this.next(); }, delay);
   }
 
   isLast() {

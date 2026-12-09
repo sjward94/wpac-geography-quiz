@@ -6,6 +6,10 @@ import { ListsStore } from './storage/ListsStore.js';
 import { Settings } from './storage/Settings.js';
 import { ProgressStore } from './storage/ProgressStore.js';
 import { DailyStore } from './storage/DailyStore.js';
+import { BadgeStore } from './storage/BadgeStore.js';
+import { BlitzStore } from './storage/BlitzStore.js';
+import { RouteStore } from './storage/RouteStore.js';
+import { loadRoutes } from './quiz/transit.js';
 import { App } from './ui/App.js';
 import { PanelSplitter } from './ui/PanelSplitter.js';
 import { Effects } from './ui/Effects.js';
@@ -33,12 +37,13 @@ function startUpdates() {
 async function main() {
   const panel = document.getElementById('panel');
   try {
-    const [basemap, locations, bathymetry, changelog, build] = await Promise.all([
+    const [basemap, locations, bathymetry, changelog, build, routeData] = await Promise.all([
       loadJSON('data/basemap.geojson'),
       loadJSON('data/locations.geojson'),
       loadJSON('data/bathymetry.geojson').catch(() => null), // optional: app still works without it
       loadJSON('changelog.json').catch(() => []),
       loadJSON('build.json').catch(() => null),
+      loadJSON('data/routes.json').catch(() => null),
     ]);
     const repo = LocationRepository.fromGeoJSON(locations, basemap, (msg) => console.warn(msg));
     const mapView = new MapView(document.getElementById('map'), basemap, L, bathymetry);
@@ -46,6 +51,8 @@ async function main() {
     startSplitter(settings, mapView);
     const app = new App({
       panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage), effects: new Effects(settings),
+      badges: new BadgeStore(window.localStorage), blitz: new BlitzStore(window.localStorage),
+      routes: loadRoutes(routeData, repo, (msg) => console.warn(msg)), routeStore: new RouteStore(window.localStorage),
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });
     app.showStart();

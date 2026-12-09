@@ -43,3 +43,9 @@ Download `ne_50m_admin_0_countries.geojson` from the Natural Earth repository an
 
 ## Optional: `significance`
 One line (25 words or fewer, public sources) on why a strait or chokepoint matters: shipping, submarine transit or ASW. Shown after the answer and in Study as "Why it matters". Supplied by the question bank on all straits.
+
+## Optional: `mnemonic`
+A short memory tip (15 words or fewer) for places that are easy to mix up. Shown after the answer and in Study as "Memory tip". Edited in the question-bank spreadsheet's mnemonic column.
+
+## Transit routes: `app/data/routes.json`
+`{ "routes": [{ "id", "name", "from": "<place id or null>", "to": "<text>", "steps": [{ "id": "<place id>", "accept": ["<other ids that count>"] }] }] }`. Steps are in the order a ship passes them. A test checks every id exists in the question bank; a route with an unknown id is skipped with a console warning.

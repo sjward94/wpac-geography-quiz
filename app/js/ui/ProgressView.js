@@ -14,8 +14,8 @@ export class ProgressView {
    * @param {(locs: object[]) => void} deps.onPractice start a round on these places
    * @param {(msg: string) => boolean} [deps.confirm]
    */
-  constructor(root, { repo, progress, onBack, onPractice, confirm = (m) => globalThis.confirm?.(m) }) {
-    Object.assign(this, { root, repo, progress, onBack, onPractice, confirm });
+  constructor(root, { repo, progress, onBack, onPractice, achievements = null, confirm = (m) => globalThis.confirm?.(m) }) {
+    Object.assign(this, { root, repo, progress, onBack, onPractice, achievements, confirm });
   }
 
   render() {
@@ -28,6 +28,7 @@ export class ProgressView {
     const missed = mostMissed(locs, this.progress);
     replace(this.root,
       el('h2', { text: 'Your progress' }),
+      this.achievements ? this.rankCard() : null,
       el('div', { class: 'stats' },
         stat(streak ? `🔥 ${streak}` : '0', 'day streak'),
         stat(`${pct(mastered, total)}%`, 'mastered'),
@@ -41,6 +42,7 @@ export class ProgressView {
           el('i', { class: 'mastered', style: { width: `${pct(r.mastered, r.total)}%` } })),
         el('span', { class: 'cat-pct', text: `${pct(r.mastered, r.total)}%` })))),
       el('p', { class: 'fine legend-line' }, el('i', { class: 'key mastered' }), ' mastered  ', el('i', { class: 'key seen' }), ' seen'),
+      this.achievements ? this.badgeGrid() : null,
       missed.length ? el('div', {},
         el('h3', { text: 'Missed most' }),
         el('ul', { class: 'missed' }, missed.map((m) => el('li', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }))),
@@ -48,6 +50,25 @@ export class ProgressView {
       el('div', { class: 'actions' },
         seen ? el('button', { class: 'ghost small danger', text: 'Reset progress', onClick: () => this.reset() }) : null,
         el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+  }
+
+  rankCard() {
+    const { rank } = this.achievements();
+    return el('div', { class: 'rank-card' },
+      el('span', { class: 'fine', text: 'Rank' }),
+      el('strong', { text: rank.name }),
+      el('span', { class: 'fine', text: rank.next ? `Master ${rank.next.need} more place${rank.next.need === 1 ? '' : 's'} for ${rank.next.name}` : 'Top rank. Well done.' }));
+  }
+
+  badgeGrid() {
+    const { badges } = this.achievements();
+    const got = badges.filter((b) => b.earnedAt).length;
+    return el('div', {},
+      el('h3', { text: `Badges (${got} of ${badges.length})` }),
+      el('div', { class: 'badges' }, badges.map((b) => el('div', {
+        class: `badge${b.earnedAt ? ' earned' : ''}`, title: b.how,
+        'aria-label': `${b.name}: ${b.earnedAt ? 'earned' : `not yet. ${b.how}`}`,
+      }, el('span', { class: 'badge-icon', text: b.earnedAt ? b.icon : '🔒' }), el('strong', { text: b.name }), el('span', { text: b.how })))));
   }
 
   reset() {

@@ -44,6 +44,10 @@ flowchart LR
 | `ui/Effects` | Short Web Audio tones and vibration (where supported) for right and wrong answers; skips and give-ups are silent. Muted from the menu (`Settings.effects`). |
 | `ui/placeDetails` | Category, other names, ICAO code, fact and (for straits) "Why it matters" for a place. Shared by Study mode and the quiz, which shows it after every answer (right, wrong or gave up). |
 | `ui/PanelSplitter` | The bar between map and panel on phones. Drag to resize (map 25–80% of the screen), tap to step through 35/58/72%, or use arrow keys. Sets the `--map-share` CSS variable on `.layout`, saves it in `Settings`, and redraws the map. Hidden on wide screens, where the panel sits beside the map. |
+| `modes/BlitzMode` | 60-second blitz: Name it questions from everything, auto-advancing (`RoundController.autoAdvanceMs`), no hints. Best kept in `storage/BlitzStore`. |
+| `modes/TransitMode` + `quiz/transit` | Transit challenge: routes in `app/data/routes.json` (question-bank ids, in order, with `accept` stand-ins). Each step is a map-click question with its own `prompt` (never names the answer) and `marks` (route so far in green). Best per route in `storage/RouteStore`. |
+| `modes/CardsMode` + `ui/CardsView` | Flashcards: map side, flip for name and facts, Knew it / Again feed `ProgressStore`; an Again card returns once at the end. |
+| `quiz/achievements` + `storage/BadgeStore` | Ranks (Seaman Recruit to Admiral by % mastered) and badges, as pure rules over a stats snapshot (`buildStats`). `BadgeStore` keeps badges once earned and the highest rank, so results can announce new ones. |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |
 
 ## Round sequence (map-click)

@@ -18,5 +18,6 @@ export function placeDetails(loc, { icao = true } = {}) {
     icao && loc.icao ? el('p', { text: `ICAO: ${loc.icao}` }) : null,
     loc.fact ? el('p', { class: 'fact', text: loc.fact }) : null,
     loc.significance ? el('p', { class: 'why' }, el('strong', { text: 'Why it matters: ' }), loc.significance) : null,
+    loc.mnemonic ? el('p', { class: 'tip-line' }, el('strong', { text: '💡 Memory tip: ' }), loc.mnemonic) : null,
   ].filter(Boolean);
 }
