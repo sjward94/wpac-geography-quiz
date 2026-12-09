@@ -95,6 +95,17 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('.answer-info .why').textContent).toBe('Why it matters: Main deep-water route between the Pacific and the South China Sea.');
   });
 
+  it('shows the offline badge once the app is saved, and keeps it across menus', () => {
+    app.menu.setOffline('saving');
+    expect(panel.querySelector('.offline-badge').textContent).toBe('Saving for offline use…');
+    app.menu.setOffline('ready');
+    click('button.preset');
+    app.showMenu();
+    const badge = panel.querySelector('.offline-badge');
+    expect(badge.textContent).toContain('Ready offline');
+    expect(badge.className).toContain('ready');
+  });
+
   it('switches theme from the menu', () => {
     const settings = new Settings(localStorage, document.documentElement);
     new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings }).showMenu();
