@@ -1,7 +1,7 @@
 import { el, replace } from './dom.js';
 
 export const TIPS = Object.freeze([
-  { title: 'Welcome', text: 'Practice Western Pacific geography: straits, seas, islands, bases and the sea floor. Pick a mode (Find on map, Name it or Study), then tap Quick 10, or open Custom round to choose more.' },
+  { title: 'Welcome', text: 'Practice Western Pacific geography: straits, seas, islands, bases and the sea floor. Pick a mode (On map, Name it, Type it or Study), then tap Quick 10. To drill one area, zoom the map there and tap This map view.' },
   { title: 'Answering', text: 'Tap anywhere near a shape and it snaps to the closest one. Pinch to zoom. Need more room for text? Drag the bar under the map, or tap it to change size. Stuck? Use Hint, or I give up to see the answer.' },
   { title: 'Make it yours', text: 'Tap ☆ to save places to your own lists, then quiz just those. Use Study mode with ◀ ▶ to walk through places one by one.' },
 ]);

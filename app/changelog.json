@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.10.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Type it: type the name of the highlighted place; other names and ICAO codes count, and small typos are forgiven",
+      "This map view: zoom the map to an area, then tap it to quiz only what you can see",
+      "Sound and vibration for right and wrong answers; turn them off with \ud83d\udd0a on the menu"
+    ]
+  },
+  {
     "version": "1.9.0",
     "date": "2026-12-09",
     "notes": [

@@ -9,18 +9,20 @@ export const STUDY = 'study';
 const MODE_OPTIONS = [
   { id: MODES.MAP_CLICK, label: 'Find it on the map' },
   { id: MODES.MULTIPLE_CHOICE, label: 'Name the highlighted place' },
+  { id: MODES.TYPE_NAME, label: 'Type the name (other names and ICAO codes count)' },
   { id: STUDY, label: 'Study (tap to learn)' },
 ];
 /** Short labels for the mode switch above the quick-start buttons. */
 export const QUICK_MODES = Object.freeze([
-  { id: MODES.MAP_CLICK, label: 'Find on map' },
+  { id: MODES.MAP_CLICK, label: 'On map' },
   { id: MODES.MULTIPLE_CHOICE, label: 'Name it' },
+  { id: MODES.TYPE_NAME, label: 'Type it' },
   { id: STUDY, label: 'Study' },
 ]);
 const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
 const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
 const DIFFICULTY_OPTIONS = [[1, 'Basic'], [2, 'Basic + Intermediate'], [3, 'All levels']];
-const REGION_OPTIONS = [['both', 'Whole area'], ['nwpac', 'NW Pacific'], ['wpac', 'W Pacific']];
+const REGION_OPTIONS = [['both', 'Whole area'], ['nwpac', 'NW Pacific'], ['wpac', 'W Pacific'], ['view', 'What the map shows now']];
 
 const ALL = CATEGORIES.map((c) => c.id);
 const BASES = ALL.filter((id) => id.startsWith('base_'));
@@ -35,6 +37,8 @@ export const PRESETS = Object.freeze([
     config: { categories: BASES, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both' } },
   { label: 'Straits & seas', hint: 'Chokepoints and waters',
     config: { categories: ['strait', 'sea'], mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both' } },
+  { label: 'This map view', hint: 'Zoom the map to an area first, then tap',
+    config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'view' } },
 ]);
 
 /** Start screen: quick-start presets, then a "Custom round" with every option. */
@@ -64,7 +68,8 @@ export class MenuView {
         this.lists ? el('button', { type: 'button', class: 'ghost small', text: '★ My lists…', onClick: () => this.onManageLists?.() }) : null,
         this.onShare ? el('button', { type: 'button', class: 'ghost small', text: 'Share & install', onClick: this.onShare }) : null,
         this.onHowTo ? el('button', { type: 'button', class: 'ghost small', text: 'How to use', onClick: this.onHowTo }) : null,
-        this.settings ? this.largeTextToggle() : null),
+        this.settings ? this.largeTextToggle() : null,
+        this.settings ? this.effectsToggle() : null),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
       this.versionText
@@ -158,10 +163,22 @@ export class MenuView {
     return btn;
   }
 
+  effectsToggle() {
+    const btn = el('button', { type: 'button', class: 'ghost small' });
+    const paint = () => {
+      btn.textContent = this.settings.effects ? '🔊 Sound on' : '🔇 Sound off';
+      btn.setAttribute('aria-pressed', String(this.settings.effects));
+    };
+    btn.addEventListener('click', () => { this.settings.setEffects(!this.settings.effects); paint(); });
+    paint();
+    return btn;
+  }
+
   showError(text) {
     const box = this.form.querySelector('.error');
     box.textContent = text;
     this.form.closest('details')?.setAttribute('open', '');
+    box.scrollIntoView?.({ block: 'center' });
   }
 
   setCategories(predicate) {

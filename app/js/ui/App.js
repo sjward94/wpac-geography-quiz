@@ -18,6 +18,7 @@ import { ProgressView } from './ProgressView.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { dailyPick, answerMarks, dailyShareText } from '../quiz/daily.js';
 import { dayKey, dayLabel } from '../time/day.js';
+import { locationsInView } from '../geo/inView.js';
 
 const TICK_MS = 250;
 const DAILY_SIZE = 10;
@@ -29,6 +30,11 @@ const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
 export function scoreKey({ categories, maxDifficulty = 3, region = 'both' }) {
   const extra = [maxDifficulty < 3 ? `level<=${maxDifficulty}` : null, region !== 'both' ? `area:${region}` : null];
   return [...categories, ...extra.filter(Boolean)];
+}
+
+/** [west, south, east, north] -> Leaflet-style [[south, west], [north, east]]. */
+export function viewToLatLngBounds([w, s, e, n]) {
+  return [[s, w], [n, e]];
 }
 
 /** Study walks through items by category (menu order), then by name. */
@@ -50,8 +56,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, today, generator, release, shareUrl });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, today, generator, release, shareUrl });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -85,6 +91,7 @@ export class App {
       onQuit: () => this.showMenu(),
       onHint: () => this.round?.hint(),
       onGiveUp: () => this.round?.giveUp(),
+      onType: (text) => this.round?.typeAnswer(text),
     });
     this.results = new ResultsView(panel, {
       onRetryMissed: () => { this.config = { ...this.config, daily: null }; this.startRound(this.lastMissed); },
@@ -124,10 +131,16 @@ export class App {
   }
 
   start(cfg) {
+    // "What the map shows now": remember the view so New round drills the same area.
+    if (cfg.region === 'view' && !cfg.view) cfg = { ...cfg, view: this.mapView.viewBounds() };
     this.config = cfg;
     this.again = null;
     const pool = this.poolFor(cfg.categories);
-    if (!pool.length) return this.menu.showError('Nothing to show yet. Star some places first.');
+    if (!pool.length) {
+      return this.menu.showError(cfg.region === 'view'
+        ? 'No places in this map view. Zoom out a little or pick other categories.'
+        : 'Nothing to show yet. Star some places first.');
+    }
     // Smart review in Study mode walks through the places you need most.
     if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length) : pool);
     else this.startRound(pool);
@@ -159,7 +172,10 @@ export class App {
    * in the chosen lists, without duplicates.
    */
   poolFor(categories, filters = this.config ?? {}) {
-    const picked = LocationRepository.filter(this.repo.inCategories(categories.filter((c) => !isListCategory(c))), filters);
+    const inView = filters.region === 'view' && filters.view;
+    let picked = LocationRepository.filter(this.repo.inCategories(categories.filter((c) => !isListCategory(c))),
+      inView ? { ...filters, region: 'both' } : filters);
+    if (inView) picked = locationsInView(picked, filters.view);
     const ids = new Set(picked.map((l) => l.id));
     for (const cat of categories.filter(isListCategory)) {
       for (const id of this.lists?.idsIn(listIdOf(cat), this.repo) ?? []) {
@@ -224,7 +240,11 @@ export class App {
       session, mode, pool, mapView: this.mapView, quizView: this.quizView,
       lookup: (id) => this.repo.get(id),
       onFinish: (summary) => this.finishRound(summary),
-      onAnswer: (r) => this.progress?.record(r.correctId, { correct: r.correct, hinted: r.hinted }),
+      onAnswer: (r) => {
+        this.progress?.record(r.correctId, { correct: r.correct, hinted: r.hinted });
+        this.effects?.answer(r);
+      },
+      regionBounds: this.config.view ? viewToLatLngBounds(this.config.view) : null,
     });
     this.round.start();
     this.startTimer();

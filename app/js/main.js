@@ -8,6 +8,7 @@ import { ProgressStore } from './storage/ProgressStore.js';
 import { DailyStore } from './storage/DailyStore.js';
 import { App } from './ui/App.js';
 import { PanelSplitter } from './ui/PanelSplitter.js';
+import { Effects } from './ui/Effects.js';
 import { Banner } from './ui/Banner.js';
 import { UpdateManager } from './pwa/UpdateManager.js';
 import { versionLabel, whatsNew, SeenVersionStore } from './pwa/version.js';
@@ -43,7 +44,7 @@ async function main() {
     const settings = new Settings(window.localStorage);
     startSplitter(settings, mapView);
     const app = new App({
-      panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage),
+      panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage), effects: new Effects(settings),
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });
     app.showStart();

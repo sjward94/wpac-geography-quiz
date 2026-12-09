@@ -123,4 +123,34 @@ describe('RoundController', () => {
     round.next(); // skip the last question
     expect(onAnswer.mock.calls.map(([r]) => [r.correctId, r.correct])).toEqual([['a', true], ['b', false], ['a', false]]);
   });
+
+  describe('type the name', () => {
+    const typed = (onAnswer = vi.fn()) => setup({ mode: MODES.TYPE_NAME, onAnswer });
+
+    it('asks to type, with no choices, and accepts the name', () => {
+      const onAnswer = vi.fn();
+      const { round, quizView } = typed(onAnswer);
+      expect(quizView.renderQuestion).toHaveBeenCalledWith(expect.objectContaining({ typing: true, choices: null }));
+      round.typeAnswer('  a ');
+      expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: true, message: 'Correct: A' }));
+      expect(onAnswer).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
+    });
+
+    it('marks a wrong name as missed and shows the right one', () => {
+      const onAnswer = vi.fn();
+      const { round, quizView, mapView } = typed(onAnswer);
+      round.typeAnswer('Zed');
+      expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: false, message: 'You typed "Zed". This is A.' }));
+      expect(onAnswer.mock.calls[0][0]).toMatchObject({ correct: false, chosenId: '(typed)' });
+      expect(mapView.calls).toContainEqual(['showLabel', 'a']);
+    });
+
+    it('ignores an empty answer and gives a spelling hint', () => {
+      const { round, quizView } = typed();
+      round.typeAnswer('   ');
+      expect(quizView.showResult).not.toHaveBeenCalled();
+      round.hint();
+      expect(quizView.showHint).toHaveBeenCalledWith('Starts with "A", 1 letter');
+    });
+  });
 });

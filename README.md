@@ -6,6 +6,9 @@ A small web app to practice **unclassified** geography of the Western and Northw
 
 ## Features
 - Resizable panel on phones: drag or tap the bar under the map to give the questions more room. The size is remembered.
+- Type the name mode: other names and ICAO codes count, and small typos are forgiven.
+- Drill one area: zoom the map, then tap This map view (or pick Area: What the map shows now).
+- Sound and vibration on answers, with a mute button on the menu.
 - Daily challenge: the same 10 places for everyone each day, with a score to share in a group chat (no server needed).
 - Progress screen: day streak, % mastered per category and the places you miss most, with one tap to practice them.
 - Mode switch (Find on map / Name it / Study) above the quick-start buttons, remembered per device.

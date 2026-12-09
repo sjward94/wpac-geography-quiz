@@ -14,7 +14,7 @@ export class QuizView {
     this.handlers = handlers;
   }
 
-  renderQuestion({ prompt, choices, progress, score }) {
+  renderQuestion({ prompt, choices, progress, score, typing = false }) {
     this.feedback = el('p', { class: 'feedback', 'aria-live': 'polite' });
     this.timer = el('span', { class: 'timer' });
     this.nextBtn = el('button', { class: 'primary', text: 'Skip', onClick: () => this.handlers.onNext() });
@@ -22,14 +22,28 @@ export class QuizView {
     this.giveUpBtn = el('button', { text: 'I give up', onClick: () => this.handlers.onGiveUp() });
     this.choiceButtons = (choices ?? []).map((c) =>
       el('button', { class: 'choice', 'data-id': c.id, text: c.name, onClick: () => this.handlers.onChoose(c.id) }));
+    this.typeForm = typing ? this.typingForm() : null;
     replace(this.root,
       el('div', { class: 'status' }, el('span', { text: `${progress} · Score ${score}` }), this.timer),
       el('h2', { class: 'prompt', text: prompt }),
       this.choiceButtons.length ? el('div', { class: 'choices' }, this.choiceButtons) : null,
+      this.typeForm,
       this.feedback,
       el('div', { class: 'actions' },
         el('button', { class: 'ghost', text: 'Quit', onClick: () => this.handlers.onQuit() }),
         this.hintBtn, this.giveUpBtn, this.nextBtn));
+  }
+
+  /** Text box for type-the-name; no autocorrect, so the phone doesn't "fix" place names. */
+  typingForm() {
+    this.typeInput = el('input', {
+      type: 'text', name: 'answer', 'aria-label': 'Place name', placeholder: 'Name, other name or ICAO code',
+      autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'go',
+    });
+    const form = el('form', { class: 'type-answer', onSubmit: (e) => { e.preventDefault(); this.handlers.onType?.(this.typeInput.value); } },
+      this.typeInput, el('button', { type: 'submit', class: 'primary', text: 'Check' }));
+    queueMicrotask(() => this.typeInput?.focus({ preventScroll: true }));
+    return form;
   }
 
   showHint(text) {
@@ -65,6 +79,7 @@ export class QuizView {
     this.feedback.after(...[info, links].filter(Boolean));
     this.hintBtn.hidden = true;
     this.giveUpBtn.hidden = true;
+    if (this.typeForm) for (const c of this.typeForm.elements) c.disabled = true;
     for (const b of this.choiceButtons) {
       b.disabled = true;
       if (b.dataset.id === correctId) b.classList.add('ok');
