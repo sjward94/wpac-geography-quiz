@@ -12,6 +12,7 @@ Colour is never the only cue. `map/styles.js` `STATE_STYLES`:
 | Correct | **thick teal, solid** | teal |
 | Wrong pick | **pink, dotted** | vermillion |
 | Study selection | white, solid | yellow |
+| Idle seabed feature (`SEABED_IDLE`) | thin sky blue, **dashed** | faint sky blue |
 
 Base markers use a **shape per operator** (US triangle, China square, Russia diamond, other circle) and the same solid/dotted/dashed outline rules. The feedback line always says in words whether an answer was right. Hues follow the Okabe-Ito palette, lightened for the dark sea.
 

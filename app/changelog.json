@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.21.0",
+    "date": "2026-12-09",
+    "notes": [
+      "New Seabed features category: 46 trenches, basins, rises, banks, ridges and seamounts, now separate from Capitals & other",
+      "Trenches, basins, rises and seamount groups are drawn as shapes traced from public depth contours, not single dots",
+      "Seabed shapes have a dashed sky-blue outline on the map (see Seabed in the Legend)"
+    ]
+  },
+  {
     "version": "1.20.0",
     "date": "2026-12-09",
     "notes": [

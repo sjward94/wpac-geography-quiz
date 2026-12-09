@@ -6,7 +6,7 @@ import { Magnifier } from './Magnifier.js';
 /** How far (px) from a shape a tap may land and still pick it. Generous for fingers. */
 const TAP_TOLERANCE = 28;
 import { BASE_GROUPS } from '../data/categories.js';
-import { STATE_STYLES, BASEMAP_STYLE, POINT_RADIUS, LINE_WEIGHT, depthColor, DEPTH_BANDS, SHELF_COLOR } from './styles.js';
+import { STATE_STYLES, SEABED_IDLE, BASEMAP_STYLE, POINT_RADIUS, LINE_WEIGHT, depthColor, DEPTH_BANDS, SHELF_COLOR } from './styles.js';
 
 const isBase = (loc) => loc.category.startsWith('base_');
 
@@ -124,6 +124,10 @@ export class MapView {
         div.append(row);
       };
       rows.forEach(([label, color]) => addRow(label, color));
+      const seabed = document.createElement('span');
+      const edge = Object.assign(document.createElement('i'), { className: 'seabed-swatch' });
+      seabed.append(edge, document.createTextNode('Seabed'));
+      div.append(seabed);
       div.append(Object.assign(document.createElement('strong'), { textContent: 'Bases' }));
       BASE_GROUPS.forEach((g) => addRow(g.label.replace(' bases', ''), g.color, g.id.slice('base_'.length)));
       return div;
@@ -197,7 +201,9 @@ export class MapView {
 
   styleFor(loc, state) {
     const group = state === 'idle' && BASE_GROUPS.find((g) => g.id === loc?.category);
-    const style = group ? { ...STATE_STYLES.idle, color: group.color, fillColor: group.color, fillOpacity: 0.35 } : STATE_STYLES[state];
+    const seabed = state === 'idle' && loc?.category === 'seabed';
+    const style = group ? { ...STATE_STYLES.idle, color: group.color, fillColor: group.color, fillOpacity: 0.35 }
+      : seabed ? SEABED_IDLE : STATE_STYLES[state];
     return loc?.isLine && state !== 'hidden' ? { ...style, weight: LINE_WEIGHT } : style;
   }
 

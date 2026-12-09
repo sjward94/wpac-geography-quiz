@@ -36,6 +36,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Hint and "I give up" buttons on every question.
 - **My lists**: save places to named lists (Study mode, after an answer, or all missed items) and study or quiz on one list or several. Rename and delete under My lists…. Saved on the device.
 - Sea-floor depth shading (unlabeled) so trenches, ridges and shelves are visible.
+- **Seabed features** category: trenches, basins, rises and seamount groups drawn as shapes traced from the same public depth contours (dashed sky-blue outline), ridges and seamount chains as lines.
 - Taps snap to the nearest shape, so small straits and bases are easy to hit on a phone.
 - Version and last-updated date on the menu; an Update banner and What's new notes when a new version is deployed.
 - Share & install screen with a QR code and Add to Home Screen steps (in ⚙️ Settings & help).
