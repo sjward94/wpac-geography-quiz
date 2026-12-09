@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { App, studyOrder } from '../../app/js/ui/App.js';
 import { LocationRepository } from '../../app/js/data/LocationRepository.js';
 import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
+import { MyListStore } from '../../app/js/storage/MyListStore.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
 
@@ -13,7 +14,7 @@ const read = (p) => readFile('app/data', p);
 const fixture = () => readFile('tests/fixtures', 'locations.sample.geojson');
 
 describe('App with real data and views', () => {
-  let panel, mapView, app, repo;
+  let panel, mapView, app, repo, myList;
 
   beforeEach(() => {
     vi.useFakeTimers();
@@ -22,7 +23,8 @@ describe('App with real data and views', () => {
     panel = document.getElementById('panel');
     repo = LocationRepository.fromGeoJSON(fixture(), read('basemap.geojson'));
     mapView = fakeMapView();
-    app = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), generator: new QuestionGenerator(seededRng(3)) });
+    myList = new MyListStore(localStorage);
+    app = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), myList, generator: new QuestionGenerator(seededRng(3)) });
     app.showMenu();
   });
 
@@ -101,6 +103,40 @@ describe('App with real data and views', () => {
     const names = studyOrder(repo.inCategories(['base_cn', 'base_ru'])).map((l) => l.name);
     mapView.onSelect('vladivostok');
     expect(panel.querySelector('.position').textContent).toBe(`${names.indexOf('Vladivostok') + 1} of ${names.length}`);
+  });
+
+  it('builds My list from Study mode and quizzes on just those places', () => {
+    startWith({ mode: 'study', categories: ['strait'] });
+    mapView.onSelect('luzon-strait');
+    click('button.star');
+    expect(panel.querySelector('button.star').textContent).toBe('★ In My list');
+    click('button', 'Menu');
+
+    expect(panel.textContent).toContain('★ My list (1)');
+    click('button', '★ My list only');
+    panel.querySelector('input[name=mode][value=map-click]').checked = true;
+    panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+
+    expect(app.round.session.questions.map((q) => q.target.id)).toEqual(['luzon-strait']);
+    // Every strait is still drawn, so the round is a real test.
+    const drawn = mapView.calls.filter((c) => c[0] === 'showLocations').at(-1)[1];
+    expect(drawn).toEqual(expect.arrayContaining(repo.inCategories(['strait']).map((l) => l.id)));
+  });
+
+  it('adds missed places to My list from the results screen', () => {
+    startWith({ mode: 'map-click', categories: ['sea'] });
+    while (app.round && !app.round.finished) click('button.primary');
+    click('button', '☆ Add these to My list');
+    expect(myList.size).toBe(repo.inCategories(['sea']).length);
+  });
+
+  it('asks before clearing My list', () => {
+    myList.addAll(['guam']);
+    app.showMenu();
+    globalThis.confirm = vi.fn(() => true);
+    click('button', 'Clear My list');
+    expect(myList.size).toBe(0);
+    expect(panel.textContent).toContain('★ My list (0)');
   });
 
   it('offers the other shapes under a tap in study mode', () => {

@@ -1,14 +1,15 @@
 import { el, replace } from './dom.js';
 import { CATEGORIES } from '../data/categories.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
+import { starButton } from './StarButton.js';
 
 const LABELS = new Map(CATEGORIES.map((c) => [c.id, c.label]));
 
 /** Study panel: shows details for whatever shape was tapped. */
 export class StudyView {
   /** @param {HTMLElement} root @param {{onBack: Function, onPrev?: Function, onNext?: Function}} handlers */
-  constructor(root, { onBack, onPrev, onNext }) {
-    Object.assign(this, { root, onBack, onPrev, onNext });
+  constructor(root, { onBack, onPrev, onNext, myList = null }) {
+    Object.assign(this, { root, onBack, onPrev, onNext, myList });
   }
 
   render() {
@@ -36,6 +37,7 @@ export class StudyView {
     replace(this.info,
       el('h3', { text: loc.name }),
       el('p', { class: 'tag', text: LABELS.get(loc.category) ?? loc.category }),
+      this.myList ? starButton(this.myList, loc) : null,
       loc.aliases.length ? el('p', { text: `Also: ${loc.aliases.join(', ')}` }) : null,
       loc.icao ? el('p', { text: `ICAO: ${loc.icao}` }) : null,
       loc.fact ? el('p', { text: loc.fact }) : null,
