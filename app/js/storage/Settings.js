@@ -5,6 +5,7 @@ const QUICK_MODE = 'wpac-quiz:quick-mode';
 const EFFECTS = 'wpac-quiz:effects';
 const THEME = 'wpac-quiz:theme';
 const NICKNAME = 'wpac-quiz:nickname';
+const LEVEL = 'wpac-quiz:level';
 const DEVICE = 'wpac-quiz:device';
 
 /** Auto follows the phone or computer's light/dark setting. */
@@ -66,6 +67,14 @@ export class Settings {
   }
 
   setMapShare(percent) { this.write(MAP_SHARE, String(percent)); }
+
+  /** Highest difficulty (1 Basic, 2 Intermediate, 3 Advanced) for quick-start rounds; Intermediate until changed. */
+  get level() {
+    const n = Number(this.read(LEVEL));
+    return [1, 2, 3].includes(n) ? n : 2;
+  }
+
+  setLevel(level) { this.write(LEVEL, String(level)); }
 
   /** Mode last picked for the quick-start buttons, or null. */
   get quickMode() { return this.read(QUICK_MODE); }

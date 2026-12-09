@@ -43,6 +43,7 @@ describe('App with real data and views', () => {
   function startWith({ mode, categories }) {
     panel.querySelectorAll('input[name=category]').forEach((i) => { i.checked = categories.includes(i.value); });
     panel.querySelector(`input[name=mode][value=${mode}]`).checked = true;
+    panel.querySelector('select[name=difficulty]').value = '3';
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
   }
 
@@ -51,6 +52,41 @@ describe('App with real data and views', () => {
     expect(app.round).toBeTruthy();
     expect(app.config).toMatchObject({ maxDifficulty: 2, mode: 'map-click' });
     expect(app.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
+  });
+
+  it('quick-start rounds follow the Level switch, which shows how many places it covers', () => {
+    const settings = new Settings(localStorage, null);
+    const leveled = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
+    leveled.showMenu();
+    expect(panel.querySelector('.level-note').textContent).toMatch(/^Basic plus more · \d+ places$/);
+    panel.querySelector('input[name=level][value="3"]').dispatchEvent(new Event('change', { bubbles: true }));
+    expect(settings.level).toBe(3);
+    expect(panel.querySelector('select[name=difficulty]').value).toBe('3');
+    expect(panel.querySelector('.level-note').textContent).toBe(`Every place · ${repo.locations.length} places`);
+    click('button.preset');
+    expect(leveled.config.maxDifficulty).toBe(3);
+  });
+
+  it('Study search finds a place by other name, even outside the chosen set, and offers a request when missing', () => {
+    const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage) });
+    fresh.showMenu();
+    fresh.start({ categories: ['sea'], mode: 'study', count: 0, timerMin: 0, maxDifficulty: 3, region: 'both' });
+    const target = repo.locations.find((l) => l.category === 'strait' && l.aliases.length);
+    const input = panel.querySelector('input[name=place-search]');
+    input.value = target.aliases[0];
+    input.dispatchEvent(new Event('input'));
+    const hit = [...panel.querySelectorAll('button.hit')].find((b) => b.querySelector('strong').textContent === target.name);
+    expect(hit.textContent).toContain(`aka ${target.aliases[0]}`);
+    hit.click();
+    expect(panel.querySelector('.info h3').textContent).toBe(target.name);
+    expect(fresh.studyList.some((l) => l.id === target.id)).toBe(true);
+    expect(mapView.calls).toContainEqual(['focus', target.id]);
+    input.value = 'Diego Garcia';
+    input.dispatchEvent(new Event('input'));
+    const link = panel.querySelector('.not-found a');
+    expect(panel.querySelector('.not-found').textContent).toContain('No place called "Diego Garcia" in the app yet.');
+    expect(new URL(link.href).searchParams.get('entry.1420114278')).toBe('Feature request');
+    expect(new URL(link.href).searchParams.get('entry.90921872')).toBe('Please add "Diego Garcia" to the quiz.');
   });
 
   it('quick-start buttons follow the mode switch, and the choice is remembered', () => {

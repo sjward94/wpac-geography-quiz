@@ -27,6 +27,7 @@ import { CardsView } from './CardsView.js';
 import { BADGES, buildStats, rankFor } from '../quiz/achievements.js';
 import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
 import { SettingsView } from './SettingsView.js';
+import { searchPlaces } from '../quiz/placeSearch.js';
 
 const TICK_MS = 250;
 const DAILY_SIZE = 10;
@@ -77,6 +78,7 @@ export class App {
       lists,
       onManageLists: () => this.listsView.render(),
       onSettings: () => this.settingsView.render(),
+      levelCount: (level) => repo.locations.filter((l) => l.difficulty <= level).length,
       reviewStatus: progress ? () => progress.summary(repo.locations.map((l) => l.id)) : null,
       settings,
       daily: daily ? () => ({ label: dayLabel(this.today()), result: daily.get(this.today()) }) : null,
@@ -135,6 +137,8 @@ export class App {
       onBack: () => this.showMenu(),
       onPrev: () => this.studyStep(-1),
       onNext: () => this.studyStep(1),
+      onSearch: (text) => searchPlaces(this.repo.locations, text),
+      onFind: (id) => this.studyFind(id),
     });
     this.studyList = [];
     this.studyIndex = -1;
@@ -240,9 +244,25 @@ export class App {
     this.studyIndex = -1;
     this.study.render();
     this.study.setPosition(-1, this.studyList.length);
-    this.mapView.showLocations(pool, {
+    this.showStudyMap();
+  }
+
+  showStudyMap() {
+    this.mapView.showLocations(this.studyList, {
       onSelect: (id, hits = [id]) => this.studySelect(id, hits),
     });
+  }
+
+  /**
+   * Jumps to a searched place. Search covers the whole app, so a place outside
+   * the chosen categories or level is added to this study set first.
+   */
+  studyFind(id) {
+    if (!this.studyList.some((l) => l.id === id)) {
+      this.studyList = studyOrder([...this.studyList, this.repo.get(id)]);
+      this.showStudyMap();
+    }
+    this.studySelect(id, undefined, { zoom: true });
   }
 
   /** Shows one place; other shapes under the same tap are offered as "Also here". */
