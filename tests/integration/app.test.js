@@ -6,6 +6,7 @@ import { LocationRepository } from '../../app/js/data/LocationRepository.js';
 import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
 import { ListsStore } from '../../app/js/storage/ListsStore.js';
 import { Settings } from '../../app/js/storage/Settings.js';
+import { ProgressStore } from '../../app/js/storage/ProgressStore.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
 
@@ -45,6 +46,25 @@ describe('App with real data and views', () => {
     expect(app.round).toBeTruthy();
     expect(app.config).toMatchObject({ maxDifficulty: 2, mode: 'map-click' });
     expect(app.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
+  });
+
+  it('Smart review records answers and brings missed places back first', () => {
+    const progress = new ProgressStore(localStorage, () => Date.now());
+    const smart = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, generator: new QuestionGenerator(seededRng(3)) });
+    smart.showMenu();
+    const preset = panel.querySelector('button.preset.smart');
+    expect(preset.textContent).toContain('Smart review');
+    preset.click();
+    expect(smart.config.smart).toBe(true);
+    const first = smart.round.session.current.target.id;
+    smart.round.giveUp();
+    expect(progress.get(first)).toMatchObject({ box: 0, seen: 1 });
+    smart.round.finish?.();
+    vi.advanceTimersByTime(11 * 60_000); // the miss is due again after 10 minutes
+    smart.showMenu();
+    expect(panel.querySelector('button.preset.smart').textContent).toContain('1 due now');
+    panel.querySelector('button.preset.smart').click();
+    expect(smart.round.session.questions.map((q) => q.target.id)).toContain(first);
   });
 
   it('shows the tips on first launch only', () => {

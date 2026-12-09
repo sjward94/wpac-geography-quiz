@@ -15,8 +15,8 @@ export class RoundController {
    * @param {(id: string) => object} deps.lookup id -> Location
    * @param {(summary: object) => void} deps.onFinish
    */
-  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish }) {
-    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish });
+  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {} }) {
+    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer });
     this.finished = false;
   }
 
@@ -55,6 +55,7 @@ export class RoundController {
     if (this.finished) return;
     const result = this.session.answer(id);
     if (!result) return; // already answered; wait for Next
+    this.onAnswer(result);
     const correct = this.lookup(result.correctId);
     const chosen = this.lookup(id);
     if (this.mode === MODES.MAP_CLICK) {
@@ -93,6 +94,7 @@ export class RoundController {
     if (this.finished) return;
     const result = this.session.giveUp();
     if (!result) return;
+    this.onAnswer(result);
     const target = this.lookup(result.correctId);
     if (this.mode === MODES.MAP_CLICK) {
       this.mapView.setState(result.correctId, 'correct');
@@ -108,7 +110,9 @@ export class RoundController {
 
   next() {
     if (this.finished) return;
+    const skipped = !this.session.hasAnsweredCurrent && this.session.current;
     this.session.next();
+    if (skipped) this.onAnswer(this.session.answers.at(-1)); // a skip counts as a miss
     if (this.session.isFinished) this.finish();
     else this.showQuestion();
   }

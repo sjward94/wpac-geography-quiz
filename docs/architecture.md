@@ -26,9 +26,11 @@ flowchart LR
 | `quiz/QuestionGenerator` | Picks targets and builds multiple-choice options. Distractors come from the same category first. Takes an injectable RNG for repeatable tests. |
 | `quiz/QuizSession` | Pure state for one round: answers, score, skips, time limit. Takes an injectable clock. |
 | `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |
+| `quiz/smartPick` | Chooses a Smart review round: places due for review (weakest, most overdue first), then never-seen places (easiest first), then those due soonest. The chosen set is shuffled. |
 | `map/MapView` | The only Leaflet code. Draws depth shading, the unlabeled basemap and quiz shapes, and turns map taps into ranked hits. |
 | `geo/hitTest` | Pure pixel-space hit testing: ranks every shape within 28 px of a tap (inside an area = 0 px; points, then smaller areas win ties). |
 | `storage/ListsStore` | The player's named lists of place ids in localStorage (migrates the v1.3 single list). Each list is a menu pseudo-category `list:<id>`; `App.poolFor` merges the chosen lists' places, and `App.contextFor` draws and picks distractors from every place in the targets' categories. Ids come from a stored counter so a deleted list's id (and best score) is never reused. |
+| `storage/ProgressStore` | Per-place learning history on the device (Leitner boxes). Right moves a place up a box (due again after 10 min, 1, 3, 7, 21 days); wrong, give-up or skip sends it to box 0; right after a hint keeps its box. `RoundController.onAnswer` feeds it every answer, in every round type. |
 | `storage/ScoreStore` | Best score per mode and category set. Tolerates blocked storage (private browsing). |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |
 

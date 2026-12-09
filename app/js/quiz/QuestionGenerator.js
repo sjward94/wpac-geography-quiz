@@ -17,8 +17,9 @@ export class QuestionGenerator {
    * @param {number} [opts.choiceCount] options per multiple-choice question
    * @returns {{target: object, choices?: object[]}[]}
    */
-  buildRound({ targets, pool = targets, mode, count = 10, choiceCount = 4 }) {
-    const picked = shuffle(targets, this.rng).slice(0, Math.min(count, targets.length));
+  buildRound({ targets, pool = targets, mode, count = 10, choiceCount = 4, picked: preset = null }) {
+    // `picked`: targets already chosen (e.g. by Smart review); otherwise pick at random.
+    const picked = preset ?? shuffle(targets, this.rng).slice(0, Math.min(count, targets.length));
     if (mode === MODES.MAP_CLICK) return picked.map((target) => ({ target }));
     return picked.map((target) => ({ target, choices: this.choicesFor(target, pool, choiceCount) }));
   }
