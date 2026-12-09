@@ -109,13 +109,31 @@ describe('App with real data and views', () => {
     expect(badge.className).toContain('ready');
   });
 
-  it('switches theme from the menu', () => {
+  it('groups the menu into Today, Practice and Challenges, with tiles instead of loose buttons', () => {
+    const settings = new Settings(localStorage, null);
+    new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings, progress: new ProgressStore(localStorage), daily: new DailyStore(localStorage), lists: new ListsStore(localStorage) }).showMenu();
+    expect([...panel.querySelectorAll('h3.section')].map((h) => h.textContent)).toEqual(['Today', 'Practice']);
+    expect([...panel.querySelectorAll('.tiles .tile')].map((t) => t.getAttribute('aria-label'))).toEqual(['Progress', 'My lists', 'Settings & help']);
+    expect(panel.textContent).not.toContain('Theme');
+    expect(panel.textContent).not.toContain('Share & install');
+  });
+
+  it('changes theme, text size and sound on the Settings & help screen', () => {
     const settings = new Settings(localStorage, document.documentElement);
     new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings }).showMenu();
-    click('button', '◐ Theme: Auto');
-    expect(document.documentElement.dataset.theme).toBe('light');
-    expect(panel.textContent).toContain('◐ Theme: Light');
+    click('button.tile', '⚙️Settings & help');
+    const pick = (name, value) => panel.querySelector(`input[name=${name}][value=${value}]`).dispatchEvent(new Event('change', { bubbles: true }));
+    pick('theme', 'dark');
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    pick('text-size', 'large');
+    expect(settings.largeText).toBe(true);
+    pick('sound', 'off');
+    expect(settings.effects).toBe(false);
+    expect(panel.textContent).toContain('Share & install');
+    click('button', 'Done');
+    expect(panel.querySelector('h1').textContent).toBe('Western Pacific Geography');
     delete document.documentElement.dataset.theme;
+    document.documentElement.classList.remove('large-text');
   });
 
   it('plays a type-the-name round, accepting other names', () => {
@@ -142,14 +160,15 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('.error').textContent).toContain('No places in this map view');
   });
 
-  it('plays sound and vibration on answers, with a mute toggle on the menu', () => {
+  it('plays sound and vibration on answers, with a mute switch in Settings', () => {
     const settings = new Settings(localStorage, null);
     const effects = { answer: vi.fn() };
     const withFx = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings, effects, generator: new QuestionGenerator(seededRng(3)) });
     withFx.showMenu();
-    click('button', '🔊 Sound on');
+    click('button.tile', '⚙️Settings & help');
+    panel.querySelector('input[name=sound][value=off]').dispatchEvent(new Event('change', { bubbles: true }));
     expect(settings.effects).toBe(false);
-    expect(panel.textContent).toContain('🔇 Sound off');
+    click('button', 'Done');
     click('button.preset');
     mapView.onSelect(withFx.round.session.current.target.id);
     expect(effects.answer).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
@@ -231,10 +250,12 @@ describe('App with real data and views', () => {
       form.querySelector('input').value = 'Sub Hunter';
       form.dispatchEvent(new Event('submit', { cancelable: true }));
       await vi.waitFor(() => expect(form.textContent).toContain('Posted ✓'));
+      expect(form.querySelector('.board-strip').textContent).toContain('See this week');
       expect(leaderboard.post).toHaveBeenCalledWith(expect.objectContaining({ day: DAY, nickname: 'Sub Hunter', score: 10, total: 10, device: settings.deviceId }));
       expect(daily.get(DAY).posted).toBe(true);
       click('button', 'Menu');
-      click('button', '🏅 Leaderboard');
+      await vi.waitFor(() => expect(panel.querySelector('.board-strip').textContent).toContain("You're #2 of 2 this week"));
+      click('button.board-strip');
       await vi.waitFor(() => expect(panel.querySelector('tbody')).toBeTruthy());
       expect(panel.querySelector('.post-score')).toBeNull(); // already posted today
       expect(panel.querySelector('tr.me').textContent).toContain('Sub Hunter');
@@ -248,7 +269,7 @@ describe('App with real data and views', () => {
       const missedId = dailyPick(repo.locations, DAY)[0].id;
       playDaily((id) => id !== missedId);
       click('button', 'Menu');
-      click('button', '📈 Progress');
+      click('button.tile', '📈Progress');
       expect(panel.querySelector('h2').textContent).toBe('Your progress');
       expect(panel.querySelector('.stats').textContent).toContain('🔥 1');
       expect(panel.querySelectorAll('.cat-row').length).toBeGreaterThan(3);
@@ -260,7 +281,7 @@ describe('App with real data and views', () => {
     it('resets progress only after confirming', () => {
       playDaily(() => false);
       click('button', 'Menu');
-      click('button', '📈 Progress');
+      click('button.tile', '📈Progress');
       full.progressView.confirm = () => false;
       click('button', 'Reset progress');
       expect(progress.summary(repo.locations.map((l) => l.id)).seen).toBe(10);
@@ -334,7 +355,7 @@ describe('App with real data and views', () => {
     });
 
     it('shows rank and badges on the Progress screen', () => {
-      click('button', '📈 Progress');
+      click('button.tile', '📈Progress');
       expect(panel.querySelector('.rank-card').textContent).toContain('Seaman Recruit');
       expect(panel.querySelector('.badges').textContent).toContain('Master all 3 straits');
       expect(panel.querySelectorAll('.badge.earned')).toHaveLength(0);
@@ -490,7 +511,7 @@ describe('App with real data and views', () => {
   it('manages lists: rename and delete (with confirmation)', () => {
     lists.create('Old name');
     app.showMenu();
-    click('button', '★ My lists…');
+    click('button.tile', '★My lists');
     panel.querySelector('.list-row input').value = 'New name';
     click('.list-row button', 'Rename');
     expect(lists.all()[0].name).toBe('New name');

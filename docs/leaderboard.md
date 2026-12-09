@@ -41,6 +41,7 @@ Each row holds the time, the day, the ISO week, the nickname, the score, the tot
 
 ## App parts
 - `leaderboard/LeaderboardClient.js`: POSTs JSON to `/rest/v1/rpc/<function>` with the `apikey` header, with a 10-second timeout.
-- `ui/LeaderboardView.js`: the weekly table (your nickname is highlighted) and the post form.
+- `ui/LeaderboardView.js`: the weekly table (your nickname is highlighted), the post form, and the "See this week's standings" button shown after posting and on later daily results.
+- `MenuView.boardStrip`: the 🏅 strip under the daily challenge, the main way in. It shows your rank this week (`App.weeklyStanding`, cached for a minute).
 - `App.postDaily`: posts today's unposted first try and marks it posted in `DailyStore`.
 - The CSP `connect-src` allows `https://*.supabase.co`.

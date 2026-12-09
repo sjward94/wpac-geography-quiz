@@ -16,7 +16,7 @@ The `app/` folder is the whole site. Any static host works.
 The menu shows `v<version> · Updated <deploy date>` with a link to all release notes.
 
 ## Sharing
-The menu's **Share & install** screen shows a QR code (`app/icons/qr.svg`), a Share/Copy link button, and Add to Home Screen steps for iPhone and Android. Regenerate the QR with `npm run qr -- <url> qr.png` if the address changes.
+The **Share & install** screen (⚙️ Settings & help) shows a QR code (`app/icons/qr.svg`), a Share/Copy link button, and Add to Home Screen steps for iPhone and Android. Regenerate the QR with `npm run qr -- <url> qr.png` if the address changes.
 
 ## Before publishing
 - Confirm every item is from a public source.

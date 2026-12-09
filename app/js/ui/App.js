@@ -25,10 +25,12 @@ import { CardsMode, CARDS } from '../modes/CardsMode.js';
 import { RoutesView } from './RoutesView.js';
 import { CardsView } from './CardsView.js';
 import { BADGES, buildStats, rankFor } from '../quiz/achievements.js';
-import { LeaderboardView, postForm } from './LeaderboardView.js';
+import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
+import { SettingsView } from './SettingsView.js';
 
 const TICK_MS = 250;
 const DAILY_SIZE = 10;
+const STANDING_TTL_MS = 60_000;
 /** Every category, all levels, whole area, find on map. */
 const WHOLE_MAP = Object.freeze({ categories: CATEGORIES.map((c) => c.id), mode: MODES.MAP_CLICK, timerMin: 0, maxDifficulty: 3, region: 'both' });
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
@@ -73,9 +75,8 @@ export class App {
       bestFor: (cfg) => scores.best(cfg.mode, scoreKey(cfg)),
       onStart: (cfg) => this.start(cfg),
       lists,
-      onShare: () => this.share.render(),
       onManageLists: () => this.listsView.render(),
-      onHowTo: () => this.onboarding.render(),
+      onSettings: () => this.settingsView.render(),
       reviewStatus: progress ? () => progress.summary(repo.locations.map((l) => l.id)) : null,
       settings,
       daily: daily ? () => ({ label: dayLabel(this.today()), result: daily.get(this.today()) }) : null,
@@ -85,6 +86,7 @@ export class App {
       blitzBest: () => blitz?.best ?? 0,
       onTransit: routes.length && routeStore ? () => this.transitMode.showRoutes() : null,
       onLeaderboard: leaderboard && daily && settings ? () => this.leaderboardView.render() : null,
+      standing: leaderboard && daily && settings ? () => this.weeklyStanding() : null,
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       versionText: release.label,
     });
@@ -105,6 +107,11 @@ export class App {
     }));
     this.onboarding = new OnboardingView(panel, { onDone: () => { settings?.markOnboarded(); this.showMenu(); } });
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
+    this.settingsView = new SettingsView(panel, {
+      settings, versionText: release.label, onBack: () => this.showMenu(),
+      onHowTo: () => this.onboarding.render(), onShare: () => this.share.render(),
+      onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
+    });
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
     this.quizView = new QuizView(panel, {
@@ -340,8 +347,29 @@ export class App {
         text: dailyShareText({ day, ...shown }, this.shareUrl),
         note: first ? null : `This was a replay. Your first try today (${shown.score}/${shown.total}) is the one that counts.`,
       },
-      extra: this.leaderboardView && this.unpostedDaily() ? postForm(this.settings, (nick) => this.postDaily(nick)) : null,
+      extra: this.leaderboardExtra(),
     });
+  }
+
+  /** Under daily results: the post box until today's score is posted, then a link to the standings. */
+  leaderboardExtra() {
+    if (!this.leaderboardView) return null;
+    const view = () => this.leaderboardView.render();
+    return this.unpostedDaily() ? postForm(this.settings, (nick) => this.postDaily(nick), view) : boardButton(view);
+  }
+
+  /**
+   * This week's rank for the menu, cached for a minute so going back and forth
+   * doesn't call the server each time. Resolves null when the board can't be reached.
+   */
+  async weeklyStanding() {
+    const fresh = this.standingCache && Date.now() - this.standingCache.at < STANDING_TTL_MS;
+    if (!fresh) this.standingCache = { at: Date.now(), res: this.leaderboard.week() };
+    const res = await this.standingCache.res;
+    if (!res.ok) { this.standingCache = null; return null; }
+    const mine = (this.settings.nickname ?? '').toLowerCase();
+    const index = mine ? res.rows.findIndex((r) => r.nickname.toLowerCase() === mine) : -1;
+    return { rank: index >= 0 ? index + 1 : null, players: res.rows.length };
   }
 
   /** Today's first-try daily result if it hasn't gone to the leaderboard yet. */
@@ -358,6 +386,7 @@ export class App {
     this.settings.setNickname(nickname);
     const res = await this.leaderboard.post({ ...entry, nickname, device: this.settings.deviceId });
     if (res.ok || res.error === 'already-posted') this.daily.markPosted(entry.day);
+    if (res.ok) this.standingCache = null;
     return res;
   }
 

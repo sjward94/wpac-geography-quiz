@@ -34,4 +34,14 @@ describe('Settings', () => {
     localStorage.setItem('wpac-quiz:theme', 'purple');
     expect(new Settings(localStorage, null).theme).toBe('auto');
   });
+
+  it('sets a theme directly, falling back to auto for unknown names', () => {
+    const root = document.createElement('html');
+    const s = new Settings(localStorage, root);
+    s.setTheme('dark');
+    expect(root.dataset.theme).toBe('dark');
+    expect(new Settings(localStorage, null).theme).toBe('dark');
+    expect(s.setTheme('neon')).toBe('auto');
+    expect(root.dataset.theme).toBeUndefined();
+  });
 });

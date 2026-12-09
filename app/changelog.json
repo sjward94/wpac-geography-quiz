@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.16.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Tidier menu: Today, Practice and Challenges groups, and big Progress, My lists and Settings & help tiles instead of a pile of small buttons",
+      "🏅 Leaderboard now sits right under the daily challenge and shows your rank this week",
+      "After posting your daily score, tap See this week's standings",
+      "New Settings & help screen: theme, text size, sound, how to use, share & install, what's new"
+    ]
+  },
+  {
     "version": "1.15.0",
     "date": "2026-12-09",
     "notes": [
