@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.15.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Unit leaderboard is live: post your first daily challenge score each day under a nickname (🏅 Leaderboard on the menu) and see this week's standings"
+    ]
+  },
+  {
     "version": "1.14.0",
     "date": "2026-12-09",
     "notes": [
@@ -10,11 +17,11 @@
     "version": "1.13.0",
     "date": "2026-12-09",
     "notes": [
-      "Ranks from Seaman Recruit to Admiral as you master places, and 12 badges to earn; see them on \ud83d\udcc8 Progress",
-      "\u26a1 60-second blitz: name as many places as you can, with your personal best",
-      "\ud83e\udded Transit challenge: tap the waters and chokepoints in order along 10 real routes",
+      "Ranks from Seaman Recruit to Admiral as you master places, and 12 badges to earn; see them on 📈 Progress",
+      "⚡ 60-second blitz: name as many places as you can, with your personal best",
+      "🧭 Transit challenge: tap the waters and chokepoints in order along 10 real routes",
       "Cards mode: the map side first, then flip for the name and facts; mark Knew it or Again",
-      "\ud83d\udca1 Memory tips for 60 places that are easy to mix up"
+      "💡 Memory tips for 60 places that are easy to mix up"
     ]
   },
   {
@@ -29,7 +36,7 @@
     "version": "1.11.0",
     "date": "2026-12-09",
     "notes": [
-      "Light theme: Auto follows your phone's light or dark setting; switch with \u25d0 Theme on the menu",
+      "Light theme: Auto follows your phone's light or dark setting; switch with ◐ Theme on the menu",
       "Why it matters: every strait now says why it's important (shipping, submarine transit, ASW), shown after the answer and in Study",
       "Name it: the wrong options are nearby places of the same type, so you can't guess from the region"
     ]
@@ -40,16 +47,16 @@
     "notes": [
       "Type it: type the name of the highlighted place; other names and ICAO codes count, and small typos are forgiven",
       "This map view: zoom the map to an area, then tap it to quiz only what you can see",
-      "Sound and vibration for right and wrong answers; turn them off with \ud83d\udd0a on the menu"
+      "Sound and vibration for right and wrong answers; turn them off with 🔊 on the menu"
     ]
   },
   {
     "version": "1.9.0",
     "date": "2026-12-09",
     "notes": [
-      "Daily challenge: the same 10 places for everyone each day; share your score with the group (\ud83d\udfe9 right, \ud83d\udfe8 right with a hint, \ud83d\udfe5 missed)",
+      "Daily challenge: the same 10 places for everyone each day; share your score with the group (🟩 right, 🟨 right with a hint, 🟥 missed)",
       "Your first try of the day is the one that counts; you can replay for practice",
-      "Progress screen (\ud83d\udcc8 on the menu): day streak, % mastered per category, places seen",
+      "Progress screen (📈 on the menu): day streak, % mastered per category, places seen",
       "Missed most: the places you get wrong most often, with Practice these to drill them"
     ]
   },
@@ -57,7 +64,7 @@
     "version": "1.8.1",
     "date": "2026-12-09",
     "notes": [
-      "Name it: the two answers a hint removes are now faded, struck through and marked with \u2715"
+      "Name it: the two answers a hint removes are now faded, struck through and marked with ✕"
     ]
   },
   {
@@ -105,9 +112,9 @@
     "date": "2026-12-09",
     "notes": [
       "Several lists: save places to as many named lists as you like (for example Week 1 or Sub bases)",
-      "Tap \u2606 to pick lists or make a new one on the spot; a place can be in more than one list",
+      "Tap ☆ to pick lists or make a new one on the spot; a place can be in more than one list",
       "Each list is its own menu chip, so you can study or quiz one list or mix several",
-      "My lists\u2026 on the menu lets you rename or delete lists and see what is in them",
+      "My lists… on the menu lets you rename or delete lists and see what is in them",
       "Your old My list carries over automatically"
     ]
   },
@@ -115,8 +122,8 @@
     "version": "1.3.0",
     "date": "2026-12-09",
     "notes": [
-      "My list: tap \u2606 in Study mode or after any answer to save a place to your own list",
-      "Pick \u2605 My list on the menu to study or quiz on just those places (other places still appear on the map so it is a real test)",
+      "My list: tap ☆ in Study mode or after any answer to save a place to your own list",
+      "Pick ★ My list on the menu to study or quiz on just those places (other places still appear on the map so it is a real test)",
       "After a round, add everything you missed to My list in one tap",
       "My list is saved on your device"
     ]

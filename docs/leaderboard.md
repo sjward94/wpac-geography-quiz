@@ -1,43 +1,46 @@
 # Unit leaderboard
 
-A weekly leaderboard for the daily challenge. Scores are kept in a Google Sheet the unit owns, written by a small Google Apps Script web app. There is no other server.
+A weekly leaderboard for the daily challenge. Scores are kept in a free Supabase project (`wpac-quiz-leaderboard`, US West). The app talks to it directly; there is no other server.
 
 ```mermaid
 sequenceDiagram
   participant P as Phone (app)
-  participant S as Apps Script web app
-  participant G as Google Sheet "Scores"
-  P->>S: POST {day, nickname, score, total, marks, device}
-  S->>S: check nickname, day, score; one per phone per day
-  S->>G: append row
-  P->>S: GET (this week)
-  S->>G: read rows
-  S-->>P: totals per nickname, best first
+  participant R as Supabase REST (/rest/v1/rpc)
+  participant F as SQL functions
+  participant T as Table leaderboard_scores
+  P->>R: post_daily_score(day, nickname, score, total, marks, device)
+  R->>F: run as owner (security definer)
+  F->>F: check day, nickname, score, marks, device, daily cap
+  F->>T: insert (one per phone per day)
+  P->>R: weekly_leaderboard()
+  R->>F: run
+  F->>T: sum scores for this ISO week
+  F-->>P: top 50 nicknames, best first
 ```
 
 ## What is stored
 Each row holds the time, the day, the ISO week, the nickname, the score, the total, the 🟩🟨🟥 squares, and a random device id. The device id is made on the phone and isn't linked to the person; it only stops a phone posting twice a day. No names, emails or accounts are stored.
 
+## Security model
+- The publishable key (`sb_publishable_…`) in `app/js/leaderboard/config.js` is meant to be public.
+- The table has row level security on and **no policies**, and `anon` has no table rights. So the key can't read, change or delete rows directly.
+- The key can only run two functions: `post_daily_score` (checks every field, then inserts) and `weekly_leaderboard` (returns totals only, never device ids).
+- Supabase's security advisor flags these two functions as "callable without signing in" (WARN) and the table as "RLS enabled, no policy" (INFO). Both are on purpose.
+
 ## Rules
-- Only the **first try** of today's daily challenge can be posted, once per phone per day. The app keeps that rule, and the script checks it again.
-- Points for the week are the sum of the daily scores, Monday to Sunday (ISO weeks, by the phone's date). Ties go to whoever played fewer days.
-- Nicknames are 2 to 20 letters, numbers, spaces, dots, underscores or apostrophes. They must start with a letter or number, which also blocks spreadsheet formulas.
-- Anyone with the app could post a fake score, as with any open leaderboard. The sheet owner can delete rows, and the change shows on the board right away.
+- Only the **first try** of today's daily challenge can be posted, once per phone per day. The app keeps that rule, and the database checks it again (unique day + device).
+- The day must be within one day of today (UTC), so old or future days can't be posted.
+- Points for the week are the sum of the daily scores, Monday to Sunday (ISO weeks). Ties go to whoever played fewer days. The board shows the current UTC week.
+- Nicknames are 2 to 20 letters, numbers, spaces, dots, underscores or apostrophes, starting with a letter or number. Nicknames that differ only in case count as one.
+- At most 500 posts a day, to cap abuse.
+- Anyone with the app could still post a fake score, as with any open leaderboard. Delete it in the Supabase dashboard: **Table Editor → leaderboard_scores**, select the row, **Delete**. The board updates right away.
 
-## Setup (sheet owner, about 5 minutes)
-1. Create a new Google Sheet, e.g. "WPAC quiz leaderboard".
-2. **Extensions → Apps Script**. Delete the sample code, paste in [`leaderboard/Code.gs`](../leaderboard/Code.gs), and save.
-3. **Deploy → New deployment → Select type: Web app**.
-   - Execute as: **Me**
-   - Who has access: **Anyone**
-4. Click **Deploy** and authorise it. Google warns that the app isn't verified; choose Advanced → Go to project, because it is your own script.
-5. Copy the **Web app URL** (it starts with `https://script.google.com/macros/s/` and ends with `/exec`).
-6. Put the URL in `app/js/leaderboard/config.js` (`LEADERBOARD_URL`) and release. The 🏅 Leaderboard button and the "Post today's score" box then appear.
-
-When `Code.gs` changes, update it in the editor, then use **Deploy → Manage deployments → Edit → Version: New version** so the URL stays the same.
+## Upkeep
+- Free projects pause after about a week with no requests. Daily use keeps it awake. If it pauses, open the project in the Supabase dashboard and click **Restore**; the app shows "Couldn't reach the leaderboard" meanwhile.
+- The schema is in [`leaderboard/supabase.sql`](../leaderboard/supabase.sql). To rebuild in a new project, run it in the SQL editor, then put the new URL and publishable key in `config.js` and release.
 
 ## App parts
-- `leaderboard/LeaderboardClient.js`: sends POST as `text/plain`, so the browser doesn't send a CORS preflight, which Apps Script can't answer. It follows Google's redirect and has a 10-second timeout.
+- `leaderboard/LeaderboardClient.js`: POSTs JSON to `/rest/v1/rpc/<function>` with the `apikey` header, with a 10-second timeout.
 - `ui/LeaderboardView.js`: the weekly table (your nickname is highlighted) and the post form.
 - `App.postDaily`: posts today's unposted first try and marks it posted in `DailyStore`.
-- The CSP `connect-src` allows `script.google.com` and `script.googleusercontent.com`.
+- The CSP `connect-src` allows `https://*.supabase.co`.
