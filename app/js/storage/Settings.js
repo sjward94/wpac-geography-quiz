@@ -1,5 +1,6 @@
 const LARGE_TEXT = 'wpac-quiz:large-text';
 const ONBOARDED = 'wpac-quiz:onboarded';
+const MAP_SHARE = 'wpac-quiz:map-share';
 
 /** Per-device display preferences and first-run state. */
 export class Settings {
@@ -31,6 +32,14 @@ export class Settings {
   apply() {
     this.root?.classList.toggle('large-text', this.largeText);
   }
+
+  /** Saved map height on phones, as a percent of the screen, or null if never set. */
+  get mapShare() {
+    const n = Number.parseInt(this.read(MAP_SHARE), 10);
+    return Number.isFinite(n) ? n : null;
+  }
+
+  setMapShare(percent) { this.write(MAP_SHARE, String(percent)); }
 
   get onboarded() { return this.read(ONBOARDED) === '1'; }
 
