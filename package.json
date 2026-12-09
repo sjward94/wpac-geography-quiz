@@ -1,6 +1,6 @@
 {
   "name": "wpac-geography-quiz",
-  "version": "1.11.0",
+  "version": "1.12.0",
   "description": "Unclassified Western Pacific geography quiz (static web app)",
   "scripts": {
     "test": "vitest run",

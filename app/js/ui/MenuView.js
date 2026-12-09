@@ -73,11 +73,28 @@ export class MenuView {
         this.settings ? this.themeToggle() : null),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
+      this.offlineBadge = el('p', { class: 'offline-badge', 'aria-live': 'polite' }),
       this.versionText
         ? el('p', { class: 'fine version' }, this.versionText, ' · ',
           el('a', { href: '#', class: 'feedback-link', text: "What's new", onClick: (e) => { e.preventDefault(); this.onWhatsNew?.(); } }))
         : null);
     this.updateBest();
+    this.paintOffline();
+  }
+
+  /** Shows whether the app is saved for use with no signal. */
+  setOffline(status) {
+    this.offlineStatus = status;
+    this.paintOffline();
+  }
+
+  paintOffline() {
+    const badge = this.offlineBadge;
+    if (!badge) return;
+    const text = { ready: '✓ Ready offline: works with no signal', saving: 'Saving for offline use…' }[this.offlineStatus] ?? '';
+    badge.textContent = text;
+    badge.className = `offline-badge ${this.offlineStatus ?? ''}`;
+    badge.hidden = !text;
   }
 
   /** Today's challenge: same 10 places for everyone; shows today's result once played. */

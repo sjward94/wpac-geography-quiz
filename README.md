@@ -6,6 +6,8 @@ A small web app to practice **unclassified** geography of the Western and Northw
 
 ## Features
 - Resizable panel on phones: drag or tap the bar under the map to give the questions more room. The size is remembered.
+- Magnifier: touch and hold the map for a zoomed loupe, then lift to pick. Handy for small islands and narrow straits.
+- "Ready offline" badge on the menu once everything is saved for use with no signal.
 - Light and dark themes: Auto follows your phone; change it with ◐ on the menu.
 - "Why it matters" notes on every strait (shipping, submarine transit, ASW), from public sources.
 - Name it options come from nearby places of the same type, so you can't guess by region.

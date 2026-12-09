@@ -1,5 +1,7 @@
 import { drawOrder } from '../geo/bounds.js';
 import { rankHits } from '../geo/hitTest.js';
+import { LongPress } from './LongPress.js';
+import { Magnifier } from './Magnifier.js';
 
 /** How far (px) from a shape a tap may land and still pick it. Generous for fingers. */
 const TAP_TOLERANCE = 28;
@@ -49,8 +51,43 @@ export class MapView {
     this.locations = new Map();
     this.onSelect = null;
     // Shapes are not clickable themselves; a map tap is snapped to the nearest shape instead.
-    this.map.on('click', (e) => this.handleTap(e.containerPoint));
+    this.map.on('click', (e) => { if (Date.now() >= this.suppressClickUntil) this.handleTap(e.containerPoint); });
+    this.states = new Map();
+    this.suppressClickUntil = 0;
+    this.setupMagnifier(element, basemapFc, bathymetryFc);
     this.showRegion();
+  }
+
+  /** Touch and hold the map to get a zoomed loupe; lift the finger to pick what's under the cross. */
+  setupMagnifier(element, basemapFc, bathymetryFc) {
+    this.magnifier = new Magnifier({ container: element, L: this.L, mainMap: this.map, basemapFc, bathymetryFc });
+    this.magnifying = false;
+    const stop = () => {
+      this.magnifying = false;
+      this.magnifier.hide();
+      this.map.dragging.enable();
+    };
+    this.longPress = new LongPress(element, {
+      onStart: (p) => {
+        if (!this.onSelect) return;
+        this.magnifying = true;
+        this.map.dragging.disable();
+        this.magnifier.show(p, () => this.loupeLayers());
+      },
+      onMove: (p) => { if (this.magnifying) this.magnifier.move(p); },
+      onEnd: (p) => {
+        if (!this.magnifying) return;
+        stop();
+        this.suppressClickUntil = Date.now() + 600; // the browser may still send a click for this touch
+        this.handleTap(p);
+      },
+      onCancel: () => { if (this.magnifying) stop(); },
+    });
+  }
+
+  /** Copies of the quiz shapes, in their current colours, for the loupe. */
+  loupeLayers() {
+    return drawOrder([...this.locations.values()]).map((loc) => this.createLayer(loc, this.states.get(loc.id) ?? 'idle'));
   }
 
   /** Unlabeled depth shading on a canvas (fast with many polygons), plus a legend. */
@@ -109,6 +146,7 @@ export class MapView {
     this.layers.clear();
     this.clearLabel();
     this.locations = new Map(locations.map((l) => [l.id, l]));
+    this.states = new Map(locations.map((l) => [l.id, state]));
     this.onSelect = onSelect ?? null;
     for (const loc of drawOrder(locations)) {
       const layer = this.createLayer(loc, state);
@@ -166,6 +204,7 @@ export class MapView {
   setState(id, state) {
     const layer = this.layers.get(id);
     if (!layer) return;
+    this.states.set(id, state);
     const loc = this.locations.get(id);
     if (layer.isBaseMarker) {
       const el = layer.getElement?.();

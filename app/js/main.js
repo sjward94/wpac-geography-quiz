@@ -9,6 +9,7 @@ import { DailyStore } from './storage/DailyStore.js';
 import { App } from './ui/App.js';
 import { PanelSplitter } from './ui/PanelSplitter.js';
 import { Effects } from './ui/Effects.js';
+import { OfflineWatcher } from './pwa/OfflineStatus.js';
 import { Banner } from './ui/Banner.js';
 import { UpdateManager } from './pwa/UpdateManager.js';
 import { versionLabel, whatsNew, SeenVersionStore } from './pwa/version.js';
@@ -48,6 +49,7 @@ async function main() {
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });
     app.showStart();
+    new OfflineWatcher((status) => app.menu.setOffline(status)).poll();
     showWhatsNewOnce(app, changelog);
     window.addEventListener('resize', () => mapView.refreshSize());
   } catch (err) {

@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.12.0",
+    "date": "2026-12-09",
+    "notes": [
+      "Magnifier: touch and hold the map to see a zoomed circle under your finger, slide to aim, lift to pick",
+      "Ready offline badge on the menu: once it shows, the app works with no signal"
+    ]
+  },
+  {
     "version": "1.11.0",
     "date": "2026-12-09",
     "notes": [
