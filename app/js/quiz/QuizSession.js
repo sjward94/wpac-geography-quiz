@@ -72,15 +72,21 @@ export class QuizSession {
     return this.answer(null, { gaveUp: true });
   }
 
-  /** Records an answer for the current question. Ignores repeat answers. */
-  answer(chosenId, { gaveUp = false } = {}) {
+  /**
+   * Records an answer for the current question. Ignores repeat answers.
+   * `missKm` (map taps) is how far a wrong tap was from the place; `close` marks it near
+   * enough for partial points. Both are kept on the result for feedback.
+   */
+  answer(chosenId, { gaveUp = false, close = false, missKm = null } = {}) {
     if (this.isFinished || this.hasAnsweredCurrent) return null;
     const { target } = this.current;
     const correct = !gaveUp && chosenId === target.id;
     const hinted = this.hinted.has(this.index);
+    const isClose = !correct && !gaveUp && close;
     const result = {
       questionIndex: this.index, chosenId, correctId: target.id, gaveUp, correct, hinted,
-      points: awardFor({ correct, hinted }, target.difficulty), maxPoints: pointsFor(target.difficulty),
+      ...(isClose ? { close: true } : {}), ...(missKm != null && !correct ? { missKm } : {}),
+      points: awardFor({ correct, hinted, close: isClose }, target.difficulty), maxPoints: pointsFor(target.difficulty),
     };
     this.answers.push(result);
     return result;
@@ -104,6 +110,7 @@ export class QuizSession {
       score: this.score,
       total: this.maxScore,
       correct: this.correctCount,
+      close: this.answers.filter((a) => a.close).length,
       questions: this.questions.length,
       elapsedMs: Math.min(this.elapsedMs(), this.timeLimitMs ?? Infinity),
       timedOut: this.isTimedOut,

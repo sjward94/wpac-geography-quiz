@@ -1,6 +1,8 @@
 import { MODES } from './QuestionGenerator.js';
 import { matchAnswer, normalize, typingHint } from './answerMatch.js';
 import { judgeTap } from './tapJudge.js';
+import { closeMarginKm } from './scoring.js';
+import { distanceKm, extentKm } from '../geo/distance.js';
 
 /** Stands in for the chosen id when typed text doesn't match. */
 const TYPED_WRONG = '(typed)';
@@ -45,7 +47,14 @@ export class RoundController {
     if (!verdict) return undefined;
     if (verdict.zoomIn) return this.quizView.showNotice?.('Too many places under your finger. Zoom in and tap again.');
     const counts = verdict.id === q.target.id || (q.accept ?? []).includes(verdict.id);
-    return this.choose(counts ? q.target.id : verdict.id);
+    if (counts) return this.choose(q.target.id);
+    return this.choose(verdict.id, detail?.at ? this.nearness(q.target, detail.at) : {});
+  }
+
+  /** How far a wrong tap at [lon, lat] was from the target, and whether that's close enough for partial points. */
+  nearness(target, at) {
+    const missKm = Math.round(distanceKm(at, target.geometry));
+    return { missKm, close: missKm <= closeMarginKm(extentKm(target.geometry)) };
   }
 
   start() {
@@ -84,9 +93,9 @@ export class RoundController {
     this.tick();
   }
 
-  choose(id) {
+  choose(id, nearness = {}) {
     if (this.finished) return;
-    const result = this.session.answer(id);
+    const result = this.session.answer(id, nearness);
     if (!result) return; // already answered; wait for Next
     this.onAnswer(result);
     const correct = this.lookup(result.correctId);
@@ -101,7 +110,9 @@ export class RoundController {
       ...result,
       points: this.countOnly ? null : result.points,
       target: correct,
-      message: result.correct ? `Correct: ${correct.displayName}` : `That was ${chosen?.displayName ?? 'not it'}. This is ${correct.displayName}.`,
+      message: result.correct ? `Correct: ${correct.displayName}`
+        : result.close ? `Close: ${result.missKm} km off. That was ${chosen?.displayName ?? 'not it'}. This is ${correct.displayName}.`
+          : `That was ${chosen?.displayName ?? 'not it'}. This is ${correct.displayName}.`,
       isLast: this.isLast(),
     });
     this.scheduleNext(result);

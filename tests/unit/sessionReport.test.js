@@ -39,6 +39,10 @@ describe('sessionAnswers', () => {
       { correctId: 'b', correct: false, hinted: true, chosenId: null, gaveUp: true, questionIndex: 1 },
     ])).toEqual([{ id: 'a', ok: true }, { id: 'b', ok: false, hint: true }]);
   });
+
+  it('flags a close map tap so the server can give partial points', () => {
+    expect(sessionAnswers([{ correctId: 'c', correct: false, close: true, missKm: 20 }])).toEqual([{ id: 'c', ok: false, close: true }]);
+  });
 });
 
 describe('pickSessionPlaces', () => {

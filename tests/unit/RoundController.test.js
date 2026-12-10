@@ -55,6 +55,23 @@ describe('RoundController', () => {
     expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: false, chosenId: 'b' }));
   });
 
+  it('gives half points for a wrong tap close to the target, and says how far off it was', () => {
+    const { mapView, quizView, round } = setup();
+    // a is the 1-degree square at 120-121 E, 10-11 N; this tap is about 33 km east of it.
+    mapView.onSelect('b', ['b'], { hits: [hit('b', { rank: 1 })], at: [121.3, 10.5], canZoomIn: true });
+    const shown = quizView.showResult.mock.calls[0][0];
+    expect(shown).toMatchObject({ correct: false, close: true, missKm: 33, points: 10 });
+    expect(shown.message).toMatch(/^Close: 33 km off\./);
+    expect(round.session.answers[0].correct).toBe(false); // still a miss for review
+  });
+
+  it('gives nothing for a wrong tap far from the target', () => {
+    const { mapView, quizView } = setup();
+    mapView.onSelect('b', ['b'], { hits: [hit('b', { rank: 1 })], at: [126, 10.5], canZoomIn: true });
+    expect(quizView.showResult.mock.calls[0][0]).toMatchObject({ correct: false, points: 0 });
+    expect(quizView.showResult.mock.calls[0][0].close).toBeUndefined();
+  });
+
   it('asks to zoom in when the tap is too vague, without scoring it', () => {
     const { mapView, quizView, round } = setup();
     quizView.showNotice = vi.fn();

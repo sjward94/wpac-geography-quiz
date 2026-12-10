@@ -26,6 +26,7 @@ flowchart LR
 | `quiz/QuestionGenerator` | Picks targets and builds multiple-choice options. Distractors come from the same subcategory, then category, picked at random from the 6 nearest of that type (by label point or shape centre). Takes an injectable RNG for repeatable tests. |
 | `quiz/QuizSession` | Pure state for one round: answers, points, skips, time limit. Takes an injectable clock. |
 | `quiz/scoring` | The 5 difficulty levels, points (10 per level) and half points after a hint. See [scoring.md](scoring.md). |
+| `geo/distance` | Ground distance (km) from a tap to a shape, and a shape's size, for partial credit on close taps. |
 | `quiz/tapJudge` | Decides what a map tap answers: nearest place wins, vague taps ask for a zoom. See [scoring.md](scoring.md). |
 | `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |
 | `quiz/smartPick` | Chooses a Smart review round: places due for review (weakest, most overdue first), then never-seen places (easiest first), then those due soonest. The chosen set is shuffled. |

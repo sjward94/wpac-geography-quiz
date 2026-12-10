@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.25.0",
+    "date": "2026-12-10",
+    "notes": [
+      "Partial credit on Find it on the map: a wrong tap close to the right place earns half points (a quarter if you used a hint)",
+      "Close means within 50 km, or more for big places like seas (up to 150 km). The feedback tells you how far off you were",
+      "Close answers show as 🟨 in the daily share squares and still come back in Retry missed and Smart review"
+    ]
+  },
+  {
     "version": "1.24.0",
     "date": "2026-12-10",
     "notes": [

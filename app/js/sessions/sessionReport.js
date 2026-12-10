@@ -14,7 +14,7 @@ export function pickSessionPlaces(repo, { categories, level, count }, rng = Math
 
 /** One answer per question for the server: unanswered questions (time ran out) are left out and count as missed. */
 export function sessionAnswers(answers) {
-  return answers.map((a) => ({ id: a.correctId, ok: a.correct, ...(a.hinted ? { hint: true } : {}) }));
+  return answers.map((a) => ({ id: a.correctId, ok: a.correct, ...(a.hinted ? { hint: true } : {}), ...(a.close ? { close: true } : {}) }));
 }
 
 /**

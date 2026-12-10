@@ -56,9 +56,9 @@ export class ResultsView {
    * `score`/`total` are points; `correct`/`questions` (when given) add "8 of 10 right".
    * Modes that count rather than weigh (blitz, transit, cards) pass a title of their own.
    */
-  render({ score, total, correct = null, questions = null, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null }) {
+  render({ score, total, correct = null, close = 0, questions = null, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null }) {
     const pct = total ? Math.round((score / total) * 100) : 0;
-    const right = correct != null && questions ? `${correct} of ${questions} right · ` : '';
+    const right = correct != null && questions ? `${correct} of ${questions} right${close ? `, ${close} close` : ''} · ` : '';
     const hints = hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} (half points)` : '';
     replace(this.root,
       el('h2', { text: title ?? `${score} / ${total} pts (${pct}%)` }),

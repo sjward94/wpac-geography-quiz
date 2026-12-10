@@ -72,9 +72,9 @@ export class QuizView {
   }
 
   /** Shows the outcome and locks the choices until Next. */
-  showResult({ correct, message, chosenId, correctId, isLast, target, points = null, hinted = false }) {
-    this.feedback.textContent = correct && points != null ? `${message} · ${pointsText(points, hinted)}` : message;
-    this.feedback.className = `feedback ${correct ? 'ok' : 'bad'}`;
+  showResult({ correct, message, chosenId, correctId, isLast, target, points = null, hinted = false, close = false }) {
+    this.feedback.textContent = points ? `${message} · ${pointsText(points, hinted)}` : message;
+    this.feedback.className = `feedback ${correct ? 'ok' : close ? 'close' : 'bad'}`;
     const report = target && feedbackLink('Report this question', {
       type: FEEDBACK_CONFIG.types.wrongAnswer, item: `${target.name} [${target.id}]`,
     });
@@ -100,7 +100,7 @@ export class QuizView {
   }
 }
 
-/** "+30 pts", or "+15 pts (half: hint)" when a hint was used. */
+/** "+30 pts", or "+15 pts (half: hint)" when a hint was used. Close taps say so in the message itself. */
 export function pointsText(points, hinted) {
-  return `+${points} pts${hinted ? ' (half: hint)' : ''}`;
+  return `+${points} pts${hinted ? ' (hint)' : ''}`;
 }
