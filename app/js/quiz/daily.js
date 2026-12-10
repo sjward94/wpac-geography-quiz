@@ -34,9 +34,9 @@ export function dailyPick(locations, day, count = DAILY_COUNT) {
   return shuffle(picked.slice(0, count), rng);
 }
 
-/** One square per answer: green right, yellow right after a hint, red missed. */
+/** One square per answer: green full points, yellow partial (right after a hint, or a close map tap), red none. */
 export function answerMarks(answers) {
-  return answers.map((a) => (!a.correct ? '🟥' : a.hinted ? '🟨' : '🟩')).join('');
+  return answers.map((a) => (a.correct && !a.hinted ? '🟩' : a.correct || a.close ? '🟨' : '🟥')).join('');
 }
 
 /** Text for a group chat, e.g. "WPAC Geography daily, 9 Dec 2026: 230/300 pts". */

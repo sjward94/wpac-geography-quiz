@@ -17,6 +17,15 @@ Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/QuizSession.js`
 | 5 | Expert | 50 | 91 |
 
 - Right answer: the place's full points. Right after a hint: half (5 to 25). Wrong, skipped or "I give up": 0.
+- **Close (Find it on the map only):** a wrong tap within the place's close margin earns half points, a quarter if a
+  hint was used too. The margin is 50 km, growing to a quarter of the place's size (bounding-box diagonal) for big
+  places, at most 150 km (`closeMarginKm`). Distance is measured on the ground from the tap to the place's nearest
+  point or edge (`geo/distance.js`). Feedback says e.g. "Close: 40 km off ... · +15 pts".
+- Partial points (hint or close) are rounded down to a multiple of 5 and are never less than 5, so they stay whole
+  numbers the leaderboard and sessions accept.
+- A close answer is still a miss for Smart review, "Retry missed" and "X of Y right"; it shows as 🟨 in the daily
+  share squares, like a hinted right answer. Name it has no "close" (it's a pick from a list), and Type it already
+  accepts small spelling mistakes as right.
 - A round's score is points out of the points available, e.g. `230 / 300 pts (77%)`, with "8 of 10 right" under it.
 - The Level switch (1 to 5) includes every easier level. The default is 3 Proficient. A level saved on the old 1-3
   scale carries over: Basic stays 1, Intermediate becomes 3, Advanced (everything) becomes 5.
@@ -44,7 +53,9 @@ flowchart LR
 
 ## Group sessions
 - The leader's phone sends each question's points with the session (`create_session(..., p_points)`).
-- The server still works out every score from the answers: the question's points if right, half if hinted.
+- The server still works out every score from the answers, with the same rule as the app: the question's points if
+  right, half if hinted, half for a close tap (`"close": true` in the answer), a quarter for close after a hint
+  ([`supabase/partial_credit.sql`](../supabase/partial_credit.sql)).
   Sessions made by an older app version have no points stored and score 10 per question.
 - Levels 1-5 are accepted. See [group-sessions.md](group-sessions.md).
 

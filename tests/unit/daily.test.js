@@ -47,6 +47,7 @@ describe('dailyPick', () => {
 describe('share text', () => {
   it('marks right, right-after-hint and missed answers', () => {
     expect(answerMarks([{ correct: true }, { correct: true, hinted: true }, { correct: false }])).toBe('🟩🟨🟥');
+    expect(answerMarks([{ correct: false, close: true }])).toBe('🟨');
   });
 
   it('shows points, and keeps the old form for results saved before points', () => {

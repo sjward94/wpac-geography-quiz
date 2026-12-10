@@ -18,6 +18,17 @@ export const MAX_LEVEL = LEVELS.length;
 /** Share of the points kept when a hint was used and the answer was still right. */
 export const HINT_SHARE = 0.5;
 
+/** Share of the points for a wrong map tap that was close to the right place. */
+export const CLOSE_SHARE = 0.5;
+
+/** "Close" on the map: within this margin of the place, growing with its size (a quarter of its extent). */
+export const CLOSE_KM = Object.freeze({ min: 50, max: 150, shareOfSize: 0.25 });
+
+/** How near (km) a wrong tap must be to a place of this size (km across) to count as close. */
+export function closeMarginKm(sizeKm) {
+  return Math.min(CLOSE_KM.max, Math.max(CLOSE_KM.min, sizeKm * CLOSE_KM.shareOfSize));
+}
+
 export function isLevel(n) {
   return Number.isInteger(n) && n >= 1 && n <= MAX_LEVEL;
 }
@@ -32,13 +43,17 @@ export function pointsFor(difficulty) {
 }
 
 /**
- * Points earned for one answer: full when right, half when right after a hint, none otherwise.
- * Always a whole number because every level is a multiple of 10.
+ * Points earned for one answer: full when right, half when right after a hint or when a map
+ * tap was close (see closeMarginKm), a quarter when close after a hint, none otherwise.
+ * Partial points are rounded down to a multiple of 5, but never below 5, so they stay
+ * whole numbers the leaderboard and sessions accept.
  */
-export function awardFor({ correct, hinted = false }, difficulty) {
-  if (!correct) return 0;
+export function awardFor({ correct, hinted = false, close = false }, difficulty) {
+  if (!correct && !close) return 0;
   const full = pointsFor(difficulty);
-  return hinted ? full * HINT_SHARE : full;
+  const share = (correct ? 1 : CLOSE_SHARE) * (hinted ? HINT_SHARE : 1);
+  if (share === 1) return full;
+  return Math.max(5, Math.floor((full * share) / 5) * 5);
 }
 
 /**

@@ -33,7 +33,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - **Find it on the map**: tap the named place among the outlined shapes.
 - **Name the highlighted place**: multiple choice with plausible options from the same category.
 - **Study**: tap any shape to see its name, other names, and a short fact. Search by name, other name or ICAO code (small typos are fine); if a place isn't in the app, a pre-filled "Request it be added" feedback link appears.
-- Points weighted by difficulty: 10 per level (Basic 10 up to Expert 50), half points after a hint. See [docs/scoring.md](docs/scoring.md).
+- Points weighted by difficulty: 10 per level (Basic 10 up to Expert 50), half points after a hint or for a map tap close to the right place. See [docs/scoring.md](docs/scoring.md).
 - Hint and "I give up" buttons on every question.
 - **My lists**: save places to named lists (Study mode, after an answer, or all missed items) and study or quiz on one list or several. Rename and delete under My lists…. Saved on the device.
 - Sea-floor depth shading (unlabeled) so trenches, ridges and shelves are visible.

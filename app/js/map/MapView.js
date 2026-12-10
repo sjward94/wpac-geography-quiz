@@ -198,7 +198,7 @@ export class MapView {
   }
 
   /**
-   * Reports a tap as (bestId, allIds, {hits, canZoomIn}). `hits` carry how each shape was hit,
+   * Reports a tap as (bestId, allIds, {hits, at: [lon, lat], canZoomIn}). `at` measures how close a wrong tap was. `hits` carry how each shape was hit,
    * for RoundController/tapJudge; the reach shrinks as the map zooms out. `scale` > 1 judges the
    * tap as seen in the magnifier, which shows the map that many times larger.
    */
@@ -207,7 +207,9 @@ export class MapView {
     const tap = [point.x * scale, point.y * scale];
     const candidates = [...this.locations.values()].map((loc) => this.project(loc, scale));
     const hits = measureHits(tap, candidates, { tolerance: tapReachPx(this.kmPerPixel(point) / scale), pointRadius: POINT_RADIUS });
-    if (hits.length) this.onSelect(hits[0].id, hits.map((h) => h.id), { hits, canZoomIn: this.map.getZoom() + Math.log2(scale) < this.map.getMaxZoom() });
+    if (!hits.length) return;
+    const ll = this.map.containerPointToLatLng([point.x, point.y]);
+    this.onSelect(hits[0].id, hits.map((h) => h.id), { hits, at: [ll.lng, ll.lat], canZoomIn: this.map.getZoom() + Math.log2(scale) < this.map.getMaxZoom() });
   }
 
   /** Ground distance of one screen pixel at this point, in km. */
