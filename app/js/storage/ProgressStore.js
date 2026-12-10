@@ -54,6 +54,9 @@ export class ProgressStore {
     return n;
   }
 
+  /** Days with any practice (the last 400 are kept). */
+  activeDayCount() { return this.days.size; }
+
   load() {
     try {
       const data = JSON.parse(this.storage.getItem(KEY));

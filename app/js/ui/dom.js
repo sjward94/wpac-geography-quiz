@@ -26,3 +26,17 @@ export function replace(root, ...children) {
   root.replaceChildren(...children.flat().filter((c) => c != null && c !== false));
   root.scrollTop = 0; // each new screen starts at the top
 }
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Like `el`, for SVG elements. Attributes only (no listeners or text shortcuts besides `text`). */
+export function svg(tag, attrs = {}, ...children) {
+  const node = document.createElementNS(SVG_NS, tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value == null || value === false) continue;
+    if (key === 'text') node.textContent = value;
+    else node.setAttribute(key, String(value));
+  }
+  node.append(...children.flat().filter((c) => c != null));
+  return node;
+}

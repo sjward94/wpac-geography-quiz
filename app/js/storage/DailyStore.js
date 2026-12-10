@@ -28,7 +28,13 @@ export class DailyStore {
   }
 
   /** Any first try with every answer right. */
-  hasPerfect() { return Object.values(this.results).some((r) => r.total > 0 && r.score >= r.total); }
+  hasPerfect() { return this.perfectCount() > 0; }
+
+  /** First tries with full points (of the days still kept). */
+  perfectCount() { return Object.values(this.results).filter((r) => r.total > 0 && r.score >= r.total).length; }
+
+  /** Daily challenges played (of the days still kept, up to 60). */
+  playedCount() { return Object.keys(this.results).length; }
 
   /** Keeps only the first try of a day, so replays can't change the result. Returns true if saved. */
   record(day, result) {

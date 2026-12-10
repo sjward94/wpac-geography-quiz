@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.27.0",
+    "date": "2026-12-10",
+    "notes": [
+      "Rank insignia: every rank shows its Navy collar device, from the Seaman Apprentice stripes to the Fleet Admiral's five stars (Seaman Recruit wears none)",
+      "Badges are now medals: 25 kinds in bronze, silver and gold (75 in all) for every topic, streaks, sea days, dailies, blitz, transit, Expert places and comebacks. Badges you already earned carry over",
+      "After every round, Mastery steps shows what moved by topic: places up a step, newly mastered, back to start, or right but not due yet. Tap Each place for the full list"
+    ]
+  },
+  {
     "version": "1.26.0",
     "date": "2026-12-10",
     "notes": [

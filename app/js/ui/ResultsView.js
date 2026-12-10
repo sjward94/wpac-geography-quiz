@@ -1,3 +1,8 @@
+import { RANKS } from '../quiz/achievements.js';
+import { insigniaSvg } from './insignia.js';
+import { medalSvg } from './medalArt.js';
+import { TIERS } from '../quiz/medals.js';
+import { stepLabel } from '../quiz/stepReport.js';
 import { el, formatDuration, replace } from './dom.js';
 import { listPicker } from './ListPicker.js';
 
@@ -44,19 +49,51 @@ export class ResultsView {
     return wrap;
   }
 
-  /** Promotion and new badges, if any. */
-  celebration({ rankUp, badges = [] }) {
-    if (!rankUp && !badges.length) return null;
+  /** Promotion and new medals, if any. A big first batch is summed up after the first few. */
+  celebration({ rankUp, rank = null, medals = [] }) {
+    if (!rankUp && !medals.length) return null;
+    const SHOW = 4;
+    const rankOf = (m) => TIERS.findIndex((t) => t.id === m.tier.id);
+    const shown = [...medals].sort((a, b) => rankOf(b) - rankOf(a)).slice(0, SHOW); // best tiers first
     return el('div', { class: 'celebrate', role: 'status' },
-      rankUp ? el('p', { class: 'rank-up', text: `🎖️ Promoted to ${rankUp}!` }) : null,
-      badges.map((b) => el('p', { class: 'new-badge', text: `${b.icon} New badge: ${b.name}` })));
+      rankUp ? el('p', { class: 'rank-up' }, rank ? insigniaSvg(RANKS[rank.index], 32) : null, ` Promoted to ${rankUp}!`) : null,
+      shown.map((m) => el('p', { class: 'new-medal' }, medalSvg(m.family, m.tier.id, 22), ` New medal: ${m.family.name} (${m.tier.label})`)),
+      medals.length > SHOW ? el('p', { class: 'fine', text: `…and ${medals.length - SHOW} more. See them all on Progress.` }) : null);
+  }
+
+  /**
+   * How mastery steps moved this round, by topic, with each place in a fold-out list.
+   * @param {ReturnType<import('../quiz/stepReport.js').StepTracker['report']>} steps
+   */
+  stepSummary(steps) {
+    const { totals, topics, places } = steps;
+    const parts = (t) => [
+      t.mastered ? `${t.mastered} mastered` : null,
+      t.up - t.mastered ? `${t.up - t.mastered} up a step` : null,
+      t.back ? `${t.back} back to start` : null,
+      t.waiting ? `${t.waiting} right but not due yet` : null,
+      t.stuck ? `${t.stuck} missed, still at start` : null,
+    ].filter(Boolean);
+    const headline = parts(totals).join(' · ') || 'No step changes';
+    const ORDER = { mastered: 0, up: 1, back: 2, stuck: 3, waiting: 4, same: 5 };
+    const NOTE = { waiting: ' (not due yet, so no step)', stuck: ' (missed)', same: '' };
+    return el('section', { class: 'steps' },
+      el('h3', { text: '📶 Mastery steps' }),
+      el('p', { class: 'steps-headline', text: headline }),
+      el('ul', { class: 'step-topics' }, topics.map((t) => el('li', {},
+        el('strong', { text: t.label }), `: ${parts(t).join(', ') || 'no change'}`,
+        el('span', { class: 'fine', text: ` · now ${t.masteredNow} of ${t.total} mastered` })))),
+      el('details', { class: 'custom step-places' },
+        el('summary', { text: `Each place (${places.length})` }),
+        el('ul', {}, [...places].sort((a, b) => ORDER[a.change] - ORDER[b.change] || a.loc.name.localeCompare(b.loc.name)).map((p) => el('li', { class: `step ${p.change}` },
+          p.loc.name, ': ', (p.before ?? 0) === p.after ? stepLabel(p.after) : `${stepLabel(p.before)} → ${stepLabel(p.after)}`, NOTE[p.change] ?? '')))));
   }
 
   /**
    * `score`/`total` are points; `correct`/`questions` (when given) add "8 of 10 right".
    * Modes that count rather than weigh (blitz, transit, cards) pass a title of their own.
    */
-  render({ score, total, correct = null, close = 0, questions = null, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null }) {
+  render({ score, total, correct = null, close = 0, questions = null, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null, steps = null }) {
     const pct = total ? Math.round((score / total) * 100) : 0;
     const right = correct != null && questions ? `${correct} of ${questions} right${close ? `, ${close} close` : ''} · ` : '';
     const hints = hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} (half points)` : '';
@@ -71,6 +108,7 @@ export class ResultsView {
         ? el('div', {}, el('h3', { text: 'Review these' }), el('ul', { class: 'missed' }, missedNames.map((n) => el('li', { text: n }))),
           this.lists ? this.saveMissedButton() : null)
         : el('p', { text: 'Perfect round.' }),
+      steps ? this.stepSummary(steps) : null,
       el('div', { class: 'actions' },
         el('button', { class: 'ghost', text: 'Menu', onClick: this.handlers.onMenu }),
         extraAction ? el('button', { text: extraAction.text, onClick: extraAction.onClick }) : null,

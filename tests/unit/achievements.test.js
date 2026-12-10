@@ -1,13 +1,11 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { rankFor, RANKS, OLD_RANK_NAMES, migrateOldRankIndex, earnedBadgeIds, buildStats } from '../../app/js/quiz/achievements.js';
+import { rankFor, RANKS, OLD_RANK_NAMES, migrateOldRankIndex, buildStats } from '../../app/js/quiz/achievements.js';
+import { DailyStore } from '../../app/js/storage/DailyStore.js';
 import { BadgeStore } from '../../app/js/storage/BadgeStore.js';
 import { ProgressStore } from '../../app/js/storage/ProgressStore.js';
-import { loc, masterOnSchedule } from '../helpers.js';
+import { loc, masterOnSchedule, achievementStats } from '../helpers.js';
 
-const stats = (over = {}) => ({
-  total: 100, mastered: 0, byCategory: { strait: { total: 3, mastered: 0 } }, streak: 0,
-  perfectDaily: false, blitzBest: 0, routesTotal: 2, routesCleared: 0, ...over,
-});
+const stats = achievementStats;
 
 describe('ranks', () => {
   it('starts at Seaman Recruit and says how many more places to the next rank', () => {
@@ -39,35 +37,45 @@ describe('ranks', () => {
   });
 });
 
-describe('badges', () => {
-  it('awards category, streak, daily, blitz and route badges by their rules', () => {
-    expect(earnedBadgeIds(stats())).toEqual([]);
-    const ids = earnedBadgeIds(stats({
-      byCategory: { strait: { total: 3, mastered: 3 } }, streak: 7, perfectDaily: true, blitzBest: 20, routesCleared: 2, mastered: 100,
-    }));
-    expect(ids).toEqual(['straits', 'century', 'streak7', 'daily10', 'blitz20', 'navigator']);
-  });
-
-  it('builds stats from progress, per category', () => {
+describe('stats', () => {
+  it('builds stats from progress, per category, with expert places, comebacks and dailies', () => {
     localStorage.clear();
     const clock = { t: 0 };
     const progress = new ProgressStore(localStorage, () => clock.t);
+    for (let i = 0; i < 3; i++) progress.record('a', { correct: false });
     masterOnSchedule(progress, clock, 'a');
-    const s = buildStats({ locations: [loc('a', 'strait'), loc('b', 'strait'), loc('c', 'sea')], progress });
-    expect(s).toMatchObject({ total: 3, mastered: 1, byCategory: { strait: { total: 2, mastered: 1 }, sea: { total: 1, mastered: 0 } }, routesTotal: 0 });
+    progress.record('c', { correct: true });
+    const daily = new DailyStore(localStorage);
+    daily.record('2026-12-01', { score: 100, total: 100 });
+    daily.record('2026-12-02', { score: 50, total: 100 });
+    const s = buildStats({ locations: [loc('a', 'strait', { difficulty: 5 }), loc('b', 'strait', { difficulty: 5 }), loc('c', 'sea')], progress, daily });
+    expect(s).toMatchObject({
+      total: 3, mastered: 1, seen: 2, right: 5, comebacks: 1, expert: { total: 2, mastered: 1 },
+      byCategory: { strait: { total: 2, mastered: 1 }, sea: { total: 1, mastered: 0 } },
+      dailyPlayed: 2, dailyPerfect: 1, routesTotal: 0,
+    });
+    expect(s.activeDays).toBeGreaterThan(1);
   });
 });
 
 describe('BadgeStore', () => {
   beforeEach(() => localStorage.clear());
 
-  it('announces each badge and promotion once, and keeps badges after a streak ends', () => {
+  it('announces each medal and promotion once, and keeps medals after a streak ends', () => {
     const store = new BadgeStore(localStorage, () => 42);
-    expect(store.update(stats({ streak: 7, mastered: 1 }))).toEqual({ badges: ['streak7'], rankUp: 'Seaman Apprentice' });
+    expect(store.update(stats({ streak: 7, mastered: 1 }))).toEqual({ badges: ['streak:bronze', 'streak:silver'], rankUp: 'Seaman Apprentice' });
     expect(store.update(stats({ streak: 0, mastered: 1 }))).toEqual({ badges: [], rankUp: null });
     const again = new BadgeStore(localStorage);
-    expect(again.earnedAt('streak7')).toBe(42);
+    expect(again.earnedAt('streak:silver')).toBe(42);
     expect(again.update(stats({ mastered: 3 })).rankUp).toBe('Petty Officer 3rd Class');
+  });
+
+  it('turns badges from before medals into the matching medals, lower tiers included', () => {
+    localStorage.setItem('wpac-quiz:badges', JSON.stringify({ earned: { straits: 7, century: 8, streak30: 9 }, rank: 2, ladder: 2 }));
+    const store = new BadgeStore(localStorage);
+    expect(['strait:bronze', 'strait:silver', 'strait:gold', 'mastered:bronze', 'mastered:silver', 'longhaul:bronze'].map((id) => store.earnedAt(id))).toEqual([7, 7, 7, 8, 8, 9]);
+    expect(store.earnedAt('mastered:gold')).toBeNull();
+    expect(store.update(stats({ mastered: 3, byCategory: { strait: { total: 3, mastered: 3 } } })).badges).toEqual([]);
   });
 
   it('does not announce a false promotion for a rank saved on the old ladder', () => {

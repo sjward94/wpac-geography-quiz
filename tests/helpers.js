@@ -47,7 +47,13 @@ export function fakeMapView() {
  */
 export function masterOnSchedule(progress, clock, id) {
   for (let i = 0; i < MASTERED_BOX; i++) {
+    clock.t = Math.max(clock.t, progress.get(id)?.due ?? clock.t);
     progress.record(id, { correct: true });
-    clock.t = progress.get(id).due;
   }
 }
+
+/** A stats snapshot for rank and medal rules (see achievements.buildStats), all zero unless overridden. */
+export const achievementStats = (over = {}) => ({
+  total: 100, mastered: 0, seen: 0, right: 0, byCategory: { strait: { total: 3, mastered: 0 } }, expert: { total: 0, mastered: 0 },
+  comebacks: 0, streak: 0, activeDays: 0, dailyPlayed: 0, dailyPerfect: 0, blitzBest: 0, routesTotal: 2, routesCleared: 0, ...over,
+});

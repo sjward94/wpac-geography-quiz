@@ -1,5 +1,6 @@
 import { el, replace } from './dom.js';
 import { MASTERY_RULES, RANKS, placesFor } from '../quiz/achievements.js';
+import { insigniaSvg } from './insignia.js';
 
 /** "Ranks & mastery": what mastered means and the whole rank ladder, with yours marked. */
 export class RanksView {
@@ -30,6 +31,7 @@ function rankRow(r, i, current, total) {
   const state = i < current ? 'reached' : i === current ? 'current' : 'ahead';
   const need = r.pct ? `${r.pct}% · ${placesFor(r, total)} places` : 'Start';
   return el('li', { class: `rank-row ${state}`, 'aria-current': i === current ? 'step' : null },
+    insigniaSvg(r, 32),
     el('span', { class: 'rank-grade', text: r.grade }),
     el('span', { class: 'rank-name' }, el('strong', { text: r.abbr }), ` ${r.name}`, i === current ? el('em', { text: ' · you' }) : null),
     el('span', { class: 'rank-need', text: need }));
