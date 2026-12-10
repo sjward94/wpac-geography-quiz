@@ -70,13 +70,19 @@ export class ProgressStore {
   get(id) { return this.items[id] ?? null; }
 
   /**
-   * Records one answer. A correct answer after a hint keeps the place in its box,
-   * so hints help you learn without marking the place as known.
+   * Records one answer. A place moves up a box only when it was due: a right
+   * answer before then keeps its box and its due time, so mastery needs the
+   * spaced gaps (1, 3 and 7 days) and can't be rushed by replaying a round.
+   * A correct answer after a hint keeps the place in its box, so hints help you
+   * learn without marking the place as known. A miss always sends it to box 0.
    */
   record(id, { correct, hinted = false }) {
-    const prev = this.items[id] ?? { box: 0, seen: 0, right: 0 };
-    const box = !correct ? 0 : hinted ? prev.box : Math.min(prev.box + 1, MASTERED_BOX);
-    this.items[id] = { box, seen: prev.seen + 1, right: prev.right + (correct ? 1 : 0), due: this.now() + BOX_INTERVALS[box] };
+    const now = this.now();
+    const prev = this.items[id] ?? { box: 0, seen: 0, right: 0, due: now };
+    const early = correct && !hinted && prev.due > now;
+    const box = !correct ? 0 : hinted || early ? prev.box : Math.min(prev.box + 1, MASTERED_BOX);
+    const due = early ? prev.due : now + BOX_INTERVALS[box];
+    this.items[id] = { box, seen: prev.seen + 1, right: prev.right + (correct ? 1 : 0), due };
     this.save();
     this.markActive();
   }

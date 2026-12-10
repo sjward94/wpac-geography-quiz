@@ -1,3 +1,4 @@
+import { MASTERED_BOX } from '../app/js/storage/ProgressStore.js';
 import { Location } from '../app/js/data/Location.js';
 
 export function square(lon, lat, size = 1) {
@@ -38,4 +39,15 @@ export function fakeMapView() {
     showRegion: rec('showRegion'),
     refreshSize: rec('refreshSize'),
   };
+}
+
+/**
+ * Answers a place right each time it comes due until it is mastered.
+ * `clock.t` must be the time the ProgressStore reads; it is moved forward.
+ */
+export function masterOnSchedule(progress, clock, id) {
+  for (let i = 0; i < MASTERED_BOX; i++) {
+    progress.record(id, { correct: true });
+    clock.t = progress.get(id).due;
+  }
 }

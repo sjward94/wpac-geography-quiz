@@ -10,10 +10,10 @@ const SOUND_OPTIONS = [{ id: 'on', label: '🔊 On' }, { id: 'off', label: '🔇
 export class SettingsView {
   /**
    * @param {HTMLElement} root
-   * @param {{settings: object|null, onBack: () => void, onHowTo: () => void, onWhatsNew: () => void, onShare: () => void, versionText?: string}} deps
+   * @param {{settings: object|null, onBack: () => void, onHowTo: () => void, onWhatsNew: () => void, onShare: () => void, onRanks?: () => void, versionText?: string}} deps
    */
-  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onAdmin = null, versionText = '' }) {
-    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onAdmin, versionText });
+  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onRanks = null, onAdmin = null, versionText = '' }) {
+    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onRanks, onAdmin, versionText });
   }
 
   render() {
@@ -29,6 +29,7 @@ export class SettingsView {
       el('h3', { class: 'section', text: 'Help' }),
       el('div', { class: 'link-list' },
         linkRow('❓ How to use', 'A 3-step tour of the app', this.onHowTo),
+        this.onRanks ? linkRow('🎖️ Ranks & mastery', 'What mastered means, every rank', this.onRanks) : null,
         linkRow('📲 Share & install', 'QR code, link, add to home screen', this.onShare),
         linkRow("✨ What's new", this.versionText || 'Release notes', this.onWhatsNew),
         this.onAdmin ? linkRow('🔑 Admin', 'App owner: all group sessions', this.onAdmin) : null),

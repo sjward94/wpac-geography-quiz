@@ -1,15 +1,16 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import { progressByCategory, mostMissed } from '../../app/js/quiz/progressReport.js';
-import { ProgressStore, MASTERED_BOX } from '../../app/js/storage/ProgressStore.js';
-import { loc } from '../helpers.js';
+import { ProgressStore } from '../../app/js/storage/ProgressStore.js';
+import { loc, masterOnSchedule } from '../helpers.js';
 
 describe('progress report', () => {
   let progress;
-  beforeEach(() => { localStorage.clear(); progress = new ProgressStore(localStorage, () => 0); });
+  const clock = { t: 0 };
+  beforeEach(() => { localStorage.clear(); clock.t = 0; progress = new ProgressStore(localStorage, () => clock.t); });
 
   it('counts seen and mastered per category, in menu order, skipping empty ones', () => {
     const locs = [loc('s1', 'sea'), loc('s2', 'sea'), loc('t1', 'strait')];
-    for (let i = 0; i < MASTERED_BOX; i++) progress.record('s1', { correct: true });
+    masterOnSchedule(progress, clock, 's1');
     progress.record('t1', { correct: false });
     expect(progressByCategory(locs, progress)).toEqual([
       { id: 'strait', label: 'Straits', total: 1, seen: 1, mastered: 0 },

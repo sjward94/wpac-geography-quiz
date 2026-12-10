@@ -1,6 +1,8 @@
-import { earnedBadgeIds, rankFor } from '../quiz/achievements.js';
+import { earnedBadgeIds, migrateOldRankIndex, rankFor } from '../quiz/achievements.js';
 
 const KEY = 'wpac-quiz:badges';
+/** 2 = the full Navy ladder (v1.26.0). Saves without it hold an index on the old 12-rank ladder. */
+const LADDER = 2;
 
 /**
  * Remembers badges once earned (a broken streak doesn't take its badge away)
@@ -17,9 +19,12 @@ export class BadgeStore {
   load() {
     try {
       const d = JSON.parse(this.storage.getItem(KEY));
-      if (d && typeof d === 'object' && d.earned && typeof d.earned === 'object') return { earned: d.earned, rank: Number(d.rank) || 0 };
+      if (d && typeof d === 'object' && d.earned && typeof d.earned === 'object') {
+        const rank = Number(d.rank) || 0;
+        return { earned: d.earned, rank: d.ladder === LADDER ? rank : migrateOldRankIndex(rank), ladder: LADDER };
+      }
     } catch { /* corrupt */ }
-    return { earned: {}, rank: 0 };
+    return { earned: {}, rank: 0, ladder: LADDER };
   }
 
   save() {

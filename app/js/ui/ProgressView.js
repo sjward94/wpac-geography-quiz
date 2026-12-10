@@ -1,5 +1,6 @@
 import { el, replace } from './dom.js';
 import { progressByCategory, mostMissed } from '../quiz/progressReport.js';
+import { RANKS } from '../quiz/achievements.js';
 
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 
@@ -12,10 +13,11 @@ export class ProgressView {
    * @param {import('../storage/ProgressStore.js').ProgressStore} deps.progress
    * @param {() => void} deps.onBack
    * @param {(locs: object[]) => void} deps.onPractice start a round on these places
+   * @param {() => void} [deps.onRanks] open the Ranks & mastery screen
    * @param {(msg: string) => boolean} [deps.confirm]
    */
-  constructor(root, { repo, progress, onBack, onPractice, achievements = null, confirm = (m) => globalThis.confirm?.(m) }) {
-    Object.assign(this, { root, repo, progress, onBack, onPractice, achievements, confirm });
+  constructor(root, { repo, progress, onBack, onPractice, achievements = null, onRanks = null, confirm = (m) => globalThis.confirm?.(m) }) {
+    Object.assign(this, { root, repo, progress, onBack, onPractice, achievements, onRanks, confirm });
   }
 
   render() {
@@ -33,7 +35,7 @@ export class ProgressView {
         stat(streak ? `🔥 ${streak}` : '0', 'day streak'),
         stat(`${pct(mastered, total)}%`, 'mastered'),
         stat(`${seen}/${total}`, 'places seen')),
-      seen ? null : el('p', { class: 'fine', text: 'Play any round and your progress shows up here. A place counts as mastered after 4 right answers in a row, spaced out over days.' }),
+      seen ? null : el('p', { class: 'fine', text: 'Play any round and your progress shows up here. A place is mastered after 4 right answers in a row with no hints, spaced over at least 11 days.' }),
       el('h3', { text: 'By category' }),
       el('div', { class: 'cat-progress' }, rows.map((r) => el('div', { class: 'cat-row' },
         el('span', { class: 'cat-name', text: r.label }),
@@ -52,12 +54,15 @@ export class ProgressView {
         el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
   }
 
+  /** Current rank and the next one; tapping it opens the full ladder and the mastery rules. */
   rankCard() {
     const { rank } = this.achievements();
-    return el('div', { class: 'rank-card' },
-      el('span', { class: 'fine', text: 'Rank' }),
-      el('strong', { text: rank.name }),
-      el('span', { class: 'fine', text: rank.next ? `Master ${rank.next.need} more place${rank.next.need === 1 ? '' : 's'} for ${rank.next.name}` : 'Top rank. Well done.' }));
+    const r = RANKS[rank.index];
+    return el(this.onRanks ? 'button' : 'div', { type: this.onRanks ? 'button' : null, class: 'rank-card', onClick: this.onRanks },
+      el('span', { class: 'fine', text: `Rank · ${r.grade}` }),
+      el('strong', { text: `${r.abbr} · ${rank.name}` }),
+      el('span', { class: 'fine', text: rank.next ? `Master ${rank.next.need} more place${rank.next.need === 1 ? '' : 's'} for ${rank.next.name}` : 'Top rank. Every place mastered.' }),
+      this.onRanks ? el('span', { class: 'rank-more', text: 'All ranks and what mastered means ›' }) : null);
   }
 
   badgeGrid() {

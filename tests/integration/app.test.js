@@ -435,6 +435,24 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('.badges').textContent).toContain('Master all 3 straits');
       expect(panel.querySelectorAll('.badge.earned')).toHaveLength(0);
     });
+
+    it('opens the rank ladder and mastery rules from Progress and from Settings & help', () => {
+      click('button.tile', '📈Progress');
+      click('button.rank-card');
+      expect(panel.querySelector('h2').textContent).toBe('🎖️ Ranks & mastery');
+      expect(panel.querySelector('.rules').textContent).toContain('On the 4th step the place is mastered.');
+      expect(panel.querySelectorAll('.rank-row')).toHaveLength(20);
+      expect(panel.querySelector('.rank-row.current').textContent).toContain('SR Seaman Recruit');
+      expect(panel.querySelector('.rank-ladder').textContent).toContain('FADM Fleet Admiral');
+      click('button', 'Back');
+      expect(panel.querySelector('h2').textContent).toBe('Your progress');
+      click('button', 'Menu');
+      click('button.tile', '⚙️Settings & help');
+      click('button.link-row', '🎖️ Ranks & masteryWhat mastered means, every rank›');
+      expect(panel.querySelector('h2').textContent).toBe('🎖️ Ranks & mastery');
+      click('button', 'Back');
+      expect(panel.querySelector('h2').textContent).toBe('⚙️ Settings & help');
+    });
   });
 
   it('shows a memory tip with the answer when the place has one', () => {
