@@ -68,12 +68,21 @@ export class Magnifier {
     this.move(p);
   }
 
+  zoom() {
+    return Math.min(this.mainMap.getZoom() + ZOOM_BOOST, 12);
+  }
+
+  /** How many times larger the loupe shows the map than the main view. */
+  scale() {
+    return 2 ** (this.zoom() - this.mainMap.getZoom());
+  }
+
   move(p) {
     if (!this.mini || this.el.hidden) return;
     const { left, top } = loupePosition(p, this.container.clientWidth, this.container.clientHeight);
     Object.assign(this.el.style, { left: `${left}px`, top: `${top}px` });
     const at = this.mainMap.containerPointToLatLng([p.x, p.y]);
-    this.mini.setView(at, Math.min(this.mainMap.getZoom() + ZOOM_BOOST, 12), { animate: false });
+    this.mini.setView(at, this.zoom(), { animate: false });
   }
 
   hide() {

@@ -12,6 +12,7 @@ import { BadgeStore } from '../../app/js/storage/BadgeStore.js';
 import { BlitzStore } from '../../app/js/storage/BlitzStore.js';
 import { RouteStore } from '../../app/js/storage/RouteStore.js';
 import { dailyPick } from '../../app/js/quiz/daily.js';
+import { pointsFor } from '../../app/js/quiz/scoring.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
 
@@ -53,8 +54,8 @@ describe('App with real data and views', () => {
   it('starts a round from a quick-start preset in one tap', () => {
     click('button.preset'); // the first preset is Quick 10
     expect(app.round).toBeTruthy();
-    expect(app.config).toMatchObject({ maxDifficulty: 2, mode: 'map-click' });
-    expect(app.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
+    expect(app.config).toMatchObject({ maxDifficulty: 3, mode: 'map-click' });
+    expect(app.round.session.questions.every((q) => q.target.difficulty <= 3)).toBe(true);
   });
 
   it('walks a new user through 3 steps and into an easy first round', () => {
@@ -92,12 +93,13 @@ describe('App with real data and views', () => {
     const settings = new Settings(localStorage, null);
     const leveled = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
     leveled.showMenu();
-    expect(panel.querySelector('.level-note').textContent).toMatch(/^Basic plus more · \d+ places$/);
-    panel.querySelector('input[name=level][value="3"]').dispatchEvent(new Event('change', { bubbles: true }));
-    expect(settings.level).toBe(3);
-    expect(panel.querySelector('.level-note').textContent).toBe(`Every place · ${repo.locations.length} places`);
+    expect(panel.querySelector('.level-note').textContent).toMatch(/^Proficient · \d+ places · up to 30 pts each$/);
+    expect(panel.querySelectorAll('input[name=level]')).toHaveLength(5);
+    panel.querySelector('input[name=level][value="5"]').dispatchEvent(new Event('change', { bubbles: true }));
+    expect(settings.level).toBe(5);
+    expect(panel.querySelector('.level-note').textContent).toBe(`Expert · ${repo.locations.length} places · up to 50 pts each`);
     click('button.preset');
-    expect(leveled.config.maxDifficulty).toBe(3);
+    expect(leveled.config.maxDifficulty).toBe(5);
   });
 
   it('Study search finds a place by other name, even outside the chosen set, and offers a request when missing', () => {
@@ -294,15 +296,18 @@ describe('App with real data and views', () => {
       expect(full.round.session.questions.map((q) => q.target.id)).toEqual(expected);
       full.showMenu();
       playDaily((id) => id !== expected[0]);
-      expect(panel.querySelector('.share-text').textContent).toBe(`WPAC Geography daily, 9 Dec 2026: 9/10\n🟥${'🟩'.repeat(9)}\nhttps://x.test/`);
+      const total = expected.reduce((s, id) => s + pointsFor(repo.get(id).difficulty), 0);
+      const score = total - pointsFor(repo.get(expected[0]).difficulty);
+      const result = `${score}/${total} pts`;
+      expect(panel.querySelector('.share-text').textContent).toBe(`WPAC Geography daily, 9 Dec 2026: ${result}\n🟥${'🟩'.repeat(9)}\nhttps://x.test/`);
       click('button', 'Copy score');
       await Promise.resolve();
-      expect(clipboard).toHaveBeenCalledWith(expect.stringContaining('9/10'));
+      expect(clipboard).toHaveBeenCalledWith(expect.stringContaining(result));
       click('button', 'Menu');
-      expect(panel.querySelector('button.preset.daily').textContent).toContain('Done: 9/10');
+      expect(panel.querySelector('button.preset.daily').textContent).toContain(`Done: ${result}`);
       playDaily(() => true); // a replay doesn't change the day's result
-      expect(panel.textContent).toContain('first try today (9/10)');
-      expect(daily.get(DAY).score).toBe(9);
+      expect(panel.textContent).toContain(`first try today (${result})`);
+      expect(daily.get(DAY).score).toBe(score);
     });
 
     it('posts the first daily score to the unit leaderboard under a nickname', async () => {
@@ -320,7 +325,8 @@ describe('App with real data and views', () => {
       form.dispatchEvent(new Event('submit', { cancelable: true }));
       await vi.waitFor(() => expect(form.textContent).toContain('Posted ✓'));
       expect(form.querySelector('.board-strip').textContent).toContain('See this week');
-      expect(leaderboard.post).toHaveBeenCalledWith(expect.objectContaining({ day: DAY, nickname: 'Sub Hunter', score: 10, total: 10, device: settings.deviceId }));
+      const total = dailyPick(repo.locations, DAY).reduce((s, l) => s + pointsFor(l.difficulty), 0);
+      expect(leaderboard.post).toHaveBeenCalledWith(expect.objectContaining({ day: DAY, nickname: 'Sub Hunter', score: total, total, device: settings.deviceId }));
       expect(daily.get(DAY).posted).toBe(true);
       click('button', 'Menu');
       await vi.waitFor(() => expect(panel.querySelector('.board-strip').textContent).toContain("You're #2 of 2 this week"));
@@ -454,15 +460,18 @@ describe('App with real data and views', () => {
 
   it('plays a perfect multiple-choice round and saves the best score', () => {
     startWith({ mode: 'multiple-choice', categories: ['base_cn', 'base_ru'] });
-    for (let i = 0; i < 4; i++) {
+    const n = app.round.session.questions.length;
+    const total = app.round.session.maxScore;
+    for (let i = 0; i < n; i++) {
       const target = app.round.session.current.target;
       click('button.choice', target.name);
-      expect(panel.querySelector('.feedback').textContent).toBe(`Correct: ${target.name}`);
+      expect(panel.querySelector('.feedback').textContent).toBe(`Correct: ${target.name} · +${pointsFor(target.difficulty)} pts`);
       click('button.primary');
     }
-    expect(panel.querySelector('h2').textContent).toBe('4 / 4 (100%)');
+    expect(panel.querySelector('h2').textContent).toBe(`${total} / ${total} pts (100%)`);
+    expect(panel.textContent).toContain(`${n} of ${n} right`);
     expect(panel.textContent).toContain('New best on this device.');
-    expect(new ScoreStore(localStorage).best('multiple-choice', ['base_cn', 'base_ru'])).toMatchObject({ score: 4, total: 4 });
+    expect(new ScoreStore(localStorage).best('multiple-choice', ['base_cn', 'base_ru', 'level<=3'])).toMatchObject({ score: total, total });
   });
 
   it('offers a retry of only the missed items after a map-click round', () => {

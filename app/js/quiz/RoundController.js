@@ -1,5 +1,6 @@
 import { MODES } from './QuestionGenerator.js';
 import { matchAnswer, normalize, typingHint } from './answerMatch.js';
+import { judgeTap } from './tapJudge.js';
 
 /** Stands in for the chosen id when typed text doesn't match. */
 const TYPED_WRONG = '(typed)';
@@ -24,26 +25,34 @@ export class RoundController {
    * moves on by itself after an answer (the 60-second blitz) and hides Hint and I give up.
    * Questions may carry `prompt` (instead of "Tap: name"), `accept` (other ids that count,
    * e.g. a channel inside a strait) and `marks` ({id: state} kept on the map, e.g. the
-   * route so far in the transit challenge).
+   * route so far in the transit challenge). `countOnly` shows right answers instead of points
+   * while playing (blitz and transit count, they don't weigh).
    */
-  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null, autoAdvanceMs = null, timers = globalThis }) {
-    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds, autoAdvanceMs, timers });
+  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null, autoAdvanceMs = null, countOnly = false, timers = globalThis }) {
+    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds, autoAdvanceMs, countOnly, timers });
     this.finished = false;
   }
 
-  /** The id a map tap counts as: the target (or an accepted stand-in) if anywhere under the finger. */
-  resolveTap(best, hits) {
+  /**
+   * A map tap. `detail.hits` (from MapView) are judged by judgeTap: the target must be the
+   * nearest place, and a tap too vague to judge asks for a zoom instead of scoring.
+   * Without detail (a direct pick), the best id is the answer. A stand-in id counts as the target.
+   */
+  tap(best, detail = null) {
     const q = this.session.current;
-    if (!q) return best;
-    const ok = [q.target.id, ...(q.accept ?? [])].some((id) => hits.includes(id));
-    return ok ? q.target.id : best;
+    if (!q) return this.choose(best);
+    const verdict = detail ? judgeTap(detail.hits, { accept: [q.target.id, ...(q.accept ?? [])], canZoomIn: detail.canZoomIn }) : { id: best };
+    if (!verdict) return undefined;
+    if (verdict.zoomIn) return this.quizView.showNotice?.('Too many places under your finger. Zoom in and tap again.');
+    const counts = verdict.id === q.target.id || (q.accept ?? []).includes(verdict.id);
+    return this.choose(counts ? q.target.id : verdict.id);
   }
 
   start() {
     if (this.mode === MODES.MAP_CLICK) {
       // Overlaps: if the target is anywhere under the tap (e.g. a sea around a tapped strait), it counts.
       this.mapView.showLocations(this.pool, {
-        onSelect: (best, hits = [best]) => this.choose(this.resolveTap(best, hits)),
+        onSelect: (best, _ids, detail) => this.tap(best, detail),
       });
       this.mapView.showRegion(this.regionBounds ?? undefined);
     }
@@ -69,7 +78,8 @@ export class RoundController {
       choices: isMapClick || typing ? null : q.choices,
       typing,
       progress: `${index + 1}/${questions.length}`,
-      score,
+      score: this.countOnly ? null : score,
+      right: this.session.correctCount,
     });
     this.tick();
   }
@@ -89,6 +99,7 @@ export class RoundController {
     this.mapView.showLabel(result.correctId); // learn where it is, right or wrong
     this.quizView.showResult({
       ...result,
+      points: this.countOnly ? null : result.points,
       target: correct,
       message: result.correct ? `Correct: ${correct.displayName}` : `That was ${chosen?.displayName ?? 'not it'}. This is ${correct.displayName}.`,
       isLast: this.isLast(),
@@ -112,26 +123,26 @@ export class RoundController {
     const message = correct
       ? (exact ? `Correct: ${target.displayName}` : `Correct. Spelled: ${target.displayName}`)
       : `You typed "${text.trim()}". This is ${target.displayName}.`;
-    this.quizView.showResult({ ...result, target, message, isLast: this.isLast() });
+    this.quizView.showResult({ ...result, points: this.countOnly ? null : result.points, target, message, isLast: this.isLast() });
     this.scheduleNext(result);
   }
 
   /**
-   * One hint per question. Map-click: zoom toward the target's area.
-   * Multiple choice: remove two wrong options.
+   * One hint per question; a right answer after it earns half points (see scoring.js).
+   * Map-click: zoom toward the target's area. Multiple choice: remove two wrong options.
    */
   hint() {
     if (this.finished || !this.session.useHint()) return;
     const q = this.session.current;
     if (this.mode === MODES.MAP_CLICK) {
       this.mapView.focusArea(q.target.id);
-      this.quizView.showHint('Zoomed in to the general area.');
+      this.quizView.showHint('Zoomed in to the general area. A right answer now earns half points.');
     } else if (this.mode === MODES.TYPE_NAME) {
-      this.quizView.showHint(typingHint(q.target.name));
+      this.quizView.showHint(`${typingHint(q.target.name)} (half points)`);
     } else {
       const wrong = q.choices.filter((c) => c.id !== q.target.id).slice(0, Math.max(0, q.choices.length - 2));
       this.quizView.eliminate(wrong.map((c) => c.id));
-      this.quizView.showHint(`Removed ${wrong.length} wrong answer${wrong.length === 1 ? '' : 's'}.`);
+      this.quizView.showHint(`Removed ${wrong.length} wrong answer${wrong.length === 1 ? '' : 's'}. A right answer now earns half points.`);
     }
   }
 

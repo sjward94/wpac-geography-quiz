@@ -6,7 +6,7 @@ const QUESTION_SUPPLY = 150;
 /** Pause after an answer before the next one: short when right, longer when wrong so the answer sinks in. */
 export const BLITZ_PAUSE = Object.freeze({ right: 600, wrong: 1500 });
 
-/** 60-second blitz: Name it questions from everything, back to back; score is how many right. */
+/** 60-second blitz: Name it questions from everything, back to back; score is how many right (not points). */
 export class BlitzMode {
   /** @param {import('../ui/App.js').App} app @param {import('../storage/BlitzStore.js').BlitzStore} store */
   constructor(app, store) {
@@ -22,16 +22,16 @@ export class BlitzMode {
     const questions = app.generator.buildRound({ targets: all, pool: all, mode: MODES.MULTIPLE_CHOICE, count: QUESTION_SUPPLY });
     app.runRound({
       questions, mode: MODES.MULTIPLE_CHOICE, pool: all, timeLimitMs: BLITZ_SECONDS * 1000,
-      autoAdvanceMs: BLITZ_PAUSE, onFinish: (s) => this.finish(s),
+      autoAdvanceMs: BLITZ_PAUSE, countOnly: true, onFinish: (s) => this.finish(s),
     });
   }
 
   finish(summary) {
     const answered = this.app.round.session.answers.length;
-    const isBest = this.store.record(summary.score);
+    const isBest = this.store.record(summary.correct);
     this.app.showResults({
-      ...summary, total: answered, isBest,
-      title: `⚡ ${summary.score} right in ${BLITZ_SECONDS} seconds`,
+      ...summary, score: summary.correct, total: answered, isBest,
+      title: `⚡ ${summary.correct} right in ${BLITZ_SECONDS} seconds`,
       subtitle: `${answered} answered · Best ${this.store.best}`,
     });
   }

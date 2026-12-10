@@ -1,3 +1,4 @@
+import { pointsFor } from '../quiz/scoring.js';
 import { el } from '../ui/dom.js';
 import { pickSessionPlaces, sessionAnswers, weakAreas } from '../sessions/sessionReport.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
@@ -20,7 +21,7 @@ export class SessionMode {
     const back = () => app.showMenu();
     this.setupView = new SessionSetupView(app.panel, {
       available: app.repo.availableCategories(),
-      defaults: () => ({ name: store.name, group: store.groups[0] ?? '', level: app.settings?.level ?? 2 }),
+      defaults: () => ({ name: store.name, group: store.groups[0] ?? '', level: app.settings?.level ?? 3 }),
       led: () => store.led.slice(0, 5),
       onCreate: (form) => this.create(form),
       onOpenLed: (code) => this.openHost(code, store.tokenFor(code)),
@@ -70,7 +71,8 @@ export class SessionMode {
   async create(form) {
     const places = pickSessionPlaces(this.app.repo, form, this.app.generator.rng);
     if (places.length < 5) return { ok: false, error: 'bad-questions' };
-    const res = await this.client.create({ ...form, ids: places.map((p) => p.id) });
+    // Each question's points go with it, so the server scores every phone the same way.
+    const res = await this.client.create({ ...form, ids: places.map((p) => p.id), points: places.map((p) => pointsFor(p.difficulty)) });
     if (!res.ok) return res;
     this.store.setName(form.leader);
     this.store.addLed({ code: res.code, token: res.token, title: form.title, group: form.group });
@@ -131,7 +133,7 @@ export class SessionMode {
     };
     this.app.showResults({
       ...summary, isBest: false, againText: 'Practice these again',
-      title: `👥 ${session.title}: ${summary.score} / ${summary.total}`,
+      title: `👥 ${session.title}: ${summary.score} / ${summary.total} pts`,
       extra: el('div', { class: 'session-sent' }, status, retry),
     });
     return send();

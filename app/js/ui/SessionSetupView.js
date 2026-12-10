@@ -2,13 +2,14 @@ import { el, replace } from './dom.js';
 import { CATEGORIES } from '../data/categories.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
+import { LEVELS as SCALE, MAX_LEVEL } from '../quiz/scoring.js';
 
 export const SESSION_MODES = Object.freeze([
   [MODES.MAP_CLICK, 'Find it on the map'],
   [MODES.MULTIPLE_CHOICE, 'Name the highlighted place'],
   [MODES.TYPE_NAME, 'Type the name'],
 ]);
-const LEVELS = [[1, 'Basic'], [2, 'Intermediate'], [3, 'Advanced (everything)']];
+const LEVELS = SCALE.map((l) => [l.level, `${l.level} ${l.label}${l.level === MAX_LEVEL ? ' (everything)' : ''}`]);
 const COUNTS = [10, 15, 20, 25, 30];
 const MINUTES = [5, 10, 15, 20, 30];
 

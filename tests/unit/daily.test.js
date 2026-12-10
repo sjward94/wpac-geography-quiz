@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { dailyPick, answerMarks, dailyShareText } from '../../app/js/quiz/daily.js';
+import { dailyPick, answerMarks, dailyShareText, formatScore } from '../../app/js/quiz/daily.js';
+import { legacyBand } from '../../app/js/quiz/scoring.js';
 import { DailyStore } from '../../app/js/storage/DailyStore.js';
 import { dayKey, previousDay, dayLabel } from '../../app/js/time/day.js';
 import { loc } from '../helpers.js';
@@ -24,10 +25,18 @@ describe('dailyPick', () => {
     expect(ids(a)).toEqual(ids(b));
   });
 
-  it('mixes levels: 4 Basic, 4 Intermediate, 2 Advanced', () => {
-    const mixed = Array.from({ length: 60 }, (_, i) => loc(`m${i}`, 'sea', { difficulty: (i % 3) + 1 }));
-    const levels = dailyPick(mixed, '2026-12-09').map((l) => l.difficulty).sort();
-    expect(levels).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3]);
+  it('mixes bands: 4 Basic, 4 Intermediate or Proficient, 2 Advanced or Expert', () => {
+    const mixed = Array.from({ length: 60 }, (_, i) => loc(`m${i}`, 'sea', { difficulty: (i % 5) + 1 }));
+    const bands = dailyPick(mixed, '2026-12-09').map((l) => legacyBand(l.difficulty)).sort();
+    expect(bands).toEqual([1, 1, 1, 1, 2, 2, 2, 2, 3, 3]);
+  });
+
+  // The 5-level scale must not change which places a day picks (players mid-day, leaderboard fairness).
+  it('picks the same places after old 1-3 ratings move to the 5-level scale', () => {
+    // Old 1, 2, 3 sit at 1, 2, 4 on the new scale; the split moves some 2s up to 3 and some 4s up to 5.
+    const old = Array.from({ length: 60 }, (_, i) => loc(`m${i}`, 'sea', { difficulty: [1, 2, 4][i % 3] }));
+    const split = old.map((l, i) => loc(l.id, 'sea', { difficulty: l.difficulty === 1 ? 1 : l.difficulty + (i % 2) }));
+    for (const day of ['2026-12-09', '2026-12-10', '2027-01-01']) expect(ids(dailyPick(split, day))).toEqual(ids(dailyPick(old, day)));
   });
 
   it('changes from day to day', () => {
@@ -38,6 +47,11 @@ describe('dailyPick', () => {
 describe('share text', () => {
   it('marks right, right-after-hint and missed answers', () => {
     expect(answerMarks([{ correct: true }, { correct: true, hinted: true }, { correct: false }])).toBe('🟩🟨🟥');
+  });
+
+  it('shows points, and keeps the old form for results saved before points', () => {
+    expect(dailyShareText({ day: '2026-12-09', score: 230, total: 300, marks: '🟩' }, 'u')).toContain(': 230/300 pts\n');
+    expect(formatScore(8, 10)).toBe('8/10');
   });
 
   it('reads well in a group chat', () => {

@@ -10,7 +10,7 @@ sequenceDiagram
   participant T as Table leaderboard_scores
   P->>R: post_daily_score(day, nickname, score, total, marks, device)
   R->>F: run as owner (security definer)
-  F->>F: check day, nickname, score, marks, device, daily cap
+  F->>F: check day, nickname, score (points, 100-500 total), marks, device, daily cap
   F->>T: insert (one per phone per day)
   P->>R: weekly_leaderboard()
   R->>F: run
@@ -30,14 +30,14 @@ Each row holds the time, the day, the ISO week, the nickname, the score, the tot
 ## Rules
 - Only the **first try** of today's daily challenge can be posted, once per phone per day. The app keeps that rule, and the database checks it again (unique day + device).
 - The day must be within one day of today (UTC), so old or future days can't be posted.
-- Points for the week are the sum of the daily scores, Monday to Sunday (ISO weeks). Ties go to whoever played fewer days. The board shows the current UTC week.
+- Daily scores are points (10 per difficulty level, half after a hint; see [scoring.md](scoring.md)), out of the day's total. Everyone gets the same 10 places, so totals match. Points for the week are the sum of the daily scores, Monday to Sunday (ISO weeks). Ties go to whoever played fewer days. The board shows the current UTC week.
 - Nicknames are 2 to 20 letters, numbers, spaces, dots, underscores or apostrophes, starting with a letter or number. Nicknames that differ only in case count as one.
 - At most 500 posts a day, to cap abuse.
 - Anyone with the app could still post a fake score, as with any open leaderboard. Delete it in the Supabase dashboard: **Table Editor → leaderboard_scores**, select the row, **Delete**. The board updates right away.
 
 ## Upkeep
 - Free projects pause after about a week with no requests. Daily use keeps it awake. If it pauses, open the project in the Supabase dashboard and click **Restore**; the app shows "Couldn't reach the leaderboard" meanwhile.
-- The schema is in [`supabase/leaderboard.sql`](../supabase/leaderboard.sql). To rebuild in a new project, run it in the SQL editor, then put the new URL and publishable key in `config.js` and release.
+- The schema is in [`supabase/leaderboard.sql`](../supabase/leaderboard.sql), with points scoring from [`supabase/scoring_points.sql`](../supabase/scoring_points.sql). To rebuild in a new project, run it in the SQL editor, then put the new URL and publishable key in `config.js` and release.
 
 ## App parts
 - `leaderboard/LeaderboardClient.js`: POSTs JSON to `/rest/v1/rpc/<function>` with the `apikey` header, with a 10-second timeout.

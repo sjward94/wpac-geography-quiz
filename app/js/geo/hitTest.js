@@ -11,25 +11,37 @@
  * area, so a strait or reef inside a sea ranks above the sea.
  * @returns {string[]} ids
  */
-export function rankHits(tap, candidates, { tolerance = 24, pointRadius = 10 } = {}) {
+export function rankHits(tap, candidates, opts = {}) {
+  return measureHits(tap, candidates, opts).map((h) => h.id);
+}
+
+/**
+ * Like rankHits, but with how each shape was hit, for judging the tap (see quiz/tapJudge.js):
+ * `contains` is true for an area the tap is inside; `rank` is the distance in pixels from the
+ * shape's edge, except for points, where it is measured from the dot's edge and goes negative
+ * inside the dot, so of two overlapping dots the one nearer its centre ranks first.
+ * @returns {{id: string, kind: string, rank: number, contains: boolean, size: number}[]}
+ */
+export function measureHits(tap, candidates, { tolerance = 24, pointRadius = 10 } = {}) {
   const hits = [];
   for (const c of candidates) {
-    const { distance, size } = measure(tap, c, pointRadius);
-    if (distance <= tolerance) hits.push({ id: c.id, distance, size });
+    const m = measure(tap, c, pointRadius);
+    if (m.rank <= tolerance) hits.push({ id: c.id, kind: c.kind, ...m });
   }
-  hits.sort((a, b) => a.distance - b.distance || a.size - b.size);
-  return hits.map((h) => h.id);
+  hits.sort((a, b) => a.rank - b.rank || a.size - b.size);
+  return hits;
 }
 
 function measure(tap, c, pointRadius) {
-  if (c.kind === 'point') return { distance: Math.max(0, dist(tap, c.at) - pointRadius), size: -1 };
-  if (c.kind === 'line') return { distance: Math.min(...c.paths.map((p) => distToPath(tap, p))), size: 0 };
-  let distance = Infinity;
+  if (c.kind === 'point') return { rank: dist(tap, c.at) - pointRadius, contains: false, size: -1 };
+  if (c.kind === 'line') return { rank: Math.min(...c.paths.map((p) => distToPath(tap, p))), contains: false, size: 0 };
+  let rank = Infinity;
+  let contains = false;
   for (const rings of c.polygons) {
-    if (insidePolygon(tap, rings)) distance = 0;
-    else distance = Math.min(distance, ...rings.map((r) => distToPath(tap, r)));
+    if (insidePolygon(tap, rings)) contains = true;
+    else rank = Math.min(rank, ...rings.map((r) => distToPath(tap, r)));
   }
-  return { distance, size: areaSize(c.polygons) };
+  return { rank: contains ? 0 : rank, contains, size: areaSize(c.polygons) };
 }
 
 export function dist([x1, y1], [x2, y2]) {

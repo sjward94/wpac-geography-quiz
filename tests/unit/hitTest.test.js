@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { rankHits, insidePolygon, distToSegment } from '../../app/js/geo/hitTest.js';
+import { rankHits, measureHits, insidePolygon, distToSegment } from '../../app/js/geo/hitTest.js';
 
 const box = (x, y, s) => [[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]];
 const sea = { id: 'sea', kind: 'area', polygons: [box(0, 0, 400)] };
@@ -39,5 +39,15 @@ describe('rankHits', () => {
   it('measures distance to a segment, clamped to its ends', () => {
     expect(distToSegment([5, 5], [0, 0], [10, 0])).toBe(5);
     expect(distToSegment([13, 4], [0, 0], [10, 0])).toBe(5);
+  });
+});
+
+describe('measureHits', () => {
+  const sq = (x, y, s) => [[[x, y], [x + s, y], [x + s, y + s], [x, y + s], [x, y]]];
+  it('reports containment and ranks dots by distance from their centre', () => {
+    const area = { id: 'area', kind: 'area', polygons: [sq(0, 0, 100)] };
+    const dot = { id: 'dot', kind: 'point', at: [50, 50] };
+    const hits = measureHits([52, 50], [area, dot], { pointRadius: 10 });
+    expect(hits.map((h) => [h.id, h.contains, h.rank])).toEqual([['dot', false, -8], ['area', true, 0]]);
   });
 });

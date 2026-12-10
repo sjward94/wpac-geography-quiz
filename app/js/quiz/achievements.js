@@ -39,7 +39,7 @@ export const BADGES = Object.freeze([
   { id: 'century', icon: '💯', name: 'Century', how: () => 'Master 100 places', earned: (s) => s.mastered >= 100 },
   { id: 'streak7', icon: '🔥', name: '7-day streak', how: () => 'Practice 7 days in a row', earned: (s) => s.streak >= 7 },
   { id: 'streak30', icon: '🌋', name: '30-day streak', how: () => 'Practice 30 days in a row', earned: (s) => s.streak >= 30 },
-  { id: 'daily10', icon: '🏆', name: 'Perfect daily', how: () => 'Score 10/10 on a daily challenge (first try)', earned: (s) => s.perfectDaily },
+  { id: 'daily10', icon: '🏆', name: 'Perfect daily', how: () => 'Full points on a daily challenge (first try, no hints)', earned: (s) => s.perfectDaily },
   { id: 'blitz20', icon: '⚡', name: 'Lightning', how: () => 'Get 20 right in one 60-second blitz', earned: (s) => s.blitzBest >= 20 },
   { id: 'navigator', icon: '🧭', name: 'Navigator', how: (s) => `Clear all ${s.routesTotal} transit routes with no misses`, earned: (s) => s.routesTotal > 0 && s.routesCleared >= s.routesTotal },
 ]);

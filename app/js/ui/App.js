@@ -16,7 +16,8 @@ import { LocationRepository } from '../data/LocationRepository.js';
 import { smartPick } from '../quiz/smartPick.js';
 import { ProgressView } from './ProgressView.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
-import { dailyPick, answerMarks, dailyShareText } from '../quiz/daily.js';
+import { dailyPick, answerMarks, dailyShareText, formatScore, isLegacyResult } from '../quiz/daily.js';
+import { LEVELS, MAX_LEVEL } from '../quiz/scoring.js';
 import { dayKey, dayLabel } from '../time/day.js';
 import { locationsInView } from '../geo/inView.js';
 import { BlitzMode } from '../modes/BlitzMode.js';
@@ -35,12 +36,12 @@ const DAILY_SIZE = 10;
 const STANDING_TTL_MS = 60_000;
 const START_HERE_COUNT = 5;
 /** Every category, all levels, whole area, find on map. */
-const WHOLE_MAP = Object.freeze({ categories: CATEGORIES.map((c) => c.id), mode: MODES.MAP_CLICK, timerMin: 0, maxDifficulty: 3, region: 'both' });
+const WHOLE_MAP = Object.freeze({ categories: CATEGORIES.map((c) => c.id), mode: MODES.MAP_CLICK, timerMin: 0, maxDifficulty: MAX_LEVEL, region: 'both' });
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
 
 /** Best scores are kept per category set, level and area, so an easier round can't beat a harder one. */
-export function scoreKey({ categories, maxDifficulty = 3, region = 'both' }) {
-  const extra = [maxDifficulty < 3 ? `level<=${maxDifficulty}` : null, region !== 'both' ? `area:${region}` : null];
+export function scoreKey({ categories, maxDifficulty = MAX_LEVEL, region = 'both' }) {
+  const extra = [maxDifficulty < MAX_LEVEL ? `level<=${maxDifficulty}` : null, region !== 'both' ? `area:${region}` : null];
   return [...categories, ...extra.filter(Boolean)];
 }
 
@@ -179,7 +180,7 @@ export class App {
   /** The easiest possible first round: 5 Basic places, pick the name of the highlighted one. */
   startHere() {
     // Basic, unless the data has too few Basic places for a round.
-    const level = [1, 2, 3].find((lv) => this.repo.locations.filter((l) => l.difficulty <= lv).length >= START_HERE_COUNT) ?? 3;
+    const level = LEVELS.map((l) => l.level).find((lv) => this.repo.locations.filter((l) => l.difficulty <= lv).length >= START_HERE_COUNT) ?? MAX_LEVEL;
     this.start({ ...WHOLE_MAP, mode: MODES.MULTIPLE_CHOICE, count: START_HERE_COUNT, maxDifficulty: level, preset: 'Start here' });
   }
 
@@ -337,7 +338,7 @@ export class App {
   }
 
   /** Starts a round of ready-made questions; every answer feeds Smart review and sound. */
-  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null }) {
+  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null, countOnly = false }) {
     this.studyList = [];
     const session = new QuizSession(questions, { timeLimitMs });
     this.round = new RoundController({
@@ -348,7 +349,7 @@ export class App {
         this.progress?.record(r.correctId, { correct: r.correct, hinted: r.hinted });
         this.effects?.answer(r);
       },
-      regionBounds, autoAdvanceMs,
+      regionBounds, autoAdvanceMs, countOnly,
     });
     this.round.start();
     this.startTimer();
@@ -398,7 +399,7 @@ export class App {
       ...summary, isBest: false, againText: 'Play again',
       share: {
         text: dailyShareText({ day, ...shown }, this.shareUrl),
-        note: first ? null : `This was a replay. Your first try today (${shown.score}/${shown.total}) is the one that counts.`,
+        note: first ? null : `This was a replay. Your first try today (${formatScore(shown.score, shown.total)}) is the one that counts.`,
       },
       extra: this.leaderboardExtra(),
     });
@@ -429,7 +430,8 @@ export class App {
   unpostedDaily() {
     const day = this.today();
     const result = this.daily?.get(day);
-    return result && !result.posted ? { day, ...result } : null;
+    // A result saved before points can't go on the points board.
+    return result && !result.posted && !isLegacyResult(result) ? { day, ...result } : null;
   }
 
   /** Sends today's first-try score to the unit leaderboard under a nickname. */
