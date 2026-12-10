@@ -7,6 +7,7 @@ import { loc, fakeMapView } from '../helpers.js';
 const a = loc('a');
 const b = loc('b');
 const byId = new Map([[a.id, a], [b.id, b]]);
+const hit = (id, { rank = 0, contains = false, size = -1 } = {}) => ({ id, kind: contains ? 'area' : 'point', rank, contains, size });
 
 function setup({ mode = MODES.MAP_CLICK, questions = [{ target: a }, { target: b }], timeLimitMs = null, now, onAnswer } = {}) {
   const mapView = fakeMapView();
@@ -41,10 +42,26 @@ describe('RoundController', () => {
   });
 
   // Overlaps: tapping a strait that sits inside the target sea must still count as the sea.
-  it('accepts the target when it is anywhere under the tap, not just the top match', () => {
+  it('accepts a tap inside the target area even when a smaller place under it ranks first', () => {
     const { mapView, quizView } = setup();
-    mapView.onSelect('b', ['b', 'a']);
+    mapView.onSelect('b', ['b', 'a'], { hits: [hit('b', { contains: true, size: 1 }), hit('a', { contains: true, size: 9 })], canZoomIn: true });
     expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: true, chosenId: 'a' }));
+  });
+
+  // Regression: zoomed out, a finger-sized tap reached the target and a nearer place; it used to count.
+  it('does not count the target when another place is nearer the tap', () => {
+    const { mapView, quizView } = setup();
+    mapView.onSelect('b', ['b', 'a'], { hits: [hit('b', { rank: 1 }), hit('a', { rank: 20 })], canZoomIn: true });
+    expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: false, chosenId: 'b' }));
+  });
+
+  it('asks to zoom in when the tap is too vague, without scoring it', () => {
+    const { mapView, quizView, round } = setup();
+    quizView.showNotice = vi.fn();
+    mapView.onSelect('b', ['b', 'a'], { hits: [hit('b', { rank: -3 }), hit('a', { rank: -1 })], canZoomIn: true });
+    expect(quizView.showNotice).toHaveBeenCalledWith(expect.stringMatching(/zoom in/i));
+    expect(quizView.showResult).not.toHaveBeenCalled();
+    expect(round.session.hasAnsweredCurrent).toBe(false);
   });
 
   it('map-click hint zooms toward the target, once per question', () => {
@@ -98,7 +115,8 @@ describe('RoundController', () => {
     round.next();
     round.next();
     expect(onFinish).toHaveBeenCalledTimes(1);
-    expect(onFinish.mock.calls[0][0]).toMatchObject({ score: 2, total: 2 });
+    // Points: two Intermediate places (20 each).
+    expect(onFinish.mock.calls[0][0]).toMatchObject({ score: 40, total: 40, correct: 2, questions: 2 });
   });
 
   it('finishes when the timer runs out', () => {
@@ -150,7 +168,7 @@ describe('RoundController', () => {
       round.typeAnswer('   ');
       expect(quizView.showResult).not.toHaveBeenCalled();
       round.hint();
-      expect(quizView.showHint).toHaveBeenCalledWith('Starts with "A", 1 letter');
+      expect(quizView.showHint).toHaveBeenCalledWith('Starts with "A", 1 letter (half points)');
     });
   });
 

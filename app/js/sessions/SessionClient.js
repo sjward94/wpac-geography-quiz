@@ -27,9 +27,10 @@ export class SessionClient {
   }
 
   /** @returns {Promise<{ok: boolean, code?: string, token?: string, error?: string}>} */
-  create({ title, leader, group, mode, minutes, level, ids, anonymous = false }) {
+  /** `points` (one per id) lets the server weigh each answer; see docs/scoring.md. */
+  create({ title, leader, group, mode, minutes, level, ids, points, anonymous = false }) {
     return this.rpc.call('create_session', {
-      p_title: title, p_leader: leader, p_group: group, p_mode: mode, p_minutes: minutes, p_level: level, p_ids: ids, p_anonymous: anonymous,
+      p_title: title, p_leader: leader, p_group: group, p_mode: mode, p_minutes: minutes, p_level: level, p_ids: ids, p_anonymous: anonymous, p_points: points,
     });
   }
 

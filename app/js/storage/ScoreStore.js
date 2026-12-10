@@ -1,4 +1,5 @@
-const PREFIX = 'wpac-quiz:best:';
+/** "best2": bests are in points since the 5-level scale; older count-based bests are left behind. */
+const PREFIX = 'wpac-quiz:best2:';
 
 /** Keeps each device's best score per mode and category set in localStorage. */
 export class ScoreStore {

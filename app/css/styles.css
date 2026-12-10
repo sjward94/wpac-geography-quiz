@@ -76,6 +76,7 @@ button.ghost { background: transparent; }
 .status { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.9rem; }
 .feedback { min-height: 1.4em; font-weight: 600; }
 .feedback.hint { color: var(--gold); }
+.feedback.notice { color: var(--muted); }
 button.small { min-height: 36px; padding: 4px 10px; font-size: 0.9rem; margin: 2px 4px 2px 0; }
 .feedback-link { color: var(--accent); }
 .missed { margin: 0; padding-left: 20px; }

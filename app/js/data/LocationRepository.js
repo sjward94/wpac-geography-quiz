@@ -2,6 +2,7 @@ import { Location } from './Location.js';
 import { validateFeature } from './validateFeature.js';
 import { quizCategory } from './categories.js';
 import { toPacificLongitudes } from '../geo/dateline.js';
+import { isLevel } from '../quiz/scoring.js';
 
 /** Holds the quiz locations and answers lookups by id and category. */
 export class LocationRepository {
@@ -37,7 +38,7 @@ export class LocationRepository {
       const labelAt = Number.isFinite(p.lon) && Number.isFinite(p.lat)
         ? toPacificLongitudes({ type: 'Point', coordinates: [p.lon, p.lat] }).coordinates : null;
       locations.push(new Location({
-        ...p, category: quizCategory(p), difficulty: [1, 2, 3].includes(p.difficulty) ? p.difficulty : 2,
+        ...p, category: quizCategory(p), difficulty: isLevel(p.difficulty) ? p.difficulty : 2,
         labelAt, geometry: toPacificLongitudes(geometry),
       }));
     }

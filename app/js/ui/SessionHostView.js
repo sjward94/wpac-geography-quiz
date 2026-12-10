@@ -76,7 +76,7 @@ export class SessionHostView {
       this.session.anonymous ? null : el('div', { class: 'board' }, el('table', {},
         el('thead', {}, el('tr', {}, ['Name', 'Score', 'Time'].map((h) => el('th', { text: h })))),
         el('tbody', {}, results.map((r) => el('tr', {},
-          el('td', { text: r.name }), el('td', { text: `${r.score}/${r.total}` }), el('td', { text: formatDuration(r.elapsedMs) })))))));
+          el('td', { text: r.name }), el('td', { text: `${r.score}/${r.total} pts` }), el('td', { text: formatDuration(r.elapsedMs) })))))));
   }
 
   async close() {

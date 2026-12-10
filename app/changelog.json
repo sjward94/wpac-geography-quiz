@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.24.0",
+    "date": "2026-12-10",
+    "notes": [
+      "Five levels instead of three: 1 Basic, 2 Intermediate, 3 Proficient, 4 Advanced, 5 Expert. Every place was re-rated",
+      "Points are weighted by difficulty: 10 points per level, so an Expert place is worth 50 and a Basic one 10",
+      "A right answer after a hint earns half points",
+      "Find on map: zooming out and tapping the general area no longer scores. The nearest place to your finger is your answer, and if several are about equally near you're asked to zoom in",
+      "The daily challenge, leaderboard and group sessions now use points"
+    ]
+  },
+  {
     "version": "1.23.0",
     "date": "2026-12-09",
     "notes": [

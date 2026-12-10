@@ -16,7 +16,8 @@ describe('QuizSession', () => {
     expect(s.answer('x')).toBeNull();
     s.next();
     expect(s.answer('x').correct).toBe(false);
-    expect(s.score).toBe(1);
+    expect(s.score).toBe(20); // one Intermediate place
+    expect(s.correctCount).toBe(1);
   });
 
   it('counts a skipped question as missed', () => {
@@ -27,7 +28,7 @@ describe('QuizSession', () => {
     s.answer('c');
     s.next();
     expect(s.isFinished).toBe(true);
-    expect(s.summary()).toMatchObject({ score: 2, total: 3, missed: ['a'] });
+    expect(s.summary()).toMatchObject({ score: 40, total: 60, correct: 2, questions: 3, missed: ['a'] });
   });
 
   it('ends the round when the time limit passes', () => {
@@ -57,5 +58,27 @@ describe('QuizSession', () => {
 
   it('refuses an empty round', () => {
     expect(() => new QuizSession([])).toThrow();
+  });
+
+  describe('points', () => {
+    const weighted = [1, 3, 5].map((d) => ({ target: loc(`p${d}`, 'sea', { difficulty: d }) }));
+
+    it('weighs each place by its level: 10 points per level', () => {
+      const s = new QuizSession(weighted);
+      for (const q of weighted) { s.answer(q.target.id); s.next(); }
+      expect(s.summary()).toMatchObject({ score: 90, total: 90, correct: 3 });
+    });
+
+    it('gives half points for a right answer after a hint, none for a miss or give-up', () => {
+      const s = new QuizSession(weighted);
+      s.useHint();
+      expect(s.answer('p1')).toMatchObject({ correct: true, hinted: true, points: 5, maxPoints: 10 });
+      s.next();
+      expect(s.answer('wrong')).toMatchObject({ points: 0, maxPoints: 30 });
+      s.next();
+      expect(s.giveUp()).toMatchObject({ points: 0, maxPoints: 50 });
+      expect(s.score).toBe(5);
+      expect(s.maxScore).toBe(90);
+    });
   });
 });

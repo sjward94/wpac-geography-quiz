@@ -7,14 +7,14 @@ sequenceDiagram
   participant L as Leader's phone
   participant DB as Supabase functions
   participant M as Member's phone
-  L->>DB: create_session(title, leader, group, mode, minutes, level, question ids)
+  L->>DB: create_session(title, leader, group, mode, minutes, level 1-5, question ids, points per question)
   DB-->>L: join code (e.g. KX7PM) + private leader token
   Note over L: Shows code, link (#join=KX7PM), Share/Copy
   M->>DB: open_sessions(groups joined before)  [menu banner]
   M->>DB: get_session(code)
   M->>M: same questions in the same order, timer
   M->>DB: submit_session_result(code, name, device, answers)
-  DB-->>M: score (worked out on the server) + group average
+  DB-->>M: points (worked out on the server: full if right, half if hinted) + group average
   loop every 5 s while the screen is open
     L->>DB: session_results(code, token)
     DB-->>L: everyone's answers
@@ -42,7 +42,7 @@ insert into public.session_admins (key_hash) values (encode(sha256(convert_to('N
 ```
 
 ## Data and security
-- Schema: [`supabase/sessions.sql`](../supabase/sessions.sql), then [`supabase/sessions_anonymous.sql`](../supabase/sessions_anonymous.sql) (anonymous flag; the old 7-argument `create_session` stays callable for older app versions). Same model as the [leaderboard](leaderboard.md): tables have RLS on with no policies and no grants; the publishable key can only call the checked functions.
+- Schema: [`supabase/sessions.sql`](../supabase/sessions.sql), then [`supabase/sessions_anonymous.sql`](../supabase/sessions_anonymous.sql) (anonymous flag; the old 7-argument `create_session` stays callable for older app versions), then [`supabase/scoring_points.sql`](../supabase/scoring_points.sql) (levels 1-5 and points per question; older `create_session` versions still work and score 10 per question). Same model as the [leaderboard](leaderboard.md): tables have RLS on with no policies and no grants; the publishable key can only call the checked functions.
 - Stored per result: the name typed (Rank/Rate Lastname, or "Anonymous"), a random device id, which places were right or wrong (and hinted), the score and the time. No accounts, emails or phone details.
 - Leader tokens are random 64-character strings returned once at creation; only their hash is stored. They live on the leader's phone (`SessionStore`), so results can only be opened from that phone or with the admin key.
 - The server checks every answer is one of the session's questions, once each, and counts the score itself. One result per phone per session; 300 results per session; 200 new sessions per hour overall.

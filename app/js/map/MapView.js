@@ -1,10 +1,20 @@
 import { drawOrder } from '../geo/bounds.js';
-import { rankHits } from '../geo/hitTest.js';
+import { measureHits } from '../geo/hitTest.js';
 import { LongPress } from './LongPress.js';
 import { Magnifier } from './Magnifier.js';
 
 /** How far (px) from a shape a tap may land and still pick it. Generous for fingers. */
 const TAP_TOLERANCE = 28;
+/** ...but never more than this far on the ground, so zooming out doesn't widen the finger (see docs/scoring.md). */
+export const MAX_MISS_KM = 40;
+/** Smallest reach in pixels, so a line or shape edge can still be hit at all when zoomed out. */
+const MIN_REACH_PX = 6;
+
+/** Tap reach in pixels at this scale: the finger allowance, capped at MAX_MISS_KM on the ground. */
+export function tapReachPx(kmPerPx) {
+  if (!(kmPerPx > 0)) return TAP_TOLERANCE;
+  return Math.max(MIN_REACH_PX, Math.min(TAP_TOLERANCE, MAX_MISS_KM / kmPerPx));
+}
 import { BASE_GROUPS } from '../data/categories.js';
 import { STATE_STYLES, SEABED_IDLE, BASEMAP_STYLE, POINT_RADIUS, LINE_WEIGHT, depthColor, DEPTH_BANDS, SHELF_COLOR } from './styles.js';
 
@@ -88,7 +98,7 @@ export class MapView {
         if (!this.magnifying) return;
         stop();
         this.suppressClickUntil = Date.now() + 600; // the browser may still send a click for this touch
-        this.handleTap(p);
+        this.handleTap(p, this.magnifier.scale());
       },
       onCancel: () => { if (this.magnifying) stop(); },
     });
@@ -187,19 +197,31 @@ export class MapView {
     return this.L.geoJSON(loc.geometry, { style: () => style, interactive: false });
   }
 
-  handleTap(point) {
+  /**
+   * Reports a tap as (bestId, allIds, {hits, canZoomIn}). `hits` carry how each shape was hit,
+   * for RoundController/tapJudge; the reach shrinks as the map zooms out. `scale` > 1 judges the
+   * tap as seen in the magnifier, which shows the map that many times larger.
+   */
+  handleTap(point, scale = 1) {
     if (!this.onSelect) return;
-    const tap = [point.x, point.y];
-    const candidates = [...this.locations.values()].map((loc) => this.project(loc));
-    const hits = rankHits(tap, candidates, { tolerance: TAP_TOLERANCE, pointRadius: POINT_RADIUS });
-    if (hits.length) this.onSelect(hits[0], hits);
+    const tap = [point.x * scale, point.y * scale];
+    const candidates = [...this.locations.values()].map((loc) => this.project(loc, scale));
+    const hits = measureHits(tap, candidates, { tolerance: tapReachPx(this.kmPerPixel(point) / scale), pointRadius: POINT_RADIUS });
+    if (hits.length) this.onSelect(hits[0].id, hits.map((h) => h.id), { hits, canZoomIn: this.map.getZoom() + Math.log2(scale) < this.map.getMaxZoom() });
   }
 
-  /** Converts a location to container pixels for hit testing. */
-  project(loc) {
+  /** Ground distance of one screen pixel at this point, in km. */
+  kmPerPixel(point) {
+    const a = this.map.containerPointToLatLng([point.x, point.y]);
+    const b = this.map.containerPointToLatLng([point.x + 100, point.y]);
+    return this.map.distance(a, b) / 100 / 1000;
+  }
+
+  /** Converts a location to container pixels (times `scale`) for hit testing. */
+  project(loc, scale = 1) {
     const px = ([lon, lat]) => {
       const p = this.map.latLngToContainerPoint([lat, lon]);
-      return [p.x, p.y];
+      return [p.x * scale, p.y * scale];
     };
     const g = loc.geometry;
     switch (g.type) {

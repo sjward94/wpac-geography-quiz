@@ -1,8 +1,13 @@
 import { shuffle, hashString, seededRandom } from './random.js';
 import { dayLabel } from '../time/day.js';
+import { legacyBand } from './scoring.js';
 
 export const DAILY_COUNT = 10;
-/** Share of each level in a daily round: mostly Basic and Intermediate, a couple of Advanced. */
+/**
+ * Share of each band in a daily round: mostly easy, a couple of hard. Bands are the old 1-3 scale
+ * (Basic / Intermediate+Proficient / Advanced+Expert, see legacyBand), so the 5-level change
+ * didn't alter which places a day picks.
+ */
 const LEVEL_MIX = [[1, 0.4], [2, 0.4], [3, 0.2]];
 
 /**
@@ -18,7 +23,7 @@ export function dailyPick(locations, day, count = DAILY_COUNT) {
   const shuffled = shuffle(sorted, rng);
   const picked = [];
   for (const [level, share] of LEVEL_MIX) {
-    picked.push(...shuffled.filter((l) => l.difficulty === level).slice(0, Math.round(count * share)));
+    picked.push(...shuffled.filter((l) => legacyBand(l.difficulty) === level).slice(0, Math.round(count * share)));
   }
   // Top up from whatever is left if a level is short.
   const chosen = new Set(picked);
@@ -34,7 +39,20 @@ export function answerMarks(answers) {
   return answers.map((a) => (!a.correct ? '🟥' : a.hinted ? '🟨' : '🟩')).join('');
 }
 
-/** Text for a group chat, e.g. "WPAC Geography daily, 9 Dec 2026: 8/10". */
+/** Text for a group chat, e.g. "WPAC Geography daily, 9 Dec 2026: 230/300 pts". */
 export function dailyShareText({ day, score, total, marks }, url) {
-  return `WPAC Geography daily, ${dayLabel(day)}: ${score}/${total}\n${marks}\n${url}`;
+  return `WPAC Geography daily, ${dayLabel(day)}: ${formatScore(score, total)}\n${marks}\n${url}`;
+}
+
+/**
+ * "230/300 pts" for a points result. Results saved before points (a count out of the
+ * number of questions, e.g. 8/10) keep their old form.
+ */
+export function formatScore(score, total) {
+  return isLegacyResult({ total }) ? `${score}/${total}` : `${score}/${total} pts`;
+}
+
+/** A daily result from before points: its total is the number of questions, not points. */
+export function isLegacyResult({ total }) {
+  return total <= DAILY_COUNT;
 }

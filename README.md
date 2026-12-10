@@ -23,7 +23,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Sound and vibration on answers, with an on/off switch in ⚙️ Settings & help.
 - Daily challenge: the same 10 places for everyone each day, with a score to share in a group chat (no server needed).
 - Progress screen: day streak, % mastered per category and the places you miss most, with one tap to practice them.
-- Mode switch (On map / Name it / Type it / Cards / Study) and Level switch (Basic / Intermediate / Advanced, each includes the easier ones) above the quick-start buttons, both remembered per device.
+- Mode switch (On map / Name it / Type it / Cards / Study) and Level switch (1 Basic to 5 Expert, each includes the easier ones) above the quick-start buttons, both remembered per device.
 - Every answer, right or wrong, shows the place's category, other names and a short fact.
 - Smart review: a 10-question round that brings back places you missed, spaced out over days as you get them right, then adds new places easiest first. Progress stays on the device.
 - First run: 3 short cards ending in **Start here** (5 easy questions); the menu keeps a "New here? Start here" card until the first answer.
@@ -33,11 +33,12 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - **Find it on the map**: tap the named place among the outlined shapes.
 - **Name the highlighted place**: multiple choice with plausible options from the same category.
 - **Study**: tap any shape to see its name, other names, and a short fact. Search by name, other name or ICAO code (small typos are fine); if a place isn't in the app, a pre-filled "Request it be added" feedback link appears.
+- Points weighted by difficulty: 10 per level (Basic 10 up to Expert 50), half points after a hint. See [docs/scoring.md](docs/scoring.md).
 - Hint and "I give up" buttons on every question.
 - **My lists**: save places to named lists (Study mode, after an answer, or all missed items) and study or quiz on one list or several. Rename and delete under My lists…. Saved on the device.
 - Sea-floor depth shading (unlabeled) so trenches, ridges and shelves are visible.
 - **Seabed features** category: trenches, basins, rises and seamount groups drawn as shapes traced from the same public depth contours (dashed sky-blue outline), ridges and seamount chains as lines.
-- Taps snap to the nearest shape, so small straits and bases are easy to hit on a phone.
+- Taps snap to the nearest shape, so small straits and bases are easy to hit on a phone. Zoomed out, the snap shrinks and a vague tap asks you to zoom in, so tapping the general area doesn't score.
 - Version and last-updated date on the menu; an Update banner and What's new notes when a new version is deployed.
 - Share & install screen with a QR code and Add to Home Screen steps (in ⚙️ Settings & help).
 - Menu in labelled groups: Today (daily challenge and your leaderboard rank), Practice, Challenges, then Progress, My lists and Settings & help tiles.

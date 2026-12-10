@@ -5,6 +5,8 @@ import { MODES } from '../quiz/QuestionGenerator.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { listCategory } from '../storage/ListsStore.js';
 import { CARDS } from '../modes/CardsMode.js';
+import { LEVELS as SCALE, levelInfo } from '../quiz/scoring.js';
+import { formatScore } from '../quiz/daily.js';
 
 export const STUDY = 'study';
 
@@ -18,12 +20,8 @@ export const QUICK_MODES = Object.freeze([
 ]);
 const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
 const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
-/** Level switch on the menu. Each level includes the easier ones. */
-export const LEVELS = Object.freeze([
-  { id: '1', label: 'Basic', hint: 'The essentials' },
-  { id: '2', label: 'Intermediate', hint: 'Basic plus more' },
-  { id: '3', label: 'Advanced', hint: 'Every place' },
-]);
+/** Level switch on the menu: 1 to 5, each including the easier ones. Numbers keep five options on one phone row. */
+export const LEVELS = Object.freeze(SCALE.map((l) => ({ id: String(l.level), label: String(l.level), ariaLabel: `Level ${l.level}, ${l.label}` })));
 const REGION_OPTIONS = [['both', 'Whole area'], ['nwpac', 'NW Pacific'], ['wpac', 'W Pacific'], ['view', 'What the map shows now']];
 
 const ALL = CATEGORIES.map((c) => c.id);
@@ -152,7 +150,7 @@ export class MenuView {
   /** Today's challenge: same 10 places for everyone; shows today's result once played. */
   dailyButton() {
     const { label, result } = this.daily();
-    const hint = result ? `Done: ${result.score}/${result.total} ${result.marks} · tap to play again` : 'Same 10 places for everyone today · Find on map';
+    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${result.marks} · tap to play again` : 'Same 10 places for everyone today · Find on map';
     return el('button', { type: 'button', class: `preset daily${result ? ' done' : ''}`, onClick: () => this.onDaily?.() },
       el('strong', { text: `Daily challenge · ${label}` }), el('span', { text: hint }));
   }
@@ -182,16 +180,16 @@ export class MenuView {
 
   /** Level for the quick-start rounds; remembered per device when settings exist. */
   get level() {
-    return this.settings?.level ?? this.levelLocal ?? 2;
+    return this.settings?.level ?? this.levelLocal ?? 3;
   }
 
-  /** "Level: Basic | Intermediate | Advanced" with how many places that covers. */
+  /** "Level 1-5" with the chosen level's name, how many places that covers and its points. */
   levelSwitch() {
     const note = el('span', { class: 'level-note' });
     const paint = () => {
-      const info = LEVELS[this.level - 1];
+      const info = levelInfo(this.level);
       const n = this.levelCount?.(this.level);
-      note.textContent = n ? `${info.hint} · ${n} places` : info.hint;
+      note.textContent = `${info.label}${n ? ` · ${n} places` : ''} · up to ${info.points} pts each`;
     };
     const control = segmented({ name: 'level', label: 'Level', options: LEVELS, current: String(this.level), onChange: (v) => {
       this.levelLocal = Number(v);
@@ -278,7 +276,7 @@ export class MenuView {
   updateBest() {
     const cfg = this.readConfig();
     const best = cfg.mode !== STUDY && cfg.categories.length ? this.bestFor(cfg) : null;
-    this.bestLine.textContent = best ? `Best on this device: ${best.score}/${best.total}` : '';
+    this.bestLine.textContent = best ? `Best on this device: ${formatScore(best.score, best.total)}` : '';
   }
 
   submit(event) {

@@ -52,11 +52,17 @@ export class ResultsView {
       badges.map((b) => el('p', { class: 'new-badge', text: `${b.icon} New badge: ${b.name}` })));
   }
 
-  render({ score, total, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null }) {
+  /**
+   * `score`/`total` are points; `correct`/`questions` (when given) add "8 of 10 right".
+   * Modes that count rather than weigh (blitz, transit, cards) pass a title of their own.
+   */
+  render({ score, total, correct = null, questions = null, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null }) {
     const pct = total ? Math.round((score / total) * 100) : 0;
+    const right = correct != null && questions ? `${correct} of ${questions} right · ` : '';
+    const hints = hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} (half points)` : '';
     replace(this.root,
-      el('h2', { text: title ?? `${score} / ${total} (${pct}%)` }),
-      el('p', { text: subtitle ?? `${timedOut ? "Time's up. " : ''}Time ${formatDuration(elapsedMs)}${hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'}` : ''}` }),
+      el('h2', { text: title ?? `${score} / ${total} pts (${pct}%)` }),
+      el('p', { text: subtitle ?? `${timedOut ? "Time's up. " : ''}${right}Time ${formatDuration(elapsedMs)}${hints}` }),
       celebrate ? this.celebration(celebrate) : null,
       isBest ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
       share ? this.shareBlock(share) : null,

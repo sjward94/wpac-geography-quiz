@@ -26,12 +26,14 @@ export class TransitMode {
     const pool = [...new Map([...app.repo.inCategories(ROUTE_CATEGORIES), ...routePlaceIds(route).map((id) => app.repo.get(id))]
       .map((l) => [l.id, l])).values()];
     app.runRound({
-      questions: transitQuestions(route, app.repo), mode: MODES.MAP_CLICK, pool,
+      questions: transitQuestions(route, app.repo), mode: MODES.MAP_CLICK, pool, countOnly: true,
       onFinish: (s) => this.finish(route, s),
     });
   }
 
-  finish(route, summary) {
+  /** Scored in steps right, not points: a route is cleared or not. */
+  finish(route, points) {
+    const summary = { ...points, score: points.correct, total: points.questions };
     const isBest = this.store.record(route.id, summary);
     const clean = summary.score === summary.total;
     this.app.showResults({

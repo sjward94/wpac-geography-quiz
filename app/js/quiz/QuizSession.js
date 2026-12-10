@@ -1,4 +1,10 @@
-/** Tracks progress, answers, score and the optional time limit of one round. */
+import { awardFor, pointsFor } from './scoring.js';
+
+/**
+ * Tracks progress, answers, score and the optional time limit of one round.
+ * The score is in points: each place is worth its difficulty's points, half after a hint
+ * (see scoring.js). `correct` counts right answers for modes that count, not weigh.
+ */
 export class QuizSession {
   /**
    * @param {{target: object, choices?: object[]}[]} questions
@@ -23,7 +29,18 @@ export class QuizSession {
     return this.answers.length > this.index;
   }
 
+  /** Points earned so far. */
   get score() {
+    return this.answers.reduce((sum, a) => sum + a.points, 0);
+  }
+
+  /** Points available in the whole round. */
+  get maxScore() {
+    return this.questions.reduce((sum, q) => sum + pointsFor(q.target.difficulty), 0);
+  }
+
+  /** Right answers so far, hinted or not. */
+  get correctCount() {
     return this.answers.filter((a) => a.correct).length;
   }
 
@@ -58,10 +75,12 @@ export class QuizSession {
   /** Records an answer for the current question. Ignores repeat answers. */
   answer(chosenId, { gaveUp = false } = {}) {
     if (this.isFinished || this.hasAnsweredCurrent) return null;
-    const correctId = this.current.target.id;
+    const { target } = this.current;
+    const correct = !gaveUp && chosenId === target.id;
+    const hinted = this.hinted.has(this.index);
     const result = {
-      questionIndex: this.index, chosenId, correctId, gaveUp,
-      correct: !gaveUp && chosenId === correctId, hinted: this.hinted.has(this.index),
+      questionIndex: this.index, chosenId, correctId: target.id, gaveUp, correct, hinted,
+      points: awardFor({ correct, hinted }, target.difficulty), maxPoints: pointsFor(target.difficulty),
     };
     this.answers.push(result);
     return result;
@@ -71,8 +90,11 @@ export class QuizSession {
   next() {
     if (this.isFinished) return;
     if (!this.hasAnsweredCurrent) {
-      const correctId = this.current.target.id;
-      this.answers.push({ questionIndex: this.index, chosenId: null, correctId, correct: false, gaveUp: false, hinted: this.hinted.has(this.index) });
+      const { target } = this.current;
+      this.answers.push({
+        questionIndex: this.index, chosenId: null, correctId: target.id, correct: false, gaveUp: false,
+        hinted: this.hinted.has(this.index), points: 0, maxPoints: pointsFor(target.difficulty),
+      });
     }
     this.index += 1;
   }
@@ -80,7 +102,9 @@ export class QuizSession {
   summary() {
     return {
       score: this.score,
-      total: this.questions.length,
+      total: this.maxScore,
+      correct: this.correctCount,
+      questions: this.questions.length,
       elapsedMs: Math.min(this.elapsedMs(), this.timeLimitMs ?? Infinity),
       timedOut: this.isTimedOut,
       hintsUsed: this.hinted.size,

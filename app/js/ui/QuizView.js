@@ -14,7 +14,7 @@ export class QuizView {
     this.handlers = handlers;
   }
 
-  renderQuestion({ prompt, choices, progress, score, typing = false, compact = false }) {
+  renderQuestion({ prompt, choices, progress, score, right = 0, typing = false, compact = false }) {
     this.feedback = el('p', { class: 'feedback', 'aria-live': 'polite' });
     this.timer = el('span', { class: 'timer' });
     this.nextBtn = el('button', { class: 'primary', text: 'Skip', onClick: () => this.handlers.onNext() });
@@ -24,7 +24,7 @@ export class QuizView {
       el('button', { class: 'choice', 'data-id': c.id, text: c.name, onClick: () => this.handlers.onChoose(c.id) }));
     this.typeForm = typing ? this.typingForm() : null;
     replace(this.root,
-      el('div', { class: 'status' }, el('span', { text: `${progress} · Score ${score}` }), this.timer),
+      el('div', { class: 'status' }, el('span', { text: `${progress} · ${score == null ? `${right} right` : `${score} pts`}` }), this.timer),
       el('h2', { class: 'prompt', text: prompt }),
       this.choiceButtons.length ? el('div', { class: 'choices' }, this.choiceButtons) : null,
       this.typeForm,
@@ -44,6 +44,12 @@ export class QuizView {
       this.typeInput, el('button', { type: 'submit', class: 'primary', text: 'Check' }));
     queueMicrotask(() => this.typeInput?.focus({ preventScroll: true }));
     return form;
+  }
+
+  /** A passing message that doesn't answer the question, e.g. "zoom in". */
+  showNotice(text) {
+    this.feedback.textContent = text;
+    this.feedback.className = 'feedback notice';
   }
 
   showHint(text) {
@@ -66,8 +72,8 @@ export class QuizView {
   }
 
   /** Shows the outcome and locks the choices until Next. */
-  showResult({ correct, message, chosenId, correctId, isLast, target }) {
-    this.feedback.textContent = message;
+  showResult({ correct, message, chosenId, correctId, isLast, target, points = null, hinted = false }) {
+    this.feedback.textContent = correct && points != null ? `${message} · ${pointsText(points, hinted)}` : message;
     this.feedback.className = `feedback ${correct ? 'ok' : 'bad'}`;
     const report = target && feedbackLink('Report this question', {
       type: FEEDBACK_CONFIG.types.wrongAnswer, item: `${target.name} [${target.id}]`,
@@ -92,4 +98,9 @@ export class QuizView {
   setTimer(remainingMs) {
     if (this.timer) this.timer.textContent = remainingMs == null ? '' : `⏱ ${formatDuration(remainingMs)}`;
   }
+}
+
+/** "+30 pts", or "+15 pts (half: hint)" when a hint was used. */
+export function pointsText(points, hinted) {
+  return `+${points} pts${hinted ? ' (half: hint)' : ''}`;
 }

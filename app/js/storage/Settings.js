@@ -1,3 +1,5 @@
+import { isLevel, fromLegacyLevel } from '../quiz/scoring.js';
+
 const LARGE_TEXT = 'wpac-quiz:large-text';
 const ONBOARDED = 'wpac-quiz:onboarded';
 const MAP_SHARE = 'wpac-quiz:map-share';
@@ -5,7 +7,11 @@ const QUICK_MODE = 'wpac-quiz:quick-mode';
 const EFFECTS = 'wpac-quiz:effects';
 const THEME = 'wpac-quiz:theme';
 const NICKNAME = 'wpac-quiz:nickname';
-const LEVEL = 'wpac-quiz:level';
+/** Default quick-start level: 3 Proficient, the closest to the old default (Intermediate on the 1-3 scale). */
+const DEFAULT_LEVEL = 3;
+/** 1-3 level saved before the 5-level scale; read once to carry the choice over. */
+const LEGACY_LEVEL = 'wpac-quiz:level';
+const LEVEL = 'wpac-quiz:level5';
 const DEVICE = 'wpac-quiz:device';
 
 /** Auto follows the phone or computer's light/dark setting. */
@@ -68,10 +74,14 @@ export class Settings {
 
   setMapShare(percent) { this.write(MAP_SHARE, String(percent)); }
 
-  /** Highest difficulty (1 Basic, 2 Intermediate, 3 Advanced) for quick-start rounds; Intermediate until changed. */
+  /**
+   * Highest difficulty (1 Basic .. 5 Expert, see quiz/scoring.js) for quick-start rounds.
+   * A choice saved on the old 1-3 scale carries over (Basic stays Basic, the old top level stays "everything").
+   */
   get level() {
     const n = Number(this.read(LEVEL));
-    return [1, 2, 3].includes(n) ? n : 2;
+    if (isLevel(n)) return n;
+    return fromLegacyLevel(Number(this.read(LEGACY_LEVEL))) ?? DEFAULT_LEVEL;
   }
 
   setLevel(level) { this.write(LEVEL, String(level)); }

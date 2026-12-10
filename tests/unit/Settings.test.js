@@ -45,12 +45,17 @@ describe('Settings', () => {
     expect(root.dataset.theme).toBeUndefined();
   });
 
-  it('remembers the quick-start level, Intermediate by default', () => {
+  it('remembers the quick-start level, 3 Proficient by default', () => {
     const s = new Settings(localStorage, null);
-    expect(s.level).toBe(2);
-    s.setLevel(3);
+    expect(s.level).toBe(3);
+    s.setLevel(5);
+    expect(new Settings(localStorage, null).level).toBe(5);
+    localStorage.setItem('wpac-quiz:level5', '9');
     expect(new Settings(localStorage, null).level).toBe(3);
-    localStorage.setItem('wpac-quiz:level', '9');
-    expect(new Settings(localStorage, null).level).toBe(2);
+  });
+
+  it.each([['1', 1], ['2', 3], ['3', 5]])('carries a saved 1-3 level %s over to level %i', (old, now) => {
+    localStorage.setItem('wpac-quiz:level', old);
+    expect(new Settings(localStorage, null).level).toBe(now);
   });
 });

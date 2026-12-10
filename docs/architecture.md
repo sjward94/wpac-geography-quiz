@@ -24,7 +24,9 @@ flowchart LR
 |---|---|
 | `data/LocationRepository` | Loads and validates the question bank, fills country shapes from the basemap (by `iso_a3`, then `id`), answers lookups. Invalid items are skipped with a console warning rather than breaking the app. |
 | `quiz/QuestionGenerator` | Picks targets and builds multiple-choice options. Distractors come from the same subcategory, then category, picked at random from the 6 nearest of that type (by label point or shape centre). Takes an injectable RNG for repeatable tests. |
-| `quiz/QuizSession` | Pure state for one round: answers, score, skips, time limit. Takes an injectable clock. |
+| `quiz/QuizSession` | Pure state for one round: answers, points, skips, time limit. Takes an injectable clock. |
+| `quiz/scoring` | The 5 difficulty levels, points (10 per level) and half points after a hint. See [scoring.md](scoring.md). |
+| `quiz/tapJudge` | Decides what a map tap answers: nearest place wins, vague taps ask for a zoom. See [scoring.md](scoring.md). |
 | `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |
 | `quiz/smartPick` | Chooses a Smart review round: places due for review (weakest, most overdue first), then never-seen places (easiest first), then those due soonest. The chosen set is shuffled. |
 | `quiz/daily` | Daily challenge: `dailyPick` seeds a shuffle from the local date (FNV-1a hash into Mulberry32), over places sorted by id, so every device gets the same 10 in the same order (4 Basic, 4 Intermediate, 2 Advanced). Also builds the 🟩🟨🟥 share text. No backend: everyone needs the same question-bank version. |
@@ -33,13 +35,13 @@ flowchart LR
 | `geo/inView` | "This map view" drill: points must be on screen; areas need a quarter of their bounding box on screen. `App` stores the view in the round config (`region: 'view'`, `view`) so the round and New round keep the same area. |
 | `map/MapView` | The only Leaflet code. Draws depth shading, the unlabeled basemap and quiz shapes, and turns map taps into ranked hits. |
 | `map/LongPress` + `map/Magnifier` | Touch-and-hold (350 ms, under 10 px of movement, one finger) opens a round loupe 2 zoom levels deeper, above the finger. It's a second, non-interactive Leaflet map with the same basemap, depth shading and quiz shapes in their current colours. Lifting picks what's under the cross using the normal hit test. The map can't pan while aiming, and the browser's follow-up click is ignored. Mouse and pen are unaffected. |
-| `geo/hitTest` | Pure pixel-space hit testing: ranks every shape within 28 px of a tap (inside an area = 0 px; points, then smaller areas win ties). |
+| `geo/hitTest` | Pure pixel-space hit testing: `measureHits` ranks every shape within reach of a tap (inside an area = 0 px; dots by distance from their centre; smaller areas win ties). `MapView` sets the reach: 28 px, capped at 40 km on the ground. |
 | `storage/ListsStore` | The player's named lists of place ids in localStorage (migrates the v1.3 single list). Each list is a menu pseudo-category `list:<id>`; `App.poolFor` merges the chosen lists' places, and `App.contextFor` draws and picks distractors from every place in the targets' categories. Ids come from a stored counter so a deleted list's id (and best score) is never reused. |
 | `storage/ProgressStore` | Per-place learning history on the device (Leitner boxes). Right moves a place up a box (due again after 10 min, 1, 3, 7, 21 days); wrong, give-up or skip sends it to box 0; right after a hint keeps its box. `RoundController.onAnswer` feeds it every answer, in every round type. Also keeps the local days with practice for the streak (a streak stays alive until the end of today). |
 | `pwa/OfflineStatus` | "Ready offline" badge: ready when a service worker controls the page and every essential file (page, styles, main script, Leaflet, the three data files) is in the cache. Re-checks every 4 s on the first visit until it is. |
 | `storage/DailyStore` | First daily-challenge result per local day (score, total, marks); replays don't overwrite it. Keeps 60 days. |
 | `storage/Settings` | Per-device preferences: larger text, theme (Auto follows the system light/dark setting via `prefers-color-scheme`; Light/Dark set `data-theme` on `<html>`), sound, quick-start mode, panel size. Colours are CSS variables, so a theme only swaps variables; the map keeps its sea colours. |
-| `storage/ScoreStore` | Best score per mode and category set. Tolerates blocked storage (private browsing). |
+| `storage/ScoreStore` | Best score (points) per mode and category set. Tolerates blocked storage (private browsing). |
 | `ui/ProgressView` | Progress screen: streak, % mastered, places seen, a bar per category, the places missed most with "Practice these", and Reset progress (with confirmation). |
 | `ui/Effects` | Short Web Audio tones and vibration (where supported) for right and wrong answers; skips and give-ups are silent. Switched off in Settings & help (`Settings.effects`). |
 | `ui/placeDetails` | Category, other names, ICAO code, fact and (for straits) "Why it matters" for a place. Shared by Study mode and the quiz, which shows it after every answer (right, wrong or gave up). |
@@ -72,22 +74,22 @@ sequenceDiagram
 ```
 
 ## Tapping and overlaps
-Shapes are not clickable on their own. A tap on the map is projected to pixels and `rankHits` returns every shape within 28 px, best first. This makes small straits, reefs and bases easy to hit with a finger.
+Shapes are not clickable on their own. A tap on the map is projected to pixels and `measureHits` returns every shape within reach, best first. Reach is 28 px (easy for fingers on small straits and bases) but never more than 40 km on the ground, so zooming out doesn't widen it.
 
-- **Quiz:** if the target is anywhere in the hit list, the answer is correct. So tapping a strait that lies inside the target sea still counts as the sea. Otherwise the top hit is the (wrong) answer.
+- **Quiz:** `tapJudge.judgeTap` decides. A tap inside the target area counts (a strait inside the target sea still counts as the sea). Otherwise the target must be the nearest place; if two places are about equally near, the player is asked to zoom in and the tap isn't scored. Details in [scoring.md](scoring.md).
 - **Study:** the top hit is shown, and other shapes under the same tap are listed as "Also here" buttons.
 - **Study search** (`quiz/placeSearch.searchPlaces`): ranks exact, starts-with, word-start, contains, then typo matches over names, aliases and ICAO codes (same `normalize` as Type it). It searches every place, and `App.studyFind` adds a hit outside the current set before focusing it. No hits shows a feedback link pre-filled as a Feature request with the typed name.
 
 ## Menu, filters and accessibility
-- The menu has four groups, most used first: **Today** (daily challenge, plus a leaderboard strip with your weekly rank from `App.weeklyStanding`, cached 60 s), **Practice** (mode switch, Level switch stored in `Settings.level` (default Intermediate) that sets `maxDifficulty` for every preset and the Custom round's default, `MenuView.PRESETS` for one-tap rounds, "Custom round" for topics, area, length and timer, reusing the Mode and Level switches), a "New here? Start here" card until the first answer (`App.startHere`: 5 easiest Name it questions), **Challenges** (blitz, transit), **Group training** (Join / Run a session; a "Session open" strip tops Today when a joined group has one running), then equal **tiles** for Progress, My lists and Settings & help. Small settings buttons no longer sit on the menu.
+- The menu has four groups, most used first: **Today** (daily challenge, plus a leaderboard strip with your weekly rank from `App.weeklyStanding`, cached 60 s), **Practice** (mode switch, Level switch 1-5 stored in `Settings.level` (default 3 Proficient) that sets `maxDifficulty` for every preset and the Custom round's default, `MenuView.PRESETS` for one-tap rounds, "Custom round" for topics, area, length and timer, reusing the Mode and Level switches), a "New here? Start here" card until the first answer (`App.startHere`: 5 easiest Name it questions), **Challenges** (blitz, transit), **Group training** (Join / Run a session; a "Session open" strip tops Today when a joined group has one running), then equal **tiles** for Progress, My lists and Settings & help. Small settings buttons no longer sit on the menu.
 - `ui/SettingsView` holds theme, text size and sound as `segmented()` switches (`ui/segmented.js`, also used for the quick-start mode), plus How to use, Share & install, What's new and feedback.
-- `LocationRepository.filter` narrows by `difficulty` (1-3 from the question bank) and `region`. Places in a user's lists are never filtered out.
+- `LocationRepository.filter` narrows by `difficulty` (1-5 from the question bank) and `region`. Places in a user's lists are never filtered out.
 - Best scores are keyed by `scoreKey(config)`: categories plus level and area, so an easier round can't overwrite a harder best.
 - Bases, capitals and ports are drawn as `divIcon` markers (`markerKind`): a CSS shape per base operator (`.base-marker.op-*`), a star for capitals and a dark dot for ports (`.place-marker.*`), plus state classes, so colour is not the only cue.
 - `storage/Settings` holds the larger-text setting (`html.large-text`) and the first-run tips flag.
 
 ## Hints and giving up
-One hint per question. Map-click zooms toward the target's general area (offset so it is not dead centre). Multiple choice removes two wrong options. Hinted correct answers still score; the results screen shows how many hints were used. "I give up" reveals the answer and counts as missed, so it appears in "Retry missed".
+One hint per question. Map-click zooms toward the target's general area (offset so it is not dead centre). Multiple choice removes two wrong options. A right answer after a hint earns half points; the results screen shows how many hints were used. "I give up" reveals the answer and counts as missed, so it appears in "Retry missed".
 
 ## Design decisions
 - **Depth shading.** Natural Earth 1:10m bathymetry (public domain), 8 bands from 200 m to 10,000 m, drawn on a canvas under the land. No labels. Built by `scripts/build-bathymetry.mjs`; about 470 KB gzipped.

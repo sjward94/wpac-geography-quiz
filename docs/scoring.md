@@ -1,0 +1,71 @@
+# Scoring
+
+How rounds are scored: five difficulty levels, points weighted by level, half points after a hint,
+and the rules that stop "zoom out and tap the general area" from scoring.
+
+Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/QuizSession.js` (per-answer points),
+`app/js/quiz/tapJudge.js` + `app/js/geo/hitTest.js` + `MapView.handleTap` (map taps).
+
+## Levels and points
+
+| Level | Name | Points | Places (v1.24.0) |
+|---|---|---|---|
+| 1 | Basic | 10 | 72 |
+| 2 | Intermediate | 20 | 82 |
+| 3 | Proficient | 30 | 53 |
+| 4 | Advanced | 40 | 84 |
+| 5 | Expert | 50 | 91 |
+
+- Right answer: the place's full points. Right after a hint: half (5 to 25). Wrong, skipped or "I give up": 0.
+- A round's score is points out of the points available, e.g. `230 / 300 pts (77%)`, with "8 of 10 right" under it.
+- The Level switch (1 to 5) includes every easier level. The default is 3 Proficient. A level saved on the old 1-3
+  scale carries over: Basic stays 1, Intermediate becomes 3, Advanced (everything) becomes 5.
+- Blitz, transit routes and flashcards still count right answers: they are about speed or order, not weight.
+- Best scores on the device are kept under new keys (`wpac-quiz:best2:`), so old count-based bests don't compete with points.
+
+### Where the levels come from
+The question bank's item lists keep their original 1-3 rating. `src/difficulty5.py` in the bank maps 1 → 1, 2 → 2,
+3 → 4, then moves the less familiar intermediate places up to 3 and the most obscure advanced places up to 5.
+Change a place's level there (or in the xlsx and rebuild) and copy `locations.geojson` into `app/data/`.
+
+```mermaid
+flowchart LR
+  A["Item lists (1-3)"] --> B["difficulty5.py: base map + overrides"] --> C["locations.geojson (1-5)"] --> D["App: pointsFor(level) = 10 x level"]
+```
+
+## Daily challenge and leaderboard
+- The daily picks 4 Basic, 4 Intermediate-or-Proficient and 2 Advanced-or-Expert places (the old 1-3 bands, `legacyBand`),
+  so the 5-level change did not alter any day's places (checked for 60 days against the old code and data).
+- Everyone gets the same 10 places, so everyone's total is the same and scores are directly comparable.
+- The leaderboard stores points out of the day's total (100-500). `post_daily_score` refuses the old count format
+  (total 10), so a week's sum never mixes counts with points. A daily played before the update keeps its old
+  "8/10" form on the device and isn't offered for posting.
+- A "Perfect daily" badge now needs full points: no misses and no hints.
+
+## Group sessions
+- The leader's phone sends each question's points with the session (`create_session(..., p_points)`).
+- The server still works out every score from the answers: the question's points if right, half if hinted.
+  Sessions made by an older app version have no points stored and score 10 per question.
+- Levels 1-5 are accepted. See [group-sessions.md](group-sessions.md).
+
+## Map taps: stopping "zoom out and tap the general area"
+Before v1.24.0 a tap counted if the target was anywhere within 28 screen pixels of the finger. Zoomed right out,
+28 px covers hundreds of kilometres and many places, so tapping near the right region was often enough.
+
+Now three rules apply together:
+
+1. **Reach is capped on the ground.** The finger allowance is 28 px, but never more than 40 km (`MAX_MISS_KM`), with a
+   6 px minimum so lines can still be hit. Zoomed in, nothing changes. Zoomed out, you have to hit the drawn dot,
+   line or shape itself.
+2. **Nearest wins.** The target counts only if nothing is nearer the tap than it, apart from a bigger area the tap is
+   inside (the sea around a strait). Dots are ranked by distance from their centre, so of two overlapping dots the
+   one you aimed at wins. Tapping inside the target's own area always counts (a sea, even on a strait inside it).
+3. **Too vague to judge → zoom in.** If the two nearest places are within 8 px of each other (`AMBIGUITY_PX`), the app
+   says "Too many places under your finger. Zoom in and tap again." The tap isn't scored, right or wrong, and the check
+   doesn't depend on which place is the target, so it gives nothing away. At full zoom the nearest place is taken instead.
+
+The magnifier (touch and hold) is judged at its own, larger scale, so aiming with it still works when zoomed out.
+
+Alternatives considered: a fixed map view per question (takes away panning, which people use to explore), a minimum
+zoom before any tap counts (punishes big seas that are easy to hit from far out), and partial credit by distance (hard
+to explain, and still rewards rough guesses). The rules above only bite when a tap is genuinely ambiguous.
