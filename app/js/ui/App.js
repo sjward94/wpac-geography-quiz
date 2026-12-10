@@ -25,8 +25,10 @@ import { TransitMode } from '../modes/TransitMode.js';
 import { CardsMode, CARDS } from '../modes/CardsMode.js';
 import { RoutesView } from './RoutesView.js';
 import { CardsView } from './CardsView.js';
-import { BADGES, buildStats, rankFor } from '../quiz/achievements.js';
+import { buildStats, rankFor } from '../quiz/achievements.js';
+import { allMedalIds, describeMedal, medalRows } from '../quiz/medals.js';
 import { RanksView } from './RanksView.js';
+import { StepTracker } from '../quiz/stepReport.js';
 import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
 import { SettingsView } from './SettingsView.js';
 import { searchPlaces } from '../quiz/placeSearch.js';
@@ -157,6 +159,7 @@ export class App {
       onSearch: (text) => searchPlaces(this.repo.locations, text),
       onFind: (id) => this.studyFind(id),
     });
+    this.steps = new StepTracker();
     this.studyList = [];
     this.studyIndex = -1;
     // Arrow keys step through Study mode on a computer.
@@ -341,16 +344,28 @@ export class App {
     });
   }
 
+  /** Starts tracking step changes for a new round. */
+  resetSteps() { this.steps = new StepTracker(); }
+
+  /** Feeds Smart review and notes the place's step change for the results screen. */
+  recordAnswer(id, { correct, hinted = false }) {
+    if (!this.progress) return;
+    const before = this.progress.get(id)?.box ?? null;
+    this.progress.record(id, { correct, hinted });
+    this.steps.note(id, before, this.progress.get(id).box, { correct: correct && !hinted });
+  }
+
   /** Starts a round of ready-made questions; every answer feeds Smart review and sound. */
   runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null, countOnly = false }) {
     this.studyList = [];
+    this.resetSteps();
     const session = new QuizSession(questions, { timeLimitMs });
     this.round = new RoundController({
       session, mode, pool, mapView: this.mapView, quizView: this.quizView,
       lookup: (id) => this.repo.get(id),
       onFinish: (summary) => { this.stopTimer(); onFinish(summary); },
       onAnswer: (r) => {
-        this.progress?.record(r.correctId, { correct: r.correct, hinted: r.hinted });
+        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted });
         this.effects?.answer(r);
       },
       regionBounds, autoAdvanceMs, countOnly,
@@ -362,27 +377,30 @@ export class App {
   /** Results screen for any round, with any new badge or promotion. */
   showResults(summary) {
     this.lastMissed = summary.missed.map((id) => this.repo.get(id));
-    this.results.render({ ...summary, missedNames: this.lastMissed.map((l) => l.name), celebrate: this.checkAchievements() });
+    const steps = this.progress && this.steps.size ? this.steps.report((id) => this.repo.get(id), this.progress, this.repo.locations) : null;
+    this.results.render({ ...summary, missedNames: this.lastMissed.map((l) => l.name), celebrate: this.checkAchievements(), steps });
   }
 
-  /** New badges and promotions since last time, for the results screen. */
+  /** New medals and promotions since last time, for the results screen. */
   checkAchievements() {
     if (!this.badges || !this.progress) return null;
-    const { badges, rankUp } = this.badges.update(this.stats());
-    return { badges: BADGES.filter((b) => badges.includes(b.id)), rankUp };
+    const stats = this.stats();
+    const { badges, rankUp } = this.badges.update(stats);
+    return { medals: badges.map(describeMedal).filter(Boolean), rankUp, rank: rankUp ? rankFor(stats) : null };
   }
 
   stats() {
     return buildStats({ locations: this.repo.locations, progress: this.progress, daily: this.daily, blitz: this.blitz, routes: this.routes, routeStore: this.routeStore });
   }
 
-  /** Rank and every badge (earned or not) for the Progress screen. */
+  /** Rank and every medal (earned or not) for the Progress and Ranks screens. */
   achievements() {
     const stats = this.stats();
     this.badges.update(stats);
     return {
       rank: rankFor(stats), total: stats.total, mastered: stats.mastered,
-      badges: BADGES.map((b) => ({ ...b, how: b.how(stats), earnedAt: this.badges.earnedAt(b.id) })),
+      medals: medalRows(stats, (id) => this.badges.earnedAt(id)),
+      medalCount: { earned: allMedalIds(stats).filter((id) => this.badges.earnedAt(id)).length, total: allMedalIds(stats).length },
     };
   }
 

@@ -1,11 +1,12 @@
 import { MASTERED_BOX } from '../storage/ProgressStore.js';
 
 /**
- * Ranks and badges. Pure functions over a stats snapshot (see App.stats), so they
- * are easy to test and the rules live in one place.
+ * Ranks, plus the stats snapshot that ranks and medals (quiz/medals.js) read.
+ * Pure functions, so they are easy to test and the rules live in one place.
  *
- * Stats: { total, mastered, byCategory: {[cat]: {total, mastered}}, streak,
- *          perfectDaily: boolean, blitzBest: number, routesTotal, routesCleared }
+ * Stats: { total, mastered, seen, right, byCategory: {[cat]: {total, mastered}},
+ *          expert: {total, mastered}, comebacks, streak, activeDays,
+ *          dailyPlayed, dailyPerfect, blitzBest, routesTotal, routesCleared }
  */
 
 /**
@@ -58,45 +59,34 @@ export function rankFor({ total, mastered }) {
   return { index, name: RANKS[index].name, next };
 }
 
-const allOf = (cat) => (s) => (s.byCategory[cat]?.total ?? 0) > 0 && s.byCategory[cat].mastered >= s.byCategory[cat].total;
-const countOf = (cat, s) => s.byCategory[cat]?.total ?? 0;
-
-/** Badge rules. `how` takes the stats so counts match the current question bank. */
-export const BADGES = Object.freeze([
-  { id: 'straits', icon: '⚓', name: 'Strait master', how: (s) => `Master all ${countOf('strait', s)} straits`, earned: allOf('strait') },
-  { id: 'seas', icon: '🌊', name: 'Blue water', how: (s) => `Master all ${countOf('sea', s)} seas`, earned: allOf('sea') },
-  { id: 'chains', icon: '🏝️', name: 'Island hopper', how: (s) => `Master all ${countOf('island_chain', s)} island chains`, earned: allOf('island_chain') },
-  { id: 'base_cn', icon: '🟥', name: 'PLAN watcher', how: () => 'Master every Chinese base', earned: allOf('base_cn') },
-  { id: 'base_ru', icon: '🟪', name: 'Pacific Fleet watcher', how: () => 'Master every Russian base', earned: allOf('base_ru') },
-  { id: 'base_us', icon: '🔷', name: 'Home ports', how: () => 'Master every US base', earned: allOf('base_us') },
-  { id: 'century', icon: '💯', name: 'Century', how: () => 'Master 100 places', earned: (s) => s.mastered >= 100 },
-  { id: 'streak7', icon: '🔥', name: '7-day streak', how: () => 'Practice 7 days in a row', earned: (s) => s.streak >= 7 },
-  { id: 'streak30', icon: '🌋', name: '30-day streak', how: () => 'Practice 30 days in a row', earned: (s) => s.streak >= 30 },
-  { id: 'daily10', icon: '🏆', name: 'Perfect daily', how: () => 'Full points on a daily challenge (first try, no hints)', earned: (s) => s.perfectDaily },
-  { id: 'blitz20', icon: '⚡', name: 'Lightning', how: () => 'Get 20 right in one 60-second blitz', earned: (s) => s.blitzBest >= 20 },
-  { id: 'navigator', icon: '🧭', name: 'Navigator', how: (s) => `Clear all ${s.routesTotal} transit routes with no misses`, earned: (s) => s.routesTotal > 0 && s.routesCleared >= s.routesTotal },
-]);
-
-/** Badges whose rule is met now. */
-export function earnedBadgeIds(stats) {
-  return BADGES.filter((b) => b.earned(stats)).map((b) => b.id);
-}
-
 /**
  * Snapshot of everything the rank and badges look at.
  * @param {{locations: object[], progress: object, daily?: object, blitz?: object, routes?: object[], routeStore?: object}} src
  */
 export function buildStats({ locations, progress, daily = null, blitz = null, routes = [], routeStore = null }) {
   const byCategory = {};
+  const expert = { total: 0, mastered: 0 };
   let mastered = 0;
+  let seen = 0;
+  let right = 0;
+  let comebacks = 0;
   for (const loc of locations) {
     const row = (byCategory[loc.category] ??= { total: 0, mastered: 0 });
+    const p = progress.get(loc.id);
+    const isMastered = (p?.box ?? -1) >= MASTERED_BOX;
     row.total += 1;
-    if ((progress.get(loc.id)?.box ?? -1) >= MASTERED_BOX) { row.mastered += 1; mastered += 1; }
+    if (loc.difficulty === 5) expert.total += 1;
+    if (p) { seen += 1; right += p.right ?? 0; }
+    if (!isMastered) continue;
+    row.mastered += 1;
+    mastered += 1;
+    if (loc.difficulty === 5) expert.mastered += 1;
+    if ((p.seen ?? 0) - (p.right ?? 0) >= 3) comebacks += 1;
   }
   return {
-    total: locations.length, mastered, byCategory, streak: progress.streak(),
-    perfectDaily: daily?.hasPerfect() ?? false, blitzBest: blitz?.best ?? 0,
+    total: locations.length, mastered, seen, right, byCategory, expert, comebacks,
+    streak: progress.streak(), activeDays: progress.activeDayCount(),
+    dailyPlayed: daily?.playedCount() ?? 0, dailyPerfect: daily?.perfectCount() ?? 0, blitzBest: blitz?.best ?? 0,
     routesTotal: routes.length, routesCleared: routeStore?.clearedCount(routes) ?? 0,
   };
 }

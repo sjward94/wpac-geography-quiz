@@ -19,6 +19,7 @@ export class CardsMode {
     const n = Math.min(app.config.count || DECK_SIZE, pool.length);
     const deck = app.config.smart && app.progress ? smartPick(pool, app.progress, n, this.rng) : shuffle(pool, this.rng).slice(0, n);
     app.again = () => this.start(pool);
+    app.resetSteps?.();
     this.queue = [...deck];
     this.size = deck.length;
     this.requeued = new Set();
@@ -50,7 +51,7 @@ export class CardsMode {
   grade(knew) {
     const loc = this.queue.shift();
     if (!loc) return;
-    this.app.progress?.record(loc.id, { correct: knew });
+    this.app.recordAnswer(loc.id, { correct: knew });
     if (!this.requeued.has(loc.id)) {
       this.done += 1;
       if (knew) this.known += 1;

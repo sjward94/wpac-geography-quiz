@@ -408,7 +408,9 @@ describe('App with real data and views', () => {
       }
       expect(panel.querySelector('h2').textContent).toBe('🧭 Luzon run: clean transit!');
       expect(routeStore.clearedCount([route])).toBe(1);
-      expect(panel.textContent).toContain('🧭 New badge: Navigator');
+      expect(panel.querySelector('.celebrate').textContent).toContain('New medal: Navigator (Gold)');
+      expect(panel.querySelector('.steps-headline').textContent).toBe('3 up a step');
+      expect(panel.querySelector('.step-topics').textContent).toContain('Straits: 1 up a step');
       click('button', 'Other routes');
       expect(panel.querySelector('.preset.route').textContent).toContain('✓ Best 3/3');
     });
@@ -429,11 +431,30 @@ describe('App with real data and views', () => {
       expect(progress.get(first.id).seen).toBe(2);
     });
 
-    it('shows rank and badges on the Progress screen', () => {
+    it('shows rank insignia and medals on the Progress screen', () => {
       click('button.tile', '📈Progress');
       expect(panel.querySelector('.rank-card').textContent).toContain('Seaman Recruit');
-      expect(panel.querySelector('.badges').textContent).toContain('Master all 3 straits');
-      expect(panel.querySelectorAll('.badge.earned')).toHaveLength(0);
+      expect(panel.querySelector('.rank-card svg.insignia').getAttribute('aria-label')).toBe('Seaman Recruit: no insignia');
+      expect(panel.querySelector('.medals').textContent).toContain('Bronze: Master 1 of 3 straits (0 so far)');
+      expect(panel.querySelectorAll('.medal-card.earned')).toHaveLength(0);
+    });
+
+    it('reports mastery steps by topic after a round, including answers that were not due', () => {
+      full.start({ categories: ['strait'], mode: 'mc', count: 3, timerMin: 0, maxDifficulty: 5, region: 'both' });
+      const answerAll = () => {
+        while (full.round && !full.round.finished) {
+          const target = full.round.session.current.target.id;
+          panel.querySelector(`.choices button[data-id="${target}"]`).click();
+          click('button', full.round.isLast() ? 'See results' : 'Next');
+        }
+      };
+      answerAll();
+      expect(panel.querySelector('.steps-headline').textContent).toBe('3 up a step');
+      expect(panel.querySelector('.step-topics').textContent).toBe('Straits: 3 up a step · now 0 of 3 mastered');
+      click('button', 'New round');
+      answerAll();
+      expect(panel.querySelector('.steps-headline').textContent).toBe('3 right but not due yet');
+      expect(panel.querySelector('.step-places').textContent).toContain('step 1 of 4 (not due yet, so no step)');
     });
 
     it('opens the rank ladder and mastery rules from Progress and from Settings & help', () => {

@@ -1,6 +1,9 @@
 import { el, replace } from './dom.js';
 import { progressByCategory, mostMissed } from '../quiz/progressReport.js';
 import { RANKS } from '../quiz/achievements.js';
+import { GROUPS } from '../quiz/medals.js';
+import { insigniaSvg } from './insignia.js';
+import { medalSvg } from './medalArt.js';
 
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 
@@ -44,7 +47,7 @@ export class ProgressView {
           el('i', { class: 'mastered', style: { width: `${pct(r.mastered, r.total)}%` } })),
         el('span', { class: 'cat-pct', text: `${pct(r.mastered, r.total)}%` })))),
       el('p', { class: 'fine legend-line' }, el('i', { class: 'key mastered' }), ' mastered  ', el('i', { class: 'key seen' }), ' seen'),
-      this.achievements ? this.badgeGrid() : null,
+      this.achievements ? this.medalGrid() : null,
       missed.length ? el('div', {},
         el('h3', { text: 'Missed most' }),
         el('ul', { class: 'missed' }, missed.map((m) => el('li', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }))),
@@ -59,21 +62,25 @@ export class ProgressView {
     const { rank } = this.achievements();
     const r = RANKS[rank.index];
     return el(this.onRanks ? 'button' : 'div', { type: this.onRanks ? 'button' : null, class: 'rank-card', onClick: this.onRanks },
-      el('span', { class: 'fine', text: `Rank · ${r.grade}` }),
-      el('strong', { text: `${r.abbr} · ${rank.name}` }),
-      el('span', { class: 'fine', text: rank.next ? `Master ${rank.next.need} more place${rank.next.need === 1 ? '' : 's'} for ${rank.next.name}` : 'Top rank. Every place mastered.' }),
-      this.onRanks ? el('span', { class: 'rank-more', text: 'All ranks and what mastered means ›' }) : null);
+      insigniaSvg(r, 56),
+      el('span', { class: 'rank-text' },
+        el('span', { class: 'fine', text: `Rank · ${r.grade}` }),
+        el('strong', { text: `${r.abbr} · ${rank.name}` }),
+        el('span', { class: 'fine', text: rank.next ? `Master ${rank.next.need} more place${rank.next.need === 1 ? '' : 's'} for ${rank.next.name}` : 'Top rank. Every place mastered.' }),
+        this.onRanks ? el('span', { class: 'rank-more', text: 'All ranks and what mastered means ›' }) : null));
   }
 
-  badgeGrid() {
-    const { badges } = this.achievements();
-    const got = badges.filter((b) => b.earnedAt).length;
+  /** Medals by group: each family shows its best tier so far and the next goal. */
+  medalGrid() {
+    const { medals, medalCount } = this.achievements();
     return el('div', {},
-      el('h3', { text: `Badges (${got} of ${badges.length})` }),
-      el('div', { class: 'badges' }, badges.map((b) => el('div', {
-        class: `badge${b.earnedAt ? ' earned' : ''}`, title: b.how,
-        'aria-label': `${b.name}: ${b.earnedAt ? 'earned' : `not yet. ${b.how}`}`,
-      }, el('span', { class: 'badge-icon', text: b.earnedAt ? b.icon : '🔒' }), el('strong', { text: b.name }), el('span', { text: b.how })))));
+      el('h3', { text: `Medals (${medalCount.earned} of ${medalCount.total})` }),
+      GROUPS.map((g) => {
+        const rows = medals.filter((m) => m.group === g.id);
+        return rows.length ? el('div', { class: 'medal-group' },
+          el('h4', { text: g.label }),
+          el('div', { class: 'medals' }, rows.map((m) => medalCard(m)))) : null;
+      }));
   }
 
   reset() {
@@ -85,4 +92,17 @@ export class ProgressView {
 
 function stat(value, label) {
   return el('div', { class: 'stat' }, el('strong', { text: value }), el('span', { text: label }));
+}
+
+/** One medal family: art for the best tier earned, three tier pips and the next goal. */
+function medalCard(m) {
+  const goal = m.next
+    ? `${m.next.label}: ${m.next.how} (${Math.min(m.value, m.next.target)} so far)`
+    : 'All tiers earned';
+  return el('div', { class: `medal-card${m.best ? ' earned' : ''}`, 'aria-label': `${m.name}: ${m.best ? `${m.best.label} earned` : 'none earned yet'}. ${goal}` },
+    medalSvg(m, m.best?.id ?? null, 40),
+    el('span', { class: 'medal-info' },
+      el('strong', { text: m.name }),
+      el('span', { class: 'tier-pips', 'aria-hidden': 'true' }, m.tiers.map((t) => el('i', { class: `pip ${t.id}${t.earnedAt ? ' on' : ''}`, title: `${t.label}: ${t.how}` }))),
+      el('span', { class: 'medal-goal', text: goal })));
 }

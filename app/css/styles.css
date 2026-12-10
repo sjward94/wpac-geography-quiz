@@ -146,7 +146,7 @@ html.large-text .place-label { font-size: 1rem; }
 .offline-badge { font-size: 0.85rem; margin: 4px 0; color: var(--muted); }
 .offline-badge.ready { color: var(--ok); font-weight: 600; }
 
-/* Challenges, cards, ranks and badges */
+/* Challenges, cards, ranks and medals */
 .challenges { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 8px; }
 .preset.challenge strong { color: var(--gold); }
 .routes { display: grid; gap: 8px; margin: 8px 0; }
@@ -157,25 +157,42 @@ html.large-text .place-label { font-size: 1rem; }
 .tip-line strong { color: var(--accent); }
 .rank-card { display: flex; flex-direction: column; gap: 2px; background: var(--surface); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
 .rank-card strong { font-size: 1.2rem; color: var(--gold); }
-.rank-card { width: 100%; text-align: left; color: inherit; font: inherit; border: 1px solid transparent; }
+.rank-card { width: 100%; text-align: left; color: inherit; font: inherit; border: 1px solid transparent; flex-direction: row !important; align-items: center; gap: 12px !important; }
+.rank-card .insignia { flex: none; }
+.rank-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 button.rank-card { cursor: pointer; }
 button.rank-card:hover, button.rank-card:focus-visible { border-color: var(--gold); }
 .rank-card .rank-more { color: var(--gold); font-size: 0.85rem; margin-top: 4px; }
 .rules { padding-left: 1.2em; }
 .rules li { margin: 4px 0; }
 .rank-ladder { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column-reverse; gap: 2px; }
-.rank-row { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 8px; font-size: 0.9rem; }
+.rank-row { display: grid; grid-template-columns: 32px 3.2em 1fr auto; align-items: center !important; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 8px; font-size: 0.9rem; }
 .rank-row .rank-grade, .rank-row .rank-need { color: var(--muted); font-size: 0.8rem; }
 .rank-row.reached { opacity: 0.75; }
 .rank-row.reached .rank-grade::before { content: '✓ '; }
 .rank-row.current { background: var(--surface); outline: 1px solid var(--gold); }
 .rank-row.current strong, .rank-row.current em { color: var(--gold); }
 .rank-row.ahead { opacity: 0.6; }
-.badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
-.badge { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 10px; border: 1px dashed var(--border); opacity: 0.6; font-size: 0.85rem; }
-.badge.earned { opacity: 1; border-style: solid; border-color: var(--gold); }
-.badge .badge-icon { font-size: 1.4rem; }
-.badge span:last-child { color: var(--muted); font-size: 0.8rem; }
+.rank-up, .new-medal { display: flex; align-items: center; gap: 6px; }
+.medal-group h4 { margin: 10px 0 4px; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.medal-card { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; border: 1px dashed var(--border); font-size: 0.85rem; }
+.medal-card.earned { border-style: solid; border-color: var(--gold); }
+.medal-card .medal { flex: none; }
+.medal-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.medal-goal { color: var(--muted); font-size: 0.78rem; }
+.tier-pips { display: flex; gap: 4px; }
+.pip { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--muted); opacity: 0.5; }
+.pip.on { opacity: 1; border-color: transparent; }
+.steps h3 { margin-bottom: 2px; }
+.steps-headline { font-weight: 600; margin: 2px 0 4px; }
+.step-topics { padding-left: 1.1em; margin: 4px 0 8px; }
+.step-places ul { padding-left: 1.1em; margin: 4px 0; font-size: 0.9rem; }
+.step.mastered { color: var(--gold); font-weight: 600; }
+.step.up { color: var(--ok); }
+.step.back { color: var(--bad); }
+.step.waiting, .step.same { color: var(--muted); }
+.pip.bronze.on { background: #c88445; } .pip.silver.on { background: #c9ced6; } .pip.gold.on { background: #e0b23a; }
 .celebrate { background: var(--surface); border: 1px solid var(--gold); border-radius: 10px; padding: 6px 12px; margin: 8px 0; }
 .celebrate p { margin: 4px 0; font-weight: 600; }
 
@@ -328,8 +345,6 @@ details.custom > summary { min-height: 44px; display: flex; align-items: center;
 .feedback-link { display: inline-block; padding: 10px 0; margin: -10px 0; }
 .leaflet-touch .leaflet-bar a { width: 40px; height: 40px; line-height: 40px; font-size: 22px; }
 .depth-legend { min-height: 40px; min-width: 64px; justify-content: center; }
-.badge { opacity: 1; }
-.badge:not(.earned) .badge-icon, .badge:not(.earned) strong { opacity: 0.65; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* First-run walkthrough */

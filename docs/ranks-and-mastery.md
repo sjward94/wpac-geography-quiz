@@ -53,3 +53,40 @@ place. Warrant officers are left out to keep one ladder. When places are added t
 The 12 ranks from before v1.26.0 kept their thresholds where they could (PO3 3, PO1 6, ENS 15, LCDR 30,
 RADM 66, ADM 85), so players land about where they were. `BadgeStore` saves the highest rank reached with
 `ladder: 2`; an older save is mapped by rank name (`migrateOldRankIndex`) so nobody gets a false promotion.
+
+## Insignia
+
+`ui/insignia.js` draws each rank's collar device as SVG. Checked against Navy Uniform Regulations
+chapter 4 (articles 4103, 4104, 4212, 4227):
+
+- E-1 Seaman Recruit wears no insignia (drawn as an empty disc).
+- E-2 and E-3: two and three diagonal silver stripes.
+- E-4 to E-6: a pewter eagle perched over 1 to 3 chevrons (Navy chevrons point down).
+- CPO: gold fouled anchor with silver "USN" on the shank; SCPO and MCPO add 1 and 2 silver stars above it.
+- ENS gold bar, LTJG silver bar, LT two joined silver bars, LCDR gold oak leaf, CDR silver oak leaf,
+  CAPT silver eagle, RDML to ADM 1 to 4 joined silver stars, Fleet Admiral 5 stars in a pentagon.
+
+They are stylised drawings at phone size, not traced artwork.
+
+## Medals
+
+`quiz/medals.js`: 25 families, each with bronze, silver and gold (75 medals). Kept once earned.
+
+| Group | Families | Tiers |
+|---|---|---|
+| Know the area | one per topic (straits, seas, islands, island chains, countries, each navy's bases, ports, seabed, capitals) | 25%, 50%, 100% of the topic mastered |
+| Milestones | Places mastered; Explorer (places answered); Sharpshooter (right answers); Expert (Level 5 places mastered); Comeback (mastered after 3+ misses) | 25/100/250; 50/150/all; 100/500/2000; 10/half/all; 1/10/25 |
+| Keep at it | Streak; Long haul; Sea days (days practiced); Daily duty (dailies played); Perfect daily | 3/7/14; 30/60/100; 10/50/100; 5/20/50; 1/5/15 |
+| Challenges | Lightning (blitz best); Navigator (clean transit routes) | 10/20/30; 1/half/all |
+
+The art (`ui/medalArt.js`) is original: a ribbon in the family's colours over a bronze, silver or gold disc.
+It does not copy real US decorations. Old badges map to medals in `OLD_BADGES` (e.g. "All straits" becomes
+Strait master gold, with bronze and silver too).
+
+Daily counts read `DailyStore`, which keeps the last 60 days, so Daily duty tops out at 50.
+
+## Mastery steps after a round
+
+`App.recordAnswer` notes each place's box before and after (`quiz/stepReport.StepTracker`). The results
+screen shows totals, a line per topic (up a step, mastered, back to start, missed at start, right but not due)
+with "now X of Y mastered", and a fold-out list of every place.
