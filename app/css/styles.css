@@ -157,6 +157,20 @@ html.large-text .place-label { font-size: 1rem; }
 .tip-line strong { color: var(--accent); }
 .rank-card { display: flex; flex-direction: column; gap: 2px; background: var(--surface); border-radius: 10px; padding: 10px 12px; margin: 8px 0; }
 .rank-card strong { font-size: 1.2rem; color: var(--gold); }
+.rank-card { width: 100%; text-align: left; color: inherit; font: inherit; border: 1px solid transparent; }
+button.rank-card { cursor: pointer; }
+button.rank-card:hover, button.rank-card:focus-visible { border-color: var(--gold); }
+.rank-card .rank-more { color: var(--gold); font-size: 0.85rem; margin-top: 4px; }
+.rules { padding-left: 1.2em; }
+.rules li { margin: 4px 0; }
+.rank-ladder { list-style: none; padding: 0; margin: 8px 0; display: flex; flex-direction: column-reverse; gap: 2px; }
+.rank-row { display: grid; grid-template-columns: 3.2em 1fr auto; gap: 8px; align-items: baseline; padding: 6px 8px; border-radius: 8px; font-size: 0.9rem; }
+.rank-row .rank-grade, .rank-row .rank-need { color: var(--muted); font-size: 0.8rem; }
+.rank-row.reached { opacity: 0.75; }
+.rank-row.reached .rank-grade::before { content: '✓ '; }
+.rank-row.current { background: var(--surface); outline: 1px solid var(--gold); }
+.rank-row.current strong, .rank-row.current em { color: var(--gold); }
+.rank-row.ahead { opacity: 0.6; }
 .badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .badge { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 10px; border: 1px dashed var(--border); opacity: 0.6; font-size: 0.85rem; }
 .badge.earned { opacity: 1; border-style: solid; border-color: var(--gold); }

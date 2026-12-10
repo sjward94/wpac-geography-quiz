@@ -26,6 +26,7 @@ import { CardsMode, CARDS } from '../modes/CardsMode.js';
 import { RoutesView } from './RoutesView.js';
 import { CardsView } from './CardsView.js';
 import { BADGES, buildStats, rankFor } from '../quiz/achievements.js';
+import { RanksView } from './RanksView.js';
 import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
 import { SettingsView } from './SettingsView.js';
 import { searchPlaces } from '../quiz/placeSearch.js';
@@ -104,7 +105,9 @@ export class App {
     this.progressView = progress ? new ProgressView(panel, {
       repo, progress, onBack: () => this.showMenu(), onPractice: (locs) => this.practice(locs),
       achievements: badges ? () => this.achievements() : null,
+      onRanks: badges ? () => this.ranksView.render(() => this.progressView.render()) : null,
     }) : null;
+    this.ranksView = progress && badges ? new RanksView(panel, { achievements: () => this.achievements() }) : null;
     this.blitzMode = blitz ? new BlitzMode(this, blitz) : null;
     this.transitMode = routeStore ? new TransitMode(this, {
       routes, store: routeStore,
@@ -126,6 +129,7 @@ export class App {
       settings, onAdmin: this.sessionMode ? () => this.sessionMode.showAdmin() : null, versionText: release.label, onBack: () => this.showMenu(),
       onHowTo: () => this.onboarding.render(), onShare: () => this.share.render(),
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
+      onRanks: progress && badges ? () => this.ranksView.render(() => this.settingsView.render()) : null,
     });
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
@@ -377,7 +381,7 @@ export class App {
     const stats = this.stats();
     this.badges.update(stats);
     return {
-      rank: rankFor(stats),
+      rank: rankFor(stats), total: stats.total, mastered: stats.mastered,
       badges: BADGES.map((b) => ({ ...b, how: b.how(stats), earnedAt: this.badges.earnedAt(b.id) })),
     };
   }

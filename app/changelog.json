@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.26.0",
+    "date": "2026-12-10",
+    "notes": [
+      "Every Navy rank from Seaman Recruit (E-1) to Admiral (O-10), plus Fleet Admiral when you master every place. Your rank stays about where it was",
+      "New Ranks & mastery screen: tap your rank on Progress, or find it in Settings & help. It shows every rank, what it takes and where you are",
+      "Mastery now needs the review gaps: a right answer only moves a place up when it is due (1 day, 3 days, 7 days), so mastering a place takes at least 11 days. Places you already mastered stay mastered"
+    ]
+  },
+  {
     "version": "1.25.0",
     "date": "2026-12-10",
     "notes": [
