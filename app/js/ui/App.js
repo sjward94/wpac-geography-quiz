@@ -14,6 +14,8 @@ import { ListsView } from './ListsView.js';
 import { OnboardingView } from './OnboardingView.js';
 import { LocationRepository } from '../data/LocationRepository.js';
 import { smartPick } from '../quiz/smartPick.js';
+import { reviewQueue, nextBatches, caughtUpPlan } from '../quiz/reviewQueue.js';
+import { CaughtUpView } from './CaughtUpView.js';
 import { ProgressView } from './ProgressView.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { dailyPick, answerMarks, dailyShareText, formatScore, isLegacyResult } from '../quiz/daily.js';
@@ -87,7 +89,7 @@ export class App {
       onStartHere: () => this.startHere(),
       isNew: progress ? () => progress.summary(repo.locations.map((l) => l.id)).seen === 0 : null,
       levelCount: (level) => repo.locations.filter((l) => l.difficulty <= level).length,
-      reviewStatus: progress ? () => progress.summary(repo.locations.map((l) => l.id)) : null,
+      reviewStatus: progress ? (level) => this.reviewStatus(level) : null,
       settings,
       daily: daily ? () => ({ label: dayLabel(this.today()), result: daily.get(this.today()) }) : null,
       onDaily: () => this.startDaily(),
@@ -135,6 +137,7 @@ export class App {
     });
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
+    this.caughtUp = new CaughtUpView(panel, { onLevel: (level) => this.moveUpTo(level), onBack: () => this.showMenu() });
     this.quizView = new QuizView(panel, {
       lists,
       onChoose: (id) => this.round?.choose(id),
@@ -220,16 +223,41 @@ export class App {
     if (cfg.region === 'view' && !cfg.view) cfg = { ...cfg, view: this.mapView.viewBounds() };
     this.config = cfg;
     this.again = null;
-    const pool = this.poolFor(cfg.categories);
+    let pool = this.poolFor(cfg.categories);
     if (!pool.length) {
       return this.menu.showError(cfg.region === 'view'
         ? 'No places in this map view. Zoom out a little or pick other categories.'
         : 'Nothing to show yet. Star some places first.');
     }
+    // Smart review asks only about places that are due or new; with none left, say what's next.
+    if (cfg.dueOnly && this.progress) {
+      pool = reviewQueue(pool, this.progress).ready;
+      if (!pool.length) return this.showCaughtUp(cfg);
+    }
     // Smart review in Study mode walks through the places you need most.
     if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length) : pool);
     else if (cfg.mode === CARDS) this.cardsMode.start(pool);
     else this.startRound(pool);
+  }
+
+  /** "All caught up": the next level with places to learn and when more come due. */
+  showCaughtUp(cfg) {
+    this.resetMap();
+    const queueAt = (level) => reviewQueue(this.poolFor(cfg.categories, { ...cfg, maxDifficulty: level }), this.progress);
+    this.caughtUp.render(caughtUpPlan(cfg.maxDifficulty, queueAt));
+  }
+
+  /** Saves the higher level for every quick round and starts Smart review there. */
+  moveUpTo(level) {
+    this.settings?.setLevel(level);
+    this.menu.levelLocal = level;
+    this.start({ ...this.config, maxDifficulty: level });
+  }
+
+  /** Smart review counts at a level (whole area, every topic) and when more places come due. */
+  reviewStatus(level) {
+    const pool = LocationRepository.filter(this.repo.locations, { maxDifficulty: level });
+    return { ...this.progress.summary(pool.map((l) => l.id)), batches: nextBatches(reviewQueue(pool, this.progress)) };
   }
 
   /** Today's challenge: the same 10 places, in the same order, on every device. */

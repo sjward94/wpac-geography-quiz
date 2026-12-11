@@ -7,6 +7,7 @@ import { listCategory } from '../storage/ListsStore.js';
 import { CARDS } from '../modes/CardsMode.js';
 import { LEVELS as SCALE, levelInfo } from '../quiz/scoring.js';
 import { formatScore } from '../quiz/daily.js';
+import { readyText } from '../quiz/reviewQueue.js';
 
 export const STUDY = 'study';
 
@@ -29,8 +30,8 @@ const BASES = ALL.filter((id) => id.startsWith('base_'));
 
 /** One-tap rounds at the top of the menu, so a new user can start without reading options. */
 export const PRESETS = Object.freeze([
-  { label: 'Smart review', smart: true, hint: 'What you need most, new places first',
-    config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both', smart: true } },
+  { label: 'Smart review', smart: true, hint: 'Places due for review, then new ones',
+    config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both', smart: true, dueOnly: true } },
   { label: 'Quick 10', hint: 'A mix of everything',
     config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 2, region: 'both' } },
   { label: 'Naval bases', hint: 'US, Chinese, Russian, allied',
@@ -57,6 +58,7 @@ export class MenuView {
    */
   render(prev = {}) {
     this.form = this.customForm(prev);
+    this.smartHint = null;
     const custom = el('details', { class: 'custom', open: prev.custom === true },
       el('summary', { text: 'Custom round' }), this.form);
     const challenges = this.challenges();
@@ -69,7 +71,7 @@ export class MenuView {
         this.levelSwitch(),
         el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
           type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, maxDifficulty: this.level, mode: this.quickMode, preset: p.label }),
-        }, el('strong', { text: p.label }), el('span', { text: p.smart ? this.reviewHint(p.hint) : p.hint })))),
+        }, el('strong', { text: p.label }), p.smart ? (this.smartHint = el('span', { text: this.reviewHint(p.hint) })) : el('span', { text: p.hint })))),
         custom),
       challenges ? section('Challenges', challenges) : null,
       this.onJoinSession ? section('Group training', el('div', { class: 'challenges' },
@@ -196,6 +198,7 @@ export class MenuView {
       this.settings?.setLevel(Number(v));
       paint();
       this.updateBest();
+      if (this.smartHint) this.smartHint.textContent = this.reviewHint(PRESETS.find((p) => p.smart).hint);
     } });
     paint();
     return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Level' }), note), control);
@@ -237,10 +240,14 @@ export class MenuView {
       el('button', { type: 'submit', class: 'primary', text: 'Start' }));
   }
 
-  /** e.g. "12 due · 30 of 376 mastered" once the player has history. */
+  /**
+   * At the chosen level: "12 due now · 30 mastered · 5 new" once the player has history,
+   * or "All caught up · 10 places ready in 3 h" when nothing is due or new.
+   */
   reviewHint(fallback) {
-    const { seen, due, mastered, fresh } = this.reviewStatus();
+    const { seen, due, mastered, fresh, batches } = this.reviewStatus(this.level);
     if (!seen) return fallback;
+    if (!due && !fresh) return batches ? `All caught up · ${readyText(batches.round)}` : 'All caught up';
     const parts = [`${due} due now`, `${mastered} mastered`];
     if (fresh) parts.push(`${fresh} new`);
     return parts.join(' · ');
