@@ -1,3 +1,4 @@
+import { NO_HOME_ATTR } from './HomeButton.js';
 import { el, replace } from './dom.js';
 import { segmented } from './segmented.js';
 import { CATEGORIES } from '../data/categories.js';
@@ -63,7 +64,7 @@ export class MenuView {
       el('summary', { text: 'Custom round' }), this.form);
     const challenges = this.challenges();
     replace(this.root,
-      el('h2', { class: 'app-title', text: 'Western Pacific Geography' }),
+      el('h2', { class: 'app-title', text: 'Western Pacific Geography', [NO_HOME_ATTR]: true }),
       this.startHereCard(),
       this.daily || this.openSession ? section('Today', this.sessionStrip(), this.daily ? this.dailyButton() : null, this.boardStrip()) : null,
       section('Practice',
