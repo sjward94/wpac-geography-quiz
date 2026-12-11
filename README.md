@@ -25,7 +25,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Progress screen: day streak, % mastered per category and the places you miss most, with one tap to practice them.
 - Mode switch (On map / Name it / Type it / Cards / Study) and Level switch (1 Basic to 5 Expert, each includes the easier ones) above the quick-start buttons, both remembered per device.
 - Every answer, right or wrong, shows the place's category, other names and a short fact.
-- Smart review: a 10-question round that brings back places you missed, spaced out over days as you get them right, then adds new places easiest first. Progress stays on the device.
+- Smart review: a 10-question round at your chosen Level with only places that are due for review (missed ones first, spaced out over days as you get them right) and places you have never seen (easiest first). When nothing is left it says you are caught up, suggests the next Level and says when the next places will be ready. Progress stays on the device.
 - First run: 3 short cards ending in **Start here** (5 easy questions); the menu keeps a "New here? Start here" card until the first answer.
 - Quick-start presets plus a Custom round that adds topics, area, length and timer to the Mode and Level switches.
 - Colourblind-safe answer colours with dashed/solid/dotted outlines, screen-reader headings and labels, large tap targets ([details](docs/accessibility.md)).

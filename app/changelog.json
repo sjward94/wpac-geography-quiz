@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.28.0",
+    "date": "2026-12-11",
+    "notes": [
+      "Smart review now asks only about places that are due for review or that you haven't seen yet, at the Level you picked",
+      "When nothing is left, it says you're all caught up, suggests the next Level if it has new places, tells you when you've seen every place, and says when the next places will be ready (for example, 10 places ready in 24 h)",
+      "The Smart review button shows the same thing on the menu, and its counts now match the Level you picked"
+    ]
+  },
+  {
     "version": "1.27.0",
     "date": "2026-12-10",
     "notes": [

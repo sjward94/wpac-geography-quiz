@@ -29,7 +29,8 @@ flowchart LR
 | `geo/distance` | Ground distance (km) from a tap to a shape, and a shape's size, for partial credit on close taps. |
 | `quiz/tapJudge` | Decides what a map tap answers: nearest place wins, vague taps ask for a zoom. See [scoring.md](scoring.md). |
 | `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |
-| `quiz/smartPick` | Chooses a Smart review round: places due for review (weakest, most overdue first), then never-seen places (easiest first), then those due soonest. The chosen set is shuffled. |
+| `quiz/smartPick` | Orders places for Smart review: due for review (weakest, most overdue first), then never-seen (easiest first), then those due soonest. The chosen set is shuffled. The Custom round's "Smart order" uses this on its whole pool. |
+| `quiz/reviewQueue` | The Smart review preset (`dueOnly`): `reviewQueue` keeps only places that are due or never seen; `App.start` shows `ui/CaughtUpView` when none are left. `caughtUpPlan` finds the next Level with places to learn, whether every place has been seen, and (`nextBatches`) when the next place and a full round of 10 come due. |
 | `quiz/daily` | Daily challenge: `dailyPick` seeds a shuffle from the local date (FNV-1a hash into Mulberry32), over places sorted by id, so every device gets the same 10 in the same order (4 Basic, 4 Intermediate, 2 Advanced). Also builds the 🟩🟨🟥 share text. No backend: everyone needs the same question-bank version. |
 | `quiz/answerMatch` | Type-the-name checking: normalizes case, accents, punctuation and a leading "the"; accepts the name, other names, bracketed parts and the exact ICAO code; forgives 1 typo in names of 5–9 letters and 2 in longer ones. |
 | `quiz/progressReport` | Pure summaries of `ProgressStore` for the Progress screen: seen and mastered per category, and the places missed most. |

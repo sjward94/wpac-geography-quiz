@@ -27,6 +27,9 @@ stateDiagram-v2
 - A right answer after a hint keeps the box and resets the wait for that box.
 - A miss, give-up or skip sends the place to box 0 (due again after 10 minutes), mastered or not.
 - Every round type feeds this (`RoundController.onAnswer`, and flashcards), not only Smart review.
+- Smart review (v1.28.0) serves only places that are due or never seen at the chosen Level, so every right
+  answer in it can move a place up. With none left it shows "All caught up", the next Level with new places, and
+  when the next places come due (see `quiz/reviewQueue` in [architecture.md](architecture.md)).
 
 Until v1.26.0 the "when due" rule did not exist: 4 right answers in a row in one sitting mastered a place.
 Places mastered that way stayed mastered.

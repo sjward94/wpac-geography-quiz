@@ -264,6 +264,48 @@ describe('App with real data and views', () => {
     expect(smart.round.session.questions.map((q) => q.target.id)).toContain(first);
   });
 
+  describe('Smart review: only due and new places', () => {
+    let progress, smart, settings;
+    const HARD = ['luzon-strait', 'tsushima-strait', 'malacca-strait'];
+    beforeEach(() => {
+      const data = fixture();
+      data.features.forEach((f) => { if (HARD.includes(f.properties.id)) f.properties.difficulty = 3; });
+      const hardRepo = LocationRepository.fromGeoJSON(data, read('basemap.geojson'));
+      progress = new ProgressStore(localStorage, () => Date.now());
+      settings = new Settings(localStorage, null);
+      settings.setLevel(2);
+      settings.markOnboarded();
+      smart = new App({ panel, repo: hardRepo, mapView, scores: new ScoreStore(localStorage), progress, settings, generator: new QuestionGenerator(seededRng(3)) });
+      hardRepo.locations.filter((l) => l.difficulty <= 2).forEach((l) => progress.record(l.id, { correct: true }));
+      smart.showMenu();
+    });
+    const smartButton = () => panel.querySelector('button.preset.smart');
+
+    it('says all caught up on the menu with when the next round is ready', () => {
+      expect(smartButton().textContent).toContain('All caught up · 10 places ready in 24 h');
+    });
+
+    it('shows a caught-up screen, then moves up a level to only the new places', () => {
+      smartButton().click();
+      expect(smart.round).toBeFalsy();
+      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up at Level 2');
+      expect(panel.textContent).toContain('Level 3 has 3 new places to learn');
+      expect(panel.textContent).toContain('Next: ');
+      expect(panel.textContent).not.toContain('every place in the app');
+      [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Move up to Level 3').click();
+      expect(settings.level).toBe(3);
+      expect(smart.round.session.questions.map((q) => q.target.id).sort()).toEqual([...HARD].sort());
+    });
+
+    it('serves places again once they are due, and never ones that are not', () => {
+      vi.advanceTimersByTime(24 * 60 * 60_000 + 1000);
+      smart.showMenu();
+      expect(smartButton().textContent).toContain('due now');
+      smartButton().click();
+      expect(smart.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
+    });
+  });
+
   describe('daily challenge and progress', () => {
     let daily, progress, full, clipboard;
     const DAY = '2026-12-09';
