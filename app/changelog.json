@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.30.0",
+    "date": "2026-12-11",
+    "notes": [
+      "New Menu button at the top of the panel on every screen, so you no longer have to scroll to the bottom to get back to the main menu",
+      "It sits on the bar under the map (beside the resize handle), so it never covers the map or the quiz buttons. It hides on the menu itself"
+    ]
+  },
+  {
     "version": "1.29.0",
     "date": "2026-12-11",
     "notes": [

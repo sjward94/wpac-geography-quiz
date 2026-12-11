@@ -17,8 +17,11 @@
   <main class="layout">
     <h1 class="sr-only">WPAC Geography Quiz</h1>
     <div id="map" role="region" aria-label="Map of the Western Pacific. Tap a shape to answer or learn about it."></div>
-    <div id="panel-handle" class="panel-handle" role="separator" aria-orientation="horizontal" aria-label="Resize map and panel: drag, or tap to change size" aria-valuemin="25" aria-valuemax="80" tabindex="0"><span></span></div>
-    <section id="panel" class="panel"><p>Loading…</p></section>
+    <div id="panel-top" class="panel-top">
+      <div id="panel-handle" class="panel-handle" role="separator" aria-orientation="horizontal" aria-label="Resize map and panel: drag, or tap to change size" aria-valuemin="25" aria-valuemax="80" tabindex="0"><span></span></div>
+      <button id="home-btn" class="home-btn" type="button" title="Back to the main menu" hidden><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h5v-6h3v6h5V9.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu</button>
+    </div>
+    <section id="panel" class="panel" tabindex="-1" aria-label="Quiz panel"><p>Loading…</p></section>
   </main>
   <script type="module" src="js/main.js"></script>
 </body>

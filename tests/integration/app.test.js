@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { App, studyOrder } from '../../app/js/ui/App.js';
+import { HomeButton } from '../../app/js/ui/HomeButton.js';
 import { LocationRepository } from '../../app/js/data/LocationRepository.js';
 import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
 import { ListsStore } from '../../app/js/storage/ListsStore.js';
@@ -76,6 +77,33 @@ describe('App with real data and views', () => {
     // Easiest level that has enough places (the fixture is small).
     const easiest = [1, 2, 3].find((lv) => repo.locations.filter((l) => l.difficulty <= lv).length >= 5);
     expect(fresh.config.maxDifficulty).toBe(easiest);
+  });
+
+  it('offers a Menu button on every screen but the menu and first-run tips, and it goes home in one tap', async () => {
+    const flush = () => vi.advanceTimersByTimeAsync(0); // lets the MutationObserver run
+    document.body.insertAdjacentHTML('afterbegin', '<div id="bar"><button id="home" hidden>Menu</button></div>');
+    const button = document.getElementById('home');
+    const settings = new Settings(localStorage, null);
+    const withHome = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
+    new HomeButton({ button, bar: document.getElementById('bar'), panel, onHome: () => withHome.showMenu() });
+    withHome.showStart(); // first run: tips
+    await flush();
+    expect(button.hidden).toBe(true);
+    click('button', 'Skip');
+    await flush();
+    expect(button.hidden).toBe(true); // the menu
+    withHome.settingsView.render();
+    await flush();
+    expect(button.hidden).toBe(false);
+    withHome.showMenu();
+    click('button.preset');
+    await flush();
+    expect(withHome.round).toBeTruthy();
+    expect(button.hidden).toBe(false);
+    button.click();
+    expect(withHome.round).toBeNull();
+    expect(panel.querySelector('.app-title')).toBeTruthy();
+    expect(button.hidden).toBe(true);
   });
 
   it('offers "Start here" on the menu until the first answer', () => {

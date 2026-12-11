@@ -19,6 +19,7 @@ Base markers use a **shape per operator** (US triangle, China square, Russia dia
 ## Screen readers
 - A hidden page heading (`h1`) on every screen; each screen's title is an `h2`, sections `h3`.
 - The map region is labelled; the panel handle is a labelled `separator`; quiz feedback and live results use `aria-live`.
+- Every screen except the menu has a visible-text **Menu** button above the panel (36 px tall, at least 44 px wide, home icon hidden from screen readers). After it is used, focus moves to the panel so keyboard and screen-reader users are not left on a hidden button.
 - Onboarding cards are labelled "Step N of 3"; medals and rank insignia carry text labels ("Strait master: Bronze earned...", "Seaman Recruit: no insignia").
 - Known gap: **On map** questions need a tap on the map. Screen-reader users should use **Name it**, **Type it** or **Cards**, which work fully from the panel.
 

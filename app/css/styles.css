@@ -24,14 +24,28 @@ html, body { margin: 0; height: 100%; }
 
 /* Phones: map on top, panel below. Wide screens: panel on the side. */
 .layout { --map-share: 58dvh; display: grid; grid-template-rows: var(--map-share) auto 1fr; height: 100dvh; }
-/* The bar between map and panel: drag to resize, tap to step through sizes. */
-.panel-handle { background: var(--panel); border-top: 1px solid var(--border); height: 22px; display: flex;
+/* The row between map and panel: the resize handle, plus a Menu button on every screen but the menu. */
+.panel-top { position: relative; background: var(--panel); border-top: 1px solid var(--border); }
+/* Drag to resize, tap to step through sizes. Fills the row so the Menu button sits on top of it. */
+.panel-handle { height: 22px; display: flex;
   align-items: center; justify-content: center; cursor: row-resize; touch-action: none; user-select: none; }
+.panel-top.has-home .panel-handle { height: 40px; }
 .panel-handle span { width: 44px; height: 5px; border-radius: 3px; background: var(--muted); opacity: 0.7; }
 .panel-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+/* 36 px tall inside a 40 px row; the 44 px-wide minimum keeps it an easy thumb target. */
+.home-btn { position: absolute; left: 10px; top: 2px; min-height: 36px; min-width: 44px; padding: 4px 12px 4px 8px;
+  display: inline-flex; align-items: center; gap: 6px; font-size: 0.95rem; font-weight: 600; }
+.home-btn[hidden] { display: none; }
+.panel:focus { outline: none; }
 @media (min-width: 900px) {
-  .layout { grid-template-rows: 1fr; grid-template-columns: 1fr 380px; }
-  .panel-handle { display: none; }
+  .layout { grid-template-rows: auto 1fr; grid-template-columns: 1fr 380px; }
+  #map { grid-row: 1 / -1; grid-column: 1; }
+  .panel-top { grid-row: 1; grid-column: 2; border-top: 0; }
+  .panel-top:not(.has-home) { display: none; }
+  .panel-top.has-home { height: 48px; }
+  .panel-top .panel-handle { display: none; }
+  .home-btn { top: 6px; left: 12px; }
+  .panel { grid-row: 2; grid-column: 2; }
 }
 #map { background: var(--ocean); min-height: 0; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 /* Touch-and-hold magnifier */
