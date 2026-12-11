@@ -39,6 +39,9 @@ Each row holds the time, the day, the ISO week, the nickname, the score, the tot
 - Free projects pause after about a week with no requests. Daily use keeps it awake. If it pauses, open the project in the Supabase dashboard and click **Restore**; the app shows "Couldn't reach the leaderboard" meanwhile.
 - The schema is in [`supabase/leaderboard.sql`](../supabase/leaderboard.sql), with points scoring from [`supabase/scoring_points.sql`](../supabase/scoring_points.sql). To rebuild in a new project, run it in the SQL editor, then put the new URL and publishable key in `config.js` and release.
 
+## Rank & medal standings
+The same screen has a **Ranks & medals** tab, an opt-in board of ranks and medal counts. See [standings.md](standings.md).
+
 ## App parts
 - `leaderboard/LeaderboardClient.js`: POSTs JSON to `/rest/v1/rpc/<function>` with the `apikey` header, with a 10-second timeout.
 - `ui/LeaderboardView.js`: the weekly table (your nickname is highlighted), the post form, and the "See this week's standings" button shown after posting and on later daily results.

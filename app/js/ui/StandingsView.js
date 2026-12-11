@@ -1,0 +1,102 @@
+import { el, replace } from './dom.js';
+import { insigniaSvg } from './insignia.js';
+import { errorText } from '../leaderboard/LeaderboardClient.js';
+import { STANDINGS_ERROR_TEXT } from '../leaderboard/StandingsClient.js';
+import { feedLine, masteryPercent, rankAt, timeAgo } from '../leaderboard/standingsText.js';
+
+const words = (code) => STANDINGS_ERROR_TEXT[code] ?? errorText(code);
+
+/**
+ * Unit rank & medal standings: who holds which rank and how many medals, plus
+ * recent promotions. Opt-in: the join card shows until the player shares.
+ */
+export class StandingsView {
+  /**
+   * @param {HTMLElement} root container inside the leaderboard screen
+   * @param {{client: object, sync: object, settings: object, now?: () => number}} deps
+   */
+  constructor(root, { client, sync, settings, now = () => Date.now() }) {
+    Object.assign(this, { root, client, sync, settings, now });
+  }
+
+  async render() {
+    this.feedBox = el('div', { class: 'standings-feed', 'aria-live': 'polite' });
+    this.table = el('div', { class: 'board', 'aria-live': 'polite' }, el('p', { class: 'fine', text: 'Loading standings…' }));
+    replace(this.root,
+      el('p', { class: 'fine', text: 'Everyone who shares, by rank, then mastery, then medals. Players who haven\'t played for 60 days drop off.' }),
+      this.sync.shared ? this.memberBar() : this.joinForm(),
+      this.feedBox,
+      this.table);
+    await this.load();
+  }
+
+  joinForm() {
+    const input = el('input', { type: 'text', name: 'nickname', maxlength: '20', placeholder: 'Nickname (no real names needed)',
+      value: this.settings.nickname ?? '', autocomplete: 'nickname', 'aria-label': 'Nickname' });
+    const status = el('p', { class: 'fine', 'aria-live': 'polite' });
+    const button = el('button', { type: 'submit', class: 'primary', text: 'Share my rank & medals' });
+    return el('form', { class: 'post-score', onSubmit: async (e) => {
+      e.preventDefault();
+      button.disabled = true;
+      status.textContent = 'Sharing…';
+      const res = await this.sync.join(input.value.trim());
+      if (res.ok) return this.render();
+      status.textContent = words(res.error);
+      status.className = 'fine error';
+      button.disabled = false;
+      return null;
+    } },
+    el('p', { text: 'Shares your nickname, rank, mastery % and medal counts with the unit. It updates after each round. Take it off any time.' }),
+    el('div', { class: 'type-answer' }, input, button), status);
+  }
+
+  memberBar() {
+    const status = el('span', { class: 'fine', 'aria-live': 'polite' });
+    return el('div', { class: 'standings-me' },
+      el('span', { text: `You're on the board as ${this.settings.nickname}.` }), status,
+      el('button', { type: 'button', class: 'ghost', text: 'Take me off', onClick: async () => {
+        status.textContent = ' Removing…';
+        const res = await this.sync.leave();
+        if (!res.ok) status.textContent = ` ${words(res.error)} You won't be updated from now on.`;
+        else await this.render();
+      } }));
+  }
+
+  async load() {
+    const sent = this.sync.shared ? this.sync.sync() : null;
+    await sent;
+    const [board, feed] = await Promise.all([this.client.board(), this.client.feed()]);
+    this.paintFeed(feed);
+    if (!board.ok) {
+      replace(this.table, el('p', { class: 'error', text: words(board.error) }));
+      return;
+    }
+    const mine = this.sync.shared ? (this.settings.nickname ?? '').toLowerCase() : '';
+    replace(this.table, board.rows.length
+      ? el('table', { class: 'standings' },
+        el('thead', {}, el('tr', {}, ['#', 'Rank', 'Nickname', 'Mastered', 'Medals'].map((h) => el('th', { text: h })))),
+        el('tbody', {}, board.rows.map((r, i) => row(r, i, r.nickname.toLowerCase() === mine))))
+      : el('p', { text: 'Nobody has shared yet. Be the first.' }));
+  }
+
+  paintFeed(feed) {
+    if (!feed.ok || !feed.rows.length) { replace(this.feedBox); return; }
+    replace(this.feedBox,
+      el('h3', { text: 'Recent' }),
+      el('ul', { class: 'feed' }, feed.rows.slice(0, 8).map((f) => {
+        const { icon, text } = feedLine(f);
+        return el('li', {}, el('span', { text: icon, 'aria-hidden': 'true' }), ` ${text} `, el('span', { class: 'fine', text: `· ${timeAgo(f.created_at, this.now())}` }));
+      })));
+  }
+}
+
+function row(r, i, me) {
+  const rank = rankAt(r.rank_index);
+  return el('tr', { class: me ? 'me' : null },
+    el('td', { text: String(i + 1) }),
+    el('td', { class: 'rank-cell' }, insigniaSvg(rank, 24), el('span', { text: ` ${rank.abbr}` })),
+    el('td', { text: r.nickname }),
+    el('td', { text: masteryPercent(r) }),
+    el('td', { class: 'medal-cell', 'aria-label': `${r.gold} gold, ${r.silver} silver, ${r.bronze} bronze` },
+      `🥇${r.gold} 🥈${r.silver} 🥉${r.bronze}`));
+}

@@ -1,29 +1,39 @@
 import { el, replace } from './dom.js';
 import { errorText } from '../leaderboard/LeaderboardClient.js';
+import { segmented } from './segmented.js';
+
+const TABS = Object.freeze([{ id: 'week', label: 'This week' }, { id: 'ranks', label: 'Ranks & medals' }]);
 
 /**
- * Weekly unit leaderboard for the daily challenge (Monday to Sunday).
- * Points are the sum of each day's first-try score. Nicknames only.
+ * Unit leaderboard. "This week" is the daily challenge board (Monday to Sunday):
+ * points are the sum of each day's first-try score. "Ranks & medals" is the opt-in
+ * standings (StandingsView), shown when `standings` is given. Nicknames only.
  */
 export class LeaderboardView {
   /**
    * @param {HTMLElement} root
-   * @param {{client: object, settings: object, pending: () => object|null, onPost: (nickname: string) => Promise<object>, onBack: () => void}} deps
-   *   pending: today's unposted daily result, if any
+   * @param {{client: object, settings: object, pending: () => object|null, onPost: (nickname: string) => Promise<object>, onBack: () => void, standings?: (root: HTMLElement) => {render: () => Promise<void>}}} deps
+   *   pending: today's unposted daily result, if any; standings: makes the Ranks & medals tab
    */
-  constructor(root, { client, settings, pending, onPost, onBack }) {
-    Object.assign(this, { root, client, settings, pending, onPost, onBack });
+  constructor(root, { client, settings, pending, onPost, onBack, standings = null }) {
+    Object.assign(this, { root, client, settings, pending, onPost, onBack, standings });
   }
 
-  async render() {
-    this.table = el('div', { class: 'board', 'aria-live': 'polite' }, el('p', { class: 'fine', text: 'Loading this week…' }));
+  /** @param {'week'|'ranks'} [tab] */
+  async render(tab = 'week') {
+    const body = el('div', { class: 'board-body' });
     replace(this.root,
       el('h2', { text: '🏅 Unit leaderboard' }),
-      el('p', { class: 'fine', text: 'This week, Monday to Sunday: the total of each day\'s first-try daily challenge score.' }),
-      this.pending() ? postForm(this.settings, (nick) => this.post(nick)) : null,
-      this.table,
+      this.standings ? segmented({ name: 'board-tab', label: 'Leaderboard', options: TABS, current: tab, onChange: (t) => this.render(t) }) : null,
+      body,
       el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
-    await this.load();
+    if (tab === 'ranks' && this.standings) return this.standings(body).render();
+    this.table = el('div', { class: 'board', 'aria-live': 'polite' }, el('p', { class: 'fine', text: 'Loading this week…' }));
+    body.append(
+      el('p', { class: 'fine', text: 'This week, Monday to Sunday: the total of each day\'s first-try daily challenge score.' }),
+      ...(this.pending() ? [postForm(this.settings, (nick) => this.post(nick))] : []),
+      this.table);
+    return this.load();
   }
 
   async post(nickname) {

@@ -1,0 +1,134 @@
+import { describe, it, expect, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { StandingsClient } from '../../app/js/leaderboard/StandingsClient.js';
+import { StandingsSync, signature } from '../../app/js/leaderboard/StandingsSync.js';
+import { feedLine, masteryPercent, rankAt, timeAgo } from '../../app/js/leaderboard/standingsText.js';
+import { Settings } from '../../app/js/storage/Settings.js';
+import { RANKS, rankFor } from '../../app/js/quiz/achievements.js';
+import { medalTierCounts } from '../../app/js/quiz/medals.js';
+
+const config = { url: 'https://abc.supabase.co', key: 'sb_publishable_x' };
+const reply = (body, ok = true) => vi.fn(async () => ({ ok, json: async () => body }));
+const memoryStorage = () => {
+  const m = new Map();
+  return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+};
+
+describe('StandingsClient', () => {
+  it('sends mastered/total and medal counts, never a rank', async () => {
+    const fetchFn = reply({ ok: true, rank_index: 3 });
+    const c = new StandingsClient(config, { fetchFn });
+    expect(await c.share({ device: 'dev-12345678', nickname: 'N', mastered: 12, total: 354, gold: 1, silver: 2, bronze: 3 })).toEqual({ ok: true, rank_index: 3 });
+    const [url, init] = fetchFn.mock.calls[0];
+    expect(url).toBe('https://abc.supabase.co/rest/v1/rpc/share_standing');
+    expect(JSON.parse(init.body)).toEqual({ p_device: 'dev-12345678', p_nickname: 'N', p_mastered: 12, p_total: 354, p_gold: 1, p_silver: 2, p_bronze: 3 });
+  });
+
+  it('passes on refusals and turns odd replies into network errors', async () => {
+    expect(await new StandingsClient(config, { fetchFn: reply({ ok: false, error: 'too-fast' }) }).share({})).toEqual({ ok: false, error: 'too-fast' });
+    expect(await new StandingsClient(config, { fetchFn: reply(null) }).remove('d')).toEqual({ ok: false, error: 'network' });
+    expect(await new StandingsClient(config, { fetchFn: reply({}, false) }).board()).toEqual({ ok: false, error: 'network' });
+  });
+
+  it('reads the board and feed as rows', async () => {
+    const rows = [{ nickname: 'A', rank_index: 2 }];
+    expect(await new StandingsClient(config, { fetchFn: reply(rows) }).feed()).toEqual({ ok: true, rows });
+  });
+});
+
+describe('StandingsSync', () => {
+  const snap = { mastered: 10, total: 100, gold: 0, silver: 1, bronze: 2 };
+  const make = (shareRes = { ok: true }) => {
+    const settings = new Settings(memoryStorage(), null);
+    const client = { share: vi.fn(async () => shareRes), remove: vi.fn(async () => ({ ok: true })) };
+    const current = { ...snap };
+    return { settings, client, current, sync: new StandingsSync({ client, settings, snapshot: () => ({ ...current }) }) };
+  };
+
+  it('posts nothing until the player opts in', async () => {
+    const { sync, client } = make();
+    expect(await sync.sync()).toBeNull();
+    expect(client.share).not.toHaveBeenCalled();
+  });
+
+  it('opts in on join and then posts only when something changed', async () => {
+    const { sync, client, settings, current } = make();
+    expect(await sync.join('Sub Hunter')).toEqual({ ok: true });
+    expect(settings.standingsShared).toBe(true);
+    expect(client.share).toHaveBeenCalledWith({ ...snap, nickname: 'Sub Hunter', device: settings.deviceId });
+    expect(await sync.sync()).toBeNull();
+    current.gold = 1;
+    await sync.sync();
+    expect(client.share).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays opted out when the server refuses the join', async () => {
+    const { sync, settings } = make({ ok: false, error: 'bad-nickname' });
+    expect(await sync.join('!')).toEqual({ ok: false, error: 'bad-nickname' });
+    expect(settings.standingsShared).toBe(false);
+  });
+
+  it('retries after a refusal (e.g. too fast today) instead of marking it sent', async () => {
+    const { sync, client, settings } = make({ ok: false, error: 'too-fast' });
+    settings.setNickname('N');
+    settings.setStandingsShared(true);
+    await sync.sync();
+    await sync.sync();
+    expect(client.share).toHaveBeenCalledTimes(2);
+  });
+
+  it('leaving removes the entry and forgets what was sent', async () => {
+    const { sync, client, settings } = make();
+    await sync.join('N');
+    await sync.leave();
+    expect(client.remove).toHaveBeenCalledWith(settings.deviceId);
+    expect(settings.standingsShared).toBe(false);
+    expect(settings.standingSent).toBeNull();
+    expect(signature(snap, 'N')).toBe('N|10|100|0|1|2');
+  });
+});
+
+describe('standings text', () => {
+  it('describes promotions, gold medals and joiners', () => {
+    expect(feedLine({ nickname: 'Sub Hunter', kind: 'promotion', rank_index: 12, n: 1 })).toEqual({ icon: '🎖️', text: 'Sub Hunter made LCDR (Lieutenant Commander)' });
+    expect(feedLine({ nickname: 'A', kind: 'gold', n: 2 }).text).toBe('A earned 2 gold medals');
+    expect(feedLine({ nickname: 'A', kind: 'gold', n: 1 }).text).toBe('A earned a gold medal');
+    expect(feedLine({ nickname: 'A', kind: 'joined', rank_index: 0 }).text).toBe('A joined the standings as SR');
+  });
+
+  it('clamps odd rank indexes to the ladder', () => {
+    expect(rankAt(99).abbr).toBe('FADM');
+    expect(rankAt(-1).abbr).toBe('SR');
+  });
+
+  it('never shows 100% before every place is mastered', () => {
+    expect(masteryPercent({ mastered: 353, total: 354 })).toBe('99%');
+    expect(masteryPercent({ mastered: 354, total: 354 })).toBe('100%');
+  });
+
+  it('says how long ago in plain words', () => {
+    const now = Date.parse('2026-12-11T12:00:00Z');
+    expect(timeAgo('2026-12-11T11:59:30Z', now)).toBe('just now');
+    expect(timeAgo('2026-12-11T11:30:00Z', now)).toBe('30 min ago');
+    expect(timeAgo('2026-12-11T07:00:00Z', now)).toBe('5 h ago');
+    expect(timeAgo('2026-12-10T10:00:00Z', now)).toBe('yesterday');
+    expect(timeAgo('2026-12-07T12:00:00Z', now)).toBe('4 days ago');
+  });
+});
+
+describe('rank rules shared with the server', () => {
+  it('the SQL rank ladder matches RANKS', () => {
+    const sql = readFileSync(resolve(process.cwd(), 'supabase/standings.sql'), 'utf8');
+    const ladder = sql.match(/unnest\(array\[([\d,\s]+)\]\)/)[1].split(',').map(Number);
+    expect(ladder).toEqual(RANKS.map((r) => r.pct));
+  });
+
+  it('regression: 57 of 100 mastered is RDML, not CAPT (float rounding)', () => {
+    expect(rankFor({ total: 100, mastered: 57 }).name).toBe('Rear Admiral (lower half)');
+  });
+
+  it('counts held medals by tier', () => {
+    expect(medalTierCounts(['strait:gold', 'strait:silver', 'sea:silver', 'x:bronze', 'bad'])).toEqual({ gold: 1, silver: 2, bronze: 1 });
+  });
+});

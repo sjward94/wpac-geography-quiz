@@ -120,3 +120,13 @@ export function migrateBadges(earned) {
   }
   return out;
 }
+
+/** How many of these medal ids are gold, silver and bronze (unknown ids are ignored). */
+export function medalTierCounts(ids) {
+  const counts = { gold: 0, silver: 0, bronze: 0 };
+  for (const id of ids) {
+    const tier = id.split(':')[1];
+    if (tier in counts) counts[tier] += 1;
+  }
+  return counts;
+}

@@ -378,6 +378,39 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('tr.me').textContent).toContain('Sub Hunter');
     });
 
+    it('shares rank and medals once opted in, and keeps them updated after rounds', async () => {
+      const leaderboard = { post: vi.fn(async () => ({ ok: true })), week: vi.fn(async () => ({ ok: true, rows: [] })) };
+      const standings = {
+        share: vi.fn(async () => ({ ok: true, rank_index: 0 })),
+        remove: vi.fn(async () => ({ ok: true })),
+        board: vi.fn(async () => ({ ok: true, rows: [{ nickname: 'Sub Hunter', rank_index: 11, mastered: 9, total: 30, gold: 1, silver: 2, bronze: 3, updated_at: '2026-12-09T00:00:00Z' }] })),
+        feed: vi.fn(async () => ({ ok: true, rows: [{ nickname: 'Sub Hunter', kind: 'promotion', rank_index: 11, n: 1, created_at: '2026-12-09T00:00:00Z' }] })),
+      };
+      const settings = new Settings(localStorage, null);
+      full = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, daily, settings, leaderboard, standings, badges: new BadgeStore(localStorage), today: () => DAY, generator: new QuestionGenerator(seededRng(3)) });
+      full.showMenu();
+      playDaily(() => true);
+      await Promise.resolve();
+      expect(standings.share).not.toHaveBeenCalled(); // opt-in only
+
+      click('button', 'Menu');
+      click('button.board-strip');
+      pick('board-tab', 'ranks');
+      const form = await vi.waitFor(() => panel.querySelector('.post-score') ?? Promise.reject(new Error('no form')));
+      form.querySelector('input').value = 'Sub Hunter';
+      form.dispatchEvent(new Event('submit', { cancelable: true }));
+      await vi.waitFor(() => expect(panel.querySelector('.standings-me')).toBeTruthy());
+      expect(standings.share).toHaveBeenCalledTimes(1);
+      expect(standings.share.mock.calls[0][0]).toMatchObject({ nickname: 'Sub Hunter', device: settings.deviceId, total: repo.locations.length, mastered: 0 });
+      await vi.waitFor(() => expect(panel.querySelector('tr.me').textContent).toContain('LT'));
+      expect(panel.querySelector('.standings-feed').textContent).toContain('Sub Hunter made LT');
+
+      click('button', 'Menu');
+      playDaily(() => true); // nothing changed: no new post
+      await Promise.resolve();
+      expect(standings.share).toHaveBeenCalledTimes(1);
+    });
+
     it('hides the leaderboard when no script URL is set', () => {
       expect(panel.textContent).not.toContain('Leaderboard');
     });
