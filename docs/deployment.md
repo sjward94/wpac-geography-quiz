@@ -2,10 +2,20 @@
 
 The `app/` folder is the whole site. Any static host works.
 
-## GitHub Pages (planned)
+## GitHub Pages
 1. Public repository (free Pages requires a public repo on a free plan).
-2. A GitHub Actions workflow runs the tests, then publishes `app/` to Pages on each push to `main`.
+2. The workflow `.github/workflows/pages.yml` runs the tests, then publishes `app/` to Pages on each push to `main`. Pull requests run the tests only.
 3. Share the Pages URL with the unit. Users can "Add to Home Screen" for an app-like icon and offline use.
+
+### Workflow jobs
+```
+test ──▶ build ──▶ deploy
+         (stamp,     (deploy-pages,
+          upload)     one retry)
+```
+- **test**: `npm ci`, data check, unit and integration tests.
+- **build**: stamps the build id, then uploads `app/` as the `github-pages` artifact.
+- **deploy**: publishes that artifact. It runs in its own job so the upload is finished first. If GitHub reports `No artifacts named "github-pages" were found`, it waits 30 seconds and tries once more. That error came from GitHub briefly not seeing a finished upload (Dec 2026), and a re-run always fixed it.
 
 ## Releases, versions and updates
 1. Add an entry at the top of `app/changelog.json` (`version`, `date`, `notes`) and set the same `version` in `package.json`. A test fails if they differ.
