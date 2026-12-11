@@ -28,10 +28,12 @@ import { CardsMode, CARDS } from '../modes/CardsMode.js';
 import { RoutesView } from './RoutesView.js';
 import { CardsView } from './CardsView.js';
 import { buildStats, rankFor } from '../quiz/achievements.js';
-import { allMedalIds, describeMedal, medalRows } from '../quiz/medals.js';
+import { allMedalIds, describeMedal, medalRows, medalTierCounts } from '../quiz/medals.js';
 import { RanksView } from './RanksView.js';
 import { StepTracker } from '../quiz/stepReport.js';
 import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
+import { StandingsView } from './StandingsView.js';
+import { StandingsSync } from '../leaderboard/StandingsSync.js';
 import { SettingsView } from './SettingsView.js';
 import { searchPlaces } from '../quiz/placeSearch.js';
 import { SessionMode } from '../modes/SessionMode.js';
@@ -74,8 +76,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, blitz = null, routes = [], routeStore = null, leaderboard = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, blitz, routes, routeStore, leaderboard, sessions, sessionStore, today, generator, release, shareUrl });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, blitz = null, routes = [], routeStore = null, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, blitz, routes, routeStore, leaderboard, standings, sessions, sessionStore, today, generator, release, shareUrl });
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -111,14 +113,20 @@ export class App {
       achievements: badges ? () => this.achievements() : null,
       onRanks: badges ? () => this.ranksView.render(() => this.progressView.render()) : null,
     }) : null;
-    this.ranksView = progress && badges ? new RanksView(panel, { achievements: () => this.achievements() }) : null;
+    this.ranksView = progress && badges ? new RanksView(panel, {
+      achievements: () => this.achievements(),
+      onStandings: () => (this.leaderboardView?.standings ? () => this.leaderboardView.render('ranks') : null),
+    }) : null;
     this.blitzMode = blitz ? new BlitzMode(this, blitz) : null;
     this.transitMode = routeStore ? new TransitMode(this, {
       routes, store: routeStore,
       view: new RoutesView(panel, { routes, store: routeStore, onPick: (r) => this.transitMode.start(r), onBack: () => this.showMenu() }),
     }) : null;
+    this.standingsSync = standings && settings && progress && badges
+      ? new StandingsSync({ client: standings, settings, snapshot: () => this.standingSnapshot() }) : null;
     this.leaderboardView = leaderboard && daily && settings ? new LeaderboardView(panel, {
       client: leaderboard, settings, pending: () => this.unpostedDaily(), onPost: (nick) => this.postDaily(nick), onBack: () => this.showMenu(),
+      standings: this.standingsSync ? (root) => new StandingsView(root, { client: standings, sync: this.standingsSync, settings }) : null,
     }) : null;
     this.cardsMode = new CardsMode(this, new CardsView(panel, {
       onFlip: () => this.cardsMode.flip(), onGrade: (knew) => this.cardsMode.grade(knew), onQuit: () => this.showMenu(),
@@ -407,6 +415,7 @@ export class App {
     this.lastMissed = summary.missed.map((id) => this.repo.get(id));
     const steps = this.progress && this.steps.size ? this.steps.report((id) => this.repo.get(id), this.progress, this.repo.locations) : null;
     this.results.render({ ...summary, missedNames: this.lastMissed.map((l) => l.name), celebrate: this.checkAchievements(), steps });
+    this.standingsSync?.sync().catch(() => {}); // best effort: retried after the next round
   }
 
   /** New medals and promotions since last time, for the results screen. */
@@ -430,6 +439,14 @@ export class App {
       medals: medalRows(stats, (id) => this.badges.earnedAt(id)),
       medalCount: { earned: allMedalIds(stats).filter((id) => this.badges.earnedAt(id)).length, total: allMedalIds(stats).length },
     };
+  }
+
+  /** What the rank & medal standings get: mastered of total, and medals held by tier. */
+  standingSnapshot() {
+    const stats = this.stats();
+    this.badges.update(stats);
+    const held = allMedalIds(stats).filter((id) => this.badges.earnedAt(id));
+    return { mastered: stats.mastered, total: stats.total, ...medalTierCounts(held) };
   }
 
   finishRound(summary) {

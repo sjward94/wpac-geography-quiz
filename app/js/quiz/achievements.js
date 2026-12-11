@@ -51,7 +51,8 @@ export const MASTERY_RULES = Object.freeze([
 
 /** @returns {{index: number, name: string, next: {name: string, need: number}|null}} need = more places to master */
 export function rankFor({ total, mastered }) {
-  const pct = total ? (mastered / total) * 100 : 0;
+  // mastered * 100 / total, not (mastered / total) * 100: the latter gives 56.99999999999999 for 57 of 100.
+  const pct = total ? (mastered * 100) / total : 0;
   let index = 0;
   RANKS.forEach((r, i) => { if (pct >= r.pct) index = i; });
   const nextRank = RANKS[index + 1];

@@ -58,6 +58,7 @@ flowchart LR
 | `quiz/achievements` + `storage/BadgeStore` | Ranks (20 Navy ranks, Seaman Recruit E-1 to Fleet Admiral at 100% mastered) and medals, as pure rules over a stats snapshot (`buildStats`). `BadgeStore` keeps medals once earned (saved with `medals: 1`; old badge ids are converted) and the highest rank (saved with `ladder: 2`; older saves are mapped from the 12-rank ladder by name), so results can announce new ones. |
 | `sessions/*`, `modes/SessionMode`, `ui/Session*View`, `ui/AdminView` | Group quiz sessions with join codes and live weak-area results. See [group-sessions.md](group-sessions.md). |
 | `leaderboard/*` + `ui/LeaderboardView` | Optional weekly unit leaderboard over Supabase RPC functions; hidden while the URL and key in `leaderboard/config.js` are empty. See [leaderboard.md](leaderboard.md). |
+| `leaderboard/Standings*` + `ui/StandingsView` | Opt-in rank & medal standings (the leaderboard's Ranks & medals tab), synced after each round. See [standings.md](standings.md). |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |
 
 ## Round sequence (map-click)

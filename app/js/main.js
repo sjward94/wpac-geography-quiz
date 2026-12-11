@@ -12,6 +12,7 @@ import { RouteStore } from './storage/RouteStore.js';
 import { loadRoutes } from './quiz/transit.js';
 import { LEADERBOARD } from './leaderboard/config.js';
 import { LeaderboardClient } from './leaderboard/LeaderboardClient.js';
+import { StandingsClient } from './leaderboard/StandingsClient.js';
 import { SessionClient } from './sessions/SessionClient.js';
 import { SessionStore } from './sessions/SessionStore.js';
 import { App } from './ui/App.js';
@@ -58,6 +59,7 @@ async function main() {
       badges: new BadgeStore(window.localStorage), blitz: new BlitzStore(window.localStorage),
       routes: loadRoutes(routeData, repo, (msg) => console.warn(msg)), routeStore: new RouteStore(window.localStorage),
       leaderboard: LEADERBOARD.url && LEADERBOARD.key ? new LeaderboardClient(LEADERBOARD) : null,
+      standings: LEADERBOARD.url && LEADERBOARD.key ? new StandingsClient(LEADERBOARD) : null,
       sessions: LEADERBOARD.url && LEADERBOARD.key ? new SessionClient(LEADERBOARD) : null, sessionStore: new SessionStore(window.localStorage),
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });

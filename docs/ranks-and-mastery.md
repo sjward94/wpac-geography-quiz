@@ -93,3 +93,6 @@ Daily counts read `DailyStore`, which keeps the last 60 days, so Daily duty tops
 `App.recordAnswer` notes each place's box before and after (`quiz/stepReport.StepTracker`). The results
 screen shows totals, a line per topic (up a step, mastered, back to start, missed at start, right but not due)
 with "now X of Y mastered", and a fold-out list of every place.
+
+## Unit standings
+Players can opt in to share their rank and medal counts on the unit board. The server recomputes the rank from mastered/total with the same thresholds. See [standings.md](standings.md).

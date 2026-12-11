@@ -13,6 +13,8 @@ const DEFAULT_LEVEL = 3;
 const LEGACY_LEVEL = 'wpac-quiz:level';
 const LEVEL = 'wpac-quiz:level5';
 const DEVICE = 'wpac-quiz:device';
+const STANDINGS = 'wpac-quiz:standings';
+const STANDING_SENT = 'wpac-quiz:standing-sent';
 
 /** Auto follows the phone or computer's light/dark setting. */
 export const THEMES = Object.freeze(['auto', 'light', 'dark']);
@@ -112,6 +114,21 @@ export class Settings {
       this.write(DEVICE, id);
     }
     return id;
+  }
+
+  /** True once the player chose to share their rank and medals on the unit standings. */
+  get standingsShared() { return this.read(STANDINGS) === '1'; }
+
+  setStandingsShared(on) {
+    this.write(STANDINGS, on ? '1' : '0');
+    if (!on) this.setStandingSent(null);
+  }
+
+  /** Fingerprint of the last rank & medals the standings accepted, or null. */
+  get standingSent() { return this.read(STANDING_SENT); }
+
+  setStandingSent(sig) {
+    if (sig == null) { try { this.storage.removeItem(STANDING_SENT); } catch { /* storage blocked */ } } else this.write(STANDING_SENT, sig);
   }
 
   get onboarded() { return this.read(ONBOARDED) === '1'; }

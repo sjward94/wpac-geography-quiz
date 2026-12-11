@@ -8,9 +8,10 @@ export class RanksView {
    * @param {HTMLElement} root
    * @param {object} deps
    * @param {() => {rank: {index: number}, total: number, mastered: number}} deps.achievements
+   * @param {() => (() => void)|null} [deps.onStandings] opens the unit rank standings, when they are available
    */
-  constructor(root, { achievements }) {
-    Object.assign(this, { root, achievements });
+  constructor(root, { achievements, onStandings = () => null }) {
+    Object.assign(this, { root, achievements, onStandings });
   }
 
   /** @param {() => void} onBack the screen to go back to (Progress or Settings & help) */
@@ -18,12 +19,21 @@ export class RanksView {
     const { rank, total, mastered } = this.achievements();
     replace(this.root,
       el('h2', { text: '🎖️ Ranks & mastery' }),
+      this.standingsLink(),
       el('h3', { text: 'What "mastered" means' }),
       el('ul', { class: 'rules' }, MASTERY_RULES.map((t) => el('li', { text: t }))),
       el('h3', { text: 'How ranks are earned' }),
       el('p', { text: `Your rank is the share of all ${total} places you have mastered (you have ${mastered}). Master every one for Fleet Admiral. When new places are added the share can dip, so keep reviewing.` }),
       el('ol', { class: 'rank-ladder' }, RANKS.map((r, i) => rankRow(r, i, rank.index, total))),
       el('div', { class: 'actions' }, el('button', { class: 'primary', text: 'Back', onClick: onBack })));
+  }
+
+  /** "See where you stand in the unit" strip, if the standings are on. */
+  standingsLink() {
+    const open = this.onStandings();
+    return open ? el('button', { type: 'button', class: 'board-strip', onClick: open },
+      el('strong', { text: '🏅 Unit standings' }), el('span', { class: 'board-detail', text: 'Who holds which rank and how many medals' }),
+      el('i', { text: '›', 'aria-hidden': 'true' })) : null;
   }
 }
 

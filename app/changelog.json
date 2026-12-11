@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.29.0",
+    "date": "2026-12-11",
+    "notes": [
+      "New Ranks & medals tab on the unit leaderboard: see who holds which rank, their mastery and their gold, silver and bronze medals",
+      "It's opt-in: tap Share my rank & medals to join under your leaderboard nickname. It updates after each round, and you can take yourself off any time",
+      "A Recent strip shows promotions, new gold medals and new joiners from the last two weeks",
+      "Find it from the leaderboard or the Ranks & mastery screen",
+      "Fixed: a rank could show one step low at some exact thresholds (for example 57 of 100 mastered)"
+    ]
+  },
+  {
     "version": "1.28.0",
     "date": "2026-12-11",
     "notes": [

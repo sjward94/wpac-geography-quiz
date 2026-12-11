@@ -360,3 +360,14 @@ h2.place-name { font-size: 1.05rem; margin: 6px 0 4px; }
 button.wide { width: 100%; min-height: 50px; font-size: 1.1rem; margin-top: 6px; }
 /* Map credit stays small (it is not scaled by Larger text) so it never covers the Legend. */
 .leaflet-control-attribution { font-size: 10px !important; line-height: 1.4; max-width: calc(100vw - 90px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Rank & medal standings */
+.board-body > .board, .standings-feed { margin-top: 8px; }
+.standings .rank-cell { white-space: nowrap; }
+.standings .rank-cell .insignia { vertical-align: middle; }
+.standings .medal-cell { white-space: nowrap; }
+.standings-me { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.standings-me .ghost { margin-left: auto; }
+.standings-feed h3 { margin: 8px 0 4px; font-size: 0.95rem; }
+.standings-feed .feed { list-style: none; padding: 0; margin: 0 0 8px; font-size: 0.9rem; }
+.standings-feed .feed li { padding: 3px 0; }
