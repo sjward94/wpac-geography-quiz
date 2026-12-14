@@ -35,6 +35,8 @@ export function fakeMapView() {
     focus: rec('focus'),
     focusArea: rec('focusArea'),
     showLabel: rec('showLabel'),
+    addLabel: rec('addLabel'),
+    fitAll: rec('fitAll'),
     clearLabel: rec('clearLabel'),
     showRegion: rec('showRegion'),
     refreshSize: rec('refreshSize'),

@@ -124,6 +124,31 @@ describe('RoundController', () => {
     expect(quizView.renderQuestion).toHaveBeenCalledWith(expect.objectContaining({ choices: [a, b] }));
   });
 
+  it('in multiple choice, a wrong pick is drawn and labelled next to the answer, and the view fits both', () => {
+    const { mapView, round } = setup({ mode: MODES.MULTIPLE_CHOICE, questions: [{ target: a, choices: [a, b] }] });
+    round.choose('b');
+    expect(mapView.calls).toContainEqual(['showLocations', ['a', 'b'], 'correct']);
+    expect(mapView.states.get('b')).toBe('wrong');
+    expect(mapView.calls).toContainEqual(['showLabel', 'a']);
+    expect(mapView.calls).toContainEqual(['addLabel', 'b', { text: 'Your pick: B', variant: 'pick' }]);
+    expect(mapView.calls).toContainEqual(['fitAll', ['a', 'b']]);
+  });
+
+  it('in multiple choice, a right pick shows only the answer, turned teal', () => {
+    const { mapView, round } = setup({ mode: MODES.MULTIPLE_CHOICE, questions: [{ target: a, choices: [a, b] }] });
+    round.choose('a');
+    expect(mapView.states.get('a')).toBe('correct');
+    expect(mapView.calls.filter((c) => c[0] === 'showLocations')).toHaveLength(1);
+    expect(mapView.calls.some((c) => c[0] === 'addLabel' || c[0] === 'fitAll')).toBe(false);
+  });
+
+  it('in multiple choice, the next question draws only its own target again', () => {
+    const { mapView, round } = setup({ mode: MODES.MULTIPLE_CHOICE, questions: [{ target: a, choices: [a, b] }, { target: b, choices: [a, b] }] });
+    round.choose('b');
+    round.next();
+    expect(mapView.calls.filter((c) => c[0] === 'showLocations').at(-1)).toEqual(['showLocations', ['b'], 'target']);
+  });
+
   it('finishes once after the last question', () => {
     const { round, onFinish } = setup();
     round.choose('a');

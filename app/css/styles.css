@@ -252,6 +252,9 @@ details.custom[open] > summary { margin-bottom: 6px; }
 .place-label { background: #0b132b; color: #fff; border: 1px solid #ffd166; font-weight: 600; font-size: 0.85rem;
   padding: 3px 8px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.5); }
 .place-label::before { border-top-color: #ffd166 !important; }
+/* The wrong pick in Name it: pink dotted border to match its dotted outline (colour is not the only cue) */
+.place-label.pick { border: 2px dotted #ff7eb6; font-weight: 500; }
+.place-label.pick::before { border-top-color: transparent !important; border-bottom-color: #ff7eb6 !important; }
 
 /* Onboarding */
 .tip { min-height: 140px; }

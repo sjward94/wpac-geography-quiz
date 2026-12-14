@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.33.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Name it: when you pick the wrong place, the map now also shows where your pick really is. It has a pink dotted outline and a \"Your pick\" label, next to the right answer in teal, and the map zooms out to fit both"
+    ]
+  },
+  {
     "version": "1.32.0",
     "date": "2026-12-14",
     "notes": [

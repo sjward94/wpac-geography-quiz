@@ -287,23 +287,49 @@ export class MapView {
     this.map.flyToBounds(bounds, { maxZoom: 6, duration: 0.6 });
   }
 
-  /** Shows the place's name on the map, e.g. after an answer. One label at a time. */
+  /** Shows the place's name on the map, e.g. after an answer. Replaces any labels shown. */
   showLabel(id) {
     this.clearLabel();
+    this.addLabel(id);
+  }
+
+  /**
+   * Adds a label without removing others. `variant: 'pick'` is the wrong pick's label: pink dotted
+   * border, below the place so it rarely covers the answer's label (see docs/accessibility.md).
+   */
+  addLabel(id, { text, variant = null } = {}) {
     const loc = this.locations.get(id);
     const layer = this.layers.get(id);
     if (!loc || !layer) return;
     const at = loc.labelAt
       ? this.L.latLng(loc.labelAt[1], loc.labelAt[0])
       : (layer.getLatLng?.() ?? layer.getBounds().getCenter());
-    this.label = this.L.tooltip({ permanent: true, direction: 'top', offset: [0, -10], className: 'place-label' })
-      .setLatLng(at).setContent(loc.name);
-    this.label.addTo(this.map);
+    const below = variant === 'pick';
+    const label = this.L.tooltip({
+      permanent: true,
+      direction: below ? 'bottom' : 'top',
+      offset: [0, below ? 10 : -10],
+      className: variant ? `place-label ${variant}` : 'place-label',
+    }).setLatLng(at).setContent(text ?? loc.name);
+    label.addTo(this.map);
+    this.labels.push(label);
   }
 
   clearLabel() {
-    this.label?.remove();
-    this.label = null;
+    for (const label of this.labels ?? []) label.remove();
+    this.labels = [];
+  }
+
+  /** Pans and zooms so all the given shapes are in view together, with a little margin. */
+  fitAll(ids, { maxZoom = 6 } = {}) {
+    let bounds = null;
+    for (const id of ids) {
+      const layer = this.layers.get(id);
+      if (!layer) continue;
+      const b = layer.getLatLng ? this.L.latLngBounds(layer.getLatLng(), layer.getLatLng()) : layer.getBounds();
+      bounds = bounds ? bounds.extend(b) : this.L.latLngBounds(b.getSouthWest(), b.getNorthEast());
+    }
+    if (bounds) this.map.flyToBounds(bounds.pad(0.3), { maxZoom, duration: 0.6 });
   }
 
   /** What's on screen now: [west, south, east, north] in the map's longitudes. */
