@@ -122,6 +122,7 @@ describe('App with real data and views', () => {
     const settings = new Settings(localStorage, null);
     const leveled = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
     leveled.showMenu();
+    expect(panel.querySelector('.mode-note').textContent).toBe('4 of 5 · Find it on the map · can master');
     expect(panel.querySelector('.level-note').textContent).toMatch(/^Proficient · \d+ places · up to 45 pts each \(On map ×1\.5\)$/);
     expect(panel.querySelectorAll('input[name=level]')).toHaveLength(5);
     panel.querySelector('input[name=level][value="5"]').dispatchEvent(new Event('change', { bubbles: true }));
@@ -306,7 +307,7 @@ describe('App with real data and views', () => {
     smart.round.finish?.();
     vi.advanceTimersByTime(11 * 60_000); // the miss is due again after 10 minutes
     smart.showMenu();
-    expect(panel.querySelector('button.preset.smart').textContent).toContain('1 due now');
+    expect(panel.querySelector('button.preset.smart').textContent).toContain('1 ready · 0 mastered');
     panel.querySelector('button.preset.smart').click();
     expect(smart.round.session.questions.map((q) => q.target.id)).toContain(first);
   });
@@ -335,7 +336,7 @@ describe('App with real data and views', () => {
     it('shows a caught-up screen, then moves up a level to only the new places', () => {
       smartButton().click();
       expect(smart.round).toBeFalsy();
-      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up at Level 2');
+      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up in On map at Level 2');
       expect(panel.textContent).toContain('Level 3 has 3 new places to learn');
       expect(panel.textContent).toContain('Next: ');
       expect(panel.textContent).not.toContain('every place in the app');
@@ -347,9 +348,24 @@ describe('App with real data and views', () => {
     it('serves places again once they are due, and never ones that are not', () => {
       vi.advanceTimersByTime(24 * 60 * 60_000 + 1000);
       smart.showMenu();
-      expect(smartButton().textContent).toContain('due now');
+      expect(smartButton().textContent).toMatch(/\d+ ready · /);
       smartButton().click();
       expect(smart.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
+    });
+
+    it('tailors Smart review to the mode and points a caught-up mode to the next one ready', () => {
+      vi.advanceTimersByTime(24 * 60 * 60_000 + 1000); // everything on step 1 is due
+      pick('quick-mode', 'type-name');
+      expect(panel.querySelector('.mode-note').textContent).toBe('5 of 5 · Spell it from memory · can master');
+      expect(smartButton().textContent).toContain('All caught up'); // Type it starts at step 2
+      smartButton().click();
+      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up in Type it at Level 2');
+      expect(panel.textContent).toMatch(/Type it works on places on step 2 and up\. \d+ places here are on other steps\./);
+      expect(panel.textContent).toMatch(/On map has \d+ places ready at this level/);
+      click('button', 'Switch to On map');
+      expect(settings.quickMode).toBe('map-click');
+      expect(smart.round.session.questions.length).toBeGreaterThan(0);
+      expect(smart.config.mode).toBe('map-click');
     });
   });
 

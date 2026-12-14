@@ -328,7 +328,8 @@ h3.section { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; letter-sp
 .level .mode-switch { margin: 0; }
 .level-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
 .level-head .setting-label { margin: 0; font-weight: 600; }
-.level-note { color: var(--muted); font-size: 0.8rem; }
+.level-note, .mode-note { color: var(--muted); font-size: 0.8rem; }
+.mode-note { text-align: right; }
 
 /* Study search */
 .place-search input { width: 100%; box-sizing: border-box; font-size: 1rem; padding: 9px 12px; border-radius: 10px;

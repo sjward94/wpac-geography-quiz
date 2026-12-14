@@ -5,22 +5,16 @@ import { CATEGORIES } from '../data/categories.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { listCategory } from '../storage/ListsStore.js';
-import { CARDS } from '../modes/CardsMode.js';
 import { LEVELS as SCALE, levelInfo, pointsFor } from '../quiz/scoring.js';
 import { weightLabel } from '../quiz/modeRules.js';
 import { formatScore } from '../quiz/daily.js';
 import { readyText } from '../quiz/reviewQueue.js';
+import { LEARNING_PATH, STUDY, modeNote, pathStep } from '../quiz/learningPath.js';
 
-export const STUDY = 'study';
+export { STUDY };
 
-/** Short labels for the mode switch above the quick-start buttons. */
-export const QUICK_MODES = Object.freeze([
-  { id: MODES.MAP_CLICK, label: 'On map' },
-  { id: MODES.MULTIPLE_CHOICE, label: 'Name it' },
-  { id: MODES.TYPE_NAME, label: 'Type it' },
-  { id: CARDS, label: 'Cards' },
-  { id: STUDY, label: 'Study' },
-]);
+/** The mode switch above the quick-start buttons, in learning-path order (quiz/learningPath.js). */
+export const QUICK_MODES = Object.freeze(LEARNING_PATH.map(({ id, label }) => ({ id, label })));
 const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
 const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
 /** Level switch on the menu: 1 to 5, each including the easier ones. Numbers keep five options on one phone row. */
@@ -73,7 +67,7 @@ export class MenuView {
         this.levelSwitch(),
         el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
           type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, maxDifficulty: this.level, mode: this.quickMode, preset: p.label }),
-        }, el('strong', { text: p.label }), p.smart ? (this.smartHint = el('span', { text: this.reviewHint(p.hint) })) : el('span', { text: p.hint })))),
+        }, el('strong', { text: p.label }), p.smart ? (this.smartHint = el('span', { text: this.reviewHint() })) : el('span', { text: p.hint })))),
         custom),
       challenges ? section('Challenges', challenges) : null,
       this.onJoinSession ? section('Group training', el('div', { class: 'challenges' },
@@ -203,16 +197,32 @@ export class MenuView {
       this.settings?.setLevel(Number(v));
       paint();
       this.updateBest();
-      if (this.smartHint) this.smartHint.textContent = this.reviewHint(PRESETS.find((p) => p.smart).hint);
+      this.paintSmartHint();
     } });
     paint();
     return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Level' }), note), control);
   }
 
-  /** "On map | Name it | Study" segmented switch above the presets. */
+  /**
+   * "Study | Cards | Name it | On map | Type it": the learning path, left to right, with a
+   * note on where the chosen mode sits ("3 of 5 · Pick the name · takes places up to step 3").
+   */
   quickModeSwitch() {
-    return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Mode' })),
-      segmented({ name: 'quick-mode', label: 'Mode', options: QUICK_MODES, current: this.quickMode, onChange: (m) => { this.setQuickMode(m); this.paintLevelNote?.(); this.updateBest(); } }));
+    const note = el('span', { class: 'mode-note', text: modeNote(this.quickMode) });
+    return el('div', { class: 'level' },
+      el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Mode' }), note),
+      segmented({ name: 'quick-mode', label: 'Mode, in learning order', options: QUICK_MODES, current: this.quickMode, onChange: (m) => {
+        this.setQuickMode(m);
+        note.textContent = modeNote(m);
+        this.paintLevelNote?.();
+        this.paintSmartHint();
+        this.updateBest();
+      } }));
+  }
+
+  /** Refreshes the Smart review button's line for the chosen mode and level. */
+  paintSmartHint() {
+    if (this.smartHint) this.smartHint.textContent = this.reviewHint();
   }
 
   customForm(prev) {
@@ -246,14 +256,17 @@ export class MenuView {
   }
 
   /**
-   * At the chosen level: "12 due now · 30 mastered · 5 new" once the player has history,
-   * or "All caught up · 10 places ready in 3 h" when nothing is due or new.
+   * For the chosen mode and level: what this mode's Smart review picks until there's history,
+   * then "12 ready · 30 mastered · 5 new", or "All caught up · 10 places ready in 3 h".
    */
-  reviewHint(fallback) {
-    const { seen, due, mastered, fresh, batches } = this.reviewStatus(this.level);
+  reviewHint() {
+    const mode = this.quickMode;
+    const fallback = pathStep(mode)?.hint ?? PRESETS.find((p) => p.smart).hint;
+    if (!this.reviewStatus) return fallback;
+    const { seen, due, mastered, fresh, batches } = this.reviewStatus(this.level, mode);
     if (!seen) return fallback;
     if (!due && !fresh) return batches ? `All caught up · ${readyText(batches.round)}` : 'All caught up';
-    const parts = [`${due} due now`, `${mastered} mastered`];
+    const parts = [`${due} ready`, `${mastered} mastered`];
     if (fresh) parts.push(`${fresh} new`);
     return parts.join(' · ');
   }

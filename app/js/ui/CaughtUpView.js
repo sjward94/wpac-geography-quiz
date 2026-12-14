@@ -1,31 +1,53 @@
 import { el, replace } from './dom.js';
 import { readyText } from '../quiz/reviewQueue.js';
 import { levelInfo } from '../quiz/scoring.js';
+import { pathStep } from '../quiz/learningPath.js';
 
 /**
- * Shown when Smart review has nothing due and nothing new at the chosen level:
- * says so, offers the next level that has places to learn, and says when
- * the next places come due.
+ * Shown when Smart review has nothing left in the chosen mode at the chosen level:
+ * says so, offers another mode with places ready (usually the next one on the learning
+ * path) and the next level with places to learn, and says when more come due.
  */
 export class CaughtUpView {
-  /** @param {HTMLElement} root @param {{onLevel: (level: number) => void, onBack: () => void}} deps */
+  /** @param {HTMLElement} root @param {{onLevel: (level: number) => void, onMode: (mode: string) => void, onBack: () => void}} deps */
   constructor(root, deps) {
     Object.assign(this, deps, { root });
   }
 
   /** @param {ReturnType<import('../quiz/reviewQueue.js').caughtUpPlan>} plan */
-  render({ level, seen, seenEverything, bumpTo, batches }) {
+  render({ level, mode = null, seen, total = seen, other = 0, seenEverything, bumpTo, nextMode = null, batches }) {
     const name = levelInfo(level).label;
+    const label = pathStep(mode)?.label;
+    const where = label ? ` in ${label}` : '';
+    // The first button is the main next step: the next mode if one is ready, else the next level.
+    const buttons = [
+      nextMode ? el('button', { type: 'button', text: `Switch to ${nextMode.label}`, onClick: () => this.onMode(nextMode.mode) }) : null,
+      bumpTo ? el('button', { type: 'button', text: `Move up to Level ${bumpTo.level}`, onClick: () => this.onLevel(bumpTo.level) }) : null,
+      el('button', { type: 'button', text: 'Menu', onClick: () => this.onBack() }),
+    ].filter(Boolean);
+    buttons.forEach((b, i) => { b.className = i ? 'ghost' : 'primary'; });
     replace(this.root,
-      el('h2', { text: `✅ All caught up at Level ${level}` }),
-      el('p', { text: `Nothing is due, and you've seen all ${seen} places at Level ${level} (${name}).` }),
+      el('h2', { text: `✅ All caught up${where} at Level ${level}` }),
+      el('p', { text: seen >= total
+        ? `Nothing is due${where}, and you've seen all ${total} places at Level ${level} (${name}).`
+        : `Nothing is due${where} at Level ${level} (${name}). You've seen ${seen} of its ${total} places.` }),
+      other && label ? el('p', { class: 'fine', text: otherText(pathStep(mode), other) }) : null,
       seenEverything ? el('p', { class: 'caught-up-all', text: "🎉 You've seen every place in the app." }) : null,
+      nextMode ? el('p', { text: `${nextMode.label} has ${places(nextMode.ready)} ready at this level.` }) : null,
       bumpTo ? el('p', { text: bumpText(bumpTo) }) : null,
       batches ? el('p', { class: 'fine', text: waitText(batches) }) : null,
-      el('div', { class: 'actions start' },
-        bumpTo ? el('button', { type: 'button', class: 'primary', text: `Move up to Level ${bumpTo.level}`, onClick: () => this.onLevel(bumpTo.level) }) : null,
-        el('button', { type: 'button', class: bumpTo ? 'ghost' : 'primary', text: 'Menu', onClick: () => this.onBack() })));
+      el('div', { class: 'actions start' }, buttons));
   }
+}
+
+/** "1 place", "12 places" */
+function places(n) {
+  return `${n} ${n === 1 ? 'place' : 'places'}`;
+}
+
+/** "Type it works on places on step 2 and up. 8 places here are on other steps." */
+function otherText({ label, scope }, n) {
+  return `${label} works on ${scope}. ${n === 1 ? '1 place here is' : `${n} places here are`} on other steps.`;
 }
 
 /** "Level 4 has 45 new places to learn." */

@@ -46,4 +46,23 @@ describe('smartPick', () => {
   it('never returns more than the pool holds', () => {
     expect(smartPick([loc('a')], progress, 10)).toHaveLength(1);
   });
+
+  it('puts places missed most in the chosen mode first', () => {
+    const pool = ['mapMiss', 'mapRight'].map((id) => loc(id));
+    progress.record('mapMiss', { correct: true, mode: 'multiple-choice' });
+    progress.record('mapRight', { correct: true, mode: 'multiple-choice' });
+    t += BOX_INTERVALS[1];
+    progress.record('mapMiss', { correct: false, mode: 'map-click' });
+    progress.record('mapRight', { correct: false, mode: 'multiple-choice' });
+    t += BOX_INTERVALS[0];
+    // Both on step 0 and due: the map miss comes first on the map, the Name it miss in Name it.
+    expect(ids(smartPick(pool, progress, 1, seededRng(1), 'map-click'))).toEqual(['mapMiss']);
+    expect(ids(smartPick(pool, progress, 1, seededRng(1), 'multiple-choice'))).toEqual(['mapRight']);
+  });
+
+  it('puts a just-missed place first in Cards, before it is due', () => {
+    const pool = ['missed', 'new1'].map((id) => loc(id));
+    progress.record('missed', { correct: false });
+    expect(ids(smartPick(pool, progress, 1, seededRng(1), 'cards'))).toEqual(['missed']);
+  });
 });

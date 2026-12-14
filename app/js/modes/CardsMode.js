@@ -18,7 +18,7 @@ export class CardsMode {
   start(pool) {
     const { app } = this;
     const n = Math.min(app.config.count || DECK_SIZE, pool.length);
-    const deck = app.config.smart && app.progress ? smartPick(pool, app.progress, n, this.rng) : shuffle(pool, this.rng).slice(0, n);
+    const deck = app.config.smart && app.progress ? smartPick(pool, app.progress, n, this.rng, CARDS) : shuffle(pool, this.rng).slice(0, n);
     app.again = () => this.start(pool);
     app.resetSteps?.();
     this.queue = [...deck];
