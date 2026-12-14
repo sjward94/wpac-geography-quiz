@@ -3,6 +3,7 @@ import { placeDetails } from './placeDetails.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { starButton } from './ListPicker.js';
 import { CATEGORIES } from '../data/categories.js';
+import { pathPips } from './pathPips.js';
 
 const CATEGORY_LABEL = new Map(CATEGORIES.map((c) => [c.id, c.label]));
 
@@ -13,8 +14,8 @@ export class StudyView {
    * @param {{onBack: Function, onPrev?: Function, onNext?: Function, lists?: object,
    *   onSearch?: (text: string) => {loc: object, via: string|null}[], onFind?: (id: string) => void}} handlers
    */
-  constructor(root, { onBack, onPrev, onNext, lists = null, onSearch = null, onFind = null }) {
-    Object.assign(this, { root, onBack, onPrev, onNext, lists, onSearch, onFind });
+  constructor(root, { onBack, onPrev, onNext, lists = null, onSearch = null, onFind = null, onGotIt = null, pathOf = null }) {
+    Object.assign(this, { root, onBack, onPrev, onNext, lists, onSearch, onFind, onGotIt, pathOf });
   }
 
   render() {
@@ -74,15 +75,28 @@ export class StudyView {
     this.position.textContent = index >= 0 ? `${index + 1} of ${total}` : `${total} items`;
   }
 
+  /** "Got it!" (clears Study and opens Cards) or "✓ Studied", with the place's path. */
+  learnBlock(loc, studied) {
+    if (studied == null || !this.onGotIt) return null;
+    const path = this.pathOf?.(loc.id);
+    return el('div', { class: 'learn' },
+      studied
+        ? el('p', { class: 'ok studied', text: '✓ Studied' })
+        : el('button', { type: 'button', class: 'primary got-it', text: '✓ Got it!', onClick: () => this.onGotIt(loc.id) }),
+      path ? pathPips(path.p, { current: 'study', now: path.now }) : null);
+  }
+
   /**
    * @param {import('../data/Location.js').Location} loc
-   * @param {{alsoHere?: object[], onPick?: (id: string) => void}} [opts] other shapes under the same tap
+   * @param {{alsoHere?: object[], onPick?: (id: string) => void, studied?: boolean|null}} [opts] other shapes
+   *   under the same tap; `studied`: whether "Got it!" was already tapped (null: no progress kept)
    */
-  show(loc, { alsoHere = [], onPick } = {}) {
+  show(loc, { alsoHere = [], onPick, studied = null } = {}) {
     replace(this.info,
       el('h2', { class: 'place-name', text: loc.name }),
       this.lists ? starButton(this.lists, loc) : null,
       ...placeDetails(loc),
+      this.learnBlock(loc, studied),
       el('p', { class: 'fine' }, feedbackLink('Report a problem with this item', {
         type: FEEDBACK_CONFIG.types.wrongAnswer, item: `${loc.name} [${loc.id}]`,
       })),

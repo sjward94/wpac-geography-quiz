@@ -1,56 +1,60 @@
-# Learning path and Smart review per mode (v1.34.0)
+# Smart review along the learning path (v1.35.0)
 
-Stephen asked (12-14) for the modes to show the order people naturally learn a place in, and for each
-mode's Smart review to pick the places that make most sense for that mode, at the chosen Level and below,
-from past answers. He chose **one shared mastery ladder** (the Leitner steps in
-[ranks-and-mastery.md](ranks-and-mastery.md)) over a separate ladder per mode, so ranks, medals and the
-standings board are unchanged.
+Each mode's Smart review serves the places waiting on that mode, at the chosen Level and below. Since v1.35.0
+(Stephen, 12-14) every mode has its own ladder; the rules are in
+[ranks-and-mastery.md](ranks-and-mastery.md#mastered). v1.34.0 had one shared ladder.
 
-Code: `quiz/learningPath.js` (rules), `quiz/reviewQueue.js` (what is ready, caught-up plan),
-`quiz/smartPick.js` (order), `storage/ProgressStore.js` (per-mode answer counts).
+Code: `quiz/learningPath.js` (rules, `readiness`), `quiz/reviewQueue.js` (what is ready, caught-up plan),
+`quiz/smartPick.js` (order), `storage/ProgressStore.js` (records).
 
 ## The path
 
-The menu's Mode switch runs left to right in this order, with a note such as
-"3 of 5 · Pick the name · takes places up to step 3":
+The menu's Mode switch runs left to right in path order, with a note such as
+"4 of 5 · Find it on the map · 5 steps over 32 days" and a badge per mode (places ready, or 🔒).
 
 ```mermaid
 flowchart LR
-  S[1 Study<br/>read the facts] --> C[2 Cards<br/>test yourself] --> N[3 Name it<br/>steps 0-2] --> M[4 On map<br/>any step] --> T[5 Type it<br/>step 2 and up]
+  S[1 Study] --> C[2 Cards] --> N[3 Name it]
+  N --> F[4 Find it]
+  N --> T[5 Type it]
 ```
 
 ## What each mode's Smart review serves
 
-Pool: the chosen Level and every easier one (whole area, every topic), as before.
+Pool: the chosen Level and every easier one (whole area, every topic).
 
-| Mode | Serves | New places? | Due only? |
-|---|---|---|---|
-| Study | Places on step 0 (just missed) | Yes | No: missed places come up at once |
-| Cards | Places on step 0 (just missed) | Yes | No |
-| Name it | Places on steps 0-2 (a right Name it answer can move them; step 3 needs a map tap or typing) | Yes | Yes |
-| On map | Any step, including mastered places due for a refresh | Yes | Yes |
-| Type it | Steps 2 and up, including mastered places due for a refresh | No | Yes |
+| Mode | Serves |
+|---|---|
+| Study | Never-seen places, and places sent back to Study |
+| Cards | Places done in Study, not yet in Cards |
+| Name it | Places done in Cards whose next Name it step is open and due |
+| Find it, Type it | Places whose next step is open (Name it has cleared that step) and due, plus 21-day rechecks of finished places |
 
-Order inside a round (`smartPick`): places due in this mode, the ones you miss most **in this mode** first,
-then the lowest step, then the most overdue; then new places, easiest first. The round is shuffled.
+A place a mode has finished (Study, Cards, Name it) is not served there again unless it is sent back.
 
-"Miss most in this mode" (`weakness`) is `(misses + 0.5) / (answers + 1)` from that mode's own counts, so a
-place you keep missing on the map comes first in On map, and a place you've never tried in a mode (0.5) comes
-before one you already got right there.
+Order inside a round (`smartPick`): places due in this mode, the ones you miss most **in this mode** first
+(`weakness` = `(misses + 0.5) / (answers + 1)`), then the least far along the path, then the most overdue;
+then new places, easiest first. The round is shuffled.
+
+## Continue learning
+
+The menu's **Continue learning** button starts Smart review in the earliest mode on the path that has places
+ready at the chosen Level (`App.continueLearning`), and saves that mode on the switch. New users see
+**Start here** instead: Study Smart review on 5 Basic places.
 
 ## All caught up
 
-When a mode has nothing ready, the screen says so for that mode and offers, in this order:
+When a mode has nothing ready, the screen says so and offers, in this order:
 
-1. **Switch to** the next mode on the path that has places ready (or, failing that, the nearest earlier mode
-   that moves places up, i.e. not Study or Cards);
+1. **Switch to** the next mode on the path with places ready, else the nearest earlier one;
 2. **Move up** to the next Level with places for this mode;
 3. when the next places come due in this mode.
 
-It also says how many places the mode leaves out because they are on steps it doesn't work on.
+It also says how many places are still locked (an earlier mode hasn't cleared them) and how many are
+finished in this mode.
 
-## Stored data and migration
+## Stored data
 
-Each place's record gains `m: { [mode]: [answers, rightWithoutHint] }`. Records saved before v1.34.0 have no
-`m`; they keep their step and due time, and the counts fill in as people play. Every answer counts in its
-mode, including the daily (On map), blitz (Name it) and flashcards. Nothing changes on the server.
+Each place's record: `{ seen, right, m, k }`. `m: { [mode]: [answers, rightWithoutHint] }` (v1.34.0).
+`k: { [mode]: [stepsCleared, dueMs, missesInARow] }` (v1.35.0). Older records are converted on load
+(see [migration](ranks-and-mastery.md#migration-from-the-shared-ladder-before-v1350)). Nothing changes on the server.

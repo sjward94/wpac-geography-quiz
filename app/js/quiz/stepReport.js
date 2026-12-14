@@ -1,31 +1,29 @@
-import { MASTERED_BOX } from '../storage/ProgressStore.js';
 import { CATEGORIES } from '../data/categories.js';
-import { masteryCap } from './modeRules.js';
+import { isMastered, pathStep } from './learningPath.js';
 
 /**
- * Tracks how each place's mastery step (Leitner box) changed during one round,
- * so the results screen can say what moved, by topic.
+ * Tracks how each place moved along its ladder in the round's mode, so the results screen
+ * can say what moved, by mode and by topic (quiz/learningPath.js has the rules).
  */
 export class StepTracker {
   constructor() { this.places = new Map(); }
 
   /**
-   * Records one answer's box before and after. `before` is null for a place never seen.
-   * `capped`: right and due, but this mode can't move the place further (see modeRules.js).
-   * Modes that never move places (flashcards) report every right answer as practice.
+   * Records one answer: steps cleared in `mode` before and after, and what
+   * `ProgressStore.record` (or `gotIt`) said happened.
    */
-  note(id, before, after, { correct, capped = false, mode = null }) {
-    const row = this.places.get(id);
-    const held = masteryCap(mode) === 0 ? 'practice' : capped ? 'capped' : null;
-    if (row) Object.assign(row, { after, correct, held });
-    else this.places.set(id, { id, before, after, correct, held });
+  note(id, mode, outcome, before, after) {
+    const key = `${id}|${mode}`;
+    const row = this.places.get(key);
+    if (row) Object.assign(row, { after, outcomes: [...row.outcomes, outcome] });
+    else this.places.set(key, { id, mode, before, after, outcomes: [outcome] });
   }
 
   get size() { return this.places.size; }
 
   /**
    * @param {(id: string) => {name: string, category: string}|undefined} lookup
-   * @param {{get: (id: string) => {box: number}|null}} progress
+   * @param {{get: (id: string) => object|null}} progress
    * @param {object[]} locations every place, for "now X of Y mastered" per topic
    */
   report(lookup, progress, locations) {
@@ -35,37 +33,36 @@ export class StepTracker {
       const mine = places.filter((p) => p.loc.category === c.id);
       const all = locations.filter((l) => l.category === c.id);
       return {
-        id: c.id, label: c.label,
-        up: count(mine, 'up') + count(mine, 'mastered'), mastered: count(mine, 'mastered'),
-        back: count(mine, 'back'), waiting: count(mine, 'waiting'), stuck: count(mine, 'stuck'),
-        capped: count(mine, 'capped'), practice: count(mine, 'practice'),
-        masteredNow: all.filter((l) => (progress.get(l.id)?.box ?? -1) >= MASTERED_BOX).length, total: all.length,
+        id: c.id, label: c.label, ...counts(mine),
+        masteredNow: all.filter((l) => isMastered(progress.get(l.id))).length, total: all.length,
       };
     });
-    const sum = (k) => topics.reduce((s, t) => s + t[k], 0);
-    return { places, topics, totals: { up: sum('up'), mastered: sum('mastered'), back: sum('back'), waiting: sum('waiting'), stuck: sum('stuck'), capped: sum('capped'), practice: sum('practice') } };
+    const modes = [...new Set(places.map((p) => p.mode))].map((mode) => ({
+      mode, label: pathStep(mode)?.label ?? 'Practice', ...counts(places.filter((p) => p.mode === mode)),
+    }));
+    return { places, topics, modes, totals: counts(places) };
   }
 }
 
-const count = (rows, kind) => rows.filter((r) => r.change === kind).length;
+/** What to call each change on the results screen, in the order they're listed. */
+export const CHANGES = Object.freeze(['mastered', 'up', 'renewed', 'back', 'sentBack', 'miss', 'early', 'hinted', 'locked', 'done']);
 
-/**
- * mastered | up | back | waiting (right, but not due so no step) | stuck (missed at the start)
- * | capped (right and due, but Name it can't take the last step) | practice (flashcards: no steps) | same
- */
-function change({ before, after, correct, held = null }) {
-  const b = before ?? 0;
-  if (held && correct && after === b) return held;
-  if (after >= MASTERED_BOX && b < MASTERED_BOX) return 'mastered';
-  if (after > b || (before == null && after > 0)) return 'up';
-  if (after < b) return 'back';
-  if (correct && after === b && before != null) return 'waiting';
-  if (!correct && after === 0) return 'stuck';
-  return 'same';
+function counts(rows) {
+  return Object.fromEntries(CHANGES.map((k) => [k, rows.filter((r) => r.change === k).length]));
 }
 
-/** "start", "step 2 of 4" or "mastered" for a box number. */
-export function stepLabel(box) {
-  if (box == null || box <= 0) return 'start';
-  return box >= MASTERED_BOX ? 'mastered' : `step ${box} of ${MASTERED_BOX}`;
+/** One label for a place's answers this round: the biggest thing that happened. */
+function change({ before, after, outcomes }) {
+  for (const k of ['mastered', 'sentBack']) if (outcomes.includes(k)) return k;
+  if (after > before) return 'up';
+  if (after < before) return 'back';
+  const last = outcomes.at(-1);
+  return CHANGES.includes(last) ? last : 'done';
+}
+
+/** "Step 2 of 5" in a mode, "Not started" or "Done". */
+export function stepLabel(cleared, mode) {
+  const n = pathStep(mode)?.steps ?? 0;
+  if (!cleared) return 'not started';
+  return cleared >= n ? 'all steps done' : `step ${cleared} of ${n}`;
 }

@@ -1,13 +1,14 @@
 import { shuffle } from '../quiz/random.js';
 import { smartPick } from '../quiz/smartPick.js';
+import { CARDS } from '../quiz/learningPath.js';
 
-export const CARDS = 'cards';
+export { CARDS };
 const DECK_SIZE = 10;
 
 /**
- * Flashcard deck: map side first, then name and facts. Cards are self-graded, so "Knew it"
- * never moves a place up a mastery step; "Again" sends it back to the start so Smart review
- * brings it back sooner, and the card comes back once at the end of the deck.
+ * Flashcard deck: map side first, then name and facts. "Got it!" clears the place's Cards
+ * step (opening Name it, quiz/learningPath.js). "Again" counts as a miss in Cards and the
+ * card comes back once at the end of the deck.
  */
 export class CardsMode {
   /** @param {import('../ui/App.js').App} app @param {import('../ui/CardsView.js').CardsView} view */
@@ -46,13 +47,15 @@ export class CardsMode {
     const loc = this.current;
     if (!loc) return;
     this.app.mapView.showLabel(loc.id);
-    this.view.back({ position: this.position(), loc });
+    const p = this.app.progress?.get(loc.id) ?? null;
+    this.view.back({ position: this.position(), loc, path: this.app.progress ? { p, now: this.app.progress.now() } : null });
   }
 
   grade(knew) {
     const loc = this.queue.shift();
     if (!loc) return;
-    this.app.recordAnswer(loc.id, { correct: knew, mode: CARDS });
+    if (knew) this.app.gotIt(loc.id, CARDS);
+    else this.app.recordAnswer(loc.id, { correct: false, mode: CARDS });
     if (!this.requeued.has(loc.id)) {
       this.done += 1;
       if (knew) this.known += 1;
@@ -66,7 +69,7 @@ export class CardsMode {
   finish() {
     this.app.showResults({
       score: this.known, total: this.size, elapsedMs: 0, missed: this.missed.map((l) => l.id), isBest: false,
-      title: `🃏 Knew ${this.known} of ${this.size}`, subtitle: 'Cards you marked Again come back sooner in Smart review.',
+      title: `🃏 Got ${this.known} of ${this.size}`, subtitle: 'Got it! opens a place in Name it. Cards you marked Again stay in Cards.',
     });
   }
 }

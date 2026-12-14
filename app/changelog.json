@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.35.0",
+    "date": "2026-12-14",
+    "notes": [
+      "New learning path: each place goes Study → Cards → Name it, then Find it and Type it side by side. Each mode has its own steps, and clearing a step opens the same step in the next mode",
+      "Study and Cards: tap Got it! when you know a place. Name it: 3 steps over 4 days. Find it and Type it: 5 steps each, after 1, 3, 7 and 21 days",
+      "Mastered now means you can find a place on the map AND type its name after a 21-day gap. Places you had already mastered stay mastered",
+      "A miss shows the answer and drops the place one step in that mode. Two misses in a row also drop it one step in the mode before",
+      "On map is now called Find it. Each mode button shows how many places are ready, or a lock if nothing is open yet",
+      "New Continue learning button picks the right mode for you. After each answer, dots show where the place is on its path",
+      "New: How the learning path works, in Settings & help, on Progress and under the Mode switch"
+    ]
+  },
+  {
     "version": "1.34.0",
     "date": "2026-12-14",
     "notes": [

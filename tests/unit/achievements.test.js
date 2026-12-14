@@ -44,13 +44,13 @@ describe('stats', () => {
     const progress = new ProgressStore(localStorage, () => clock.t);
     for (let i = 0; i < 3; i++) progress.record('a', { correct: false });
     masterOnSchedule(progress, clock, 'a');
-    progress.record('c', { correct: true });
+    progress.record('c', { correct: true }); // 13 right answers master a place (3 Name it + 5 Find it + 5 Type it), plus this one
     const daily = new DailyStore(localStorage);
     daily.record('2026-12-01', { score: 100, total: 100 });
     daily.record('2026-12-02', { score: 50, total: 100 });
     const s = buildStats({ locations: [loc('a', 'strait', { difficulty: 5 }), loc('b', 'strait', { difficulty: 5 }), loc('c', 'sea')], progress, daily });
     expect(s).toMatchObject({
-      total: 3, mastered: 1, seen: 2, right: 5, comebacks: 1, expert: { total: 2, mastered: 1 },
+      total: 3, mastered: 1, seen: 2, right: 14, comebacks: 1, expert: { total: 2, mastered: 1 },
       byCategory: { strait: { total: 2, mastered: 1 }, sea: { total: 1, mastered: 0 } },
       dailyPlayed: 2, dailyPerfect: 1, routesTotal: 0,
     });

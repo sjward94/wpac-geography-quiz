@@ -14,7 +14,7 @@ import { ListsView } from './ListsView.js';
 import { OnboardingView } from './OnboardingView.js';
 import { LocationRepository } from '../data/LocationRepository.js';
 import { smartPick } from '../quiz/smartPick.js';
-import { reviewQueue, nextBatches, caughtUpPlan } from '../quiz/reviewQueue.js';
+import { reviewQueue, nextBatches, caughtUpPlan, continueMode } from '../quiz/reviewQueue.js';
 import { CaughtUpView } from './CaughtUpView.js';
 import { ProgressView } from './ProgressView.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
@@ -32,7 +32,9 @@ import { allMedalIds, describeMedal, medalRows, medalTierCounts, MEDAL_TIER_MAX 
 import { estimateLifetimePoints } from '../quiz/lifetimePoints.js';
 import { RanksView } from './RanksView.js';
 import { StepTracker } from '../quiz/stepReport.js';
-import { masteryCap } from '../quiz/modeRules.js';
+import { LEARNING_PATH, cleared, pathStep } from '../quiz/learningPath.js';
+import { stepBlock } from './pathPips.js';
+import { PathHelpView } from './PathHelpView.js';
 import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
 import { StandingsView } from './StandingsView.js';
 import { StandingsSync } from '../leaderboard/StandingsSync.js';
@@ -92,6 +94,8 @@ export class App {
       onManageLists: () => this.listsView.render(),
       onSettings: () => this.settingsView.render(),
       onStartHere: () => this.startHere(),
+      onContinue: progress ? () => this.continueLearning() : null,
+      onPathHelp: () => this.pathHelp.render(() => this.showMenu()),
       isNew: progress ? () => progress.summary(repo.locations.map((l) => l.id)).seen === 0 : null,
       levelCount: (level) => repo.locations.filter((l) => l.difficulty <= level).length,
       reviewStatus: progress ? (level, mode) => this.reviewStatus(level, mode) : null,
@@ -115,6 +119,7 @@ export class App {
       repo, progress, onBack: () => this.showMenu(), onPractice: (locs) => this.practice(locs),
       achievements: badges ? () => this.achievements() : null,
       onRanks: badges ? () => this.ranksView.render(() => this.progressView.render()) : null,
+      onPathHelp: () => this.pathHelp.render(() => this.progressView.render()),
     }) : null;
     this.ranksView = progress && badges ? new RanksView(panel, {
       achievements: () => this.achievements(),
@@ -145,7 +150,9 @@ export class App {
       onHowTo: () => this.onboarding.render(), onShare: () => this.share.render(),
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       onRanks: progress && badges ? () => this.ranksView.render(() => this.settingsView.render()) : null,
+      onPathHelp: () => this.pathHelp.render(() => this.settingsView.render()),
     });
+    this.pathHelp = new PathHelpView(panel);
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
     this.caughtUp = new CaughtUpView(panel, { onLevel: (level) => this.moveUpTo(level), onMode: (mode) => this.switchModeTo(mode), onBack: () => this.showMenu() });
@@ -157,6 +164,7 @@ export class App {
       onHint: () => this.round?.hint(),
       onGiveUp: () => this.round?.giveUp(),
       onType: (text) => this.round?.typeAnswer(text),
+      stepBlock: (id) => (this.lastStep?.id === id ? stepBlock(this.lastStep) : null),
     });
     this.results = new ResultsView(panel, {
       onRetryMissed: () => { this.config = { ...this.config, daily: null }; this.startRound(this.lastMissed); },
@@ -172,6 +180,8 @@ export class App {
       onNext: () => this.studyStep(1),
       onSearch: (text) => searchPlaces(this.repo.locations, text),
       onFind: (id) => this.studyFind(id),
+      onGotIt: progress ? (id) => this.studyGotIt(id) : null,
+      pathOf: progress ? (id) => ({ p: progress.get(id), now: progress.now() }) : null,
     });
     this.steps = new StepTracker();
     this.studyList = [];
@@ -198,11 +208,33 @@ export class App {
     this.mapView.showRegion();
   }
 
-  /** The easiest possible first round: 5 Basic places, pick the name of the highlighted one. */
+  /**
+   * The first step for a new user: Study Smart review on 5 Basic places, the start of the
+   * learning path (each needs "Got it!" before Cards and Name it open).
+   */
   startHere() {
     // Basic, unless the data has too few Basic places for a round.
     const level = LEVELS.map((l) => l.level).find((lv) => this.repo.locations.filter((l) => l.difficulty <= lv).length >= START_HERE_COUNT) ?? MAX_LEVEL;
-    this.start({ ...WHOLE_MAP, mode: MODES.MULTIPLE_CHOICE, count: START_HERE_COUNT, maxDifficulty: level, preset: 'Start here' });
+    this.start({ ...WHOLE_MAP, mode: STUDY, count: START_HERE_COUNT, maxDifficulty: level, smart: true, dueOnly: true, preset: 'Start here' });
+  }
+
+  /**
+   * "Continue": Smart review in the earliest mode on the learning path with places ready at
+   * the chosen level, so nobody has to pick a mode. With none ready, the caught-up screen.
+   */
+  continueLearning() {
+    const level = this.menu.level;
+    const mode = this.nextModeAt(level) ?? this.menu.quickMode;
+    this.menu.setQuickMode(mode);
+    this.start({ ...WHOLE_MAP, mode, count: 10, maxDifficulty: level, smart: true, dueOnly: true, preset: 'Continue' });
+  }
+
+  /**
+   * Where to continue at this level: the earliest mode on the path with places already
+   * started that are ready (reviews come before new places), else Study for new places. Null if nothing is ready.
+   */
+  nextModeAt(level) {
+    return continueMode(LEARNING_PATH.map((m) => ({ id: m.id, ...this.reviewStatus(level, m.id) })))?.id ?? null;
   }
 
   /** Study mode on given places, e.g. what a group session missed most. */
@@ -280,7 +312,7 @@ export class App {
     const pool = LocationRepository.filter(this.repo.locations, { maxDifficulty: level });
     const q = reviewQueue(pool, this.progress, mode);
     const { seen, mastered } = this.progress.summary(pool.map((l) => l.id));
-    return { seen, mastered, ready: q.ready.length, fresh: q.fresh, due: q.due, batches: nextBatches(q) };
+    return { seen, mastered, ready: q.ready.length, fresh: q.fresh, due: q.due, waiting: q.waiting.length, locked: q.locked, done: q.done, batches: nextBatches(q) };
   }
 
   /** Today's challenge: the same 10 places, in the same order, on every device. */
@@ -365,10 +397,21 @@ export class App {
     this.mapView.setState(id, 'selected');
     this.mapView.showLabel(id);
     this.study.show(this.repo.get(id), {
+      studied: this.progress ? cleared(this.progress.get(id), STUDY) > 0 : null,
       alsoHere: hits.filter((h) => h !== id).map((h) => this.repo.get(h)),
       onPick: (other) => this.studySelect(other, hits),
     });
     this.study.setPosition(this.studyIndex, this.studyList.length);
+  }
+
+  /**
+   * "Got it!" in Study: clears the place's Study step (opening it in Cards), then moves on
+   * to the next place in a Smart review, or just updates the panel otherwise.
+   */
+  studyGotIt(id) {
+    this.gotIt(id, STUDY);
+    if (this.config?.smart && this.studyList.length > 1) this.studyStep(1);
+    else this.studySelect(id);
   }
 
   /** Moves to the next or previous item in Study mode, wrapping around, and zooms to it. */
@@ -399,14 +442,29 @@ export class App {
   resetSteps() { this.steps = new StepTracker(); }
 
   /**
-   * Feeds Smart review and notes the place's step change for the results screen.
-   * `mode` decides how far a right answer can move the place (quiz/modeRules.js).
+   * Feeds the learning path and notes the place's step change for the results screen.
+   * `lastStep` lets the answer screen show what the answer did (ui/pathPips.js).
    */
   recordAnswer(id, { correct, hinted = false, mode = null }) {
-    if (!this.progress) return;
-    const before = this.progress.get(id)?.box ?? null;
-    const outcome = this.progress.record(id, { correct, hinted, maxBox: masteryCap(mode), mode });
-    this.steps.note(id, before, this.progress.get(id).box, { correct: correct && !hinted, capped: outcome === 'capped', mode });
+    if (!this.progress) return null;
+    const before = cleared(this.progress.get(id), mode);
+    const outcome = this.progress.record(id, { correct, hinted, mode });
+    return this.noteStep(id, mode, outcome, before);
+  }
+
+  /** "Got it!" in Study or Cards: clears that mode's step if it's open. */
+  gotIt(id, mode) {
+    if (!this.progress) return null;
+    const before = cleared(this.progress.get(id), mode);
+    const outcome = this.progress.gotIt(id, mode);
+    return this.noteStep(id, mode, outcome, before);
+  }
+
+  noteStep(id, mode, outcome, before) {
+    const p = this.progress.get(id);
+    if (pathStep(mode)) this.steps.note(id, mode, outcome, before, cleared(p, mode));
+    this.lastStep = { id, mode, outcome, p, now: this.progress.now() };
+    return outcome;
   }
 
   /**

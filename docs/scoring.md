@@ -39,12 +39,12 @@ multiplied by the mode's weight (`MODE_RULES` in `quiz/modeRules.js`):
 | Mode | Weight | Level 1 | Level 3 | Level 5 |
 |---|---|---|---|---|
 | Name it (pick from a list) | ×1 | 10 | 30 | 50 |
-| On map (find it) | ×1.5 | 15 | 45 | 75 |
+| Find it (on the map) | ×1.5 | 15 | 45 | 75 |
 | Type it | ×2 | 20 | 60 | 100 |
 
 - Hint and close shares apply to the weighted points, then round down to a multiple of 5 (at least 5) as before.
   E.g. a Level 1 map tap after a hint: 15 × ½ = 7.5 → 5.
-- Where it shows: the menu's Level line ("up to 45 pts each (On map ×1.5)", or "practice, no points" for Cards and
+- Where it shows: the menu's Level line ("up to 45 pts each (Find it ×1.5)", or "practice, no points" for Cards and
   Study), the results line under the score ("… · Type it ×2 points") and the Ranks & mastery rules. No new buttons.
 - Best scores compare percentages within one mode, so the weights don't change which round is a new best.
 - **Daily challenge and group sessions score by level only.** Everyone plays the daily on the map and everyone in a

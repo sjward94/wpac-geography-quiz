@@ -40,7 +40,7 @@ export function levelInfo(level) {
 }
 
 /**
- * Full points for a place of this difficulty, times the mode's weight (Name it x1, On map x1.5,
+ * Full points for a place of this difficulty, times the mode's weight (Name it x1, Find it x1.5,
  * Type it x2; see modeRules.js). No mode = level points only (the daily and group sessions,
  * where everyone plays the same way). Unknown difficulty counts as Intermediate.
  * Weighted points stay multiples of 5.

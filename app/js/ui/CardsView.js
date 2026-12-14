@@ -1,9 +1,10 @@
 import { el, replace } from './dom.js';
 import { placeDetails } from './placeDetails.js';
+import { pathPips } from './pathPips.js';
 
 /**
  * Flashcards: the front is the place highlighted on the map; flip for its name and
- * facts, then say whether you knew it. "Again" cards come back at the end of the deck.
+ * facts, then tap Got it! or Again. "Again" cards come back at the end of the deck.
  */
 export class CardsView {
   /**
@@ -28,14 +29,16 @@ export class CardsView {
         el('button', { class: 'primary', text: 'Flip', onClick: () => this.handlers.onFlip() })));
   }
 
-  back({ position, loc }) {
+  /** @param {{position: string, loc: object, path?: {p: object|null, now: number}|null}} opts */
+  back({ position, loc, path = null }) {
     replace(this.root,
       el('div', { class: 'status' }, el('span', { text: `Card ${position}` })),
       el('div', { class: 'card back' }, el('h2', { text: loc.displayName }), ...placeDetails(loc, { icao: false })),
-      el('p', { class: 'fine', text: 'Did you know it?' }),
+      path ? pathPips(path.p, { current: 'cards', now: path.now }) : null,
+      el('p', { class: 'fine', text: 'Did you know it? Got it! opens it in Name it.' }),
       el('div', { class: 'actions' },
         el('button', { class: 'ghost', text: 'Quit', onClick: () => this.handlers.onQuit() }),
         el('button', { class: 'bad-btn', text: '↺ Again', onClick: () => this.handlers.onGrade(false) }),
-        el('button', { class: 'primary', text: '✓ Knew it', onClick: () => this.handlers.onGrade(true) })));
+        el('button', { class: 'primary', text: '✓ Got it!', onClick: () => this.handlers.onGrade(true) })));
   }
 }

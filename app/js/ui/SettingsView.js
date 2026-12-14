@@ -12,8 +12,8 @@ export class SettingsView {
    * @param {HTMLElement} root
    * @param {{settings: object|null, onBack: () => void, onHowTo: () => void, onWhatsNew: () => void, onShare: () => void, onRanks?: () => void, versionText?: string}} deps
    */
-  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onRanks = null, onAdmin = null, versionText = '' }) {
-    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onRanks, onAdmin, versionText });
+  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onRanks = null, onPathHelp = null, onAdmin = null, versionText = '' }) {
+    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onRanks, onPathHelp, onAdmin, versionText });
   }
 
   render() {
@@ -29,6 +29,7 @@ export class SettingsView {
       el('h3', { class: 'section', text: 'Help' }),
       el('div', { class: 'link-list' },
         linkRow('❓ How to use', 'A 3-step tour of the app', this.onHowTo),
+        this.onPathHelp ? linkRow('🧭 Learning path', 'Study → Cards → Name it → Find it + Type it', this.onPathHelp) : null,
         this.onRanks ? linkRow('🎖️ Ranks & mastery', 'What mastered means, every rank', this.onRanks) : null,
         linkRow('📲 Share & install', 'QR code, link, add to home screen', this.onShare),
         linkRow("✨ What's new", this.versionText || 'Release notes', this.onWhatsNew),

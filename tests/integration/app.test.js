@@ -73,8 +73,8 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('.tip').getAttribute('aria-label')).toBe('Step 3 of 3');
     click('button', '▶ Start here');
     expect(settings.onboarded).toBe(true);
-    expect(fresh.config).toMatchObject({ mode: 'multiple-choice', count: 5 });
-    expect(fresh.round.session.questions).toHaveLength(5);
+    expect(fresh.config).toMatchObject({ mode: 'study', count: 5 });
+    expect(panel.querySelector('.study-nav')).toBeTruthy();
     // Easiest level that has enough places (the fixture is small).
     const easiest = [1, 2, 3].find((lv) => repo.locations.filter((l) => l.difficulty <= lv).length >= 5);
     expect(fresh.config.maxDifficulty).toBe(easiest);
@@ -112,22 +112,27 @@ describe('App with real data and views', () => {
     const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });
     fresh.showMenu();
     click('button.start-here');
-    expect(fresh.config.preset).toBe('Start here');
-    click('button.choice', fresh.round.session.current.target.name);
+    expect(fresh.config).toMatchObject({ preset: 'Start here', mode: 'study' });
+    expect(fresh.studyList).toHaveLength(5);
+    fresh.studyStep(1);
+    click('button.got-it');
+    expect(fresh.progress.get(fresh.studyList[0].id).k.study[0]).toBe(1);
+    expect(panel.querySelector('.place-name').textContent).toBe(fresh.studyList[1].name); // moved on to the next place
     fresh.showMenu();
     expect(panel.querySelector('button.start-here')).toBeNull();
+    expect(panel.querySelector('button.continue').textContent).toMatch(/Continue learning1 to review in Cards/);
   });
 
   it('quick-start rounds follow the Level switch, which shows how many places it covers', () => {
     const settings = new Settings(localStorage, null);
     const leveled = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
     leveled.showMenu();
-    expect(panel.querySelector('.mode-note').textContent).toBe('4 of 5 · Find it on the map · can master');
-    expect(panel.querySelector('.level-note').textContent).toMatch(/^Proficient · \d+ places · up to 45 pts each \(On map ×1\.5\)$/);
+    expect(panel.querySelector('.mode-note').textContent).toBe('4 of 5 · Find it on the map · 5 steps over 32 days');
+    expect(panel.querySelector('.level-note').textContent).toMatch(/^Proficient · \d+ places · up to 45 pts each \(Find it ×1\.5\)$/);
     expect(panel.querySelectorAll('input[name=level]')).toHaveLength(5);
     panel.querySelector('input[name=level][value="5"]').dispatchEvent(new Event('change', { bubbles: true }));
     expect(settings.level).toBe(5);
-    expect(panel.querySelector('.level-note').textContent).toBe(`Expert · ${repo.locations.length} places · up to 75 pts each (On map ×1.5)`);
+    expect(panel.querySelector('.level-note').textContent).toBe(`Expert · ${repo.locations.length} places · up to 75 pts each (Find it ×1.5)`);
     pick('quick-mode', 'type-name');
     expect(panel.querySelector('.level-note').textContent).toBe(`Expert · ${repo.locations.length} places · up to 100 pts each (Type it ×2)`);
     pick('quick-mode', 'cards');
@@ -293,26 +298,29 @@ describe('App with real data and views', () => {
     expect(effects.answer).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
   });
 
-  it('Smart review records answers and brings missed places back first', () => {
+  it('Smart review records answers on the path and brings missed places back first', () => {
     const progress = new ProgressStore(localStorage, () => Date.now());
-    const smart = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, generator: new QuestionGenerator(seededRng(3)) });
+    const settings = new Settings(localStorage, null);
+    const smart = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, settings, generator: new QuestionGenerator(seededRng(3)) });
+    repo.locations.forEach((l) => { progress.gotIt(l.id, 'study'); progress.gotIt(l.id, 'cards'); });
+    settings.setQuickMode('multiple-choice');
     smart.showMenu();
     const preset = panel.querySelector('button.preset.smart');
     expect(preset.textContent).toContain('Smart review');
     preset.click();
-    expect(smart.config.smart).toBe(true);
+    expect(smart.config).toMatchObject({ smart: true, mode: 'multiple-choice' });
     const first = smart.round.session.current.target.id;
     smart.round.giveUp();
-    expect(progress.get(first)).toMatchObject({ box: 0, seen: 1 });
-    smart.round.finish?.();
-    vi.advanceTimersByTime(11 * 60_000); // the miss is due again after 10 minutes
-    smart.showMenu();
-    expect(panel.querySelector('button.preset.smart').textContent).toContain('1 ready · 0 mastered');
-    panel.querySelector('button.preset.smart').click();
-    expect(smart.round.session.questions.map((q) => q.target.id)).toContain(first);
+    expect(progress.get(first).k['multiple-choice']).toEqual([0, Date.now() + 10 * 60_000, 1]);
+    expect(panel.querySelector('.step-note').textContent).toMatch(/^Missed · it comes back in Name it in 10 min/);
+    expect(panel.querySelector('.step-note .path-pips').getAttribute('aria-label')).toBe('Study done, Cards done, Name it 0 of 3, Find it 0 of 5, Type it 0 of 5');
+    smart.round.next();
+    click('button.choice', smart.round.session.current.target.name);
+    expect(panel.querySelector('.step-note').textContent).toMatch(/^✓ Name it step 1 of 3 · next check in 24 h/);
+    expect(panel.querySelector('.step-note .pp-seg.current .on')).toBeTruthy();
   });
 
-  describe('Smart review: only due and new places', () => {
+  describe('Smart review along the learning path', () => {
     let progress, smart, settings;
     const HARD = ['luzon-strait', 'tsushima-strait', 'malacca-strait'];
     beforeEach(() => {
@@ -323,49 +331,72 @@ describe('App with real data and views', () => {
       settings = new Settings(localStorage, null);
       settings.setLevel(2);
       settings.markOnboarded();
+      settings.setQuickMode('multiple-choice');
       smart = new App({ panel, repo: hardRepo, mapView, scores: new ScoreStore(localStorage), progress, settings, generator: new QuestionGenerator(seededRng(3)) });
-      hardRepo.locations.filter((l) => l.difficulty <= 2).forEach((l) => progress.record(l.id, { correct: true }));
+      // Every place up to Level 2: studied, carded and named once, so Name it waits a day.
+      hardRepo.locations.filter((l) => l.difficulty <= 2).forEach((l) => {
+        progress.gotIt(l.id, 'study');
+        progress.gotIt(l.id, 'cards');
+        progress.record(l.id, { correct: true, mode: 'multiple-choice' });
+      });
       smart.showMenu();
     });
     const smartButton = () => panel.querySelector('button.preset.smart');
+    const badge = (mode) => panel.querySelector(`input[name=quick-mode][value="${mode}"]`).nextElementSibling.querySelector('.badge')?.textContent ?? null;
 
-    it('says all caught up on the menu with when the next round is ready', () => {
+    it('says all caught up on the menu with when the next round is ready, and badges the modes', () => {
       expect(smartButton().textContent).toContain('All caught up · 10 places ready in 24 h');
+      expect(badge('multiple-choice')).toBeNull();
+      expect(badge('map-click')).toMatch(/^\d+$/); // Find it's first step opened right away
+      expect(badge('study')).toBeNull();
+      expect(panel.querySelector('button.continue').textContent).toMatch(/\d+ to review in Find it/);
     });
 
-    it('shows a caught-up screen, then moves up a level to only the new places', () => {
+    it('shows a caught-up screen that points to the next mode with places ready', () => {
       smartButton().click();
       expect(smart.round).toBeFalsy();
-      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up in On map at Level 2');
+      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up in Name it at Level 2');
+      expect(panel.textContent).toMatch(/Find it has \d+ places ready at this level/);
+      click('button', 'Switch to Find it');
+      expect(settings.quickMode).toBe('map-click');
+      expect(smart.config.mode).toBe('map-click');
+      expect(smart.round.session.questions.length).toBeGreaterThan(0);
+    });
+
+    it('moves Study up a level to only the new places', () => {
+      pick('quick-mode', 'study');
+      smartButton().click();
+      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up in Study at Level 2');
       expect(panel.textContent).toContain('Level 3 has 3 new places to learn');
-      expect(panel.textContent).toContain('Next: ');
-      expect(panel.textContent).not.toContain('every place in the app');
-      [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Move up to Level 3').click();
+      click('button', 'Move up to Level 3');
       expect(settings.level).toBe(3);
-      expect(smart.round.session.questions.map((q) => q.target.id).sort()).toEqual([...HARD].sort());
+      expect(smart.studyList.map((l) => l.id).sort()).toEqual([...HARD].sort());
     });
 
     it('serves places again once they are due, and never ones that are not', () => {
       vi.advanceTimersByTime(24 * 60 * 60_000 + 1000);
       smart.showMenu();
       expect(smartButton().textContent).toMatch(/\d+ ready · /);
+      expect(badge('multiple-choice')).toMatch(/^\d+$/);
       smartButton().click();
       expect(smart.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
     });
 
-    it('tailors Smart review to the mode and points a caught-up mode to the next one ready', () => {
-      vi.advanceTimersByTime(24 * 60 * 60_000 + 1000); // everything on step 1 is due
+    it('locks modes the place has not reached, and Continue picks the earliest mode with places to review', () => {
+      progress.reset();
+      progress.gotIt(smart.repo.locations.find((l) => l.difficulty <= 2).id, 'study');
+      smart.showMenu();
+      expect(badge('cards')).toBe('1');
+      expect(badge('type-name')).toBe('🔒');
       pick('quick-mode', 'type-name');
-      expect(panel.querySelector('.mode-note').textContent).toBe('5 of 5 · Spell it from memory · can master');
-      expect(smartButton().textContent).toContain('All caught up'); // Type it starts at step 2
+      expect(panel.querySelector('.mode-note').textContent).toBe('5 of 5 · Spell it from memory · 5 steps over 32 days');
+      expect(smartButton().textContent).toContain('🔒 Nothing open here yet: start with Name it');
       smartButton().click();
-      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up in Type it at Level 2');
-      expect(panel.textContent).toMatch(/Type it works on places on step 2 and up\. \d+ places here are on other steps\./);
-      expect(panel.textContent).toMatch(/On map has \d+ places ready at this level/);
-      click('button', 'Switch to On map');
-      expect(settings.quickMode).toBe('map-click');
-      expect(smart.round.session.questions.length).toBeGreaterThan(0);
-      expect(smart.config.mode).toBe('map-click');
+      expect(panel.textContent).toMatch(/\d+ places are still locked 🔒: clear them in Name it first\./);
+      click('button', 'Menu');
+      click('button.continue'); // the studied place is ready in Cards: reviews before new places
+      expect(smart.config.mode).toBe('cards');
+      expect(settings.quickMode).toBe('cards');
     });
   });
 
@@ -548,29 +579,31 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('h2').textContent).toBe('🧭 Luzon run: clean transit!');
       expect(routeStore.clearedCount([route])).toBe(1);
       expect(panel.querySelector('.celebrate').textContent).toContain('New medal: Navigator (Gold)');
-      expect(panel.querySelector('.steps-headline').textContent).toBe('3 up a step');
-      expect(panel.querySelector('.step-topics').textContent).toContain('Straits: 1 up a step');
+      // No test-out: these places haven't been through Study, Cards and Name it yet.
+      expect(panel.querySelector('.steps-headline').textContent).toBe('Find it 3 practice only 🔒');
+      expect(panel.querySelector('.step-topics').textContent).toContain('Straits: 1 practice only 🔒');
       click('button', 'Other routes');
       expect(panel.querySelector('.preset.route').textContent).toContain('✓ Best 3/3');
     });
 
-    it('deals flashcards: flip, grade, and Again cards come back once', () => {
+    it('deals flashcards: flip, Got it! or Again, and Again cards come back once', () => {
+      repo.locations.forEach((l) => progress.gotIt(l.id, 'study'));
       full.start({ categories: ['strait'], mode: 'cards', count: 2, timerMin: 0, maxDifficulty: 3, region: 'both' });
       expect(panel.textContent).toContain('What is the highlighted place?');
       const first = full.cardsMode.current;
       click('button', 'Flip');
       expect(panel.querySelector('.card.back h2').textContent).toBe(first.name);
+      expect(panel.querySelector('.path-pips .pp-seg.current .pp-label').textContent).toBe('Cards');
       click('button', '↺ Again');
       click('button', 'Flip');
-      click('button', '✓ Knew it');
+      click('button', '✓ Got it!');
       expect(full.cardsMode.current.id).toBe(first.id); // the missed card comes back at the end
+      expect(progress.get(first.id).k.cards[0]).toBe(0);
       click('button', 'Flip');
-      click('button', '✓ Knew it');
-      expect(panel.querySelector('h2').textContent).toBe('🃏 Knew 1 of 2');
-      expect(progress.get(first.id).seen).toBe(2);
-      // Cards are self-graded: "Knew it" never moves a place up a step.
-      expect(full.cardsMode.size && [...full.steps.places.keys()].every((id) => progress.get(id).box === 0)).toBe(true);
-      expect(panel.querySelector('.steps-headline').textContent).toContain("known (cards don't move steps)");
+      click('button', '✓ Got it!');
+      expect(panel.querySelector('h2').textContent).toBe('🃏 Got 1 of 2');
+      expect(progress.get(first.id).k.cards[0]).toBe(1); // Got it! clears Cards and opens Name it
+      expect(panel.querySelector('.steps-headline').textContent).toBe('Cards 2 up a step');
     });
 
     it('adds practice round points to lifetime points, but not blitz answers', () => {
@@ -613,8 +646,9 @@ describe('App with real data and views', () => {
       expect(panel.querySelectorAll('.medal-card.earned')).toHaveLength(0);
     });
 
-    it('reports mastery steps by topic after a round, including answers that were not due', () => {
-      full.start({ categories: ['strait'], mode: 'mc', count: 3, timerMin: 0, maxDifficulty: 5, region: 'both' });
+    it('reports path steps by mode and topic after a round, including answers that were not due', () => {
+      repo.locations.forEach((l) => { progress.gotIt(l.id, 'study'); progress.gotIt(l.id, 'cards'); });
+      full.start({ categories: ['strait'], mode: 'multiple-choice', count: 3, timerMin: 0, maxDifficulty: 5, region: 'both' });
       const answerAll = () => {
         while (full.round && !full.round.finished) {
           const target = full.round.session.current.target.id;
@@ -623,44 +657,45 @@ describe('App with real data and views', () => {
         }
       };
       answerAll();
-      expect(panel.querySelector('.steps-headline').textContent).toBe('3 up a step');
+      expect(panel.querySelector('.steps-headline').textContent).toBe('Name it 3 up a step');
       expect(panel.querySelector('.step-topics').textContent).toBe('Straits: 3 up a step · now 0 of 3 mastered');
       click('button', 'New round');
       answerAll();
-      expect(panel.querySelector('.steps-headline').textContent).toBe('3 right but not due yet');
-      expect(panel.querySelector('.step-places').textContent).toContain('step 1 of 4 (not due yet, so no step)');
+      expect(panel.querySelector('.steps-headline').textContent).toBe('Name it 3 right but not due yet');
+      expect(panel.querySelector('.step-places').textContent).toContain('Name it: step 1 of 3 (not due yet, so no step)');
     });
 
-    it('lets Name it take places only to step 3; a map tap takes the last step', () => {
+    it('masters a place on its last Find it step once Type it is done, and sends it back a mode after two misses', () => {
       const straits = repo.locations.filter((l) => l.category === 'strait');
-      for (const l of straits) progress.items[l.id] = { box: 3, seen: 3, right: 3, due: Date.now() - 1 };
-      full.start({ categories: ['strait'], mode: 'multiple-choice', count: straits.length, timerMin: 0, maxDifficulty: 5, region: 'both' });
-      while (full.round && !full.round.finished) {
-        panel.querySelector(`.choices button[data-id="${full.round.session.current.target.id}"]`).click();
-        click('button', full.round.isLast() ? 'See results' : 'Next');
-      }
-      expect(straits.every((l) => progress.get(l.id).box === 3 && progress.isDue(l.id))).toBe(true);
-      expect(panel.querySelector('.steps-headline').textContent).toBe(`${straits.length} need a map tap or typed answer for the last step`);
-      expect(panel.querySelector('.step-places').textContent).toContain('step 3 of 4 (find it On map or Type it to go further)');
-      expect(panel.querySelector('h2 + p').textContent).toContain('Name it ×1 points');
-
+      const at = (find) => ({ seen: 9, right: 9, k: { study: [1, 0, 0], cards: [1, 0, 0], 'multiple-choice': [3, 0, 0], 'map-click': [find, 0, 0], 'type-name': [5, 0, 0] } });
+      for (const l of straits) progress.items[l.id] = at(4);
       full.start({ categories: ['strait'], mode: 'map-click', count: straits.length, timerMin: 0, maxDifficulty: 5, region: 'both' });
       while (full.round && !full.round.finished) {
         const id = full.round.session.current.target.id;
         mapView.onSelect(id, [id]);
+        if (full.round.isLast()) expect(panel.querySelector('.step-note').textContent).toMatch(/^⭐ Mastered!/);
         click('button', full.round.isLast() ? 'See results' : 'Next');
       }
-      expect(straits.every((l) => progress.get(l.id).box === 4)).toBe(true);
-      expect(panel.querySelector('.steps-headline').textContent).toBe(`${straits.length} mastered`);
-      expect(panel.querySelector('h2').textContent).toMatch(/pts \(100%\)$/);
-      expect(panel.querySelector('h2 + p').textContent).toContain('On map ×1.5 points');
+      expect(progress.summary(straits.map((l) => l.id)).mastered).toBe(straits.length);
+      expect(panel.querySelector('.steps-headline').textContent).toBe(`Find it ⭐ ${straits.length} mastered`);
+      expect(panel.querySelector('h2 + p').textContent).toContain('Find it ×1.5 points');
+
+      const one = straits[0];
+      progress.items[one.id] = at(3);
+      full.practice([one, one]);
+      full.round.giveUp();
+      expect(panel.querySelector('.step-note').textContent).toMatch(/^↓ Back one step in Find it · again in 3 days/);
+      click('button', 'Next');
+      full.round.giveUp();
+      expect(panel.querySelector('.step-note').textContent).toBe('↓ Missed twice in a row: back one step in Find it and in Name it' + panel.querySelector('.step-note .path-pips').textContent);
+      expect(progress.get(one.id).k['multiple-choice'][0]).toBe(2);
     });
 
     it('opens the rank ladder and mastery rules from Progress and from Settings & help', () => {
       click('button.tile', '📈Progress');
       click('button.rank-card');
       expect(panel.querySelector('h2').textContent).toBe('🎖️ Ranks & mastery');
-      expect(panel.querySelector('.rules').textContent).toContain('On the 4th step the place is mastered.');
+      expect(panel.querySelector('.rules').textContent).toContain('Mastered = the 21-day step cleared in both Find it and Type it');
       expect(panel.querySelectorAll('.rank-row')).toHaveLength(20);
       expect(panel.querySelector('.rank-row.current').textContent).toContain('SR Seaman Recruit');
       expect(panel.querySelector('.rank-ladder').textContent).toContain('FADM Fleet Admiral');
@@ -672,6 +707,21 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('h2').textContent).toBe('🎖️ Ranks & mastery');
       click('button', 'Back');
       expect(panel.querySelector('h2').textContent).toBe('⚙️ Settings & help');
+    });
+
+    it('explains the learning path on one screen from Settings & help, the menu and Progress', () => {
+      click('button.tile', '⚙️Settings & help');
+      click('button.link-row', '🧭 Learning pathStudy → Cards → Name it → Find it + Type it›');
+      expect(panel.querySelector('h2').textContent).toBe('🧭 How the learning path works');
+      expect([...panel.querySelectorAll('.path-node strong')].map((n) => n.textContent)).toEqual(['📖 Study', '🃏 Cards', '🔤 Name it', '📍 Find it', '⌨️ Type it', '✓ Mastered']);
+      expect(panel.querySelector('.path-pips').getAttribute('aria-label')).toBe('Study done, Cards done, Name it 3 of 3, Find it 2 of 5, Type it 1 of 5');
+      click('button', 'Back');
+      expect(panel.querySelector('h2').textContent).toBe('⚙️ Settings & help');
+      full.showMenu();
+      click('button.link-button', 'How the learning path works ›');
+      expect(panel.querySelector('h2').textContent).toBe('🧭 How the learning path works');
+      full.progressView.render();
+      expect(panel.querySelector('.path-legend').textContent).toContain(`New ${repo.locations.length}`);
     });
   });
 

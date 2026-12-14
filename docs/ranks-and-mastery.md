@@ -1,70 +1,70 @@
 # Ranks and mastery
 
-How a place becomes **mastered**, and how mastery earns a rank. Code: `ProgressStore.record`
-(mastery), `quiz/achievements.js` (`RANKS`, `MASTERY_RULES`, `rankFor`), `ui/RanksView.js` (the screen).
+How a place becomes **mastered**, and how mastery earns a rank. Code: `quiz/learningPath.js` and
+`ProgressStore` (mastery), `quiz/achievements.js` (`RANKS`, `MASTERY_RULES`, `rankFor`), `ui/RanksView.js` (the screen).
 
 ## Mastered
 
-Each place sits in a Leitner box, 0 to 4. Box 4 is mastered.
-
-```mermaid
-stateDiagram-v2
-  direction LR
-  [*] --> B0
-  B0 --> B1: right, no hint
-  B1 --> B2: right when due (after 1 day)
-  B2 --> B3: right when due (after 3 days)
-  B3 --> B4: right when due (after 7 days)
-  B4: B4 mastered (due again after 21 days)
-  B1 --> B0: miss
-  B2 --> B0: miss
-  B3 --> B0: miss
-  B4 --> B0: miss
-```
-
-- A box goes up only on a right answer **with no hint, when the place is due**. A right answer before it is due
-  keeps the box and the due time (it still scores points). So mastery takes at least 1 + 3 + 7 = 11 days.
-- A right answer after a hint keeps the box and resets the wait for that box.
-- A miss, give-up or skip sends the place to box 0 (due again after 10 minutes), mastered or not.
-- Every round type feeds this (`RoundController.onAnswer`, and flashcards), not only Smart review, but how far a right
-  answer can move a place depends on the mode (below).
-- Smart review (v1.28.0) serves only places that are due or never seen at the chosen Level, so every right
-  answer in it can move a place up. With none left it shows "All caught up", the next Level with new places, and
-  when the next places come due (see `quiz/reviewQueue` in [architecture.md](architecture.md)).
-- Since v1.34.0 each mode's Smart review serves only the steps that mode works on (e.g. Name it skips step 3,
-  Type it starts at step 2), and puts places you miss most in that mode first. All modes share this one ladder.
-  See [smart-review.md](smart-review.md).
-
-### Mode matters
-
-Since v1.31.0 (Stephen, 12-14) the way you answer limits how far a right answer can take a place
-(`masteryCap` in `quiz/modeRules.js`, passed to `ProgressStore.record` as `maxBox`):
-
-| Mode | Can move a place up to | Why |
-|---|---|---|
-| On map, Type it (also the daily and transit, which are map taps) | Box 4, mastered | Recall: you find or name it unaided |
-| Name it (multiple choice, also blitz) | Box 3 | Recognition from 4 options; a guess has a 1 in 4 chance |
-| Flashcards | Never moves up | Self-graded. "Again" still sends it back to box 0 |
-| Study | Not recorded | Browsing only |
-
-- A right, due, unhinted answer that hits the cap keeps the box **and the due time**, so the place stays due and Smart
-  review keeps offering it until it is found on the map or typed. The same applies to renewing a mastered place: Name it
-  can't reset its 21-day wait, though it never moves it down.
-- `ProgressStore.record` returns `up | early | hinted | capped | miss`. The results screen's "Mastery steps" says
-  "N need a map tap or typed answer for the last step" (and per place "find it On map or Type it to go further"), and
-  for cards "N known (cards don't move steps)".
-- Places mastered before v1.31.0 by multiple choice stay mastered.
-- Points also depend on the mode: see [scoring.md](scoring.md#points-by-mode-v1310).
+Since v1.35.0 (Stephen, 12-14) every place climbs a **learning path**, with its own ladder in each mode.
+Rules: `quiz/learningPath.js`; storage: `ProgressStore` (`k` per place); how rounds are picked:
+[smart-review.md](smart-review.md).
 
 ```mermaid
 flowchart LR
-  B0 --> B1 --> B2 --> B3
-  B3 -- "On map / Type it" --> B4[B4 mastered]
-  B3 -. "Name it: held, stays due" .-> B3
+  S["Study<br/>1 step: Got it!"] --> C["Cards<br/>1 step: Got it!"] --> N["Name it<br/>3 steps: now, 1 d, 3 d"]
+  N --> F["Find it (map)<br/>5 steps: now, 1, 3, 7, 21 d"]
+  N --> T["Type it<br/>5 steps: now, 1, 3, 7, 21 d"]
+  F --> M(("Mastered"))
+  T --> M
 ```
 
-Until v1.26.0 the "when due" rule did not exist: 4 right answers in a row in one sitting mastered a place.
-Places mastered that way stayed mastered.
+- **Steps.** A mode's step 1 is the first right answer. Each later step is a right answer after that mode's
+  wait (Name it 1 then 3 days; Find it and Type it 1, 3, 7 then 21 days). A step clears only on a right answer
+  **with no hint, when the place is due**. Right answers before then, or after a hint, score points but keep the
+  step and the due time.
+- **Unlocks.** Step k of a mode opens as soon as the mode before has cleared step k (or all its steps, if it has
+  fewer: Study and Cards have 1, Name it has 3). Name it opens Find it and Type it together. The step then comes
+  due once that mode's own wait has passed, which is usually already true. No test-out: a right answer in a mode
+  that isn't open yet is "practice only" and moves nothing.
+- **Mastered** = the 21-day step cleared in **both** Find it and Type it, so at least 32 days from the first right
+  answer. A mastered place is checked again every 21 days in both (`RECHECK_MS`).
+- **Lower modes stop asking.** Once a mode has cleared all its steps it no longer serves the place
+  (Find it and Type it keep their 21-day rechecks).
+- **Misses.** A miss (wrong, give-up or skip) shows the answer and drops the place one step **in that mode**. It
+  comes back after that step's wait, at least 10 minutes. A miss on a mastered place drops it to the 21-day step,
+  so it isn't mastered until that step is cleared again.
+- **Two misses in a row** in a mode also drop one step in the mode before (Find it or Type it → Name it,
+  Name it → Cards, Cards → Study), which closes the later steps until it is cleared again. Study is the floor.
+- **Study and Cards** clear with a **Got it!** button (`ProgressStore.gotIt`). "Again" on a card counts as a miss in Cards.
+- **Off the path:** blitz (multiple choice) counts as Name it; the daily, transit and group sessions as their
+  question mode. Their answers follow the same rules, so places not yet open there are practice only.
+
+`ProgressStore.record` returns what happened (`up`, `mastered`, `renewed`, `early`, `hinted`, `locked`, `done`,
+`back`, `sentBack`, `miss`). The answer screen shows it in a line plus the place's path dots
+(`ui/pathPips.js`); the results screen sums it per mode and per topic.
+
+### What people see
+
+| Where | What |
+|---|---|
+| Mode switch | One color per mode; a badge with places ready, or 🔒 when nothing is open there yet |
+| Menu | **Continue learning**: Smart review in the earliest mode with places ready. New users get **Start here** (Study, 5 easy places) |
+| After each answer | "✓ Find it step 2 of 5 · next check in 3 days", "↓ Back one step…", "🔒 Practice only…", then the place's dots |
+| Study, Cards | Got it! button and the place's dots |
+| Progress | A path bar (New, Study, Cards, Name it, Find & Type, Mastered) and dots beside each "Missed most" place |
+| Settings & help, menu, Progress | **How the learning path works**: one screen with the path diagram, sample dots and the rules (`ui/PathHelpView.js`) |
+
+The dots read Study, Cards and Name it in a row, then split into Find it over Type it. A ✓ appears only when
+both last steps are cleared.
+
+### Migration from the shared ladder (before v1.35.0)
+
+Records with one shared `box` (0-4) and `due` are converted once on load (`migrateBox`), so nobody starts from
+zero: Study and Cards done; Name it at `min(box, 3)`; Find it and Type it at `box`, due when the old step was due.
+Box 4 (mastered) becomes the 21-day step in both, so **places mastered before stay mastered** and get their
+21-day recheck on the old date. Ranks and the standings board are unchanged by the move.
+
+Points by mode are unchanged: see [scoring.md](scoring.md#points-by-mode-v1310).
 
 ## Ranks
 
@@ -136,11 +136,11 @@ a middle guess. It is made once; after that only real points are added.
 
 Daily counts read `DailyStore`, which keeps the last 60 days, so Daily duty tops out at 50.
 
-## Mastery steps after a round
+## Learning path after a round
 
-`App.recordAnswer` notes each place's box before and after (`quiz/stepReport.StepTracker`). The results
-screen shows totals, a line per topic (up a step, mastered, back to start, missed at start, right but not due)
-with "now X of Y mastered", and a fold-out list of every place.
+`App.recordAnswer` and `App.gotIt` note each place's steps in the round's mode before and after, with the
+outcome (`quiz/stepReport.StepTracker`). The results screen shows a line per mode (in its color), a line per
+topic with "now X of Y mastered", and a fold-out list of every place.
 
 ## Unit standings
 Players can opt in to share their rank and medal counts on the unit board. The server recomputes the rank from mastered/total with the same thresholds. See [standings.md](standings.md).

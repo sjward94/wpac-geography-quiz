@@ -1,4 +1,4 @@
-import { LEARNING_PATH, readiness } from './learningPath.js';
+import { LEARNING_PATH, readiness, nextDue, modeStatus, pathStep } from './learningPath.js';
 
 /** A full Smart review round; the "caught up" note says when this many places will be ready. */
 export const ROUND_SIZE = 10;
@@ -9,9 +9,9 @@ const DAY = 24 * HOUR;
 
 /**
  * Splits a pool for Smart review in one mode: `ready` is every place the mode serves now
- * (due, or never seen where the mode takes new places, see quiz/learningPath.js);
- * `waiting` holds the due times of places on this mode's steps that aren't due yet,
- * soonest first; `other` counts places on steps another mode serves.
+ * (due, or never seen in Study, see quiz/learningPath.js); `waiting` holds the due times of
+ * places open in this mode that aren't due yet, soonest first; `other` counts the rest,
+ * split into `locked` (an earlier mode hasn't cleared the step) and `done` (finished here).
  *
  * @param {object[]} pool locations
  * @param {import('../storage/ProgressStore.js').ProgressStore} progress
@@ -22,16 +22,19 @@ export function reviewQueue(pool, progress, mode = null) {
   const ready = [];
   const waiting = [];
   let fresh = 0;
-  let other = 0;
+  let locked = 0;
+  let done = 0;
+  const onPath = !!pathStep(mode);
   for (const loc of pool) {
     const p = progress.get(loc.id);
     const r = readiness(p, now, mode);
     if (r === 'fresh') { fresh += 1; ready.push(loc); } else if (r === 'due') ready.push(loc);
-    else if (r === 'waiting') waiting.push(p.due);
-    else other += 1;
+    else if (r === 'waiting') waiting.push(nextDue(p, onPath ? mode : null, now));
+    else if (onPath && p && modeStatus(p, mode, now) === 'done') done += 1;
+    else locked += 1;
   }
   waiting.sort((a, b) => a - b);
-  return { now, total: pool.length, ready, fresh, due: ready.length - fresh, waiting, other };
+  return { now, total: pool.length, ready, fresh, due: ready.length - fresh, waiting, other: locked + done, locked, done };
 }
 
 /**
@@ -72,6 +75,8 @@ export function caughtUpPlan(level, queueAt, mode = null) {
     seen: here.total - all.fresh,
     total: here.total,
     other: here.other,
+    locked: here.locked,
+    done: here.done,
     seenEverything: queueAt(TOP_LEVEL, null).fresh === 0,
     bumpTo,
     nextMode,
@@ -81,7 +86,7 @@ export function caughtUpPlan(level, queueAt, mode = null) {
 
 /**
  * Another mode with places ready: the first one further along the learning path, else
- * the nearest earlier one that moves places up (Study and Cards don't, so they're skipped).
+ * the nearest earlier one.
  *
  * @param {string} mode
  * @param {(mode: string) => number} readyIn
@@ -90,12 +95,24 @@ export function caughtUpPlan(level, queueAt, mode = null) {
 export function suggestMode(mode, readyIn) {
   const at = LEARNING_PATH.findIndex((m) => m.id === mode);
   const later = LEARNING_PATH.slice(at + 1);
-  const earlier = LEARNING_PATH.slice(0, Math.max(at, 0)).filter((m) => m.dueOnly).reverse();
+  const earlier = LEARNING_PATH.slice(0, Math.max(at, 0)).reverse();
   for (const m of [...later, ...earlier]) {
     const ready = readyIn(m.id);
     if (ready) return { mode: m.id, label: m.label, ready };
   }
   return null;
+}
+
+/**
+ * Where "Continue learning" goes, from each mode's counts in path order: the first mode with
+ * places already started that are ready (`ready - fresh`: reviews before new places), else the
+ * first with any ready (new places in Study). Null when nothing is ready.
+ * @template {{ready: number, fresh: number}} T
+ * @param {T[]} modes
+ * @returns {T|null}
+ */
+export function continueMode(modes) {
+  return modes.find((m) => m.ready - m.fresh > 0) ?? modes.find((m) => m.ready > 0) ?? null;
 }
 
 /** "8 min", "3 h", "2 days": rounded up so the places are ready by then. */

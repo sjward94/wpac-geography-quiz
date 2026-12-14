@@ -1,11 +1,11 @@
 import { NO_HOME_ATTR } from './HomeButton.js';
 import { el, replace } from './dom.js';
 
-/** Three short cards on first launch (and from Settings & help → How to use). The last one offers an easy first round. */
+/** Three short cards on first launch (and from Settings & help → How to use). The last one starts the learning path with 5 easy places in Study. */
 export const TIPS = Object.freeze([
   { icon: '🌏', title: 'Welcome aboard', text: 'Learn the straits, seas, islands, ports and bases of the Western Pacific. Everything here is unclassified and from public sources.' },
   { icon: '👆', title: 'How to answer', text: 'Tap near a shape on the map and it snaps to the closest one. Hold your finger down for a magnifier, and pinch to zoom. Stuck? Tap Hint, or I give up to see the answer.' },
-  { icon: '🚀', title: 'Your first round', text: 'Start with 5 easy questions where you pick the name of the highlighted place. After that, try the Daily challenge, or choose a mode and level on the menu.' },
+  { icon: '🚀', title: 'Your first round', text: 'Every place follows a path: Study it, check it on Cards, pick its name, then find it on the map and type it. Start by studying 5 easy places and tapping Got it! on each.' },
 ]);
 
 export class OnboardingView {

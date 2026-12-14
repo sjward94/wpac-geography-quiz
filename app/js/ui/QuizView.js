@@ -7,7 +7,7 @@ import { placeDetails } from './placeDetails.js';
 export class QuizView {
   /**
    * @param {HTMLElement} root
-   * @param {{onChoose, onNext, onQuit, onHint, onGiveUp}} handlers
+   * @param {{onChoose, onNext, onQuit, onHint, onGiveUp, stepBlock?: (id: string) => HTMLElement|null}} handlers
    */
   constructor(root, handlers) {
     this.root = root;
@@ -82,7 +82,9 @@ export class QuizView {
     // Always show the facts with the answer, right or wrong, so it sticks.
     const info = target ? el('div', { class: 'answer-info' }, ...placeDetails(target, { icao: false })) : null;
     const links = report || star ? el('p', { class: 'fine report' }, star, ' ', report) : null;
-    this.feedback.after(...[info, links].filter(Boolean));
+    // What this answer did to the place's learning path: "✓ Find it step 2 of 5 · next check in 3 days".
+    const step = target ? this.handlers.stepBlock?.(target.id) : null;
+    this.feedback.after(...[step, info, links].filter(Boolean));
     this.hintBtn.hidden = true;
     this.giveUpBtn.hidden = true;
     if (this.typeForm) for (const c of this.typeForm.elements) c.disabled = true;

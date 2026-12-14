@@ -1,5 +1,7 @@
 import { el, replace } from './dom.js';
-import { progressByCategory, mostMissed } from '../quiz/progressReport.js';
+import { progressByCategory, mostMissed, pathStages } from '../quiz/progressReport.js';
+import { pathStep } from '../quiz/learningPath.js';
+import { pathPips } from './pathPips.js';
 import { RANKS } from '../quiz/achievements.js';
 import { GROUPS } from '../quiz/medals.js';
 import { insigniaSvg } from './insignia.js';
@@ -20,8 +22,8 @@ export class ProgressView {
    * @param {() => void} [deps.onRanks] open the Ranks & mastery screen
    * @param {(msg: string) => boolean} [deps.confirm]
    */
-  constructor(root, { repo, progress, onBack, onPractice, achievements = null, onRanks = null, confirm = (m) => globalThis.confirm?.(m) }) {
-    Object.assign(this, { root, repo, progress, onBack, onPractice, achievements, onRanks, confirm });
+  constructor(root, { repo, progress, onBack, onPractice, achievements = null, onRanks = null, onPathHelp = null, confirm = (m) => globalThis.confirm?.(m) }) {
+    Object.assign(this, { root, repo, progress, onBack, onPractice, achievements, onRanks, onPathHelp, confirm });
   }
 
   render() {
@@ -39,7 +41,8 @@ export class ProgressView {
         stat(streak ? `🔥 ${streak}` : '0', 'day streak'),
         stat(`${pct(mastered, total)}%`, 'mastered'),
         stat(`${seen}/${total}`, 'places seen')),
-      seen ? null : el('p', { class: 'fine', text: 'Play any round and your progress shows up here. A place is mastered after 4 right answers in a row with no hints, spaced over at least 11 days.' }),
+      seen ? null : el('p', { class: 'fine', text: 'Start with Study and your progress shows up here. A place is mastered once you can find it on the map and type its name after a 21-day gap.' }),
+      this.pathBar(locs),
       el('h3', { text: 'By category' }),
       el('div', { class: 'cat-progress' }, rows.map((r) => el('div', { class: 'cat-row' },
         el('span', { class: 'cat-name', text: r.label }),
@@ -51,11 +54,29 @@ export class ProgressView {
       this.achievements ? this.medalGrid() : null,
       missed.length ? el('div', {},
         el('h3', { text: 'Missed most' }),
-        el('ul', { class: 'missed' }, missed.map((m) => el('li', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }))),
+        el('ul', { class: 'missed' }, missed.map((m) => el('li', {},
+          el('span', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }), pathPips(m.p, { now: this.progress.now() })))),
         el('button', { class: 'primary', text: 'Practice these', onClick: () => this.onPractice(missed.map((m) => m.loc)) })) : null,
       el('div', { class: 'actions' },
         seen ? el('button', { class: 'ghost small danger', text: 'Reset progress', onClick: () => this.reset() }) : null,
         el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+  }
+
+  /**
+   * Where your places are on the learning path: one bar split by stage (new, Study, Cards,
+   * Name it, Find & Type, mastered) in the modes' colors, with counts underneath.
+   */
+  pathBar(locs) {
+    const stages = pathStages(locs, this.progress);
+    const total = stages.reduce((n, st) => n + st.count, 0);
+    const color = (id) => (id === 'new' ? 'var(--border)' : id === 'mastered' ? 'var(--ok)' : pathStep(id).color);
+    return el('div', { class: 'path-summary' },
+      el('h3', { text: 'Learning path' }),
+      el('div', { class: 'path-bar', role: 'img', 'aria-label': stages.map((st) => `${st.label} ${st.count}`).join(', ') },
+        stages.filter((st) => st.count).map((st) => el('i', { style: { width: `${(st.count / total) * 100}%`, background: color(st.id) } }))),
+      el('ul', { class: 'path-legend' }, stages.map((st) => el('li', {},
+        el('i', { class: 'key', style: { background: color(st.id) } }), ` ${st.label} `, el('strong', { text: String(st.count) })))),
+      this.onPathHelp ? el('button', { type: 'button', class: 'link-button', text: 'How the learning path works ›', onClick: () => this.onPathHelp() }) : null);
   }
 
   /** Current rank and the next one; tapping it opens the full ladder and the mastery rules. */
