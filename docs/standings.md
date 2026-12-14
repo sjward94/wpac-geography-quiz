@@ -32,9 +32,9 @@ sequenceDiagram
 - Stored per phone: random device id, nickname, mastered, total, rank, medal counts, times. No names, emails or accounts.
 - A player on two phones under one nickname shows once, at their best.
 
-## Rules (server-side, in `supabase/standings.sql`)
+## Rules (server-side, in `supabase/standings.sql` + `supabase/standings_medal_cap.sql`)
 - The **server works out the rank** from mastered and total using the same thresholds as `RANKS` in `quiz/achievements.js` (a test keeps them in step). A phone can't just claim a rank.
-- Medal counts must be 0 to 25 per tier (there are 25 medal kinds).
+- Medal counts must be 0 to 60 per tier (`standings_medal_cap()`, from `supabase/standings_medal_cap.sql`; was 25 before v1.32.0). There are 28 medal kinds, so 60 leaves room for more without another database change. The app also caps what it sends at `MEDAL_TIER_MAX`, and a test keeps the two in step.
 - **Speed check:** mastery can rise at most 25 percentage points per UTC day. A faster jump is refused (`too-fast`) and the app retries after later rounds, so it catches up the next day. The first share can be at any level, since people already had progress.
 - Players idle for 60 days drop off the board and are deleted; events are kept 30 days. Clean-up runs whenever a new event is written (`supabase/standings_delete.sql`), so no cron job is needed.
 - At most 1,000 players.

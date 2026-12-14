@@ -9,7 +9,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Group sessions for training: a leader starts a timed quiz with a join code, everyone takes it on their phone, and the leader sees live results and the group's weak areas, then reviews missed places on the map ([how it works](docs/group-sessions.md)).
 - Unit leaderboard for the daily challenge: weekly totals, nicknames only, stored in a free Supabase project ([setup](docs/leaderboard.md)).
 - Opt-in rank & medal standings beside the weekly board: who holds which rank, mastery % and medal counts, plus recent promotions ([details](docs/standings.md)).
-- Every Navy rank from Seaman Recruit (E-1) to Admiral (O-10), then Fleet Admiral for mastering every place, with collar insignia, and 75 medals (bronze, silver, gold for every topic, streaks, dailies, blitz, transit and more; was 12 badges: all straits, 7-day streak, perfect daily...), on the Progress screen. Tap your rank for the full ladder and what "mastered" means ([docs/ranks-and-mastery.md](docs/ranks-and-mastery.md)).
+- Every Navy rank from Seaman Recruit (E-1) to Admiral (O-10), then Fleet Admiral for mastering every place, with collar insignia, and 84 medals (bronze, silver, gold for every topic, streaks, dailies, blitz, transit, lifetime points up to 1,000,000 and more; was 12 badges: all straits, 7-day streak, perfect daily...), on the Progress screen. Tap your rank for the full ladder and what "mastered" means ([docs/ranks-and-mastery.md](docs/ranks-and-mastery.md)).
 - 60-second blitz with a personal best.
 - Transit challenge: name the chokepoints in order along 10 real routes (e.g. Qingdao to the Philippine Sea).
 - Flashcards: map first, flip for the name and facts.

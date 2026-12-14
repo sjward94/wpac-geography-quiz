@@ -6,7 +6,7 @@ import { MASTERED_BOX } from '../storage/ProgressStore.js';
  *
  * Stats: { total, mastered, seen, right, byCategory: {[cat]: {total, mastered}},
  *          expert: {total, mastered}, comebacks, streak, activeDays,
- *          dailyPlayed, dailyPerfect, blitzBest, routesTotal, routesCleared }
+ *          dailyPlayed, dailyPerfect, blitzBest, routesTotal, routesCleared, lifetimePoints }
  */
 
 /**
@@ -63,9 +63,9 @@ export function rankFor({ total, mastered }) {
 
 /**
  * Snapshot of everything the rank and badges look at.
- * @param {{locations: object[], progress: object, daily?: object, blitz?: object, routes?: object[], routeStore?: object}} src
+ * @param {{locations: object[], progress: object, daily?: object, blitz?: object, routes?: object[], routeStore?: object, points?: {total: number}}} src
  */
-export function buildStats({ locations, progress, daily = null, blitz = null, routes = [], routeStore = null }) {
+export function buildStats({ locations, progress, daily = null, blitz = null, routes = [], routeStore = null, points = null }) {
   const byCategory = {};
   const expert = { total: 0, mastered: 0 };
   let mastered = 0;
@@ -90,5 +90,6 @@ export function buildStats({ locations, progress, daily = null, blitz = null, ro
     streak: progress.streak(), activeDays: progress.activeDayCount(),
     dailyPlayed: daily?.playedCount() ?? 0, dailyPerfect: daily?.perfectCount() ?? 0, blitzBest: blitz?.best ?? 0,
     routesTotal: routes.length, routesCleared: routeStore?.clearedCount(routes) ?? 0,
+    lifetimePoints: points?.total ?? 0,
   };
 }

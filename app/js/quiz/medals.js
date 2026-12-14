@@ -1,3 +1,5 @@
+import { formatPoints } from './lifetimePoints.js';
+
 /**
  * Medals: families of three tiers (bronze, silver, gold). Pure rules over the stats
  * snapshot from achievements.buildStats, so counts follow the current question bank.
@@ -13,7 +15,21 @@ export const TIERS = Object.freeze([
 export const GROUPS = Object.freeze([
   { id: 'mastery', label: 'Know the area' }, { id: 'milestones', label: 'Milestones' },
   { id: 'habits', label: 'Keep at it' }, { id: 'challenges', label: 'Challenges' },
+  { id: 'points', label: 'Lifetime points' },
 ]);
+
+/**
+ * Most medals of one tier the rank & medal standings accept (supabase/standings_medal_cap.sql).
+ * Leaves room for new families without another database change; a test keeps MEDALS under it.
+ */
+export const MEDAL_TIER_MAX = 60;
+
+/**
+ * Lifetime points ladder: nine milestones over three families, from a few rounds
+ * (1,000) to years of play (1,000,000). A 10-question round earns about 100 to 1,000.
+ */
+export const POINTS_LADDER = Object.freeze([1_000, 5_000, 10_000, 25_000, 50_000, 100_000, 250_000, 500_000, 1_000_000]);
+const ladder = (i) => POINTS_LADDER.slice(i * 3, i * 3 + 3);
 
 const quarter = (n) => [Math.ceil(n / 4), Math.ceil(n / 2), n];
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -59,6 +75,9 @@ export const MEDALS = Object.freeze([
   family('perfect', 'habits', 'Perfect daily', '🏆', ['#e0b23a', '#14213d'], (s) => s.dailyPerfect, [1, 5, 15], (n) => `Full points on ${plural(n, 'daily challenge')} (first try, no hints)`),
   family('blitz', 'challenges', 'Lightning', '⚡', ['#ffd60a', '#003566'], (s) => s.blitzBest, [10, 20, 30], (n) => `Get ${n} right in one 60-second blitz`),
   family('routes', 'challenges', 'Navigator', '🧭', ['#005f73', '#e9d8a6'], (s) => s.routesCleared, (s) => [1, Math.ceil(s.routesTotal / 2), s.routesTotal], (n, s) => (n === s.routesTotal ? `Clear all ${n} transit routes with no misses` : `Clear ${plural(n, 'transit route')} with no misses`)),
+  family('points', 'points', 'Points on the board', '🪙', ['#7f5539', '#ede0d4'], (s) => s.lifetimePoints ?? 0, ladder(0), (n) => `Earn ${formatPoints(n)} points in all`),
+  family('career', 'points', 'Career points', '📈', ['#1b4332', '#b7e4c7'], (s) => s.lifetimePoints ?? 0, ladder(1), (n) => `Earn ${formatPoints(n)} points in all`),
+  family('halloffame', 'points', 'Hall of fame', '🏛️', ['#240046', '#e0b23a'], (s) => s.lifetimePoints ?? 0, ladder(2), (n) => `Earn ${formatPoints(n)} points in all`),
 ]);
 
 export const medalId = (familyId, tierId) => `${familyId}:${tierId}`;
@@ -121,12 +140,16 @@ export function migrateBadges(earned) {
   return out;
 }
 
-/** How many of these medal ids are gold, silver and bronze (unknown ids are ignored). */
-export function medalTierCounts(ids) {
+/**
+ * How many of these medal ids are gold, silver and bronze (unknown ids are ignored),
+ * each capped at `max` (the standings refuse more than MEDAL_TIER_MAX of a tier).
+ */
+export function medalTierCounts(ids, max = Infinity) {
   const counts = { gold: 0, silver: 0, bronze: 0 };
   for (const id of ids) {
     const tier = id.split(':')[1];
     if (tier in counts) counts[tier] += 1;
   }
+  for (const t of Object.keys(counts)) counts[t] = Math.min(counts[t], max);
   return counts;
 }

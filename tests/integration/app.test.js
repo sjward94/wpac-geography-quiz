@@ -10,6 +10,7 @@ import { Settings } from '../../app/js/storage/Settings.js';
 import { ProgressStore } from '../../app/js/storage/ProgressStore.js';
 import { DailyStore } from '../../app/js/storage/DailyStore.js';
 import { BadgeStore } from '../../app/js/storage/BadgeStore.js';
+import { PointsStore } from '../../app/js/storage/PointsStore.js';
 import { BlitzStore } from '../../app/js/storage/BlitzStore.js';
 import { RouteStore } from '../../app/js/storage/RouteStore.js';
 import { dailyPick } from '../../app/js/quiz/daily.js';
@@ -475,7 +476,7 @@ describe('App with real data and views', () => {
   });
 
   describe('blitz, transit, cards and badges', () => {
-    let full, progress, blitz, routeStore;
+    let full, progress, blitz, routeStore, points;
     const route = { id: 'luzon-run', name: 'Luzon run', from: 'hainan', to: 'Philippine Sea',
       steps: [{ id: 'south-china-sea' }, { id: 'luzon-strait' }, { id: 'philippine-sea' }] };
 
@@ -483,9 +484,10 @@ describe('App with real data and views', () => {
       progress = new ProgressStore(localStorage);
       blitz = new BlitzStore(localStorage);
       routeStore = new RouteStore(localStorage);
+      points = new PointsStore(localStorage);
       full = new App({
         panel, repo, mapView, scores: new ScoreStore(localStorage), progress, blitz, routeStore, routes: [route],
-        badges: new BadgeStore(localStorage), generator: new QuestionGenerator(seededRng(3)),
+        badges: new BadgeStore(localStorage), points, generator: new QuestionGenerator(seededRng(3)),
       });
       full.showMenu();
     });
@@ -540,6 +542,38 @@ describe('App with real data and views', () => {
       // Cards are self-graded: "Knew it" never moves a place up a step.
       expect(full.cardsMode.size && [...full.steps.places.keys()].every((id) => progress.get(id).box === 0)).toBe(true);
       expect(panel.querySelector('.steps-headline').textContent).toContain("known (cards don't move steps)");
+    });
+
+    it('adds practice round points to lifetime points, but not blitz answers', () => {
+      expect(points.total).toBe(0); // a new player starts at 0
+      full.start({ categories: ['strait'], mode: 'mc', count: 2, timerMin: 0, maxDifficulty: 5, region: 'both' });
+      while (full.round && !full.round.finished) {
+        const target = full.round.session.current.target.id;
+        panel.querySelector(`.choices button[data-id="${target}"]`).click();
+        click('button', full.round.isLast() ? 'See results' : 'Next');
+      }
+      const earned = full.round.session.score;
+      expect(earned).toBeGreaterThan(0);
+      expect(points.total).toBe(earned);
+      click('button', 'Menu');
+      click('button.preset.challenge', '⚡ 60-second blitzName as many as you can');
+      const target = full.round.session.current.target.id;
+      panel.querySelector(`.choices button[data-id="${target}"]`).click();
+      expect(points.total).toBe(earned);
+    });
+
+    it('seeds lifetime points from past right answers and awards the medal', () => {
+      localStorage.clear();
+      const past = new ProgressStore(localStorage);
+      const many = repo.locations.find((l) => l.difficulty === 5) ?? repo.locations[0];
+      for (let i = 0; i < 25; i++) past.record(many.id, { correct: true });
+      const seeded = new PointsStore(localStorage);
+      const app2 = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress: past, badges: new BadgeStore(localStorage), points: seeded });
+      expect(seeded.total).toBe(25 * pointsFor(many.difficulty));
+      app2.progressView.render();
+      const card = [...panel.querySelectorAll('.medal-card')].find((c) => c.textContent.includes('Points on the board'));
+      expect(card.classList.contains('earned')).toBe(seeded.total >= 1000);
+      expect(panel.textContent).toContain('Lifetime points');
     });
 
     it('shows rank insignia and medals on the Progress screen', () => {

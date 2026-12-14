@@ -6,7 +6,7 @@ import { StandingsSync, signature } from '../../app/js/leaderboard/StandingsSync
 import { feedLine, masteryPercent, rankAt, timeAgo } from '../../app/js/leaderboard/standingsText.js';
 import { Settings } from '../../app/js/storage/Settings.js';
 import { RANKS, rankFor } from '../../app/js/quiz/achievements.js';
-import { medalTierCounts } from '../../app/js/quiz/medals.js';
+import { medalTierCounts, MEDALS, MEDAL_TIER_MAX } from '../../app/js/quiz/medals.js';
 
 const config = { url: 'https://abc.supabase.co', key: 'sb_publishable_x' };
 const reply = (body, ok = true) => vi.fn(async () => ({ ok, json: async () => body }));
@@ -122,6 +122,13 @@ describe('rank rules shared with the server', () => {
     const sql = readFileSync(resolve(process.cwd(), 'supabase/standings.sql'), 'utf8');
     const ladder = sql.match(/unnest\(array\[([\d,\s]+)\]\)/)[1].split(',').map(Number);
     expect(ladder).toEqual(RANKS.map((r) => r.pct));
+  });
+
+  it('the SQL medal cap matches MEDAL_TIER_MAX and fits every medal family', () => {
+    const sql = readFileSync(resolve(process.cwd(), 'supabase/standings_medal_cap.sql'), 'utf8');
+    expect(Number(sql.match(/standings_medal_cap\(\) returns int[\s\S]*?select (\d+)/)[1])).toBe(MEDAL_TIER_MAX);
+    for (const col of ['gold', 'silver', 'bronze']) expect(sql).toContain(`check (${col} between 0 and ${MEDAL_TIER_MAX})`);
+    expect(MEDALS.length).toBeLessThanOrEqual(MEDAL_TIER_MAX);
   });
 
   it('regression: 57 of 100 mastered is RDML, not CAPT (float rounding)', () => {
