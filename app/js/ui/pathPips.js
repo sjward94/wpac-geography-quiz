@@ -52,7 +52,7 @@ export function stepFeedback({ mode, outcome, p, now }) {
   const next = wait ? ` · next check in ${wait}` : '';
   const prev = m.prev ? pathStep(m.prev).label : null;
   switch (outcome) {
-    case 'mastered': return { tone: 'up', text: '⭐ Mastered! Both Find it and Type it are done · checked again in 21 days' };
+    case 'mastered': return { tone: 'up', text: 'Mastered! Both Find it and Type it are done · checked again in 21 days' };
     case 'renewed': return { tone: 'up', text: `✓ Still known in ${m.label}${next}` };
     case 'up': {
       if (n >= m.steps && !m.recheck) {
@@ -63,7 +63,7 @@ export function stepFeedback({ mode, outcome, p, now }) {
     }
     case 'early': return { tone: 'info', text: `Not due yet in ${m.label}, so no step${next}` };
     case 'hinted': return { tone: 'info', text: `Hint used, so it stays on step ${n} of ${m.steps}` };
-    case 'locked': return { tone: 'info', text: `🔒 Practice only: clear this step in ${prev} first` };
+    case 'locked': return { tone: 'info', text: `Practice only: clear this step in ${prev} first` };
     case 'done': return { tone: 'info', text: `${m.label} is done for this place · keep going in the next mode` };
     case 'back': return { tone: 'back', text: `↓ Back one step in ${m.label}${wait ? ` · again in ${wait}` : ''}` };
     case 'sentBack': return { tone: 'back', text: `↓ Missed twice in a row: back one step in ${m.label} and in ${prev}` };

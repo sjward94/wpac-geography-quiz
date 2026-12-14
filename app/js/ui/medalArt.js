@@ -2,7 +2,7 @@ import { svg } from './dom.js';
 
 /**
  * Original medal artwork (not copies of real decorations): a striped ribbon in the
- * family's colours over a disc in the tier's metal, with the family's icon.
+ * family's colours over a disc in the tier's metal, with the family's two-letter mark.
  */
 const METALS = {
   bronze: { light: '#e3a46b', dark: '#8a5a2b', edge: '#5e3b17' },
@@ -14,7 +14,7 @@ const METALS = {
 let gradientSeq = 0;
 
 /**
- * @param {{name: string, icon: string, colors: string[]}} family
+ * @param {{name: string, mark: string, colors: string[]}} family
  * @param {'bronze'|'silver'|'gold'|null} tier null draws a locked (grey) medal
  */
 export function medalSvg(family, tier, size = 44) {
@@ -31,5 +31,5 @@ export function medalSvg(family, tier, size = 44) {
     svg('polygon', { points: '22.5,0 25.5,0 25.2,26 22.8,26', fill: c1 }),
     svg('circle', { cx: 24, cy: 40, r: 17, fill: `url(#${gid})`, stroke: m.edge, 'stroke-width': 1.5 }),
     svg('circle', { cx: 24, cy: 40, r: 13, fill: 'none', stroke: m.edge, 'stroke-width': 0.8, 'stroke-dasharray': '1.5 1.5' }),
-    svg('text', { x: 24, y: 45.5, 'text-anchor': 'middle', 'font-size': 15, opacity: tier ? 1 : 0.45, text: tier ? family.icon : '🔒' }));
+    svg('text', { x: 24, y: 44, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, 'font-family': 'system-ui, sans-serif', fill: m.edge, opacity: tier ? 1 : 0.5, text: family.mark }));
 }

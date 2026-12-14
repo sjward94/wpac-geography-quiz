@@ -165,7 +165,7 @@ describe('Group sessions', () => {
     panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.querySelector('.join-code')).toBeTruthy());
     expect(server.create.mock.calls[0][0].anonymous).toBe(true);
-    expect(panel.textContent).toContain('🕶 Anonymous');
+    expect(panel.textContent).toContain('Anonymous');
 
     const mem = new Map();
     const member = makeApp({ getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) });

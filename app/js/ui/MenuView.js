@@ -7,7 +7,7 @@ import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { listCategory } from '../storage/ListsStore.js';
 import { LEVELS as SCALE, levelInfo, pointsFor } from '../quiz/scoring.js';
 import { weightLabel } from '../quiz/modeRules.js';
-import { formatScore } from '../quiz/daily.js';
+import { formatScore, marksText } from '../quiz/daily.js';
 import { readyText, continueMode } from '../quiz/reviewQueue.js';
 import { LEARNING_PATH, STUDY, modeNote, pathStep } from '../quiz/learningPath.js';
 
@@ -73,9 +73,9 @@ export class MenuView {
       challenges ? section('Challenges', challenges) : null,
       this.onJoinSession ? section('Group training', el('div', { class: 'challenges' },
         el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onJoinSession() },
-          el('strong', { text: '👥 Join a session' }), el('span', { text: 'Enter the code your leader gives you' })),
+          el('strong', { text: 'Join a session' }), el('span', { text: 'Enter the code your leader gives you' })),
         el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onRunSession() },
-          el('strong', { text: '📋 Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
+          el('strong', { text: 'Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
       this.tiles(),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
@@ -92,7 +92,7 @@ export class MenuView {
   startHereCard() {
     if (!this.onStartHere || !this.isNew?.()) return null;
     return el('button', { type: 'button', class: 'preset start-here', onClick: () => this.onStartHere() },
-      el('strong', { text: '👋 New here? Start here' }), el('span', { text: 'Study 5 easy places, tapping Got it! on each' }));
+      el('strong', { text: 'New here? Start here' }), el('span', { text: 'Study 5 easy places, tapping Got it! on each' }));
   }
 
   /**
@@ -117,31 +117,30 @@ export class MenuView {
       : next.ready > next.fresh ? `${next.ready - next.fresh} to review in ${next.label}` : `${next.fresh} new places to study`;
   }
 
-  /** Per mode at the chosen level: "5" places ready, "🔒" when nothing is open there yet, else none. */
+  /** Per mode at the chosen level: "5" places ready, "locked" when nothing is open there yet, else none. */
   modeBadge(id) {
     if (!this.reviewStatus) return null;
     const s = this.reviewStatus(this.level, id);
     if (s.ready) return s.ready > 99 ? '99+' : String(s.ready);
-    return !s.waiting && !s.done && s.locked ? '🔒' : null;
+    return !s.waiting && !s.done && s.locked ? 'locked' : null;
   }
 
   /** Equal tiles for the screens about you and the app, instead of a pile of small buttons. */
   tiles() {
     const items = [
-      this.onProgress ? ['📈', 'Progress', () => this.onProgress()] : null,
-      this.lists ? ['★', 'My lists', () => this.onManageLists?.()] : null,
-      this.onSettings ? ['⚙️', 'Settings & help', () => this.onSettings()] : null,
+      this.onProgress ? ['Progress', () => this.onProgress()] : null,
+      this.lists ? ['My lists', () => this.onManageLists?.()] : null,
+      this.onSettings ? ['Settings & help', () => this.onSettings()] : null,
     ].filter(Boolean);
-    return items.length ? el('nav', { class: 'tiles', 'aria-label': 'More' }, items.map(([icon, label, onClick]) =>
-      el('button', { type: 'button', class: 'tile', onClick, 'aria-label': label },
-        el('span', { class: 'tile-icon', text: icon, 'aria-hidden': 'true' }), el('span', { text: label })))) : null;
+    return items.length ? el('nav', { class: 'tiles', 'aria-label': 'More' }, items.map(([label, onClick]) =>
+      el('button', { type: 'button', class: 'tile', onClick }, el('span', { text: label })))) : null;
   }
 
-  /** "👥 Session open: Straits drill" at the top when a leader in your group has one running. */
+  /** "Session open: Straits drill" at the top when a leader in your group has one running. */
   sessionStrip() {
     if (!this.openSession) return null;
     const strip = el('button', { type: 'button', class: 'board-strip session-open', hidden: true },
-      el('strong', { text: '👥 Session open' }), el('span', { class: 'board-detail' }), el('i', { text: '›', 'aria-hidden': 'true' }));
+      el('strong', { text: 'Session open' }), el('span', { class: 'board-detail' }), el('i', { text: '›', 'aria-hidden': 'true' }));
     this.openSession().then((s) => {
       if (!s) return;
       strip.querySelector('.board-detail').textContent = `${s.title} · ${s.leader} · tap to start`;
@@ -151,12 +150,12 @@ export class MenuView {
     return strip;
   }
 
-  /** "🏅 You're #2 of 7 this week ›" under the daily challenge; fills in once the board answers. */
+  /** "You're #2 of 7 this week ›" under the daily challenge; fills in once the board answers. */
   boardStrip() {
     if (!this.onLeaderboard) return null;
     const detail = el('span', { class: 'board-detail', text: "This week's standings" });
     const strip = el('button', { type: 'button', class: 'board-strip', onClick: () => this.onLeaderboard() },
-      el('strong', { text: '🏅 Unit leaderboard' }), detail, el('i', { text: '›', 'aria-hidden': 'true' }));
+      el('strong', { text: 'Unit leaderboard' }), detail, el('i', { text: '›', 'aria-hidden': 'true' }));
     this.standing?.().then((s) => { if (s) detail.textContent = standingText(s); }).catch(() => {});
     return strip;
   }
@@ -179,7 +178,7 @@ export class MenuView {
   /** Today's challenge: same 10 places for everyone; shows today's result once played. */
   dailyButton() {
     const { label, result } = this.daily();
-    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${result.marks} · tap to play again` : 'Same 10 places for everyone today · Find on map';
+    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${marksText(result.marks)} · tap to play again` : 'Same 10 places for everyone today · Find on map';
     return el('button', { type: 'button', class: `preset daily${result ? ' done' : ''}`, onClick: () => this.onDaily?.() },
       el('strong', { text: `Daily challenge · ${label}` }), el('span', { text: hint }));
   }
@@ -189,9 +188,9 @@ export class MenuView {
     const best = this.blitzBest();
     const buttons = [
       this.onBlitz ? el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onBlitz() },
-        el('strong', { text: '⚡ 60-second blitz' }), el('span', { text: best ? `Best: ${best} right` : 'Name as many as you can' })) : null,
+        el('strong', { text: '60-second blitz' }), el('span', { text: best ? `Best: ${best} right` : 'Name as many as you can' })) : null,
       this.onTransit ? el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onTransit() },
-        el('strong', { text: '🧭 Transit challenge' }), el('span', { text: 'Chokepoints in order on real routes' })) : null,
+        el('strong', { text: 'Transit challenge' }), el('span', { text: 'Chokepoints in order on real routes' })) : null,
     ].filter(Boolean);
     return buttons.length ? el('div', { class: 'challenges' }, buttons) : null;
   }
@@ -238,7 +237,7 @@ export class MenuView {
 
   /**
    * "Study | Cards | Name it | Find it | Type it": the learning path, left to right, each with
-   * how many places are ready there (or 🔒), and a note on where the chosen mode sits.
+   * how many places are ready there (or "locked"), and a note on where the chosen mode sits.
    */
   quickModeSwitch() {
     const note = el('span', { class: 'mode-note', text: modeNote(this.quickMode) });
@@ -246,7 +245,7 @@ export class MenuView {
     const build = () => segmented({ name: 'quick-mode', label: 'Mode, in learning order',
       options: QUICK_MODES.map((m) => {
         const badge = this.modeBadge(m.id);
-        const ready = badge && badge !== '🔒' ? `, ${badge} ready` : badge ? ', locked' : '';
+        const ready = badge && badge !== 'locked' ? `, ${badge} ready` : badge ? ', locked' : '';
         return { ...m, badge, ariaLabel: `${m.label}${ready}` };
       }),
       current: this.quickMode, onChange: (m) => {
@@ -301,7 +300,7 @@ export class MenuView {
 
   /**
    * For the chosen mode and level: what this mode's Smart review picks until there's history,
-   * then "12 ready · 30 mastered", "All caught up · 10 places ready in 3 h", or "🔒 Nothing open here yet".
+   * then "12 ready · 30 mastered", "All caught up · 10 places ready in 3 h", or "Locked: nothing open here yet".
    */
   reviewHint() {
     const mode = this.quickMode;
@@ -310,7 +309,7 @@ export class MenuView {
     const { seen, due, mastered, fresh, batches, locked, waiting, done } = this.reviewStatus(this.level, mode);
     if (!seen) return fallback;
     if (!due && !fresh) {
-      if (locked && !waiting && !done) return `🔒 Nothing open here yet: start with ${pathStep(pathStep(mode).prev)?.label ?? 'Study'}`;
+      if (locked && !waiting && !done) return `Locked: nothing open here yet. Start with ${pathStep(pathStep(mode).prev)?.label ?? 'Study'}`;
       return batches ? `All caught up · ${readyText(batches.round)}` : 'All caught up';
     }
     const parts = [`${due + fresh} ready`, `${mastered} mastered`];

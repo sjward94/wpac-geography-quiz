@@ -3,9 +3,9 @@ import { el, replace } from './dom.js';
 
 /** Three short cards on first launch (and from Settings & help → How to use). The last one starts the learning path with 5 easy places in Study. */
 export const TIPS = Object.freeze([
-  { icon: '🌏', title: 'Welcome aboard', text: 'Learn the straits, seas, islands, ports and bases of the Western Pacific. Everything here is unclassified and from public sources.' },
-  { icon: '👆', title: 'How to answer', text: 'Tap near a shape on the map and it snaps to the closest one. Hold your finger down for a magnifier, and pinch to zoom. Stuck? Tap Hint, or I give up to see the answer.' },
-  { icon: '🚀', title: 'Your first round', text: 'Every place follows a path: Study it, check it on Cards, pick its name, then find it on the map and type it. Start by studying 5 easy places and tapping Got it! on each.' },
+  { title: 'Welcome aboard', text: 'Learn the straits, seas, islands, ports and bases of the Western Pacific. Everything here is unclassified and from public sources.' },
+  { title: 'How to answer', text: 'Tap near a shape on the map and it snaps to the closest one. Hold your finger down for a magnifier, and pinch to zoom. Stuck? Tap Hint, or I give up to see the answer.' },
+  { title: 'Your first round', text: 'Every place follows a path: Study it, check it on Cards, pick its name, then find it on the map and type it. Start by studying 5 easy places and tapping Got it! on each.' },
 ]);
 
 export class OnboardingView {
@@ -20,7 +20,6 @@ export class OnboardingView {
     replace(this.root,
       el('div', { class: 'tip', role: 'group', [NO_HOME_ATTR]: true, 'aria-label': `Step ${index + 1} of ${TIPS.length}` },
         el('div', { class: 'tip-dots', 'aria-hidden': 'true' }, TIPS.map((_, i) => el('i', { class: i === index ? 'on' : null }))),
-        el('div', { class: 'tip-icon', text: tip.icon, 'aria-hidden': 'true' }),
         el('h2', { text: tip.title }),
         el('p', { text: tip.text })),
       last && this.onStartHere ? el('button', { class: 'primary wide', text: '▶ Start here', onClick: () => this.onStartHere() }) : null,

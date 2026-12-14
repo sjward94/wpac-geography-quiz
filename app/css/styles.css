@@ -312,7 +312,6 @@ h3.section { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; letter-sp
 .board-strip i, .link-row i { margin-left: auto; font-style: normal; color: var(--muted); font-size: 1.3rem; line-height: 1; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin: 16px 0 10px; }
 .tile { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; font-size: 0.85rem; }
-.tile .tile-icon { font-size: 1.35rem; line-height: 1.2; }
 
 /* Settings & help */
 .setting { margin: 6px 0 10px; }
@@ -367,7 +366,6 @@ details.custom > summary { min-height: 44px; display: flex; align-items: center;
 
 /* First-run walkthrough */
 .tip { text-align: center; padding: 8px 4px; }
-.tip-icon { font-size: 2.6rem; line-height: 1.2; margin: 4px 0; }
 .tip p { font-size: 1.02rem; line-height: 1.45; }
 .tip-dots { display: flex; justify-content: center; gap: 6px; margin: 4px 0; }
 .tip-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--border); }
@@ -392,7 +390,10 @@ button.wide { width: 100%; min-height: 50px; font-size: 1.1rem; margin-top: 6px;
 
 /* Learning path (v1.35.0): one color per mode, on the mode switch, dots, badges and the help diagram. */
 .mode-switch label { --mode: var(--accent); }
-.mode-switch span { position: relative; flex-direction: column; gap: 1px; line-height: 1.1; }
+.mode-switch span { position: relative; flex-direction: column; justify-content: flex-start; gap: 2px; line-height: 1.1; }
+/* With badges, every label sits on the same top line: an empty slot keeps the badge row's height. */
+.mode-switch.has-badges span { padding-top: 6px; }
+.mode-switch .badge.empty { visibility: hidden; }
 .mode-switch input:checked + span { background: var(--mode); color: #fff; }
 .mode-switch .badge { min-width: 16px; padding: 0 5px; border-radius: 8px;
   font-size: 0.68rem; line-height: 15px; font-weight: 700; background: var(--mode); color: #fff; }

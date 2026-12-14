@@ -35,7 +35,7 @@ export class StudyView {
   searchBox() {
     this.results = el('div', { class: 'search-results', 'aria-live': 'polite' });
     this.searchInput = el('input', {
-      type: 'search', name: 'place-search', placeholder: '🔎 Find a place', 'aria-label': 'Find a place',
+      type: 'search', name: 'place-search', placeholder: 'Find a place', 'aria-label': 'Find a place',
       autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search',
       onInput: () => this.showResults(this.searchInput.value),
     });

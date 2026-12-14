@@ -133,7 +133,7 @@ export class SessionMode {
     };
     this.app.showResults({
       ...summary, isBest: false, againText: 'Practice these again',
-      title: `👥 ${session.title}: ${summary.score} / ${summary.total} pts`,
+      title: `${session.title}: ${summary.score} / ${summary.total} pts`,
       extra: el('div', { class: 'session-sent' }, status, retry),
     });
     return send();

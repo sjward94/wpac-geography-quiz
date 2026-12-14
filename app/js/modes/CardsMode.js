@@ -69,7 +69,7 @@ export class CardsMode {
   finish() {
     this.app.showResults({
       score: this.known, total: this.size, elapsedMs: 0, missed: this.missed.map((l) => l.id), isBest: false,
-      title: `🃏 Got ${this.known} of ${this.size}`, subtitle: 'Got it! opens a place in Name it. Cards you marked Again stay in Cards.',
+      title: `Got ${this.known} of ${this.size}`, subtitle: 'Got it! opens a place in Name it. Cards you marked Again stay in Cards.',
     });
   }
 }

@@ -25,12 +25,12 @@ export class PathHelpView {
   /** @param {() => void} onBack */
   render(onBack) {
     const node = (m) => el('div', { class: 'path-node', style: { '--mode': m.color } },
-      el('strong', { text: `${m.icon} ${m.label}` }),
+      el('strong', { text: m.label }),
       el('span', { text: m.steps === 1 ? waitsText(m) : `${m.steps} steps: ${waitsText(m)}` }));
     const [study, cards, nameIt] = LEARNING_PATH;
     const split = MASTERY_MODES.map(pathStep);
     replace(this.root,
-      el('h2', { text: '🧭 How the learning path works' }),
+      el('h2', { text: 'How the learning path works' }),
       el('p', { text: 'Every place climbs the same path, one mode at a time. Clearing a step opens the same step in the next mode.' }),
       el('div', { class: 'path-diagram', role: 'img', 'aria-label': 'Study, then Cards, then Name it, then Find it and Type it side by side, then mastered' },
         node(study), arrow(), node(cards), arrow(), node(nameIt), arrow(),
@@ -39,7 +39,7 @@ export class PathHelpView {
       el('h3', { text: 'Reading the dots' }),
       el('p', { class: 'fine', text: 'Each place shows its dots after an answer, in Study, on cards and on Progress. A filled dot is a cleared step.' }),
       pathPips(EXAMPLE, { now: 0 }),
-      el('p', { class: 'fine', text: 'This place is done in Study, Cards and Name it, 2 steps into Find it and 1 into Type it. The mode buttons show how many places are due in each, and 🔒 when nothing is open yet.' }),
+      el('p', { class: 'fine', text: 'This place is done in Study, Cards and Name it, 2 steps into Find it and 1 into Type it. The mode buttons show how many places are due in each, and "locked" when nothing is open yet.' }),
       el('h3', { text: 'The rules' }),
       el('ul', { class: 'rules' }, MASTERY_RULES.map((t) => el('li', { text: t }))),
       el('div', { class: 'actions' }, el('button', { class: 'primary', text: 'Back', onClick: onBack })));

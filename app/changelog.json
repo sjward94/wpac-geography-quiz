@@ -7,9 +7,10 @@
       "Study and Cards: tap Got it! when you know a place. Name it: 3 steps over 4 days. Find it and Type it: 5 steps each, after 1, 3, 7 and 21 days",
       "Mastered now means you can find a place on the map AND type its name after a 21-day gap. Places you had already mastered stay mastered",
       "A miss shows the answer and drops the place one step in that mode. Two misses in a row also drop it one step in the mode before",
-      "On map is now called Find it. Each mode button shows how many places are ready, or a lock if nothing is open yet",
+      "On map is now called Find it. Each mode button shows how many places are ready, or \"locked\" if nothing is open yet",
       "New Continue learning button picks the right mode for you. After each answer, dots show where the place is on its path",
-      "New: How the learning path works, in Settings & help, on Progress and under the Mode switch"
+      "New: How the learning path works, in Settings & help, on Progress and under the Mode switch",
+      "No emojis anywhere in the app: buttons, titles and medals now use plain words, and the daily share text uses ✓ ~ ✗ marks"
     ]
   },
   {
@@ -106,7 +107,7 @@
     "notes": [
       "Partial credit on Find it on the map: a wrong tap close to the right place earns half points (a quarter if you used a hint)",
       "Close means within 50 km, or more for big places like seas (up to 150 km). The feedback tells you how far off you were",
-      "Close answers show as 🟨 in the daily share squares and still come back in Retry missed and Smart review"
+      "Close answers show as ~ in the daily share squares and still come back in Retry missed and Smart review"
     ]
   },
   {
@@ -188,7 +189,7 @@
     "date": "2026-12-09",
     "notes": [
       "Tidier menu: Today, Practice and Challenges groups, and big Progress, My lists and Settings & help tiles instead of a pile of small buttons",
-      "🏅 Leaderboard now sits right under the daily challenge and shows your rank this week",
+      "Leaderboard now sits right under the daily challenge and shows your rank this week",
       "After posting your daily score, tap See this week's standings",
       "New Settings & help screen: theme, text size, sound, how to use, share & install, what's new"
     ]
@@ -197,7 +198,7 @@
     "version": "1.15.0",
     "date": "2026-12-09",
     "notes": [
-      "Unit leaderboard is live: post your first daily challenge score each day under a nickname (🏅 Leaderboard on the menu) and see this week's standings"
+      "Unit leaderboard is live: post your first daily challenge score each day under a nickname (Leaderboard on the menu) and see this week's standings"
     ]
   },
   {
@@ -211,11 +212,11 @@
     "version": "1.13.0",
     "date": "2026-12-09",
     "notes": [
-      "Ranks from Seaman Recruit to Admiral as you master places, and 12 badges to earn; see them on 📈 Progress",
-      "⚡ 60-second blitz: name as many places as you can, with your personal best",
-      "🧭 Transit challenge: tap the waters and chokepoints in order along 10 real routes",
+      "Ranks from Seaman Recruit to Admiral as you master places, and 12 badges to earn; see them on Progress",
+      "60-second blitz: name as many places as you can, with your personal best",
+      "Transit challenge: tap the waters and chokepoints in order along 10 real routes",
       "Cards mode: the map side first, then flip for the name and facts; mark Knew it or Again",
-      "💡 Memory tips for 60 places that are easy to mix up"
+      "Memory tips for 60 places that are easy to mix up"
     ]
   },
   {
@@ -241,16 +242,16 @@
     "notes": [
       "Type it: type the name of the highlighted place; other names and ICAO codes count, and small typos are forgiven",
       "This map view: zoom the map to an area, then tap it to quiz only what you can see",
-      "Sound and vibration for right and wrong answers; turn them off with 🔊 on the menu"
+      "Sound and vibration for right and wrong answers; turn them off with on the menu"
     ]
   },
   {
     "version": "1.9.0",
     "date": "2026-12-09",
     "notes": [
-      "Daily challenge: the same 10 places for everyone each day; share your score with the group (🟩 right, 🟨 right with a hint, 🟥 missed)",
+      "Daily challenge: the same 10 places for everyone each day; share your score with the group (✓ right, ~ right with a hint, ✗ missed)",
       "Your first try of the day is the one that counts; you can replay for practice",
-      "Progress screen (📈 on the menu): day streak, % mastered per category, places seen",
+      "Progress screen (on the menu): day streak, % mastered per category, places seen",
       "Missed most: the places you get wrong most often, with Practice these to drill them"
     ]
   },
@@ -306,7 +307,7 @@
     "date": "2026-12-09",
     "notes": [
       "Several lists: save places to as many named lists as you like (for example Week 1 or Sub bases)",
-      "Tap ☆ to pick lists or make a new one on the spot; a place can be in more than one list",
+      "Tap to pick lists or make a new one on the spot; a place can be in more than one list",
       "Each list is its own menu chip, so you can study or quiz one list or mix several",
       "My lists… on the menu lets you rename or delete lists and see what is in them",
       "Your old My list carries over automatically"
@@ -316,8 +317,8 @@
     "version": "1.3.0",
     "date": "2026-12-09",
     "notes": [
-      "My list: tap ☆ in Study mode or after any answer to save a place to your own list",
-      "Pick ★ My list on the menu to study or quiz on just those places (other places still appear on the map so it is a real test)",
+      "My list: tap in Study mode or after any answer to save a place to your own list",
+      "Pick My list on the menu to study or quiz on just those places (other places still appear on the map so it is a real test)",
       "After a round, add everything you missed to My list in one tap",
       "My list is saved on your device"
     ]

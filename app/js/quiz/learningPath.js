@@ -38,15 +38,15 @@ export const RECHECK_MS = 21 * DAY;
  * - `tagline`: shown beside the Mode switch. `hint`: on the Smart review button until there's history.
  */
 export const LEARNING_PATH = Object.freeze([
-  mode({ id: STUDY, label: 'Study', icon: '📖', gaps: [0], prev: null, color: '#5b7a99',
+  mode({ id: STUDY, label: 'Study', gaps: [0], prev: null, color: '#5b7a99',
     tagline: 'Read the facts, then tap Got it!', hint: 'New places, one at a time' }),
-  mode({ id: CARDS, label: 'Cards', icon: '🃏', gaps: [0], prev: STUDY, color: '#8a5cc2',
+  mode({ id: CARDS, label: 'Cards', gaps: [0], prev: STUDY, color: '#8a5cc2',
     tagline: 'Flip and check yourself, then Got it!', hint: 'Places you have studied' }),
-  mode({ id: MODES.MULTIPLE_CHOICE, label: 'Name it', icon: '🔤', gaps: [0, DAY, 3 * DAY], prev: CARDS, color: '#1f8a8a',
+  mode({ id: MODES.MULTIPLE_CHOICE, label: 'Name it', gaps: [0, DAY, 3 * DAY], prev: CARDS, color: '#1f8a8a',
     tagline: 'Pick the name · 3 steps over 4 days', hint: 'Places you have done in Cards' }),
-  mode({ id: MODES.MAP_CLICK, label: 'Find it', icon: '📍', gaps: [0, DAY, 3 * DAY, 7 * DAY, 21 * DAY], prev: MODES.MULTIPLE_CHOICE, color: '#d0701c', recheck: true,
+  mode({ id: MODES.MAP_CLICK, label: 'Find it', gaps: [0, DAY, 3 * DAY, 7 * DAY, 21 * DAY], prev: MODES.MULTIPLE_CHOICE, color: '#d0701c', recheck: true,
     tagline: 'Find it on the map · 5 steps over 32 days', hint: 'Places you can name' }),
-  mode({ id: MODES.TYPE_NAME, label: 'Type it', icon: '⌨️', gaps: [0, DAY, 3 * DAY, 7 * DAY, 21 * DAY], prev: MODES.MULTIPLE_CHOICE, color: '#2e8b3e', recheck: true,
+  mode({ id: MODES.TYPE_NAME, label: 'Type it', gaps: [0, DAY, 3 * DAY, 7 * DAY, 21 * DAY], prev: MODES.MULTIPLE_CHOICE, color: '#2e8b3e', recheck: true,
     tagline: 'Spell it from memory · 5 steps over 32 days', hint: 'Places you can name' }),
 ]);
 

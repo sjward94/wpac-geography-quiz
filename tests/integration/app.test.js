@@ -237,7 +237,7 @@ describe('App with real data and views', () => {
     const settings = new Settings(localStorage, null);
     new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings, progress: new ProgressStore(localStorage), daily: new DailyStore(localStorage), lists: new ListsStore(localStorage) }).showMenu();
     expect([...panel.querySelectorAll('h3.section')].map((h) => h.textContent)).toEqual(['Today', 'Practice']);
-    expect([...panel.querySelectorAll('.tiles .tile')].map((t) => t.getAttribute('aria-label'))).toEqual(['Progress', 'My lists', 'Settings & help']);
+    expect([...panel.querySelectorAll('.tiles .tile')].map((t) => t.textContent)).toEqual(['Progress', 'My lists', 'Settings & help']);
     expect(panel.textContent).not.toContain('Theme');
     expect(panel.textContent).not.toContain('Share & install');
   });
@@ -245,7 +245,7 @@ describe('App with real data and views', () => {
   it('changes theme, text size and sound on the Settings & help screen', () => {
     const settings = new Settings(localStorage, document.documentElement);
     new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings }).showMenu();
-    click('button.tile', '⚙️Settings & help');
+    click('button.tile', 'Settings & help');
     const pick = (name, value) => panel.querySelector(`input[name=${name}][value=${value}]`).dispatchEvent(new Event('change', { bubbles: true }));
     pick('theme', 'dark');
     expect(document.documentElement.dataset.theme).toBe('dark');
@@ -289,7 +289,7 @@ describe('App with real data and views', () => {
     const effects = { answer: vi.fn() };
     const withFx = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings, effects, generator: new QuestionGenerator(seededRng(3)) });
     withFx.showMenu();
-    click('button.tile', '⚙️Settings & help');
+    click('button.tile', 'Settings & help');
     panel.querySelector('input[name=sound][value=off]').dispatchEvent(new Event('change', { bubbles: true }));
     expect(settings.effects).toBe(false);
     click('button', 'Done');
@@ -342,7 +342,7 @@ describe('App with real data and views', () => {
       smart.showMenu();
     });
     const smartButton = () => panel.querySelector('button.preset.smart');
-    const badge = (mode) => panel.querySelector(`input[name=quick-mode][value="${mode}"]`).nextElementSibling.querySelector('.badge')?.textContent ?? null;
+    const badge = (mode) => panel.querySelector(`input[name=quick-mode][value="${mode}"]`).nextElementSibling.querySelector('.badge:not(.empty)')?.textContent ?? null;
 
     it('says all caught up on the menu with when the next round is ready, and badges the modes', () => {
       expect(smartButton().textContent).toContain('All caught up · 10 places ready in 24 h');
@@ -355,7 +355,7 @@ describe('App with real data and views', () => {
     it('shows a caught-up screen that points to the next mode with places ready', () => {
       smartButton().click();
       expect(smart.round).toBeFalsy();
-      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up in Name it at Level 2');
+      expect(panel.querySelector('h2').textContent).toBe('All caught up in Name it at Level 2');
       expect(panel.textContent).toMatch(/Find it has \d+ places ready at this level/);
       click('button', 'Switch to Find it');
       expect(settings.quickMode).toBe('map-click');
@@ -366,7 +366,7 @@ describe('App with real data and views', () => {
     it('moves Study up a level to only the new places', () => {
       pick('quick-mode', 'study');
       smartButton().click();
-      expect(panel.querySelector('h2').textContent).toBe('✅ All caught up in Study at Level 2');
+      expect(panel.querySelector('h2').textContent).toBe('All caught up in Study at Level 2');
       expect(panel.textContent).toContain('Level 3 has 3 new places to learn');
       click('button', 'Move up to Level 3');
       expect(settings.level).toBe(3);
@@ -387,12 +387,12 @@ describe('App with real data and views', () => {
       progress.gotIt(smart.repo.locations.find((l) => l.difficulty <= 2).id, 'study');
       smart.showMenu();
       expect(badge('cards')).toBe('1');
-      expect(badge('type-name')).toBe('🔒');
+      expect(badge('type-name')).toBe('locked');
       pick('quick-mode', 'type-name');
       expect(panel.querySelector('.mode-note').textContent).toBe('5 of 5 · Spell it from memory · 5 steps over 32 days');
-      expect(smartButton().textContent).toContain('🔒 Nothing open here yet: start with Name it');
+      expect(smartButton().textContent).toContain('Locked: nothing open here yet. Start with Name it');
       smartButton().click();
-      expect(panel.textContent).toMatch(/\d+ places are still locked 🔒: clear them in Name it first\./);
+      expect(panel.textContent).toMatch(/\d+ places are still locked: clear them in Name it first\./);
       click('button', 'Menu');
       click('button.continue'); // the studied place is ready in Cards: reviews before new places
       expect(smart.config.mode).toBe('cards');
@@ -435,7 +435,7 @@ describe('App with real data and views', () => {
       const total = expected.reduce((s, id) => s + pointsFor(repo.get(id).difficulty), 0);
       const score = total - pointsFor(repo.get(expected[0]).difficulty);
       const result = `${score}/${total} pts`;
-      expect(panel.querySelector('.share-text').textContent).toBe(`WPAC Geography daily, 9 Dec 2026: ${result}\n🟥${'🟩'.repeat(9)}\nhttps://x.test/`);
+      expect(panel.querySelector('.share-text').textContent).toBe(`WPAC Geography daily, 9 Dec 2026: ${result}\n✗${'✓'.repeat(9)}\nhttps://x.test/`);
       click('button', 'Copy score');
       await Promise.resolve();
       expect(clipboard).toHaveBeenCalledWith(expect.stringContaining(result));
@@ -513,9 +513,9 @@ describe('App with real data and views', () => {
       const missedId = dailyPick(repo.locations, DAY)[0].id;
       playDaily((id) => id !== missedId);
       click('button', 'Menu');
-      click('button.tile', '📈Progress');
+      click('button.tile', 'Progress');
       expect(panel.querySelector('h2').textContent).toBe('Your progress');
-      expect(panel.querySelector('.stats').textContent).toContain('🔥 1');
+      expect(panel.querySelector('.stats').textContent).toContain('1day streak');
       expect(panel.querySelectorAll('.cat-row').length).toBeGreaterThan(3);
       expect(panel.querySelector('.missed').textContent).toContain(repo.get(missedId).name);
       click('button', 'Practice these');
@@ -525,7 +525,7 @@ describe('App with real data and views', () => {
     it('resets progress only after confirming', () => {
       playDaily(() => false);
       click('button', 'Menu');
-      click('button.tile', '📈Progress');
+      click('button.tile', 'Progress');
       full.progressView.confirm = () => false;
       click('button', 'Reset progress');
       expect(progress.summary(repo.locations.map((l) => l.id)).seen).toBe(10);
@@ -553,7 +553,7 @@ describe('App with real data and views', () => {
     });
 
     it('runs a 60-second blitz that moves on by itself and keeps a best', () => {
-      click('button.preset.challenge', '⚡ 60-second blitzName as many as you can');
+      click('button.preset.challenge', '60-second blitzName as many as you can');
       expect(panel.textContent).not.toContain('I give up');
       for (let i = 0; i < 3; i++) {
         const target = full.round.session.current.target.id;
@@ -562,26 +562,26 @@ describe('App with real data and views', () => {
       }
       expect(full.round.session.index).toBe(3);
       vi.advanceTimersByTime(60_000);
-      expect(panel.querySelector('h2').textContent).toBe('⚡ 3 right in 60 seconds');
+      expect(panel.querySelector('h2').textContent).toBe('3 right in 60 seconds');
       expect(blitz.best).toBe(3);
       click('button', 'Menu');
       expect(panel.textContent).toContain('Best: 3 right');
     });
 
     it('plays a transit route in order and records a clean run', () => {
-      click('button.preset.challenge', '🧭 Transit challengeChokepoints in order on real routes');
+      click('button.preset.challenge', 'Transit challengeChokepoints in order on real routes');
       click('button.preset.route');
       expect(panel.querySelector('.prompt').textContent).toBe('Luzon run · step 1 of 3: tap the next waters or chokepoint leaving Hainan');
       for (const id of ['south-china-sea', 'luzon-strait', 'philippine-sea']) {
         mapView.onSelect(id, [id]);
         click('button', full.round.isLast() ? 'See results' : 'Next');
       }
-      expect(panel.querySelector('h2').textContent).toBe('🧭 Luzon run: clean transit!');
+      expect(panel.querySelector('h2').textContent).toBe('Luzon run: clean transit!');
       expect(routeStore.clearedCount([route])).toBe(1);
       expect(panel.querySelector('.celebrate').textContent).toContain('New medal: Navigator (Gold)');
       // No test-out: these places haven't been through Study, Cards and Name it yet.
-      expect(panel.querySelector('.steps-headline').textContent).toBe('Find it 3 practice only 🔒');
-      expect(panel.querySelector('.step-topics').textContent).toContain('Straits: 1 practice only 🔒');
+      expect(panel.querySelector('.steps-headline').textContent).toBe('Find it 3 practice only (locked)');
+      expect(panel.querySelector('.step-topics').textContent).toContain('Straits: 1 practice only (locked)');
       click('button', 'Other routes');
       expect(panel.querySelector('.preset.route').textContent).toContain('✓ Best 3/3');
     });
@@ -601,7 +601,7 @@ describe('App with real data and views', () => {
       expect(progress.get(first.id).k.cards[0]).toBe(0);
       click('button', 'Flip');
       click('button', '✓ Got it!');
-      expect(panel.querySelector('h2').textContent).toBe('🃏 Got 1 of 2');
+      expect(panel.querySelector('h2').textContent).toBe('Got 1 of 2');
       expect(progress.get(first.id).k.cards[0]).toBe(1); // Got it! clears Cards and opens Name it
       expect(panel.querySelector('.steps-headline').textContent).toBe('Cards 2 up a step');
     });
@@ -618,7 +618,7 @@ describe('App with real data and views', () => {
       expect(earned).toBeGreaterThan(0);
       expect(points.total).toBe(earned);
       click('button', 'Menu');
-      click('button.preset.challenge', '⚡ 60-second blitzName as many as you can');
+      click('button.preset.challenge', '60-second blitzName as many as you can');
       const target = full.round.session.current.target.id;
       panel.querySelector(`.choices button[data-id="${target}"]`).click();
       expect(points.total).toBe(earned);
@@ -639,7 +639,7 @@ describe('App with real data and views', () => {
     });
 
     it('shows rank insignia and medals on the Progress screen', () => {
-      click('button.tile', '📈Progress');
+      click('button.tile', 'Progress');
       expect(panel.querySelector('.rank-card').textContent).toContain('Seaman Recruit');
       expect(panel.querySelector('.rank-card svg.insignia').getAttribute('aria-label')).toBe('Seaman Recruit: no insignia');
       expect(panel.querySelector('.medals').textContent).toContain('Bronze: Master 1 of 3 straits (0 so far)');
@@ -673,11 +673,11 @@ describe('App with real data and views', () => {
       while (full.round && !full.round.finished) {
         const id = full.round.session.current.target.id;
         mapView.onSelect(id, [id]);
-        if (full.round.isLast()) expect(panel.querySelector('.step-note').textContent).toMatch(/^⭐ Mastered!/);
+        if (full.round.isLast()) expect(panel.querySelector('.step-note').textContent).toMatch(/^Mastered!/);
         click('button', full.round.isLast() ? 'See results' : 'Next');
       }
       expect(progress.summary(straits.map((l) => l.id)).mastered).toBe(straits.length);
-      expect(panel.querySelector('.steps-headline').textContent).toBe(`Find it ⭐ ${straits.length} mastered`);
+      expect(panel.querySelector('.steps-headline').textContent).toBe(`Find it ${straits.length} mastered`);
       expect(panel.querySelector('h2 + p').textContent).toContain('Find it ×1.5 points');
 
       const one = straits[0];
@@ -692,9 +692,9 @@ describe('App with real data and views', () => {
     });
 
     it('opens the rank ladder and mastery rules from Progress and from Settings & help', () => {
-      click('button.tile', '📈Progress');
+      click('button.tile', 'Progress');
       click('button.rank-card');
-      expect(panel.querySelector('h2').textContent).toBe('🎖️ Ranks & mastery');
+      expect(panel.querySelector('h2').textContent).toBe('Ranks & mastery');
       expect(panel.querySelector('.rules').textContent).toContain('Mastered = the 21-day step cleared in both Find it and Type it');
       expect(panel.querySelectorAll('.rank-row')).toHaveLength(20);
       expect(panel.querySelector('.rank-row.current').textContent).toContain('SR Seaman Recruit');
@@ -702,24 +702,24 @@ describe('App with real data and views', () => {
       click('button', 'Back');
       expect(panel.querySelector('h2').textContent).toBe('Your progress');
       click('button', 'Menu');
-      click('button.tile', '⚙️Settings & help');
-      click('button.link-row', '🎖️ Ranks & masteryWhat mastered means, every rank›');
-      expect(panel.querySelector('h2').textContent).toBe('🎖️ Ranks & mastery');
+      click('button.tile', 'Settings & help');
+      click('button.link-row', 'Ranks & masteryWhat mastered means, every rank›');
+      expect(panel.querySelector('h2').textContent).toBe('Ranks & mastery');
       click('button', 'Back');
-      expect(panel.querySelector('h2').textContent).toBe('⚙️ Settings & help');
+      expect(panel.querySelector('h2').textContent).toBe('Settings & help');
     });
 
     it('explains the learning path on one screen from Settings & help, the menu and Progress', () => {
-      click('button.tile', '⚙️Settings & help');
-      click('button.link-row', '🧭 Learning pathStudy → Cards → Name it → Find it + Type it›');
-      expect(panel.querySelector('h2').textContent).toBe('🧭 How the learning path works');
-      expect([...panel.querySelectorAll('.path-node strong')].map((n) => n.textContent)).toEqual(['📖 Study', '🃏 Cards', '🔤 Name it', '📍 Find it', '⌨️ Type it', '✓ Mastered']);
+      click('button.tile', 'Settings & help');
+      click('button.link-row', 'Learning pathStudy → Cards → Name it → Find it + Type it›');
+      expect(panel.querySelector('h2').textContent).toBe('How the learning path works');
+      expect([...panel.querySelectorAll('.path-node strong')].map((n) => n.textContent)).toEqual(['Study', 'Cards', 'Name it', 'Find it', 'Type it', '✓ Mastered']);
       expect(panel.querySelector('.path-pips').getAttribute('aria-label')).toBe('Study done, Cards done, Name it 3 of 3, Find it 2 of 5, Type it 1 of 5');
       click('button', 'Back');
-      expect(panel.querySelector('h2').textContent).toBe('⚙️ Settings & help');
+      expect(panel.querySelector('h2').textContent).toBe('Settings & help');
       full.showMenu();
       click('button.link-button', 'How the learning path works ›');
-      expect(panel.querySelector('h2').textContent).toBe('🧭 How the learning path works');
+      expect(panel.querySelector('h2').textContent).toBe('How the learning path works');
       full.progressView.render();
       expect(panel.querySelector('.path-legend').textContent).toContain(`New ${repo.locations.length}`);
     });
@@ -732,7 +732,7 @@ describe('App with real data and views', () => {
     const app2 = new App({ panel, repo: repo2, mapView, scores: new ScoreStore(localStorage) });
     app2.practice([repo2.get('tsushima-strait')]);
     app2.round.giveUp();
-    expect(panel.querySelector('.answer-info .tip-line').textContent).toBe('💡 Memory tip: TsuSHIMA: the island in the Korea Strait.');
+    expect(panel.querySelector('.answer-info .tip-line').textContent).toBe('Memory tip: TsuSHIMA: the island in the Korea Strait.');
   });
 
   it('shows the tips on first launch only', () => {
@@ -877,7 +877,7 @@ describe('App with real data and views', () => {
   it('manages lists: rename and delete (with confirmation)', () => {
     lists.create('Old name');
     app.showMenu();
-    click('button.tile', '★My lists');
+    click('button.tile', 'My lists');
     panel.querySelector('.list-row input').value = 'New name';
     click('.list-row button', 'Rename');
     expect(lists.all()[0].name).toBe('New name');

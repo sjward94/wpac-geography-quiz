@@ -27,12 +27,12 @@ export class CaughtUpView {
     ].filter(Boolean);
     buttons.forEach((b, i) => { b.className = i ? 'ghost' : 'primary'; });
     replace(this.root,
-      el('h2', { text: `✅ All caught up${where} at Level ${level}` }),
+      el('h2', { text: `All caught up${where} at Level ${level}` }),
       el('p', { text: seen >= total
         ? `Nothing is due${where}, and you've seen all ${total} places at Level ${level} (${name}).`
         : `Nothing is due${where} at Level ${level} (${name}). You've seen ${seen} of its ${total} places.` }),
       label && (locked || done) ? el('p', { class: 'fine', text: otherText(pathStep(mode), { locked, done }) }) : null,
-      seenEverything ? el('p', { class: 'caught-up-all', text: "🎉 You've seen every place in the app." }) : null,
+      seenEverything ? el('p', { class: 'caught-up-all', text: "You've seen every place in the app." }) : null,
       nextMode ? el('p', { text: `${nextMode.label} has ${places(nextMode.ready)} ready at this level.` }) : null,
       bumpTo ? el('p', { text: bumpText(bumpTo) }) : null,
       batches ? el('p', { class: 'fine', text: waitText(batches) }) : null,
@@ -48,7 +48,7 @@ function places(n) {
 /** "8 places are still locked: clear them in Name it first. 3 are finished in Name it." */
 export function otherText({ label, prev }, { locked = 0, done = 0 }) {
   const parts = [];
-  if (locked && prev) parts.push(`${places(locked)} ${locked === 1 ? 'is' : 'are'} still locked 🔒: clear ${locked === 1 ? 'it' : 'them'} in ${pathStep(prev).label} first.`);
+  if (locked && prev) parts.push(`${places(locked)} ${locked === 1 ? 'is' : 'are'} still locked: clear ${locked === 1 ? 'it' : 'them'} in ${pathStep(prev).label} first.`);
   if (done) parts.push(`${places(done)} ${done === 1 ? 'is' : 'are'} finished in ${label} and moved on.`);
   return parts.join(' ');
 }

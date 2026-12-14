@@ -38,7 +38,7 @@ export class TransitMode {
     const clean = summary.score === summary.total;
     this.app.showResults({
       ...summary, isBest,
-      title: clean ? `🧭 ${route.name}: clean transit!` : `🧭 ${route.name}: ${summary.score} of ${summary.total}`,
+      title: clean ? `${route.name}: clean transit!` : `${route.name}: ${summary.score} of ${summary.total}`,
       againText: 'Try again', extraAction: { text: 'Other routes', onClick: () => this.showRoutes() },
     });
   }

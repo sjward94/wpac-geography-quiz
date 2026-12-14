@@ -14,14 +14,14 @@ export function timeAgo(iso, now = Date.now()) {
   return days === 1 ? 'yesterday' : `${days} days ago`;
 }
 
-/** One line of the "Recent" strip, e.g. {icon: '🎖️', text: 'Sub Hunter made LCDR'}. */
+/** One line of the "Recent" strip, e.g. {text: 'Sub Hunter made LCDR'}. */
 export function feedLine({ nickname, kind, rank_index: rankIndex, n }) {
   if (kind === 'promotion') {
     const r = rankAt(rankIndex);
-    return { icon: '🎖️', text: `${nickname} made ${r.abbr} (${r.name})` };
+    return { text: `${nickname} made ${r.abbr} (${r.name})` };
   }
-  if (kind === 'gold') return { icon: '🥇', text: `${nickname} earned ${n === 1 ? 'a gold medal' : `${n} gold medals`}` };
-  return { icon: '👋', text: `${nickname} joined the standings as ${rankAt(rankIndex).abbr}` };
+  if (kind === 'gold') return { text: `${nickname} earned ${n === 1 ? 'a gold medal' : `${n} gold medals`}` };
+  return { text: `${nickname} joined the standings as ${rankAt(rankIndex).abbr}` };
 }
 
 /** Mastery as a whole percent, never rounded up to 100 before every place is mastered. */

@@ -23,7 +23,7 @@ export class LeaderboardView {
   async render(tab = 'week') {
     const body = el('div', { class: 'board-body' });
     replace(this.root,
-      el('h2', { text: '🏅 Unit leaderboard' }),
+      el('h2', { text: 'Unit leaderboard' }),
       this.standings ? segmented({ name: 'board-tab', label: 'Leaderboard', options: TABS, current: tab, onChange: (t) => this.render(t) }) : null,
       body,
       el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
@@ -54,7 +54,7 @@ export class LeaderboardView {
         el('thead', {}, el('tr', {}, ['#', 'Nickname', 'Points', 'Days'].map((h) => el('th', { text: h })))),
         el('tbody', {}, res.rows.map((r, i) => el('tr', { class: r.nickname.toLowerCase() === mine ? 'me' : null },
           el('td', { text: String(i + 1) }), el('td', { text: r.nickname }),
-          el('td', { text: String(r.points) }), el('td', { text: `${r.days}${r.perfect ? ` · ${r.perfect}🏆` : ''}` })))))
+          el('td', { text: String(r.points) }), el('td', { text: `${r.days}${r.perfect ? ` · ${r.perfect} perfect` : ''}` })))))
       : el('p', { text: 'No scores yet this week. Play the daily challenge and be first.' }));
   }
 }
@@ -82,8 +82,8 @@ export function postForm(settings, onPost, onView = null) {
   return form;
 }
 
-/** "🏅 See this week's standings" link-style button. */
+/** "See this week's standings" link-style button. */
 export function boardButton(onView) {
   return el('button', { type: 'button', class: 'board-strip', onClick: onView },
-    el('strong', { text: "🏅 See this week's standings" }), el('i', { text: '›', 'aria-hidden': 'true' }));
+    el('strong', { text: "See this week's standings" }), el('i', { text: '›', 'aria-hidden': 'true' }));
 }

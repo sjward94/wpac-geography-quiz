@@ -84,8 +84,8 @@ export class StandingsView {
     replace(this.feedBox,
       el('h3', { text: 'Recent' }),
       el('ul', { class: 'feed' }, feed.rows.slice(0, 8).map((f) => {
-        const { icon, text } = feedLine(f);
-        return el('li', {}, el('span', { text: icon, 'aria-hidden': 'true' }), ` ${text} `, el('span', { class: 'fine', text: `· ${timeAgo(f.created_at, this.now())}` }));
+        const { text } = feedLine(f);
+        return el('li', {}, `${text} `, el('span', { class: 'fine', text: `· ${timeAgo(f.created_at, this.now())}` }));
       })));
   }
 }
@@ -98,5 +98,5 @@ function row(r, i, me) {
     el('td', { text: r.nickname }),
     el('td', { text: masteryPercent(r) }),
     el('td', { class: 'medal-cell', 'aria-label': `${r.gold} gold, ${r.silver} silver, ${r.bronze} bronze` },
-      `🥇${r.gold} 🥈${r.silver} 🥉${r.bronze}`));
+      `${r.gold} gold · ${r.silver} silver · ${r.bronze} bronze`));
 }

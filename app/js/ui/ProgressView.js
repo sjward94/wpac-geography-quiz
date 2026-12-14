@@ -38,7 +38,7 @@ export class ProgressView {
       el('h2', { text: 'Your progress' }),
       this.achievements ? this.rankCard() : null,
       el('div', { class: 'stats' },
-        stat(streak ? `🔥 ${streak}` : '0', 'day streak'),
+        stat(String(streak), 'day streak'),
         stat(`${pct(mastered, total)}%`, 'mastered'),
         stat(`${seen}/${total}`, 'places seen')),
       seen ? null : el('p', { class: 'fine', text: 'Start with Study and your progress shows up here. A place is mastered once you can find it on the map and type its name after a 21-day gap.' }),

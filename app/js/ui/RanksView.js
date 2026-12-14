@@ -18,7 +18,7 @@ export class RanksView {
   render(onBack) {
     const { rank, total, mastered } = this.achievements();
     replace(this.root,
-      el('h2', { text: '🎖️ Ranks & mastery' }),
+      el('h2', { text: 'Ranks & mastery' }),
       this.standingsLink(),
       el('h3', { text: 'What "mastered" means' }),
       el('ul', { class: 'rules' }, MASTERY_RULES.map((t) => el('li', { text: t }))),
@@ -32,7 +32,7 @@ export class RanksView {
   standingsLink() {
     const open = this.onStandings();
     return open ? el('button', { type: 'button', class: 'board-strip', onClick: open },
-      el('strong', { text: '🏅 Unit standings' }), el('span', { class: 'board-detail', text: 'Who holds which rank and how many medals' }),
+      el('strong', { text: 'Unit standings' }), el('span', { class: 'board-detail', text: 'Who holds which rank and how many medals' }),
       el('i', { text: '›', 'aria-hidden': 'true' })) : null;
   }
 }

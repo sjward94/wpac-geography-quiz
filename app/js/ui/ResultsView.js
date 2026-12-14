@@ -74,7 +74,7 @@ export class ResultsView {
     const NOTE = { early: ' (not due yet, so no step)', hinted: ' (hint used, no step)', locked: ' (practice only: an earlier mode comes first)', done: ' (finished in this mode)', sentBack: ' (two misses in a row)' };
     const where = (p) => (p.before === p.after ? stepLabel(p.after, p.mode) : `${stepLabel(p.before, p.mode)} → ${stepLabel(p.after, p.mode)}`);
     return el('section', { class: 'steps' },
-      el('h3', { text: '📶 Learning path' }),
+      el('h3', { text: 'Learning path' }),
       modes.map((m) => el('p', { class: 'steps-headline' },
         el('span', { class: 'mode-chip', style: { '--mode': pathStep(m.mode)?.color ?? 'var(--muted)' }, text: m.label }),
         ` ${changeText(m) || 'no step changes'}`)),
@@ -119,10 +119,10 @@ export class ResultsView {
 }
 
 const CHANGE_TEXT = {
-  mastered: (n) => `⭐ ${n} mastered`, up: (n) => `${n} up a step`, renewed: (n) => `${n} still known`,
+  mastered: (n) => `${n} mastered`, up: (n) => `${n} up a step`, renewed: (n) => `${n} still known`,
   back: (n) => `${n} back a step`, sentBack: (n) => `${n} sent back a mode`, miss: (n) => `${n} missed`,
   early: (n) => `${n} right but not due yet`, hinted: (n) => `${n} right with a hint`,
-  locked: (n) => `${n} practice only 🔒`, done: (n) => `${n} already done here`,
+  locked: (n) => `${n} practice only (locked)`, done: (n) => `${n} already done here`,
 };
 
 /** "2 up a step · 1 back a step" from a row of change counts. */
