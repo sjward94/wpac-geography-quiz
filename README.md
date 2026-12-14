@@ -24,7 +24,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Sound and vibration on answers, with an on/off switch in ⚙️ Settings & help.
 - Daily challenge: the same 10 places for everyone each day, with a score to share in a group chat (no server needed).
 - Progress screen: day streak, % mastered per category and the places you miss most, with one tap to practice them.
-- Mode switch in learning order (Study / Cards / Name it / On map / Type it) and Level switch (1 Basic to 5 Expert, each includes the easier ones) above the quick-start buttons, both remembered per device.
+- Mode switch in learning order (Study / Cards / Name it / Find it / Type it), each with a badge for places ready or 🔒 and Level switch (1 Basic to 5 Expert, each includes the easier ones) above the quick-start buttons, both remembered per device.
 - Every answer, right or wrong, shows the place's category, other names and a short fact.
 - Smart review: a 10-question round at your chosen Level and mode with only the places that mode can help with now: due for review (the ones you miss most in that mode first, spaced out over days as you get them right) and, except in Type it, places you have never seen (easiest first). When nothing is left it says you are caught up, offers the next mode or Level with places ready and says when the next places will be ready. Progress stays on the device. See [docs/smart-review.md](docs/smart-review.md).
 - First run: 3 short cards ending in **Start here** (5 easy questions); the menu keeps a "New here? Start here" card until the first answer.
@@ -35,7 +35,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - **Name the highlighted place**: multiple choice with plausible options from the same category.
 - **Study**: tap any shape to see its name, other names, and a short fact. Search by name, other name or ICAO code (small typos are fine); if a place isn't in the app, a pre-filled "Request it be added" feedback link appears.
 - Points weighted by difficulty: 10 per level (Basic 10 up to Expert 50), half points after a hint or for a map tap close to the right place. See [docs/scoring.md](docs/scoring.md).
-- Points and mastery weighted by mode: Name it ×1, On map ×1.5, Type it ×2. Name it can take a place to step 3 of 4; the last step needs a map tap or a typed answer; flashcards never move a place up ([scoring](docs/scoring.md#points-by-mode-v1310), [mastery](docs/ranks-and-mastery.md#mode-matters)).
+- Learning path (v1.35.0): every place goes Study → Cards → Name it → Find it + Type it, with its own spaced steps in each mode; mastered = the 21-day step in both Find it and Type it. Path dots after every answer, Continue learning button, and a one-screen explainer ([mastery](docs/ranks-and-mastery.md#mastered), [smart review](docs/smart-review.md)). Points by mode: Name it ×1, Find it ×1.5, Type it ×2 ([scoring](docs/scoring.md#points-by-mode-v1310)).
 - Hint and "I give up" buttons on every question.
 - **My lists**: save places to named lists (Study mode, after an answer, or all missed items) and study or quiz on one list or several. Rename and delete under My lists…. Saved on the device.
 - Sea-floor depth shading (unlabeled) so trenches, ridges and shelves are visible.

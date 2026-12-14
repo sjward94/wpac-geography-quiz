@@ -1,4 +1,4 @@
-import { MASTERED_BOX } from '../storage/ProgressStore.js';
+import { isMastered as masteredPlace } from './learningPath.js';
 
 /**
  * Ranks, plus the stats snapshot that ranks and medals (quiz/medals.js) read.
@@ -39,15 +39,16 @@ export function migrateOldRankIndex(oldIndex) {
 export const placesFor = (rank, total) => Math.ceil((rank.pct / 100) * total);
 
 /**
- * Plain-language rules for "mastered", shown on the Ranks screen. Keep in step
- * with ProgressStore.record and BOX_INTERVALS.
+ * Plain-language rules for "mastered", shown on the Ranks screen and in Settings & help.
+ * Keep in step with quiz/learningPath.js.
  */
 export const MASTERY_RULES = Object.freeze([
-  'Every place climbs 4 steps. A right answer with no hint, when the place is due, moves it up one step.',
-  'After each step the place waits before it is due again: 1 day, then 3 days, then 7 days. Right answers before then still score points but don\'t move it up.',
-  'A right answer after a hint keeps it on the same step. A miss sends it back to the start, even once mastered.',
-  'On the 4th step the place is mastered. That takes at least 11 days, so it sticks. Smart review picks the places that are due.',
-  'How you answer counts too. Name it (pick from a list) can take a place up to step 3; the last step needs a map tap or a typed answer. Flashcards and Study never move a place up. Points: Name it ×1, On map ×1.5, Type it ×2.',
+  'Every place follows one path: Study → Cards → Name it → then Find it and Type it side by side.',
+  'Study and Cards: read it or flip it, then tap Got it!. Name it: right 3 times, the 2nd after 1 day and the 3rd after 3 more days.',
+  'Find it and Type it: right 5 times each, after waits of 1, 3, 7 and 21 days. Clearing a step in one mode opens the same step in the next.',
+  'Mastered = the 21-day step cleared in both Find it and Type it, so at least 32 days. Mastered places are checked again every 21 days.',
+  'Right answers before a place is due, or after a hint, score points but don\'t move it. A miss shows the answer and drops it one step in that mode; two misses in a row also drop it one step in the mode before.',
+  'Points: Name it ×1, Find it ×1.5, Type it ×2. Study and Cards earn no points.',
 ]);
 
 /** @returns {{index: number, name: string, next: {name: string, need: number}|null}} need = more places to master */
@@ -75,7 +76,7 @@ export function buildStats({ locations, progress, daily = null, blitz = null, ro
   for (const loc of locations) {
     const row = (byCategory[loc.category] ??= { total: 0, mastered: 0 });
     const p = progress.get(loc.id);
-    const isMastered = (p?.box ?? -1) >= MASTERED_BOX;
+    const isMastered = masteredPlace(p);
     row.total += 1;
     if (loc.difficulty === 5) expert.total += 1;
     if (p) { seen += 1; right += p.right ?? 0; }

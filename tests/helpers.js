@@ -1,4 +1,4 @@
-import { MASTERED_BOX } from '../app/js/storage/ProgressStore.js';
+import { isMastered, modeStatus, nextDue } from '../app/js/quiz/learningPath.js';
 import { Location } from '../app/js/data/Location.js';
 
 export function square(lon, lat, size = 1) {
@@ -43,15 +43,26 @@ export function fakeMapView() {
   };
 }
 
+const ANSWER_MODES = ['multiple-choice', 'map-click', 'type-name'];
+
 /**
- * Answers a place right each time it comes due until it is mastered.
+ * Walks a place along the whole learning path: Got it! in Study and Cards, then a right
+ * answer in each mode whenever it comes due, until it is mastered.
  * `clock.t` must be the time the ProgressStore reads; it is moved forward.
  */
 export function masterOnSchedule(progress, clock, id) {
-  for (let i = 0; i < MASTERED_BOX; i++) {
-    clock.t = Math.max(clock.t, progress.get(id)?.due ?? clock.t);
-    progress.record(id, { correct: true });
+  progress.gotIt(id, 'study');
+  progress.gotIt(id, 'cards');
+  for (let guard = 0; guard < 100 && !isMastered(progress.get(id)); guard++) {
+    const due = ANSWER_MODES.filter((m) => modeStatus(progress.get(id), m, clock.t) === 'due');
+    for (const m of due) progress.record(id, { correct: true, mode: m });
+    if (!due.length) clock.t = nextDue(progress.get(id), null, clock.t);
   }
+}
+
+/** A progress record at given steps: `{ study: 1, 'map-click': 2, ... }`, every mode due at `due`. */
+export function placeAt(steps, due = 0) {
+  return { seen: 1, right: 1, k: Object.fromEntries(Object.entries(steps).map(([m, c]) => [m, [c, due, 0]])) };
 }
 
 /** A stats snapshot for rank and medal rules (see achievements.buildStats), all zero unless overridden. */

@@ -15,7 +15,7 @@ export class CaughtUpView {
   }
 
   /** @param {ReturnType<import('../quiz/reviewQueue.js').caughtUpPlan>} plan */
-  render({ level, mode = null, seen, total = seen, other = 0, seenEverything, bumpTo, nextMode = null, batches }) {
+  render({ level, mode = null, seen, total = seen, locked = 0, done = 0, seenEverything, bumpTo, nextMode = null, batches }) {
     const name = levelInfo(level).label;
     const label = pathStep(mode)?.label;
     const where = label ? ` in ${label}` : '';
@@ -27,12 +27,12 @@ export class CaughtUpView {
     ].filter(Boolean);
     buttons.forEach((b, i) => { b.className = i ? 'ghost' : 'primary'; });
     replace(this.root,
-      el('h2', { text: `✅ All caught up${where} at Level ${level}` }),
+      el('h2', { text: `All caught up${where} at Level ${level}` }),
       el('p', { text: seen >= total
         ? `Nothing is due${where}, and you've seen all ${total} places at Level ${level} (${name}).`
         : `Nothing is due${where} at Level ${level} (${name}). You've seen ${seen} of its ${total} places.` }),
-      other && label ? el('p', { class: 'fine', text: otherText(pathStep(mode), other) }) : null,
-      seenEverything ? el('p', { class: 'caught-up-all', text: "🎉 You've seen every place in the app." }) : null,
+      label && (locked || done) ? el('p', { class: 'fine', text: otherText(pathStep(mode), { locked, done }) }) : null,
+      seenEverything ? el('p', { class: 'caught-up-all', text: "You've seen every place in the app." }) : null,
       nextMode ? el('p', { text: `${nextMode.label} has ${places(nextMode.ready)} ready at this level.` }) : null,
       bumpTo ? el('p', { text: bumpText(bumpTo) }) : null,
       batches ? el('p', { class: 'fine', text: waitText(batches) }) : null,
@@ -45,9 +45,12 @@ function places(n) {
   return `${n} ${n === 1 ? 'place' : 'places'}`;
 }
 
-/** "Type it works on places on step 2 and up. 8 places here are on other steps." */
-function otherText({ label, scope }, n) {
-  return `${label} works on ${scope}. ${n === 1 ? '1 place here is' : `${n} places here are`} on other steps.`;
+/** "8 places are still locked: clear them in Name it first. 3 are finished in Name it." */
+export function otherText({ label, prev }, { locked = 0, done = 0 }) {
+  const parts = [];
+  if (locked && prev) parts.push(`${places(locked)} ${locked === 1 ? 'is' : 'are'} still locked: clear ${locked === 1 ? 'it' : 'them'} in ${pathStep(prev).label} first.`);
+  if (done) parts.push(`${places(done)} ${done === 1 ? 'is' : 'are'} finished in ${label} and moved on.`);
+  return parts.join(' ');
 }
 
 /** "Level 4 has 45 new places to learn." */

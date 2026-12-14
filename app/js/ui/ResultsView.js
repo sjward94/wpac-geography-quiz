@@ -2,7 +2,8 @@ import { RANKS } from '../quiz/achievements.js';
 import { insigniaSvg } from './insignia.js';
 import { medalSvg } from './medalArt.js';
 import { TIERS } from '../quiz/medals.js';
-import { stepLabel } from '../quiz/stepReport.js';
+import { stepLabel, CHANGES } from '../quiz/stepReport.js';
+import { pathStep } from '../quiz/learningPath.js';
 import { weightLabel } from '../quiz/modeRules.js';
 import { el, formatDuration, replace } from './dom.js';
 import { listPicker } from './ListPicker.js';
@@ -63,33 +64,27 @@ export class ResultsView {
   }
 
   /**
-   * How mastery steps moved this round, by topic, with each place in a fold-out list.
+   * How places moved along the learning path this round: a line per mode, a line per topic,
+   * and each place in a fold-out list.
    * @param {ReturnType<import('../quiz/stepReport.js').StepTracker['report']>} steps
    */
   stepSummary(steps) {
-    const { totals, topics, places } = steps;
-    const parts = (t) => [
-      t.mastered ? `${t.mastered} mastered` : null,
-      t.up - t.mastered ? `${t.up - t.mastered} up a step` : null,
-      t.back ? `${t.back} back to start` : null,
-      t.waiting ? `${t.waiting} right but not due yet` : null,
-      t.stuck ? `${t.stuck} missed, still at start` : null,
-      t.capped ? `${t.capped} need a map tap or typed answer for the last step` : null,
-      t.practice ? `${t.practice} known (cards don't move steps)` : null,
-    ].filter(Boolean);
-    const headline = parts(totals).join(' · ') || 'No step changes';
-    const ORDER = { mastered: 0, up: 1, back: 2, stuck: 3, capped: 4, waiting: 5, practice: 6, same: 7 };
-    const NOTE = { waiting: ' (not due yet, so no step)', stuck: ' (missed)', capped: ' (find it On map or Type it to go further)', practice: ' (cards don\'t move steps)', same: '' };
+    const { modes, topics, places } = steps;
+    const ORDER = Object.fromEntries(CHANGES.map((k, i) => [k, i]));
+    const NOTE = { early: ' (not due yet, so no step)', hinted: ' (hint used, no step)', locked: ' (practice only: an earlier mode comes first)', done: ' (finished in this mode)', sentBack: ' (two misses in a row)' };
+    const where = (p) => (p.before === p.after ? stepLabel(p.after, p.mode) : `${stepLabel(p.before, p.mode)} → ${stepLabel(p.after, p.mode)}`);
     return el('section', { class: 'steps' },
-      el('h3', { text: '📶 Mastery steps' }),
-      el('p', { class: 'steps-headline', text: headline }),
+      el('h3', { text: 'Learning path' }),
+      modes.map((m) => el('p', { class: 'steps-headline' },
+        el('span', { class: 'mode-chip', style: { '--mode': pathStep(m.mode)?.color ?? 'var(--muted)' }, text: m.label }),
+        ` ${changeText(m) || 'no step changes'}`)),
       el('ul', { class: 'step-topics' }, topics.map((t) => el('li', {},
-        el('strong', { text: t.label }), `: ${parts(t).join(', ') || 'no change'}`,
+        el('strong', { text: t.label }), `: ${changeText(t) || 'no change'}`,
         el('span', { class: 'fine', text: ` · now ${t.masteredNow} of ${t.total} mastered` })))),
       el('details', { class: 'custom step-places' },
         el('summary', { text: `Each place (${places.length})` }),
         el('ul', {}, [...places].sort((a, b) => ORDER[a.change] - ORDER[b.change] || a.loc.name.localeCompare(b.loc.name)).map((p) => el('li', { class: `step ${p.change}` },
-          p.loc.name, ': ', (p.before ?? 0) === p.after ? stepLabel(p.after) : `${stepLabel(p.before)} → ${stepLabel(p.after)}`, NOTE[p.change] ?? '')))));
+          p.loc.name, `, ${pathStep(p.mode)?.label ?? p.mode}: `, where(p), NOTE[p.change] ?? '')))));
   }
 
   /**
@@ -121,4 +116,16 @@ export class ResultsView {
         missedNames.length ? el('button', { text: 'Retry missed', onClick: this.handlers.onRetryMissed }) : null,
         el('button', { class: share ? '' : 'primary', text: againText, onClick: this.handlers.onAgain })));
   }
+}
+
+const CHANGE_TEXT = {
+  mastered: (n) => `${n} mastered`, up: (n) => `${n} up a step`, renewed: (n) => `${n} still known`,
+  back: (n) => `${n} back a step`, sentBack: (n) => `${n} sent back a mode`, miss: (n) => `${n} missed`,
+  early: (n) => `${n} right but not due yet`, hinted: (n) => `${n} right with a hint`,
+  locked: (n) => `${n} practice only (locked)`, done: (n) => `${n} already done here`,
+};
+
+/** "2 up a step · 1 back a step" from a row of change counts. */
+export function changeText(row) {
+  return CHANGES.filter((k) => row[k]).map((k) => CHANGE_TEXT[k](row[k])).join(' · ');
 }

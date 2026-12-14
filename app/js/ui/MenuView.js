@@ -7,14 +7,14 @@ import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { listCategory } from '../storage/ListsStore.js';
 import { LEVELS as SCALE, levelInfo, pointsFor } from '../quiz/scoring.js';
 import { weightLabel } from '../quiz/modeRules.js';
-import { formatScore } from '../quiz/daily.js';
-import { readyText } from '../quiz/reviewQueue.js';
+import { formatScore, marksText } from '../quiz/daily.js';
+import { readyText, continueMode } from '../quiz/reviewQueue.js';
 import { LEARNING_PATH, STUDY, modeNote, pathStep } from '../quiz/learningPath.js';
 
 export { STUDY };
 
 /** The mode switch above the quick-start buttons, in learning-path order (quiz/learningPath.js). */
-export const QUICK_MODES = Object.freeze(LEARNING_PATH.map(({ id, label }) => ({ id, label })));
+export const QUICK_MODES = Object.freeze(LEARNING_PATH.map(({ id, label, color }) => ({ id, label, color })));
 const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
 const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
 /** Level switch on the menu: 1 to 5, each including the easier ones. Numbers keep five options on one phone row. */
@@ -44,8 +44,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null, onJoinSession = null, onRunSession = null, openSession = null, onOpenSession = null, onStartHere = null, isNew = null }) {
-    Object.assign(this, { root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing, onJoinSession, onRunSession, openSession, onOpenSession, onStartHere, isNew });
+  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null, onJoinSession = null, onRunSession = null, openSession = null, onOpenSession = null, onStartHere = null, isNew = null, onContinue = null, onPathHelp = null }) {
+    Object.assign(this, { onContinue, onPathHelp, root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing, onJoinSession, onRunSession, openSession, onOpenSession, onStartHere, isNew });
   }
 
   /**
@@ -63,6 +63,7 @@ export class MenuView {
       this.startHereCard(),
       this.daily || this.openSession ? section('Today', this.sessionStrip(), this.daily ? this.dailyButton() : null, this.boardStrip()) : null,
       section('Practice',
+        this.continueButton(),
         this.quickModeSwitch(),
         this.levelSwitch(),
         el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
@@ -72,9 +73,9 @@ export class MenuView {
       challenges ? section('Challenges', challenges) : null,
       this.onJoinSession ? section('Group training', el('div', { class: 'challenges' },
         el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onJoinSession() },
-          el('strong', { text: '👥 Join a session' }), el('span', { text: 'Enter the code your leader gives you' })),
+          el('strong', { text: 'Join a session' }), el('span', { text: 'Enter the code your leader gives you' })),
         el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onRunSession() },
-          el('strong', { text: '📋 Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
+          el('strong', { text: 'Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
       this.tiles(),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
@@ -91,26 +92,55 @@ export class MenuView {
   startHereCard() {
     if (!this.onStartHere || !this.isNew?.()) return null;
     return el('button', { type: 'button', class: 'preset start-here', onClick: () => this.onStartHere() },
-      el('strong', { text: '👋 New here? Start here' }), el('span', { text: '5 easy questions to learn how it works' }));
+      el('strong', { text: 'New here? Start here' }), el('span', { text: 'Study 5 easy places, tapping Got it! on each' }));
+  }
+
+  /**
+   * "▶ Continue learning · 8 to review in Name it": Smart review in the earliest mode with places
+   * to review at the chosen level (else new places in Study), so nobody has to work out which mode is next.
+   * Same rule as App.nextModeAt. Hidden for new users
+   * (they get Start here).
+   */
+  continueButton() {
+    if (!this.onContinue || !this.reviewStatus || this.isNew?.()) return null;
+    this.continueHint = el('span', { text: '' });
+    this.paintContinue();
+    return el('button', { type: 'button', class: 'preset continue', onClick: () => this.onContinue() },
+      el('strong', { text: '▶ Continue learning' }), this.continueHint);
+  }
+
+  paintContinue() {
+    if (!this.continueHint) return;
+    const rows = LEARNING_PATH.map((m) => ({ id: m.id, label: m.label, ...this.reviewStatus(this.level, m.id) }));
+    const next = continueMode(rows);
+    this.continueHint.textContent = !next ? 'All caught up at this level'
+      : next.ready > next.fresh ? `${next.ready - next.fresh} to review in ${next.label}` : `${next.fresh} new places to study`;
+  }
+
+  /** Per mode at the chosen level: "5" places ready, "locked" when nothing is open there yet, else none. */
+  modeBadge(id) {
+    if (!this.reviewStatus) return null;
+    const s = this.reviewStatus(this.level, id);
+    if (s.ready) return s.ready > 99 ? '99+' : String(s.ready);
+    return !s.waiting && !s.done && s.locked ? 'locked' : null;
   }
 
   /** Equal tiles for the screens about you and the app, instead of a pile of small buttons. */
   tiles() {
     const items = [
-      this.onProgress ? ['📈', 'Progress', () => this.onProgress()] : null,
-      this.lists ? ['★', 'My lists', () => this.onManageLists?.()] : null,
-      this.onSettings ? ['⚙️', 'Settings & help', () => this.onSettings()] : null,
+      this.onProgress ? ['Progress', () => this.onProgress()] : null,
+      this.lists ? ['My lists', () => this.onManageLists?.()] : null,
+      this.onSettings ? ['Settings & help', () => this.onSettings()] : null,
     ].filter(Boolean);
-    return items.length ? el('nav', { class: 'tiles', 'aria-label': 'More' }, items.map(([icon, label, onClick]) =>
-      el('button', { type: 'button', class: 'tile', onClick, 'aria-label': label },
-        el('span', { class: 'tile-icon', text: icon, 'aria-hidden': 'true' }), el('span', { text: label })))) : null;
+    return items.length ? el('nav', { class: 'tiles', 'aria-label': 'More' }, items.map(([label, onClick]) =>
+      el('button', { type: 'button', class: 'tile', onClick }, el('span', { text: label })))) : null;
   }
 
-  /** "👥 Session open: Straits drill" at the top when a leader in your group has one running. */
+  /** "Session open: Straits drill" at the top when a leader in your group has one running. */
   sessionStrip() {
     if (!this.openSession) return null;
     const strip = el('button', { type: 'button', class: 'board-strip session-open', hidden: true },
-      el('strong', { text: '👥 Session open' }), el('span', { class: 'board-detail' }), el('i', { text: '›', 'aria-hidden': 'true' }));
+      el('strong', { text: 'Session open' }), el('span', { class: 'board-detail' }), el('i', { text: '›', 'aria-hidden': 'true' }));
     this.openSession().then((s) => {
       if (!s) return;
       strip.querySelector('.board-detail').textContent = `${s.title} · ${s.leader} · tap to start`;
@@ -120,12 +150,12 @@ export class MenuView {
     return strip;
   }
 
-  /** "🏅 You're #2 of 7 this week ›" under the daily challenge; fills in once the board answers. */
+  /** "You're #2 of 7 this week ›" under the daily challenge; fills in once the board answers. */
   boardStrip() {
     if (!this.onLeaderboard) return null;
     const detail = el('span', { class: 'board-detail', text: "This week's standings" });
     const strip = el('button', { type: 'button', class: 'board-strip', onClick: () => this.onLeaderboard() },
-      el('strong', { text: '🏅 Unit leaderboard' }), detail, el('i', { text: '›', 'aria-hidden': 'true' }));
+      el('strong', { text: 'Unit leaderboard' }), detail, el('i', { text: '›', 'aria-hidden': 'true' }));
     this.standing?.().then((s) => { if (s) detail.textContent = standingText(s); }).catch(() => {});
     return strip;
   }
@@ -148,7 +178,7 @@ export class MenuView {
   /** Today's challenge: same 10 places for everyone; shows today's result once played. */
   dailyButton() {
     const { label, result } = this.daily();
-    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${result.marks} · tap to play again` : 'Same 10 places for everyone today · Find on map';
+    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${marksText(result.marks)} · tap to play again` : 'Same 10 places for everyone today · Find on map';
     return el('button', { type: 'button', class: `preset daily${result ? ' done' : ''}`, onClick: () => this.onDaily?.() },
       el('strong', { text: `Daily challenge · ${label}` }), el('span', { text: hint }));
   }
@@ -158,9 +188,9 @@ export class MenuView {
     const best = this.blitzBest();
     const buttons = [
       this.onBlitz ? el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onBlitz() },
-        el('strong', { text: '⚡ 60-second blitz' }), el('span', { text: best ? `Best: ${best} right` : 'Name as many as you can' })) : null,
+        el('strong', { text: '60-second blitz' }), el('span', { text: best ? `Best: ${best} right` : 'Name as many as you can' })) : null,
       this.onTransit ? el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onTransit() },
-        el('strong', { text: '🧭 Transit challenge' }), el('span', { text: 'Chokepoints in order on real routes' })) : null,
+        el('strong', { text: 'Transit challenge' }), el('span', { text: 'Chokepoints in order on real routes' })) : null,
     ].filter(Boolean);
     return buttons.length ? el('div', { class: 'challenges' }, buttons) : null;
   }
@@ -198,26 +228,39 @@ export class MenuView {
       paint();
       this.updateBest();
       this.paintSmartHint();
+      this.paintModes?.();
+      this.paintContinue();
     } });
     paint();
     return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Level' }), note), control);
   }
 
   /**
-   * "Study | Cards | Name it | On map | Type it": the learning path, left to right, with a
-   * note on where the chosen mode sits ("3 of 5 · Pick the name · takes places up to step 3").
+   * "Study | Cards | Name it | Find it | Type it": the learning path, left to right, each with
+   * how many places are ready there (or "locked"), and a note on where the chosen mode sits.
    */
   quickModeSwitch() {
     const note = el('span', { class: 'mode-note', text: modeNote(this.quickMode) });
-    return el('div', { class: 'level' },
-      el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Mode' }), note),
-      segmented({ name: 'quick-mode', label: 'Mode, in learning order', options: QUICK_MODES, current: this.quickMode, onChange: (m) => {
+    const slot = el('div', {});
+    const build = () => segmented({ name: 'quick-mode', label: 'Mode, in learning order',
+      options: QUICK_MODES.map((m) => {
+        const badge = this.modeBadge(m.id);
+        const ready = badge && badge !== 'locked' ? `, ${badge} ready` : badge ? ', locked' : '';
+        return { ...m, badge, ariaLabel: `${m.label}${ready}` };
+      }),
+      current: this.quickMode, onChange: (m) => {
         this.setQuickMode(m);
         note.textContent = modeNote(m);
         this.paintLevelNote?.();
         this.paintSmartHint();
         this.updateBest();
-      } }));
+      } });
+    this.paintModes = () => slot.replaceChildren(build());
+    this.paintModes();
+    return el('div', { class: 'level' },
+      el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Mode' }), note),
+      slot,
+      this.onPathHelp ? el('button', { type: 'button', class: 'link-button', text: 'How the learning path works ›', onClick: () => this.onPathHelp() }) : null);
   }
 
   /** Refreshes the Smart review button's line for the chosen mode and level. */
@@ -257,17 +300,19 @@ export class MenuView {
 
   /**
    * For the chosen mode and level: what this mode's Smart review picks until there's history,
-   * then "12 ready · 30 mastered · 5 new", or "All caught up · 10 places ready in 3 h".
+   * then "12 ready · 30 mastered", "All caught up · 10 places ready in 3 h", or "Locked: nothing open here yet".
    */
   reviewHint() {
     const mode = this.quickMode;
     const fallback = pathStep(mode)?.hint ?? PRESETS.find((p) => p.smart).hint;
     if (!this.reviewStatus) return fallback;
-    const { seen, due, mastered, fresh, batches } = this.reviewStatus(this.level, mode);
+    const { seen, due, mastered, fresh, batches, locked, waiting, done } = this.reviewStatus(this.level, mode);
     if (!seen) return fallback;
-    if (!due && !fresh) return batches ? `All caught up · ${readyText(batches.round)}` : 'All caught up';
-    const parts = [`${due} ready`, `${mastered} mastered`];
-    if (fresh) parts.push(`${fresh} new`);
+    if (!due && !fresh) {
+      if (locked && !waiting && !done) return `Locked: nothing open here yet. Start with ${pathStep(pathStep(mode).prev)?.label ?? 'Study'}`;
+      return batches ? `All caught up · ${readyText(batches.round)}` : 'All caught up';
+    }
+    const parts = [`${due + fresh} ready`, `${mastered} mastered`];
     return parts.join(' · ');
   }
 

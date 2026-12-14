@@ -36,21 +36,21 @@ const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** One family per quiz category: master a quarter, half, then all of it. */
 const CATEGORY_MEDALS = [
-  ['strait', 'Strait master', '⚓', 'strait', ['#1f4e8c', '#e0b23a']],
-  ['sea', 'Blue water', '🌊', 'sea', ['#1d6fa5', '#ffffff']],
-  ['island', 'Landfall', '🏝️', 'island', ['#2e7d4f', '#f2d16b']],
-  ['island_chain', 'Island hopper', '⛓️', 'island chain', ['#3d6e5a', '#9fd3c7']],
-  ['country', 'Diplomat', '🏳️', 'country', ['#5b3f8c', '#ffffff'], 'countries'],
-  ['base_us', 'Home ports', '🔷', 'US base', ['#1f3c88', '#c8102e']],
-  ['base_cn', 'PLAN watcher', '🟥', 'Chinese base', ['#a31621', '#f2c14e']],
-  ['base_ru', 'Pacific Fleet watcher', '🟪', 'Russian base', ['#6a2c91', '#ffffff']],
-  ['base_kp', 'KPN watcher', '🟧', 'North Korean base', ['#c1521f', '#1f2a44']],
-  ['base_other', 'Allied liaison', '🤝', 'allied or other base', ['#5f6b7a', '#e0b23a']],
-  ['port', 'Port call', '🚢', 'port', ['#22577a', '#57cc99']],
-  ['seabed', 'Deep sounding', '🐋', 'seabed feature', ['#0b3954', '#56b4e9']],
-  ['other', 'Capital ideas', '⭐', 'capital or other place', ['#7a5c00', '#ffffff']],
-].map(([cat, name, icon, noun, colors, nouns]) => ({
-  id: cat, group: 'mastery', name, icon, colors,
+  ['strait', 'Strait master', 'SM', 'strait', ['#1f4e8c', '#e0b23a']],
+  ['sea', 'Blue water', 'BW', 'sea', ['#1d6fa5', '#ffffff']],
+  ['island', 'Landfall', 'LF', 'island', ['#2e7d4f', '#f2d16b']],
+  ['island_chain', 'Island hopper', 'IH', 'island chain', ['#3d6e5a', '#9fd3c7']],
+  ['country', 'Diplomat', 'DI', 'country', ['#5b3f8c', '#ffffff'], 'countries'],
+  ['base_us', 'Home ports', 'HP', 'US base', ['#1f3c88', '#c8102e']],
+  ['base_cn', 'PLAN watcher', 'PW', 'Chinese base', ['#a31621', '#f2c14e']],
+  ['base_ru', 'Pacific Fleet watcher', 'PF', 'Russian base', ['#6a2c91', '#ffffff']],
+  ['base_kp', 'KPN watcher', 'KW', 'North Korean base', ['#c1521f', '#1f2a44']],
+  ['base_other', 'Allied liaison', 'AL', 'allied or other base', ['#5f6b7a', '#e0b23a']],
+  ['port', 'Port call', 'PC', 'port', ['#22577a', '#57cc99']],
+  ['seabed', 'Deep sounding', 'DS', 'seabed feature', ['#0b3954', '#56b4e9']],
+  ['other', 'Capital ideas', 'CI', 'capital or other place', ['#7a5c00', '#ffffff']],
+].map(([cat, name, mark, noun, colors, nouns]) => ({
+  id: cat, group: 'mastery', name, mark, colors,
   value: (s) => s.byCategory[cat]?.mastered ?? 0,
   targets: (s) => quarter(s.byCategory[cat]?.total ?? 0),
   how: (n, s) => {
@@ -59,25 +59,25 @@ const CATEGORY_MEDALS = [
   },
 }));
 
-const family = (id, group, name, icon, colors, value, targets, how) => ({ id, group, name, icon, colors, value, targets: typeof targets === 'function' ? targets : () => targets, how });
+const family = (id, group, name, mark, colors, value, targets, how) => ({ id, group, name, mark, colors, value, targets: typeof targets === 'function' ? targets : () => targets, how });
 
 export const MEDALS = Object.freeze([
   ...CATEGORY_MEDALS,
-  family('mastered', 'milestones', 'Places mastered', '💯', ['#14213d', '#e0b23a'], (s) => s.mastered, [25, 100, 250], (n) => `Master ${n} places`),
-  family('seen', 'milestones', 'Explorer', '🔭', ['#335c67', '#fff3b0'], (s) => s.seen, (s) => [50, 150, s.total], (n, s) => (n === s.total ? `Answer every place (${n}) at least once` : `Answer ${n} different places`)),
-  family('right', 'milestones', 'Sharpshooter', '🎯', ['#9e2a2b', '#ffffff'], (s) => s.right, [100, 500, 2000], (n) => `Get ${n} answers right`),
-  family('expert', 'milestones', 'Expert', '🧠', ['#3a0ca3', '#f72585'], (s) => s.expert.mastered, (s) => [Math.min(10, s.expert.total), Math.ceil(s.expert.total / 2), s.expert.total], (n, s) => `Master ${n} of ${s.expert.total} Level 5 (Expert) places`),
-  family('comeback', 'milestones', 'Comeback', '💪', ['#bc4749', '#f2e8cf'], (s) => s.comebacks, [1, 10, 25], (n) => `Master ${plural(n, 'place')} you had missed 3 or more times`),
-  family('streak', 'habits', 'Streak', '🔥', ['#d62828', '#f77f00'], (s) => s.streak, [3, 7, 14], (n) => `Practice ${n} days in a row`),
-  family('longhaul', 'habits', 'Long haul', '🌋', ['#6a040f', '#ffba08'], (s) => s.streak, [30, 60, 100], (n) => `Practice ${n} days in a row`),
-  family('days', 'habits', 'Sea days', '📅', ['#023e8a', '#90e0ef'], (s) => s.activeDays, [10, 50, 100], (n) => `Practice on ${n} different days`),
-  family('daily', 'habits', 'Daily duty', '🗓️', ['#2b2d42', '#8d99ae'], (s) => s.dailyPlayed, [5, 20, 50], (n) => `Play ${n} daily challenges`),
-  family('perfect', 'habits', 'Perfect daily', '🏆', ['#e0b23a', '#14213d'], (s) => s.dailyPerfect, [1, 5, 15], (n) => `Full points on ${plural(n, 'daily challenge')} (first try, no hints)`),
-  family('blitz', 'challenges', 'Lightning', '⚡', ['#ffd60a', '#003566'], (s) => s.blitzBest, [10, 20, 30], (n) => `Get ${n} right in one 60-second blitz`),
-  family('routes', 'challenges', 'Navigator', '🧭', ['#005f73', '#e9d8a6'], (s) => s.routesCleared, (s) => [1, Math.ceil(s.routesTotal / 2), s.routesTotal], (n, s) => (n === s.routesTotal ? `Clear all ${n} transit routes with no misses` : `Clear ${plural(n, 'transit route')} with no misses`)),
-  family('points', 'points', 'Points on the board', '🪙', ['#7f5539', '#ede0d4'], (s) => s.lifetimePoints ?? 0, ladder(0), (n) => `Earn ${formatPoints(n)} points in all`),
-  family('career', 'points', 'Career points', '📈', ['#1b4332', '#b7e4c7'], (s) => s.lifetimePoints ?? 0, ladder(1), (n) => `Earn ${formatPoints(n)} points in all`),
-  family('halloffame', 'points', 'Hall of fame', '🏛️', ['#240046', '#e0b23a'], (s) => s.lifetimePoints ?? 0, ladder(2), (n) => `Earn ${formatPoints(n)} points in all`),
+  family('mastered', 'milestones', 'Places mastered', 'PM', ['#14213d', '#e0b23a'], (s) => s.mastered, [25, 100, 250], (n) => `Master ${n} places`),
+  family('seen', 'milestones', 'Explorer', 'EX', ['#335c67', '#fff3b0'], (s) => s.seen, (s) => [50, 150, s.total], (n, s) => (n === s.total ? `Answer every place (${n}) at least once` : `Answer ${n} different places`)),
+  family('right', 'milestones', 'Sharpshooter', 'SS', ['#9e2a2b', '#ffffff'], (s) => s.right, [100, 500, 2000], (n) => `Get ${n} answers right`),
+  family('expert', 'milestones', 'Expert', 'XP', ['#3a0ca3', '#f72585'], (s) => s.expert.mastered, (s) => [Math.min(10, s.expert.total), Math.ceil(s.expert.total / 2), s.expert.total], (n, s) => `Master ${n} of ${s.expert.total} Level 5 (Expert) places`),
+  family('comeback', 'milestones', 'Comeback', 'CB', ['#bc4749', '#f2e8cf'], (s) => s.comebacks, [1, 10, 25], (n) => `Master ${plural(n, 'place')} you had missed 3 or more times`),
+  family('streak', 'habits', 'Streak', 'ST', ['#d62828', '#f77f00'], (s) => s.streak, [3, 7, 14], (n) => `Practice ${n} days in a row`),
+  family('longhaul', 'habits', 'Long haul', 'LH', ['#6a040f', '#ffba08'], (s) => s.streak, [30, 60, 100], (n) => `Practice ${n} days in a row`),
+  family('days', 'habits', 'Sea days', 'SD', ['#023e8a', '#90e0ef'], (s) => s.activeDays, [10, 50, 100], (n) => `Practice on ${n} different days`),
+  family('daily', 'habits', 'Daily duty', 'DD', ['#2b2d42', '#8d99ae'], (s) => s.dailyPlayed, [5, 20, 50], (n) => `Play ${n} daily challenges`),
+  family('perfect', 'habits', 'Perfect daily', 'PD', ['#e0b23a', '#14213d'], (s) => s.dailyPerfect, [1, 5, 15], (n) => `Full points on ${plural(n, 'daily challenge')} (first try, no hints)`),
+  family('blitz', 'challenges', 'Lightning', 'LT', ['#ffd60a', '#003566'], (s) => s.blitzBest, [10, 20, 30], (n) => `Get ${n} right in one 60-second blitz`),
+  family('routes', 'challenges', 'Navigator', 'NV', ['#005f73', '#e9d8a6'], (s) => s.routesCleared, (s) => [1, Math.ceil(s.routesTotal / 2), s.routesTotal], (n, s) => (n === s.routesTotal ? `Clear all ${n} transit routes with no misses` : `Clear ${plural(n, 'transit route')} with no misses`)),
+  family('points', 'points', 'Points on the board', 'PB', ['#7f5539', '#ede0d4'], (s) => s.lifetimePoints ?? 0, ladder(0), (n) => `Earn ${formatPoints(n)} points in all`),
+  family('career', 'points', 'Career points', 'CP', ['#1b4332', '#b7e4c7'], (s) => s.lifetimePoints ?? 0, ladder(1), (n) => `Earn ${formatPoints(n)} points in all`),
+  family('halloffame', 'points', 'Hall of fame', 'HF', ['#240046', '#e0b23a'], (s) => s.lifetimePoints ?? 0, ladder(2), (n) => `Earn ${formatPoints(n)} points in all`),
 ]);
 
 export const medalId = (familyId, tierId) => `${familyId}:${tierId}`;
@@ -108,7 +108,7 @@ export function medalRows(stats, earnedAt) {
       .filter((t) => t.target > 0);
     const best = tiers.filter((t) => t.earnedAt).at(-1) ?? null;
     const next = tiers.find((t) => !t.earnedAt) ?? null;
-    return { id: f.id, group: f.group, name: f.name, icon: f.icon, colors: f.colors, value, tiers, best, next };
+    return { id: f.id, group: f.group, name: f.name, mark: f.mark, colors: f.colors, value, tiers, best, next };
   }).filter((r) => r.tiers.length);
 }
 

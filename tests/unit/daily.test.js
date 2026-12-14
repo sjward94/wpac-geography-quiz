@@ -57,7 +57,7 @@ describe('share text', () => {
 
   it('reads well in a group chat', () => {
     expect(dailyShareText({ day: '2026-12-09', score: 8, total: 10, marks: '🟩🟥' }, 'https://x.test/'))
-      .toBe('WPAC Geography daily, 9 Dec 2026: 8/10\n🟩🟥\nhttps://x.test/');
+      .toBe('WPAC Geography daily, 9 Dec 2026: 8/10\n✓✗\nhttps://x.test/'); // plain marks, no emoji
   });
 });
 

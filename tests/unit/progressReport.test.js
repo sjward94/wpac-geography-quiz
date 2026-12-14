@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { progressByCategory, mostMissed } from '../../app/js/quiz/progressReport.js';
+import { progressByCategory, mostMissed, pathStages } from '../../app/js/quiz/progressReport.js';
 import { ProgressStore } from '../../app/js/storage/ProgressStore.js';
 import { loc, masterOnSchedule } from '../helpers.js';
 
@@ -11,7 +11,7 @@ describe('progress report', () => {
   it('counts seen and mastered per category, in menu order, skipping empty ones', () => {
     const locs = [loc('s1', 'sea'), loc('s2', 'sea'), loc('t1', 'strait')];
     masterOnSchedule(progress, clock, 's1');
-    progress.record('t1', { correct: false });
+    progress.gotIt('t1', 'study');
     expect(progressByCategory(locs, progress)).toEqual([
       { id: 'strait', label: 'Straits', total: 1, seen: 1, mastered: 0 },
       { id: 'sea', label: 'Seas', total: 2, seen: 1, mastered: 1 },
@@ -25,5 +25,14 @@ describe('progress report', () => {
     progress.record('b', { correct: false });
     progress.record('c', { correct: true });
     expect(mostMissed(locs, progress).map((m) => [m.loc.id, m.missed, m.seen])).toEqual([['b', 2, 2], ['a', 1, 1]]);
+  });
+
+  it('counts places at each stage of the learning path', () => {
+    const locs = ['new', 'studied', 'named', 'master'].map((id) => loc(id));
+    progress.gotIt('studied', 'study');
+    progress.items.named = { k: { study: [1, 0, 0], cards: [1, 0, 0], 'multiple-choice': [3, 0, 0], 'map-click': [5, 0, 0] } };
+    masterOnSchedule(progress, clock, 'master');
+    expect(pathStages(locs, progress).map((s) => [s.label, s.count])).toEqual([
+      ['New', 1], ['Study', 0], ['Cards', 1], ['Name it', 0], ['Find & Type', 1], ['Mastered', 1]]);
   });
 });

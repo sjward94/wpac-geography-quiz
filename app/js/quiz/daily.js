@@ -34,14 +34,25 @@ export function dailyPick(locations, day, count = DAILY_COUNT) {
   return shuffle(picked.slice(0, count), rng);
 }
 
-/** One square per answer: green full points, yellow partial (right after a hint, or a close map tap), red none. */
+/**
+ * One mark per answer: green full points, yellow partial (right after a hint, or a close map tap), red none.
+ * Stored and sent to the leaderboard as colored squares (the server checks that format);
+ * shown in the app and in share text as plain marks via `marksText`.
+ */
 export function answerMarks(answers) {
   return answers.map((a) => (a.correct && !a.hinted ? '🟩' : a.correct || a.close ? '🟨' : '🟥')).join('');
 }
 
+const MARK_TEXT = { '🟩': '✓', '🟨': '~', '🟥': '✗' };
+
+/** Stored answer marks as plain text: ✓ full points, ~ partial, ✗ none. */
+export function marksText(marks = '') {
+  return [...marks].map((c) => MARK_TEXT[c] ?? c).join('');
+}
+
 /** Text for a group chat, e.g. "WPAC Geography daily, 9 Dec 2026: 230/300 pts". */
 export function dailyShareText({ day, score, total, marks }, url) {
-  return `WPAC Geography daily, ${dayLabel(day)}: ${formatScore(score, total)}\n${marks}\n${url}`;
+  return `WPAC Geography daily, ${dayLabel(day)}: ${formatScore(score, total)}\n${marksText(marks)}\n${url}`;
 }
 
 /**

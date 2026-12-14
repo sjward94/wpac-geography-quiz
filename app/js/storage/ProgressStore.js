@@ -1,22 +1,16 @@
 import { dayKey, previousDay } from '../time/day.js';
+import { applyAnswer, applyGotIt, isMastered, migrateBox, readiness } from '../quiz/learningPath.js';
 
 const KEY = 'wpac-quiz:progress';
 const DAYS_KEY = 'wpac-quiz:active-days';
 const KEEP_DAYS = 400;
-const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
 
 /**
- * Leitner boxes: a right answer moves a place up a box, a wrong one sends it back to 0.
- * Each box sets how long until the place is due again.
- */
-export const BOX_INTERVALS = Object.freeze([10 * MINUTE, DAY, 3 * DAY, 7 * DAY, 21 * DAY]);
-export const MASTERED_BOX = BOX_INTERVALS.length - 1;
-
-/**
- * Per-device learning history, one record per place: { box, due, seen, right, m }.
- * `m` (added in v1.34.0) counts answers per mode, `{ [mode]: [seen, right] }`, where right
- * means right without a hint. Older records have no `m`; it fills in as people play.
+ * Per-device learning history, one record per place: { seen, right, m, k }.
+ * `m` (v1.34.0) counts answers per mode, `{ [mode]: [seen, right] }`, where right means right
+ * without a hint. `k` (v1.35.0) holds the place's ladder in each mode of the learning path,
+ * `{ [mode]: [cleared, due, missesInARow] }` (rules in quiz/learningPath.js). Records saved
+ * before v1.35.0 had one shared `box` and `due`; they are converted on load.
  */
 export class ProgressStore {
   /** @param {Storage} storage @param {() => number} [now] */
@@ -64,10 +58,23 @@ export class ProgressStore {
   load() {
     try {
       const data = JSON.parse(this.storage.getItem(KEY));
-      return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
+      return data && typeof data === 'object' && !Array.isArray(data) ? this.migrate(data) : {};
     } catch {
       return {};
     }
+  }
+
+  /** Gives records from before v1.35.0 a ladder per mode (learningPath.migrateBox) and saves once. */
+  migrate(data) {
+    let changed = false;
+    for (const [id, p] of Object.entries(data)) {
+      if (!p || typeof p !== 'object' || p.k) continue;
+      const { box, due, ...rest } = p;
+      data[id] = { ...rest, k: migrateBox({ box, due }) };
+      changed = true;
+    }
+    if (changed) { try { this.storage.setItem(KEY, JSON.stringify(data)); } catch { /* storage blocked */ } }
+    return data;
   }
 
   save() {
@@ -77,33 +84,19 @@ export class ProgressStore {
   get(id) { return this.items[id] ?? null; }
 
   /**
-   * Records one answer. A place moves up a box only when it was due: a right
-   * answer before then keeps its box and its due time, so mastery needs the
-   * spaced gaps (1, 3 and 7 days) and can't be rushed by replaying a round.
-   * A correct answer after a hint keeps the place in its box, so hints help you
-   * learn without marking the place as known. A miss always sends it to box 0.
+   * Records one answer in `mode` and moves the place along that mode's ladder
+   * (quiz/learningPath.js `applyAnswer`): a right, unhinted answer when the step is due and
+   * open clears it; a miss drops one step, and a second miss in a row also drops one step in
+   * the mode before. Modes off the path (blitz) only count the answer.
    *
-   * `maxBox` is the highest box this answer may move the place up to (it depends on
-   * how the question was answered, see quiz/modeRules.js). A right answer that would
-   * go past it keeps the box and the due time, so the place stays due for a harder
-   * kind of question. That includes renewing a mastered place: only a mode that can
-   * reach the top box resets its 21-day wait. A right answer never moves a place down.
-   *
-   * `mode` (optional) also counts the answer in that mode's history, which Smart review
-   * uses to bring up places you miss in that mode (quiz/learningPath.js).
-   *
-   * @returns {'up'|'early'|'hinted'|'capped'|'miss'} what happened, for the results screen
+   * @returns {string} what happened (`up`, `mastered`, `early`, `locked`, `back`, ... see applyAnswer)
    */
-  record(id, { correct, hinted = false, maxBox = MASTERED_BOX, mode = null }) {
+  record(id, { correct, hinted = false, mode = null }) {
     const now = this.now();
-    const prev = this.items[id] ?? { box: 0, seen: 0, right: 0, due: now };
-    const outcome = !correct ? 'miss' : hinted ? 'hinted' : prev.due > now ? 'early'
-      : prev.box >= maxBox ? 'capped' : 'up';
-    const keep = outcome === 'early' || outcome === 'capped';
-    const box = outcome === 'miss' ? 0 : outcome === 'up' ? Math.min(prev.box + 1, MASTERED_BOX) : prev.box;
-    const due = keep ? prev.due : now + BOX_INTERVALS[box];
-    const next = { box, seen: prev.seen + 1, right: prev.right + (correct ? 1 : 0), due };
-    const m = mode ? countMode(prev.m, mode, correct && !hinted) : prev.m;
+    const prev = this.items[id] ?? null;
+    const { k, outcome } = applyAnswer(prev, mode, { correct, hinted, now });
+    const next = { seen: (prev?.seen ?? 0) + 1, right: (prev?.right ?? 0) + (correct ? 1 : 0), k };
+    const m = mode ? countMode(prev?.m, mode, correct && !hinted) : prev?.m;
     if (m) next.m = m;
     this.items[id] = next;
     this.save();
@@ -111,12 +104,22 @@ export class ProgressStore {
     return outcome;
   }
 
-  isDue(id) {
-    const p = this.items[id];
-    return !!p && p.due <= this.now();
+  /**
+   * "Got it!" in Study or Cards: clears that mode's one step if it's open.
+   * Doesn't count as an answer (seen/right), but marks today active.
+   * @returns {'up'|'locked'|'done'}
+   */
+  gotIt(id, mode) {
+    const prev = this.items[id] ?? null;
+    const { k, outcome } = applyGotIt(prev, mode, this.now());
+    if (outcome !== 'up') return outcome;
+    this.items[id] = { seen: prev?.seen ?? 0, right: prev?.right ?? 0, ...(prev ?? {}), k };
+    this.save();
+    this.markActive();
+    return outcome;
   }
 
-  /** Counts for the given places: seen at least once, due now, mastered, and never seen. */
+  /** Counts for the given places: seen at least once, due now in any mode, mastered, and never seen. */
   summary(ids) {
     let due = 0;
     let mastered = 0;
@@ -127,14 +130,14 @@ export class ProgressStore {
       if (!p) fresh += 1;
       else {
         seen += 1;
-        if (p.due <= this.now()) due += 1;
-        if (p.box >= MASTERED_BOX) mastered += 1;
+        if (readiness(p, this.now()) === 'due') due += 1;
+        if (isMastered(p)) mastered += 1;
       }
     }
     return { seen, due, mastered, fresh };
   }
 
-  /** Clears learning history (boxes). The streak's days are kept. */
+  /** Clears learning history (every ladder). The streak's days are kept. */
   reset() {
     this.items = {};
     this.save();

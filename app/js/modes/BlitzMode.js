@@ -31,7 +31,7 @@ export class BlitzMode {
     const isBest = this.store.record(summary.correct);
     this.app.showResults({
       ...summary, score: summary.correct, total: answered, isBest,
-      title: `⚡ ${summary.correct} right in ${BLITZ_SECONDS} seconds`,
+      title: `${summary.correct} right in ${BLITZ_SECONDS} seconds`,
       subtitle: `${answered} answered · Best ${this.store.best}`,
     });
   }

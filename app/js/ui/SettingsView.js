@@ -4,7 +4,7 @@ import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 
 const THEME_OPTIONS = [{ id: 'auto', label: 'Auto' }, { id: 'light', label: 'Light' }, { id: 'dark', label: 'Dark' }];
 const TEXT_OPTIONS = [{ id: 'normal', label: 'Normal' }, { id: 'large', label: 'Larger' }];
-const SOUND_OPTIONS = [{ id: 'on', label: '🔊 On' }, { id: 'off', label: '🔇 Off' }];
+const SOUND_OPTIONS = [{ id: 'on', label: 'On' }, { id: 'off', label: 'Off' }];
 
 /** Display settings plus help, sharing and feedback, kept off the main menu. */
 export class SettingsView {
@@ -12,14 +12,14 @@ export class SettingsView {
    * @param {HTMLElement} root
    * @param {{settings: object|null, onBack: () => void, onHowTo: () => void, onWhatsNew: () => void, onShare: () => void, onRanks?: () => void, versionText?: string}} deps
    */
-  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onRanks = null, onAdmin = null, versionText = '' }) {
-    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onRanks, onAdmin, versionText });
+  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onRanks = null, onPathHelp = null, onAdmin = null, versionText = '' }) {
+    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onRanks, onPathHelp, onAdmin, versionText });
   }
 
   render() {
     const s = this.settings;
     replace(this.root,
-      el('h2', { text: '⚙️ Settings & help' }),
+      el('h2', { text: 'Settings & help' }),
       s ? el('h3', { class: 'section', text: 'Display' }) : null,
       s && setting('Theme', segmented({ name: 'theme', label: 'Theme', options: THEME_OPTIONS, current: s.theme, onChange: (t) => s.setTheme(t) })),
       s && setting('Text size', segmented({ name: 'text-size', label: 'Text size', options: TEXT_OPTIONS,
@@ -28,11 +28,12 @@ export class SettingsView {
         current: s.effects ? 'on' : 'off', onChange: (v) => s.setEffects(v === 'on') })),
       el('h3', { class: 'section', text: 'Help' }),
       el('div', { class: 'link-list' },
-        linkRow('❓ How to use', 'A 3-step tour of the app', this.onHowTo),
-        this.onRanks ? linkRow('🎖️ Ranks & mastery', 'What mastered means, every rank', this.onRanks) : null,
-        linkRow('📲 Share & install', 'QR code, link, add to home screen', this.onShare),
-        linkRow("✨ What's new", this.versionText || 'Release notes', this.onWhatsNew),
-        this.onAdmin ? linkRow('🔑 Admin', 'App owner: all group sessions', this.onAdmin) : null),
+        linkRow('How to use', 'A 3-step tour of the app', this.onHowTo),
+        this.onPathHelp ? linkRow('Learning path', 'Study → Cards → Name it → Find it + Type it', this.onPathHelp) : null,
+        this.onRanks ? linkRow('Ranks & mastery', 'What mastered means, every rank', this.onRanks) : null,
+        linkRow('Share & install', 'QR code, link, add to home screen', this.onShare),
+        linkRow("What's new", this.versionText || 'Release notes', this.onWhatsNew),
+        this.onAdmin ? linkRow('Admin', 'App owner: all group sessions', this.onAdmin) : null),
       el('p', { class: 'fine' }, 'Found a mistake or have an idea? ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
       el('div', { class: 'actions' }, el('button', { class: 'primary', text: 'Done', onClick: this.onBack })));

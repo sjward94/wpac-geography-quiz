@@ -52,7 +52,7 @@ export class SessionSetupView {
       el('div', { class: 'actions' }, el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: this.onBack }), this.button));
     const led = this.led();
     replace(this.root,
-      el('h2', { text: '📋 Run a group session' }),
+      el('h2', { text: 'Run a group session' }),
       el('p', { class: 'fine', text: 'Everyone gets the same questions and time limit. You see results live, with the places the group missed most.' }),
       this.form,
       led.length ? el('h3', { class: 'section', text: 'Your recent sessions' }) : null,

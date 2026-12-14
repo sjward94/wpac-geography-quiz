@@ -23,7 +23,7 @@ sequenceDiagram
 ```
 
 ## Using it
-- **Leader:** Menu → Group training → **Run a session**. Enter a title, your Rank/Rate and last name, a group (e.g. SUBGRU 7), topics, level, mode (On map, Name it or Type it), number of questions and time limit. **Start session** shows a large join code and a link to share.
+- **Leader:** Menu → Group training → **Run a session**. Enter a title, your Rank/Rate and last name, a group (e.g. SUBGRU 7), topics, level, mode (Find it, Name it or Type it), number of questions and time limit. **Start session** shows a large join code and a link to share.
 - **Members:** Menu → **Join a session**, enter the code (or open the link), enter Rank/Rate and last name, tap **Start**. Results are sent when the round ends; if the signal drops there is a **Try again** button.
 - **Session open banner:** a phone that has joined (or led) a group sees "👥 Session open" at the top of the menu while a session for that group is open (up to 3 hours after it starts).
 - **Debrief:** the leader's screen shows finished count, average, % right by category (worst first), the 10 places missed most, and everyone's score and time. **Review these on the map** opens the missed places in Study mode for walking through on a projector.

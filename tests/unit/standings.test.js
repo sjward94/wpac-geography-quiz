@@ -91,7 +91,7 @@ describe('StandingsSync', () => {
 
 describe('standings text', () => {
   it('describes promotions, gold medals and joiners', () => {
-    expect(feedLine({ nickname: 'Sub Hunter', kind: 'promotion', rank_index: 12, n: 1 })).toEqual({ icon: '🎖️', text: 'Sub Hunter made LCDR (Lieutenant Commander)' });
+    expect(feedLine({ nickname: 'Sub Hunter', kind: 'promotion', rank_index: 12, n: 1 })).toEqual({ text: 'Sub Hunter made LCDR (Lieutenant Commander)' });
     expect(feedLine({ nickname: 'A', kind: 'gold', n: 2 }).text).toBe('A earned 2 gold medals');
     expect(feedLine({ nickname: 'A', kind: 'gold', n: 1 }).text).toBe('A earned a gold medal');
     expect(feedLine({ nickname: 'A', kind: 'joined', rank_index: 0 }).text).toBe('A joined the standings as SR');

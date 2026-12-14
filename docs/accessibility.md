@@ -21,7 +21,7 @@ Base markers use a **shape per operator** (US triangle, China square, Russia dia
 - The map region is labelled; the panel handle is a labelled `separator`; quiz feedback and live results use `aria-live`.
 - Every screen except the menu has a visible-text **Menu** button above the panel (36 px tall, at least 44 px wide, home icon hidden from screen readers). After it is used, focus moves to the panel so keyboard and screen-reader users are not left on a hidden button.
 - Onboarding cards are labelled "Step N of 3"; medals and rank insignia carry text labels ("Strait master: Bronze earned...", "Seaman Recruit: no insignia").
-- Known gap: **On map** questions need a tap on the map. Screen-reader users should use **Name it**, **Type it** or **Cards**, which work fully from the panel.
+- Known gap: **Find it** (map) questions need a tap on the map. Screen-reader users should use **Name it**, **Type it** or **Cards**, which work fully from the panel.
 
 ## Tap targets and text size
 - Buttons are at least 44 px tall (small secondary buttons 36 px); inputs 44 px; selects 40 px; map zoom buttons 40 px; inline links get a taller invisible tap area.

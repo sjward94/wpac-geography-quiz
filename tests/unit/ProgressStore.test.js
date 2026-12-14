@@ -1,127 +1,67 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { ProgressStore, BOX_INTERVALS, MASTERED_BOX } from '../../app/js/storage/ProgressStore.js';
+import { ProgressStore } from '../../app/js/storage/ProgressStore.js';
+import { masterOnSchedule } from '../helpers.js';
 
 describe('ProgressStore', () => {
   let t;
   const now = () => t;
   beforeEach(() => { localStorage.clear(); t = 1_000_000; });
 
-  it('moves a place up one box per right answer and schedules it further out', () => {
+  const MC = 'multiple-choice';
+  const MAP = 'map-click';
+  const DAY = 24 * 3600 * 1000;
+
+  it('clears Study and Cards with Got it!, without counting an answer', () => {
     const p = new ProgressStore(localStorage, now);
-    p.record('a', { correct: true });
-    expect(p.get('a')).toMatchObject({ box: 1, seen: 1, right: 1, due: t + BOX_INTERVALS[1] });
-    t = p.get('a').due;
-    p.record('a', { correct: true });
-    expect(p.get('a')).toMatchObject({ box: 2, due: t + BOX_INTERVALS[2] });
+    expect(p.gotIt('a', 'cards')).toBe('locked');
+    expect(p.get('a')).toBeNull();
+    expect(p.gotIt('a', 'study')).toBe('up');
+    expect(p.gotIt('a', 'cards')).toBe('up');
+    expect(p.get('a')).toMatchObject({ seen: 0, right: 0, k: { study: [1, t, 0], cards: [1, t, 0] } });
+    expect(p.streak()).toBe(1);
   });
 
-  it('does not move a place up when it is answered right before it is due', () => {
+  it('moves a place along a mode\'s ladder and counts every answer', () => {
     const p = new ProgressStore(localStorage, now);
-    p.record('a', { correct: true });
-    const { due } = p.get('a');
-    t += BOX_INTERVALS[1] - 1;
-    p.record('a', { correct: true });
-    expect(p.get('a')).toMatchObject({ box: 1, seen: 2, right: 2, due });
-    t = due;
-    p.record('a', { correct: true });
-    expect(p.get('a').box).toBe(2);
+    p.gotIt('a', 'study');
+    p.gotIt('a', 'cards');
+    expect(p.record('a', { correct: true, mode: MC })).toBe('up');
+    expect(p.record('a', { correct: true, mode: MC })).toBe('early');
+    expect(p.get('a')).toMatchObject({ seen: 2, right: 2, k: { [MC]: [1, t + DAY, 0] }, m: { [MC]: [2, 2] } });
+    expect(p.record('a', { correct: false, mode: MC })).toBe('back');
+    expect(p.get('a').k[MC][0]).toBe(0);
   });
 
-  it('cannot be mastered in one sitting, only over the spaced gaps', () => {
+  it('does not move a place in a mode that is not open yet, and ignores modes off the path', () => {
     const p = new ProgressStore(localStorage, now);
-    for (let i = 0; i < 10; i += 1) p.record('a', { correct: true });
-    expect(p.get('a').box).toBe(1);
+    expect(p.record('a', { correct: true, mode: MAP })).toBe('locked');
+    expect(p.record('a', { correct: true, mode: 'blitz' })).toBe('off-path');
+    expect(p.get('a')).toMatchObject({ seen: 2, right: 2, k: {} });
   });
 
-  it('still sends an early miss back to box 0', () => {
+  it('reports due (in any mode), mastered and never-seen counts', () => {
+    const clock = { get t() { return t; }, set t(v) { t = v; } };
     const p = new ProgressStore(localStorage, now);
-    p.record('a', { correct: true });
-    p.record('a', { correct: false });
-    expect(p.get('a').box).toBe(0);
+    masterOnSchedule(p, clock, 'known');
+    p.gotIt('studied', 'study');
+    expect(p.summary(['studied', 'known', 'new'])).toEqual({ seen: 2, due: 1, mastered: 1, fresh: 1 });
   });
 
-  it('sends a missed place back to box 0', () => {
+  it('converts records from the old shared ladder on load, keeping mastered places mastered', () => {
+    localStorage.setItem('wpac-quiz:progress', JSON.stringify({
+      top: { box: 4, seen: 9, right: 8, due: t + 5 * DAY, m: { [MAP]: [3, 3] } },
+      mid: { box: 2, seen: 3, right: 2, due: t - 1 },
+    }));
     const p = new ProgressStore(localStorage, now);
-    p.record('a', { correct: true });
-    p.record('a', { correct: true });
-    p.record('a', { correct: false });
-    expect(p.get('a')).toMatchObject({ box: 0, seen: 3, right: 2, due: t + BOX_INTERVALS[0] });
-  });
-
-  it('keeps the box when the answer was right only after a hint', () => {
-    const p = new ProgressStore(localStorage, now);
-    p.record('a', { correct: true });
-    p.record('a', { correct: true, hinted: true });
-    expect(p.get('a').box).toBe(1);
-  });
-
-  describe('mastery cap by mode (maxBox)', () => {
-    /** Puts a place in a box and makes it due now. */
-    const at = (p, box) => { p.items.a = { box, seen: box, right: box, due: t }; };
-
-    it('holds a right answer at the cap, keeping the box and the due time so it stays due', () => {
-      const p = new ProgressStore(localStorage, now);
-      at(p, MASTERED_BOX - 1);
-      expect(p.record('a', { correct: true, maxBox: MASTERED_BOX - 1 })).toBe('capped');
-      expect(p.get('a')).toMatchObject({ box: MASTERED_BOX - 1, due: t, seen: MASTERED_BOX, right: MASTERED_BOX });
-      expect(p.isDue('a')).toBe(true);
-      expect(p.record('a', { correct: true })).toBe('up');
-      expect(p.get('a').box).toBe(MASTERED_BOX);
-    });
-
-    it('moves up below the cap as usual', () => {
-      const p = new ProgressStore(localStorage, now);
-      at(p, 1);
-      expect(p.record('a', { correct: true, maxBox: MASTERED_BOX - 1 })).toBe('up');
-      expect(p.get('a').box).toBe(2);
-    });
-
-    it('never moves a place down on a right answer, and a capped mode does not renew a mastered place', () => {
-      const p = new ProgressStore(localStorage, now);
-      at(p, MASTERED_BOX);
-      expect(p.record('a', { correct: true, maxBox: MASTERED_BOX - 1 })).toBe('capped');
-      expect(p.get('a')).toMatchObject({ box: MASTERED_BOX, due: t });
-    });
-
-    it('with maxBox 0 (flashcards) never moves a place up, but a miss still sends it back', () => {
-      const p = new ProgressStore(localStorage, now);
-      expect(p.record('new', { correct: true, maxBox: 0 })).toBe('capped');
-      expect(p.get('new')).toMatchObject({ box: 0, seen: 1, right: 1 });
-      at(p, 2);
-      expect(p.record('a', { correct: false, maxBox: 0 })).toBe('miss');
-      expect(p.get('a').box).toBe(0);
-    });
-
-    it('reports early and hinted answers as such, whatever the cap', () => {
-      const p = new ProgressStore(localStorage, now);
-      p.record('a', { correct: true });
-      expect(p.record('a', { correct: true, maxBox: 0 })).toBe('early');
-      t = p.get('a').due;
-      expect(p.record('a', { correct: true, hinted: true, maxBox: 0 })).toBe('hinted');
-    });
-  });
-
-  it('caps at the mastered box', () => {
-    const p = new ProgressStore(localStorage, now);
-    for (let i = 0; i < MASTERED_BOX + 3; i += 1) { p.record('a', { correct: true }); t = p.get('a').due; }
-    expect(p.get('a').box).toBe(MASTERED_BOX);
-  });
-
-  it('reports due, mastered and never-seen counts', () => {
-    const p = new ProgressStore(localStorage, now);
-    p.record('missed', { correct: false });
-    for (let i = 0; i < MASTERED_BOX; i += 1) { p.record('known', { correct: true }); if (i < MASTERED_BOX - 1) t = p.get('known').due; }
-    p.record('missed', { correct: false });
-    expect(p.summary(['missed', 'known', 'new'])).toEqual({ seen: 2, due: 0, mastered: 1, fresh: 1 });
-    t += BOX_INTERVALS[0];
-    expect(p.isDue('missed')).toBe(true);
-    expect(p.isDue('known')).toBe(false);
-    expect(p.summary(['missed', 'known', 'new'])).toEqual({ seen: 2, due: 1, mastered: 1, fresh: 1 });
+    expect(p.summary(['top', 'mid'])).toMatchObject({ seen: 2, mastered: 1 });
+    expect(p.get('top')).toEqual({ seen: 9, right: 8, m: { [MAP]: [3, 3] }, k: expect.objectContaining({ [MAP]: [5, t + 5 * DAY, 0] }) });
+    expect(p.get('mid').k[MC]).toEqual([2, t - 1, 0]);
+    expect(JSON.parse(localStorage.getItem('wpac-quiz:progress')).mid.box).toBeUndefined(); // saved once converted
   });
 
   it('persists across instances and survives corrupt storage', () => {
-    new ProgressStore(localStorage, now).record('a', { correct: true });
-    expect(new ProgressStore(localStorage, now).get('a').box).toBe(1);
+    new ProgressStore(localStorage, now).gotIt('a', 'study');
+    expect(new ProgressStore(localStorage, now).get('a').k.study[0]).toBe(1);
     localStorage.setItem('wpac-quiz:progress', '{not json');
     expect(new ProgressStore(localStorage, now).get('a')).toBeNull();
     localStorage.setItem('wpac-quiz:progress', '[1,2]');
@@ -157,8 +97,9 @@ describe('ProgressStore', () => {
     it('keeps records saved before per-mode counts and adds to them', () => {
       localStorage.setItem('wpac-quiz:progress', JSON.stringify({ old: { box: 2, seen: 4, right: 3, due: t - 1 } }));
       const p = new ProgressStore(localStorage, now);
-      p.record('old', { correct: true, mode: 'multiple-choice' });
-      expect(p.get('old')).toMatchObject({ box: 3, seen: 5, right: 4, m: { 'multiple-choice': [1, 1] } });
+      expect(p.record('old', { correct: true, mode: 'multiple-choice' })).toBe('up');
+      expect(p.get('old')).toMatchObject({ seen: 5, right: 4, m: { 'multiple-choice': [1, 1] } });
+      expect(p.get('old').k['multiple-choice'][0]).toBe(3);
     });
   });
 });

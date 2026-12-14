@@ -23,7 +23,7 @@ export class SessionJoinView {
     this.nameField = el('label', { class: 'field' }, el('span', { class: 'setting-label', text: 'Your Rank/Rate and last name' }), this.nameInput,
       el('span', { class: 'fine', text: 'Your leader sees this with your score.' }));
     replace(this.root,
-      el('h2', { text: '👥 Join a session' }),
+      el('h2', { text: 'Join a session' }),
       el('form', { class: 'session-join', onSubmit: (e) => { e.preventDefault(); this.lookUp(); } },
         el('label', { class: 'field' }, el('span', { class: 'setting-label', text: 'Join code' }), this.codeInput),
         this.nameField,
@@ -46,7 +46,7 @@ export class SessionJoinView {
         el('strong', { text: s.title }),
         el('span', { text: `${s.leader} · ${s.group}` }),
         el('span', { class: 'fine', text: `${s.ids.length} questions · ${s.minutes} min · ${MODE_LABEL.get(s.mode) ?? s.mode}` }),
-        s.anonymous ? el('span', { class: 'ok', text: '🕶 Anonymous: no names are collected. Your leader sees only group totals.' }) : null,
+        s.anonymous ? el('span', { class: 'ok', text: 'Anonymous: no names are collected. Your leader sees only group totals.' }) : null,
         done ? el('p', { class: 'ok', text: `You already sent your results: ${done.score}/${done.total} pts.` })
           : !s.open ? el('p', { class: 'error', text: sessionErrorText('closed') })
             : el('button', { type: 'button', class: 'primary', text: '▶ Start', onClick: () => this.start(s) })),
