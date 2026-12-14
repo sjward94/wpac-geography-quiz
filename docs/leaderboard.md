@@ -30,7 +30,7 @@ Each row holds the time, the day, the ISO week, the nickname, the score, the tot
 ## Rules
 - Only the **first try** of today's daily challenge can be posted, once per phone per day. The app keeps that rule, and the database checks it again (unique day + device).
 - The day must be within one day of today (UTC), so old or future days can't be posted.
-- Daily scores are points (10 per difficulty level, half after a hint; see [scoring.md](scoring.md)), out of the day's total. Everyone gets the same 10 places, so totals match. Points for the week are the sum of the daily scores, Monday to Sunday (ISO weeks). Ties go to whoever played fewer days. The board shows the current UTC week.
+- Daily scores are points (10 per difficulty level, half after a hint; see [scoring.md](scoring.md)), out of the day's total. Everyone gets the same 10 places, so totals match. Points for the week are the sum of the daily scores, Monday to Sunday (ISO weeks). Ties go to whoever played fewer days. The board shows the player's own current week: the app works out the ISO week from the phone's local date and asks for it by name (`weekly_leaderboard(p_week)`). The server's default week is the UTC one, which would turn over on Sunday afternoon or evening in the US and hide that Sunday's scores, so the app never relies on it.
 - Nicknames are 2 to 20 letters, numbers, spaces, dots, underscores or apostrophes, starting with a letter or number. Nicknames that differ only in case count as one.
 - At most 500 posts a day, to cap abuse.
 - Anyone with the app could still post a fake score, as with any open leaderboard. Delete it in the Supabase dashboard: **Table Editor → leaderboard_scores**, select the row, **Delete**. The board updates right away.

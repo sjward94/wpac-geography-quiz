@@ -1,4 +1,5 @@
 import { SupabaseRpc } from '../supabase/SupabaseRpc.js';
+import { dayKey, isoWeek } from '../time/day.js';
 
 /** Turns server error codes into plain words. */
 export const ERROR_TEXT = Object.freeze({
@@ -18,9 +19,10 @@ export function errorText(code) {
  * with the project's publishable key.
  */
 export class LeaderboardClient {
-  /** @param {{url: string, key: string}} config @param {{fetchFn?: typeof fetch}} [opts] */
-  constructor(config, opts = {}) {
+  /** @param {{url: string, key: string}} config @param {{fetchFn?: typeof fetch, now?: () => number}} [opts] */
+  constructor(config, { now = Date.now, ...opts } = {}) {
     this.rpc = new SupabaseRpc(config, opts);
+    this.now = now;
   }
 
   /** @returns {Promise<{ok: boolean, week?: string, error?: string}>} */
@@ -32,8 +34,13 @@ export class LeaderboardClient {
   }
 
   /** @returns {Promise<{ok: boolean, rows?: {nickname: string, points: number, days: number, perfect: number}[], error?: string}>} */
-  async week(week = null) {
-    const rows = await this.rpc.call('weekly_leaderboard', week ? { p_week: week } : {});
+  /**
+   * Totals for an ISO week, by default the player's own current week. The server's
+   * default is the UTC week, which turns over on Sunday afternoon or evening in the US,
+   * so the client always names the week it means.
+   */
+  async week(week = isoWeek(dayKey(this.now()))) {
+    const rows = await this.rpc.call('weekly_leaderboard', { p_week: week });
     return Array.isArray(rows) ? { ok: true, rows } : { ok: false, error: rows.error ?? 'network' };
   }
 }
