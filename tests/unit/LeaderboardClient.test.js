@@ -27,6 +27,28 @@ describe('LeaderboardClient (Supabase)', () => {
     expect(await c.week()).toEqual({ ok: true, rows });
   });
 
+  it("asks for the player's local week, not the server's UTC week", async () => {
+    // Regression: Sunday 13 Dec 2026, 6 pm in Washington state is already Monday in UTC,
+    // so the server's default week was the new, empty W51 and the board said "No scores yet".
+    const tz = process.env.TZ;
+    process.env.TZ = 'America/Los_Angeles';
+    try {
+      const fetchFn = reply([]);
+      const c = new LeaderboardClient(config, { fetchFn, now: () => Date.parse('2026-12-14T02:00:00Z') });
+      await c.week();
+      expect(JSON.parse(fetchFn.mock.calls[0][1].body)).toEqual({ p_week: '2026-W50' });
+    } finally {
+      process.env.TZ = tz;
+      if (tz === undefined) delete process.env.TZ;
+    }
+  });
+
+  it('asks for a named week when given one', async () => {
+    const fetchFn = reply([]);
+    await new LeaderboardClient(config, { fetchFn }).week('2026-W49');
+    expect(JSON.parse(fetchFn.mock.calls[0][1].body)).toEqual({ p_week: '2026-W49' });
+  });
+
   it('reports network trouble and HTTP errors as plain words', async () => {
     const down = new LeaderboardClient(config, { fetchFn: async () => { throw new Error('offline'); } });
     const res = await down.week();
