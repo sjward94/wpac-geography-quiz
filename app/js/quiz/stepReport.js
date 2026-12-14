@@ -1,5 +1,6 @@
 import { MASTERED_BOX } from '../storage/ProgressStore.js';
 import { CATEGORIES } from '../data/categories.js';
+import { masteryCap } from './modeRules.js';
 
 /**
  * Tracks how each place's mastery step (Leitner box) changed during one round,
@@ -8,11 +9,16 @@ import { CATEGORIES } from '../data/categories.js';
 export class StepTracker {
   constructor() { this.places = new Map(); }
 
-  /** Records one answer's box before and after. `before` is null for a place never seen. */
-  note(id, before, after, { correct }) {
+  /**
+   * Records one answer's box before and after. `before` is null for a place never seen.
+   * `capped`: right and due, but this mode can't move the place further (see modeRules.js).
+   * Modes that never move places (flashcards) report every right answer as practice.
+   */
+  note(id, before, after, { correct, capped = false, mode = null }) {
     const row = this.places.get(id);
-    if (row) Object.assign(row, { after, correct });
-    else this.places.set(id, { id, before, after, correct });
+    const held = masteryCap(mode) === 0 ? 'practice' : capped ? 'capped' : null;
+    if (row) Object.assign(row, { after, correct, held });
+    else this.places.set(id, { id, before, after, correct, held });
   }
 
   get size() { return this.places.size; }
@@ -32,19 +38,24 @@ export class StepTracker {
         id: c.id, label: c.label,
         up: count(mine, 'up') + count(mine, 'mastered'), mastered: count(mine, 'mastered'),
         back: count(mine, 'back'), waiting: count(mine, 'waiting'), stuck: count(mine, 'stuck'),
+        capped: count(mine, 'capped'), practice: count(mine, 'practice'),
         masteredNow: all.filter((l) => (progress.get(l.id)?.box ?? -1) >= MASTERED_BOX).length, total: all.length,
       };
     });
     const sum = (k) => topics.reduce((s, t) => s + t[k], 0);
-    return { places, topics, totals: { up: sum('up'), mastered: sum('mastered'), back: sum('back'), waiting: sum('waiting'), stuck: sum('stuck') } };
+    return { places, topics, totals: { up: sum('up'), mastered: sum('mastered'), back: sum('back'), waiting: sum('waiting'), stuck: sum('stuck'), capped: sum('capped'), practice: sum('practice') } };
   }
 }
 
 const count = (rows, kind) => rows.filter((r) => r.change === kind).length;
 
-/** mastered | up | back | waiting (right, but not due so no step) | stuck (missed at the start) | same */
-function change({ before, after, correct }) {
+/**
+ * mastered | up | back | waiting (right, but not due so no step) | stuck (missed at the start)
+ * | capped (right and due, but Name it can't take the last step) | practice (flashcards: no steps) | same
+ */
+function change({ before, after, correct, held = null }) {
   const b = before ?? 0;
+  if (held && correct && after === b) return held;
   if (after >= MASTERED_BOX && b < MASTERED_BOX) return 'mastered';
   if (after > b || (before == null && after > 0)) return 'up';
   if (after < b) return 'back';

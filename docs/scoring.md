@@ -1,9 +1,9 @@
 # Scoring
 
-How rounds are scored: five difficulty levels, points weighted by level, half points after a hint,
+How rounds are scored: five difficulty levels, points weighted by level and by mode, half points after a hint,
 and the rules that stop "zoom out and tap the general area" from scoring.
 
-Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/QuizSession.js` (per-answer points),
+Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/modeRules.js` (mode weights and mastery caps), `app/js/quiz/QuizSession.js` (per-answer points),
 `app/js/quiz/tapJudge.js` + `app/js/geo/hitTest.js` + `MapView.handleTap` (map taps).
 
 ## Levels and points
@@ -30,6 +30,29 @@ Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/QuizSession.js`
 - The Level switch (1 to 5) includes every easier level. The default is 3 Proficient. A level saved on the old 1-3
   scale carries over: Basic stays 1, Intermediate becomes 3, Advanced (everything) becomes 5.
 - Blitz, transit routes and flashcards still count right answers: they are about speed or order, not weight.
+
+## Points by mode (v1.31.0)
+
+Harder ways of answering earn more. In practice rounds (quick-start and custom) a place's level points are
+multiplied by the mode's weight (`MODE_RULES` in `quiz/modeRules.js`):
+
+| Mode | Weight | Level 1 | Level 3 | Level 5 |
+|---|---|---|---|---|
+| Name it (pick from a list) | ×1 | 10 | 30 | 50 |
+| On map (find it) | ×1.5 | 15 | 45 | 75 |
+| Type it | ×2 | 20 | 60 | 100 |
+
+- Hint and close shares apply to the weighted points, then round down to a multiple of 5 (at least 5) as before.
+  E.g. a Level 1 map tap after a hint: 15 × ½ = 7.5 → 5.
+- Where it shows: the menu's Level line ("up to 45 pts each (On map ×1.5)", or "practice, no points" for Cards and
+  Study), the results line under the score ("… · Type it ×2 points") and the Ranks & mastery rules. No new buttons.
+- Best scores compare percentages within one mode, so the weights don't change which round is a new best.
+- **Daily challenge and group sessions score by level only.** Everyone plays the daily on the map and everyone in a
+  session plays the session's one mode, so a weight couldn't change who is ahead; it would only inflate the numbers
+  and need new server limits. So the weekly leaderboard is unchanged: no mid-week switch, and the server's 100-500
+  check and session points (10-50) stay as they are. `App.runRound({ weighted: false })` turns weights off.
+- Mode also decides how far a right answer moves a place toward mastered: see
+  [ranks-and-mastery.md](ranks-and-mastery.md#mode-matters).
 - Best scores on the device are kept under new keys (`wpac-quiz:best2:`), so old count-based bests don't compete with points.
 
 ### Where the levels come from

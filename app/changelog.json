@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.31.0",
+    "date": "2026-12-14",
+    "notes": [
+      "Harder ways of answering now count for more. Points: Name it ×1, On map ×1.5, Type it ×2. The Level line on the menu and the line under your score show the weight",
+      "Name it (pick from a list) can take a place up to step 3. The last step to mastered needs a map tap or a typed answer. Flashcards and Study never move a place up. Places you already mastered stay mastered",
+      "The daily challenge and group sessions still score by level only, since everyone plays them the same way, so this week's leaderboard is unchanged"
+    ]
+  },
+  {
     "version": "1.30.1",
     "date": "2026-12-13",
     "notes": [

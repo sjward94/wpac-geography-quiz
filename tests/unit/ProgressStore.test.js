@@ -55,6 +55,52 @@ describe('ProgressStore', () => {
     expect(p.get('a').box).toBe(1);
   });
 
+  describe('mastery cap by mode (maxBox)', () => {
+    /** Puts a place in a box and makes it due now. */
+    const at = (p, box) => { p.items.a = { box, seen: box, right: box, due: t }; };
+
+    it('holds a right answer at the cap, keeping the box and the due time so it stays due', () => {
+      const p = new ProgressStore(localStorage, now);
+      at(p, MASTERED_BOX - 1);
+      expect(p.record('a', { correct: true, maxBox: MASTERED_BOX - 1 })).toBe('capped');
+      expect(p.get('a')).toMatchObject({ box: MASTERED_BOX - 1, due: t, seen: MASTERED_BOX, right: MASTERED_BOX });
+      expect(p.isDue('a')).toBe(true);
+      expect(p.record('a', { correct: true })).toBe('up');
+      expect(p.get('a').box).toBe(MASTERED_BOX);
+    });
+
+    it('moves up below the cap as usual', () => {
+      const p = new ProgressStore(localStorage, now);
+      at(p, 1);
+      expect(p.record('a', { correct: true, maxBox: MASTERED_BOX - 1 })).toBe('up');
+      expect(p.get('a').box).toBe(2);
+    });
+
+    it('never moves a place down on a right answer, and a capped mode does not renew a mastered place', () => {
+      const p = new ProgressStore(localStorage, now);
+      at(p, MASTERED_BOX);
+      expect(p.record('a', { correct: true, maxBox: MASTERED_BOX - 1 })).toBe('capped');
+      expect(p.get('a')).toMatchObject({ box: MASTERED_BOX, due: t });
+    });
+
+    it('with maxBox 0 (flashcards) never moves a place up, but a miss still sends it back', () => {
+      const p = new ProgressStore(localStorage, now);
+      expect(p.record('new', { correct: true, maxBox: 0 })).toBe('capped');
+      expect(p.get('new')).toMatchObject({ box: 0, seen: 1, right: 1 });
+      at(p, 2);
+      expect(p.record('a', { correct: false, maxBox: 0 })).toBe('miss');
+      expect(p.get('a').box).toBe(0);
+    });
+
+    it('reports early and hinted answers as such, whatever the cap', () => {
+      const p = new ProgressStore(localStorage, now);
+      p.record('a', { correct: true });
+      expect(p.record('a', { correct: true, maxBox: 0 })).toBe('early');
+      t = p.get('a').due;
+      expect(p.record('a', { correct: true, hinted: true, maxBox: 0 })).toBe('hinted');
+    });
+  });
+
   it('caps at the mastered box', () => {
     const p = new ProgressStore(localStorage, now);
     for (let i = 0; i < MASTERED_BOX + 3; i += 1) { p.record('a', { correct: true }); t = p.get('a').due; }

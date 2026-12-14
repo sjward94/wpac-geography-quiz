@@ -1,3 +1,5 @@
+import { pointsWeight } from './modeRules.js';
+
 /**
  * Difficulty levels and points. One place for the scale so rounds, the daily
  * challenge, the leaderboard and group sessions all score the same way.
@@ -37,9 +39,14 @@ export function levelInfo(level) {
   return LEVELS[(isLevel(level) ? level : 2) - 1];
 }
 
-/** Full points for a place of this difficulty. Unknown difficulty counts as Intermediate. */
-export function pointsFor(difficulty) {
-  return levelInfo(difficulty).points;
+/**
+ * Full points for a place of this difficulty, times the mode's weight (Name it x1, On map x1.5,
+ * Type it x2; see modeRules.js). No mode = level points only (the daily and group sessions,
+ * where everyone plays the same way). Unknown difficulty counts as Intermediate.
+ * Weighted points stay multiples of 5.
+ */
+export function pointsFor(difficulty, mode = null) {
+  return levelInfo(difficulty).points * pointsWeight(mode);
 }
 
 /**
@@ -48,9 +55,9 @@ export function pointsFor(difficulty) {
  * Partial points are rounded down to a multiple of 5, but never below 5, so they stay
  * whole numbers the leaderboard and sessions accept.
  */
-export function awardFor({ correct, hinted = false, close = false }, difficulty) {
+export function awardFor({ correct, hinted = false, close = false }, difficulty, mode = null) {
   if (!correct && !close) return 0;
-  const full = pointsFor(difficulty);
+  const full = pointsFor(difficulty, mode);
   const share = (correct ? 1 : CLOSE_SHARE) * (hinted ? HINT_SHARE : 1);
   if (share === 1) return full;
   return Math.max(5, Math.floor((full * share) / 5) * 5);

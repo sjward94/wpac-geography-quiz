@@ -3,6 +3,7 @@ import { insigniaSvg } from './insignia.js';
 import { medalSvg } from './medalArt.js';
 import { TIERS } from '../quiz/medals.js';
 import { stepLabel } from '../quiz/stepReport.js';
+import { weightLabel } from '../quiz/modeRules.js';
 import { el, formatDuration, replace } from './dom.js';
 import { listPicker } from './ListPicker.js';
 
@@ -73,10 +74,12 @@ export class ResultsView {
       t.back ? `${t.back} back to start` : null,
       t.waiting ? `${t.waiting} right but not due yet` : null,
       t.stuck ? `${t.stuck} missed, still at start` : null,
+      t.capped ? `${t.capped} need a map tap or typed answer for the last step` : null,
+      t.practice ? `${t.practice} known (cards don't move steps)` : null,
     ].filter(Boolean);
     const headline = parts(totals).join(' · ') || 'No step changes';
-    const ORDER = { mastered: 0, up: 1, back: 2, stuck: 3, waiting: 4, same: 5 };
-    const NOTE = { waiting: ' (not due yet, so no step)', stuck: ' (missed)', same: '' };
+    const ORDER = { mastered: 0, up: 1, back: 2, stuck: 3, capped: 4, waiting: 5, practice: 6, same: 7 };
+    const NOTE = { waiting: ' (not due yet, so no step)', stuck: ' (missed)', capped: ' (find it On map or Type it to go further)', practice: ' (cards don\'t move steps)', same: '' };
     return el('section', { class: 'steps' },
       el('h3', { text: '📶 Mastery steps' }),
       el('p', { class: 'steps-headline', text: headline }),
@@ -92,14 +95,17 @@ export class ResultsView {
   /**
    * `score`/`total` are points; `correct`/`questions` (when given) add "8 of 10 right".
    * Modes that count rather than weigh (blitz, transit, cards) pass a title of their own.
+   * `pointsMode` (practice rounds) adds e.g. "Type it ×2 points" so the mode's weight is visible.
    */
-  render({ score, total, correct = null, close = 0, questions = null, elapsedMs, timedOut, hintsUsed = 0, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null, steps = null }) {
+  render({ score, total, correct = null, close = 0, questions = null, elapsedMs, timedOut, hintsUsed = 0, pointsMode = null, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null, steps = null }) {
     const pct = total ? Math.round((score / total) * 100) : 0;
     const right = correct != null && questions ? `${correct} of ${questions} right${close ? `, ${close} close` : ''} · ` : '';
     const hints = hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} (half points)` : '';
+    const weight = weightLabel(pointsMode);
+    const weighting = weight ? ` · ${weight} points` : '';
     replace(this.root,
       el('h2', { text: title ?? `${score} / ${total} pts (${pct}%)` }),
-      el('p', { text: subtitle ?? `${timedOut ? "Time's up. " : ''}${right}Time ${formatDuration(elapsedMs)}${hints}` }),
+      el('p', { text: subtitle ?? `${timedOut ? "Time's up. " : ''}${right}Time ${formatDuration(elapsedMs)}${hints}${weighting}` }),
       celebrate ? this.celebration(celebrate) : null,
       isBest ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
       share ? this.shareBlock(share) : null,

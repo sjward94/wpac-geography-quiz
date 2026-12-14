@@ -90,6 +90,9 @@ describe('Group sessions', () => {
     panel.querySelector('input[name=name]').value = 'STS2 Smith';
     click('button', 'Start');
     expect(member.round.session.questions.map((q) => q.target.id)).toEqual(created.ids);
+    // Everyone in a session plays the same mode, so it scores by level only, matching the server.
+    expect(member.round.session.pointsMode).toBeNull();
+    expect(created.points).toEqual(created.ids.map((id) => repo.get(id).difficulty * 10));
     const missedId = created.ids[0];
     while (member.round && !member.round.finished) {
       const target = member.round.session.current.target.id;
