@@ -78,16 +78,27 @@ export class ProgressStore {
    * spaced gaps (1, 3 and 7 days) and can't be rushed by replaying a round.
    * A correct answer after a hint keeps the place in its box, so hints help you
    * learn without marking the place as known. A miss always sends it to box 0.
+   *
+   * `maxBox` is the highest box this answer may move the place up to (it depends on
+   * how the question was answered, see quiz/modeRules.js). A right answer that would
+   * go past it keeps the box and the due time, so the place stays due for a harder
+   * kind of question. That includes renewing a mastered place: only a mode that can
+   * reach the top box resets its 21-day wait. A right answer never moves a place down.
+   *
+   * @returns {'up'|'early'|'hinted'|'capped'|'miss'} what happened, for the results screen
    */
-  record(id, { correct, hinted = false }) {
+  record(id, { correct, hinted = false, maxBox = MASTERED_BOX }) {
     const now = this.now();
     const prev = this.items[id] ?? { box: 0, seen: 0, right: 0, due: now };
-    const early = correct && !hinted && prev.due > now;
-    const box = !correct ? 0 : hinted || early ? prev.box : Math.min(prev.box + 1, MASTERED_BOX);
-    const due = early ? prev.due : now + BOX_INTERVALS[box];
+    const outcome = !correct ? 'miss' : hinted ? 'hinted' : prev.due > now ? 'early'
+      : prev.box >= maxBox ? 'capped' : 'up';
+    const keep = outcome === 'early' || outcome === 'capped';
+    const box = outcome === 'miss' ? 0 : outcome === 'up' ? Math.min(prev.box + 1, MASTERED_BOX) : prev.box;
+    const due = keep ? prev.due : now + BOX_INTERVALS[box];
     this.items[id] = { box, seen: prev.seen + 1, right: prev.right + (correct ? 1 : 0), due };
     this.save();
     this.markActive();
+    return outcome;
   }
 
   isDue(id) {

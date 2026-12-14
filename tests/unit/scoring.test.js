@@ -29,6 +29,27 @@ describe('scoring', () => {
     for (const { level } of LEVELS) expect(awardFor({ correct: false, close: true, hinted: true }, level) % 5).toBe(0);
   });
 
+  it('multiplies points by the mode: Name it x1, On map x1.5, Type it x2', () => {
+    expect([1, 3, 5].map((d) => pointsFor(d, 'multiple-choice'))).toEqual([10, 30, 50]);
+    expect([1, 3, 5].map((d) => pointsFor(d, 'map-click'))).toEqual([15, 45, 75]);
+    expect([1, 3, 5].map((d) => pointsFor(d, 'type-name'))).toEqual([20, 60, 100]);
+    expect(pointsFor(3)).toBe(30); // no mode (daily, group sessions): level only
+  });
+
+  it('applies hint and close shares to the weighted points, still in whole steps of 5', () => {
+    expect(awardFor({ correct: true, hinted: true }, 3, 'type-name')).toBe(30);
+    expect(awardFor({ correct: true, hinted: true }, 1, 'map-click')).toBe(5); // 7.5 -> 5
+    expect(awardFor({ correct: false, close: true }, 3, 'map-click')).toBe(20); // 22.5 -> 20
+    expect(awardFor({ correct: false, close: true, hinted: true }, 5, 'map-click')).toBe(15); // 18.75 -> 15
+    for (const mode of ['multiple-choice', 'map-click', 'type-name']) {
+      for (const { level } of LEVELS) {
+        for (const a of [{ correct: true }, { correct: true, hinted: true }, { correct: false, close: true }, { correct: false, close: true, hinted: true }]) {
+          expect(awardFor(a, level, mode) % 5).toBe(0);
+        }
+      }
+    }
+  });
+
   it('counts as close within 50 km, more for big places, at most 150 km', () => {
     expect(closeMarginKm(0)).toBe(50);
     expect(closeMarginKm(400)).toBe(100);

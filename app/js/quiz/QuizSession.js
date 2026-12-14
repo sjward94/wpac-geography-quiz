@@ -2,17 +2,19 @@ import { awardFor, pointsFor } from './scoring.js';
 
 /**
  * Tracks progress, answers, score and the optional time limit of one round.
- * The score is in points: each place is worth its difficulty's points, half after a hint
- * (see scoring.js). `correct` counts right answers for modes that count, not weigh.
+ * The score is in points: each place is worth its difficulty's points times the mode's weight,
+ * half after a hint (see scoring.js). `correct` counts right answers for modes that count, not weigh.
  */
 export class QuizSession {
   /**
    * @param {{target: object, choices?: object[]}[]} questions
-   * @param {{timeLimitMs?: number|null, now?: () => number}} [opts]
+   * @param {{timeLimitMs?: number|null, now?: () => number, pointsMode?: string|null}} [opts]
+   *   `pointsMode`: the mode whose points weight applies (see modeRules.js); null = level points only.
    */
-  constructor(questions, { timeLimitMs = null, now = () => Date.now() } = {}) {
+  constructor(questions, { timeLimitMs = null, now = () => Date.now(), pointsMode = null } = {}) {
     if (!questions.length) throw new Error('A round needs at least one question');
     this.questions = questions;
+    this.pointsMode = pointsMode;
     this.timeLimitMs = timeLimitMs;
     this.now = now;
     this.startedAt = now();
@@ -36,7 +38,12 @@ export class QuizSession {
 
   /** Points available in the whole round. */
   get maxScore() {
-    return this.questions.reduce((sum, q) => sum + pointsFor(q.target.difficulty), 0);
+    return this.questions.reduce((sum, q) => sum + this.full(q.target), 0);
+  }
+
+  /** Full points for one place in this round. */
+  full(target) {
+    return pointsFor(target.difficulty, this.pointsMode);
   }
 
   /** Right answers so far, hinted or not. */
@@ -86,7 +93,7 @@ export class QuizSession {
     const result = {
       questionIndex: this.index, chosenId, correctId: target.id, gaveUp, correct, hinted,
       ...(isClose ? { close: true } : {}), ...(missKm != null && !correct ? { missKm } : {}),
-      points: awardFor({ correct, hinted, close: isClose }, target.difficulty), maxPoints: pointsFor(target.difficulty),
+      points: awardFor({ correct, hinted, close: isClose }, target.difficulty, this.pointsMode), maxPoints: this.full(target),
     };
     this.answers.push(result);
     return result;
@@ -99,7 +106,7 @@ export class QuizSession {
       const { target } = this.current;
       this.answers.push({
         questionIndex: this.index, chosenId: null, correctId: target.id, correct: false, gaveUp: false,
-        hinted: this.hinted.has(this.index), points: 0, maxPoints: pointsFor(target.difficulty),
+        hinted: this.hinted.has(this.index), points: 0, maxPoints: this.full(target),
       });
     }
     this.index += 1;
@@ -109,6 +116,7 @@ export class QuizSession {
     return {
       score: this.score,
       total: this.maxScore,
+      pointsMode: this.pointsMode,
       correct: this.correctCount,
       close: this.answers.filter((a) => a.close).length,
       questions: this.questions.length,

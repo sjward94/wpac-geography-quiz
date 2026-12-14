@@ -47,6 +47,7 @@ export const MASTERY_RULES = Object.freeze([
   'After each step the place waits before it is due again: 1 day, then 3 days, then 7 days. Right answers before then still score points but don\'t move it up.',
   'A right answer after a hint keeps it on the same step. A miss sends it back to the start, even once mastered.',
   'On the 4th step the place is mastered. That takes at least 11 days, so it sticks. Smart review picks the places that are due.',
+  'How you answer counts too. Name it (pick from a list) can take a place up to step 3; the last step needs a map tap or a typed answer. Flashcards and Study never move a place up. Points: Name it ×1, On map ×1.5, Type it ×2.',
 ]);
 
 /** @returns {{index: number, name: string, next: {name: string, need: number}|null}} need = more places to master */

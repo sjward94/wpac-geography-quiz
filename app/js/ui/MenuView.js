@@ -6,7 +6,8 @@ import { MODES } from '../quiz/QuestionGenerator.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { listCategory } from '../storage/ListsStore.js';
 import { CARDS } from '../modes/CardsMode.js';
-import { LEVELS as SCALE, levelInfo } from '../quiz/scoring.js';
+import { LEVELS as SCALE, levelInfo, pointsFor } from '../quiz/scoring.js';
+import { weightLabel } from '../quiz/modeRules.js';
 import { formatScore } from '../quiz/daily.js';
 import { readyText } from '../quiz/reviewQueue.js';
 
@@ -186,14 +187,17 @@ export class MenuView {
     return this.settings?.level ?? this.levelLocal ?? 3;
   }
 
-  /** "Level 1-5" with the chosen level's name, how many places that covers and its points. */
+  /** "Level 1-5" with the chosen level's name, how many places that covers and its points in the chosen mode. */
   levelSwitch() {
     const note = el('span', { class: 'level-note' });
     const paint = () => {
       const info = levelInfo(this.level);
       const n = this.levelCount?.(this.level);
-      note.textContent = `${info.label}${n ? ` · ${n} places` : ''} · up to ${info.points} pts each`;
+      const weight = weightLabel(this.quickMode);
+      const points = weight ? ` · up to ${pointsFor(this.level, this.quickMode)} pts each (${weight})` : ' · practice, no points';
+      note.textContent = `${info.label}${n ? ` · ${n} places` : ''}${points}`;
     };
+    this.paintLevelNote = paint;
     const control = segmented({ name: 'level', label: 'Level', options: LEVELS, current: String(this.level), onChange: (v) => {
       this.levelLocal = Number(v);
       this.settings?.setLevel(Number(v));
@@ -208,7 +212,7 @@ export class MenuView {
   /** "On map | Name it | Study" segmented switch above the presets. */
   quickModeSwitch() {
     return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: 'Mode' })),
-      segmented({ name: 'quick-mode', label: 'Mode', options: QUICK_MODES, current: this.quickMode, onChange: (m) => { this.setQuickMode(m); this.updateBest(); } }));
+      segmented({ name: 'quick-mode', label: 'Mode', options: QUICK_MODES, current: this.quickMode, onChange: (m) => { this.setQuickMode(m); this.paintLevelNote?.(); this.updateBest(); } }));
   }
 
   customForm(prev) {

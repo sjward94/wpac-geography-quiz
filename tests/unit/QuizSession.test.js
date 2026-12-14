@@ -69,6 +69,17 @@ describe('QuizSession', () => {
       expect(s.summary()).toMatchObject({ score: 90, total: 90, correct: 3 });
     });
 
+    it('multiplies by the round\'s points mode, and keeps level points with none', () => {
+      const typed = new QuizSession(weighted, { pointsMode: 'type-name' });
+      expect(typed.answer('p1')).toMatchObject({ points: 20, maxPoints: 20 });
+      typed.next();
+      typed.useHint();
+      expect(typed.answer('p3')).toMatchObject({ points: 30, maxPoints: 60 });
+      expect(typed.maxScore).toBe(180);
+      expect(typed.summary()).toMatchObject({ pointsMode: 'type-name', total: 180 });
+      expect(new QuizSession(weighted).maxScore).toBe(90);
+    });
+
     it('gives half points for a right answer after a hint, none for a miss or give-up', () => {
       const s = new QuizSession(weighted);
       s.useHint();

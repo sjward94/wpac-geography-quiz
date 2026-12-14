@@ -5,8 +5,9 @@ export const CARDS = 'cards';
 const DECK_SIZE = 10;
 
 /**
- * Flashcard deck: map side first, then name and facts. "Knew it" and "Again" feed
- * Smart review; an "Again" card comes back once at the end of the deck.
+ * Flashcard deck: map side first, then name and facts. Cards are self-graded, so "Knew it"
+ * never moves a place up a mastery step; "Again" sends it back to the start so Smart review
+ * brings it back sooner, and the card comes back once at the end of the deck.
  */
 export class CardsMode {
   /** @param {import('../ui/App.js').App} app @param {import('../ui/CardsView.js').CardsView} view */
@@ -51,7 +52,7 @@ export class CardsMode {
   grade(knew) {
     const loc = this.queue.shift();
     if (!loc) return;
-    this.app.recordAnswer(loc.id, { correct: knew });
+    this.app.recordAnswer(loc.id, { correct: knew, mode: CARDS });
     if (!this.requeued.has(loc.id)) {
       this.done += 1;
       if (knew) this.known += 1;

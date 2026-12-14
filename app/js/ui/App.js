@@ -31,6 +31,7 @@ import { buildStats, rankFor } from '../quiz/achievements.js';
 import { allMedalIds, describeMedal, medalRows, medalTierCounts } from '../quiz/medals.js';
 import { RanksView } from './RanksView.js';
 import { StepTracker } from '../quiz/stepReport.js';
+import { masteryCap } from '../quiz/modeRules.js';
 import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
 import { StandingsView } from './StandingsView.js';
 import { StandingsSync } from '../leaderboard/StandingsSync.js';
@@ -374,7 +375,7 @@ export class App {
       : this.config.smart && this.progress ? smartPick(targets, this.progress, n) : null;
     const questions = this.generator.buildRound({ targets, pool, mode, count: n, picked });
     this.runRound({
-      questions, mode, pool, timeLimitMs: timerMin ? timerMin * 60_000 : null,
+      questions, mode, pool, timeLimitMs: timerMin ? timerMin * 60_000 : null, weighted: !this.config.daily,
       onFinish: (summary) => this.finishRound(summary),
       regionBounds: this.config.view ? viewToLatLngBounds(this.config.view) : null,
     });
@@ -383,25 +384,32 @@ export class App {
   /** Starts tracking step changes for a new round. */
   resetSteps() { this.steps = new StepTracker(); }
 
-  /** Feeds Smart review and notes the place's step change for the results screen. */
-  recordAnswer(id, { correct, hinted = false }) {
+  /**
+   * Feeds Smart review and notes the place's step change for the results screen.
+   * `mode` decides how far a right answer can move the place (quiz/modeRules.js).
+   */
+  recordAnswer(id, { correct, hinted = false, mode = null }) {
     if (!this.progress) return;
     const before = this.progress.get(id)?.box ?? null;
-    this.progress.record(id, { correct, hinted });
-    this.steps.note(id, before, this.progress.get(id).box, { correct: correct && !hinted });
+    const outcome = this.progress.record(id, { correct, hinted, maxBox: masteryCap(mode) });
+    this.steps.note(id, before, this.progress.get(id).box, { correct: correct && !hinted, capped: outcome === 'capped', mode });
   }
 
-  /** Starts a round of ready-made questions; every answer feeds Smart review and sound. */
-  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null, countOnly = false }) {
+  /**
+   * Starts a round of ready-made questions; every answer feeds Smart review and sound.
+   * `weighted`: points use the mode's weight (practice rounds). The daily and group sessions
+   * pass false: everyone plays them the same way, so they score by level only.
+   */
+  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null, countOnly = false, weighted = true }) {
     this.studyList = [];
     this.resetSteps();
-    const session = new QuizSession(questions, { timeLimitMs });
+    const session = new QuizSession(questions, { timeLimitMs, pointsMode: weighted && !countOnly ? mode : null });
     this.round = new RoundController({
       session, mode, pool, mapView: this.mapView, quizView: this.quizView,
       lookup: (id) => this.repo.get(id),
       onFinish: (summary) => { this.stopTimer(); onFinish(summary); },
       onAnswer: (r) => {
-        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted });
+        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, mode });
         this.effects?.answer(r);
       },
       regionBounds, autoAdvanceMs, countOnly,

@@ -121,11 +121,16 @@ describe('App with real data and views', () => {
     const settings = new Settings(localStorage, null);
     const leveled = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings });
     leveled.showMenu();
-    expect(panel.querySelector('.level-note').textContent).toMatch(/^Proficient · \d+ places · up to 30 pts each$/);
+    expect(panel.querySelector('.level-note').textContent).toMatch(/^Proficient · \d+ places · up to 45 pts each \(On map ×1\.5\)$/);
     expect(panel.querySelectorAll('input[name=level]')).toHaveLength(5);
     panel.querySelector('input[name=level][value="5"]').dispatchEvent(new Event('change', { bubbles: true }));
     expect(settings.level).toBe(5);
-    expect(panel.querySelector('.level-note').textContent).toBe(`Expert · ${repo.locations.length} places · up to 50 pts each`);
+    expect(panel.querySelector('.level-note').textContent).toBe(`Expert · ${repo.locations.length} places · up to 75 pts each (On map ×1.5)`);
+    pick('quick-mode', 'type-name');
+    expect(panel.querySelector('.level-note').textContent).toBe(`Expert · ${repo.locations.length} places · up to 100 pts each (Type it ×2)`);
+    pick('quick-mode', 'cards');
+    expect(panel.querySelector('.level-note').textContent).toBe(`Expert · ${repo.locations.length} places · practice, no points`);
+    pick('quick-mode', 'map-click');
     click('button.preset');
     expect(leveled.config.maxDifficulty).toBe(5);
   });
@@ -532,6 +537,9 @@ describe('App with real data and views', () => {
       click('button', '✓ Knew it');
       expect(panel.querySelector('h2').textContent).toBe('🃏 Knew 1 of 2');
       expect(progress.get(first.id).seen).toBe(2);
+      // Cards are self-graded: "Knew it" never moves a place up a step.
+      expect(full.cardsMode.size && [...full.steps.places.keys()].every((id) => progress.get(id).box === 0)).toBe(true);
+      expect(panel.querySelector('.steps-headline').textContent).toContain("known (cards don't move steps)");
     });
 
     it('shows rank insignia and medals on the Progress screen', () => {
@@ -558,6 +566,31 @@ describe('App with real data and views', () => {
       answerAll();
       expect(panel.querySelector('.steps-headline').textContent).toBe('3 right but not due yet');
       expect(panel.querySelector('.step-places').textContent).toContain('step 1 of 4 (not due yet, so no step)');
+    });
+
+    it('lets Name it take places only to step 3; a map tap takes the last step', () => {
+      const straits = repo.locations.filter((l) => l.category === 'strait');
+      for (const l of straits) progress.items[l.id] = { box: 3, seen: 3, right: 3, due: Date.now() - 1 };
+      full.start({ categories: ['strait'], mode: 'multiple-choice', count: straits.length, timerMin: 0, maxDifficulty: 5, region: 'both' });
+      while (full.round && !full.round.finished) {
+        panel.querySelector(`.choices button[data-id="${full.round.session.current.target.id}"]`).click();
+        click('button', full.round.isLast() ? 'See results' : 'Next');
+      }
+      expect(straits.every((l) => progress.get(l.id).box === 3 && progress.isDue(l.id))).toBe(true);
+      expect(panel.querySelector('.steps-headline').textContent).toBe(`${straits.length} need a map tap or typed answer for the last step`);
+      expect(panel.querySelector('.step-places').textContent).toContain('step 3 of 4 (find it On map or Type it to go further)');
+      expect(panel.querySelector('h2 + p').textContent).toContain('Name it ×1 points');
+
+      full.start({ categories: ['strait'], mode: 'map-click', count: straits.length, timerMin: 0, maxDifficulty: 5, region: 'both' });
+      while (full.round && !full.round.finished) {
+        const id = full.round.session.current.target.id;
+        mapView.onSelect(id, [id]);
+        click('button', full.round.isLast() ? 'See results' : 'Next');
+      }
+      expect(straits.every((l) => progress.get(l.id).box === 4)).toBe(true);
+      expect(panel.querySelector('.steps-headline').textContent).toBe(`${straits.length} mastered`);
+      expect(panel.querySelector('h2').textContent).toMatch(/pts \(100%\)$/);
+      expect(panel.querySelector('h2 + p').textContent).toContain('On map ×1.5 points');
     });
 
     it('opens the rank ladder and mastery rules from Progress and from Settings & help', () => {

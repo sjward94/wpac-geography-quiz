@@ -25,7 +25,8 @@ flowchart LR
 | `data/LocationRepository` | Loads and validates the question bank, fills country shapes from the basemap (by `iso_a3`, then `id`), answers lookups. Invalid items are skipped with a console warning rather than breaking the app. |
 | `quiz/QuestionGenerator` | Picks targets and builds multiple-choice options. Distractors come from the same subcategory, then category, picked at random from the 6 nearest of that type (by label point or shape centre). Takes an injectable RNG for repeatable tests. |
 | `quiz/QuizSession` | Pure state for one round: answers, points, skips, time limit. Takes an injectable clock. |
-| `quiz/scoring` | The 5 difficulty levels, points (10 per level) and half points after a hint. See [scoring.md](scoring.md). |
+| `quiz/scoring` | The 5 difficulty levels, points (10 per level, times the mode's weight) and half points after a hint. See [scoring.md](scoring.md). |
+| `quiz/modeRules` | Per mode: points weight (Name it ×1, On map ×1.5, Type it ×2) and how far a right answer can move a place toward mastered. See [ranks-and-mastery.md](ranks-and-mastery.md#mode-matters). |
 | `geo/distance` | Ground distance (km) from a tap to a shape, and a shape's size, for partial credit on close taps. |
 | `quiz/tapJudge` | Decides what a map tap answers: nearest place wins, vague taps ask for a zoom. See [scoring.md](scoring.md). |
 | `quiz/RoundController` | Connects a session to the map and quiz panel: draws shapes, colors right and wrong answers, advances, ends on time-out. |

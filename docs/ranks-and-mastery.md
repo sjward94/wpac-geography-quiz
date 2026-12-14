@@ -26,10 +26,39 @@ stateDiagram-v2
   keeps the box and the due time (it still scores points). So mastery takes at least 1 + 3 + 7 = 11 days.
 - A right answer after a hint keeps the box and resets the wait for that box.
 - A miss, give-up or skip sends the place to box 0 (due again after 10 minutes), mastered or not.
-- Every round type feeds this (`RoundController.onAnswer`, and flashcards), not only Smart review.
+- Every round type feeds this (`RoundController.onAnswer`, and flashcards), not only Smart review, but how far a right
+  answer can move a place depends on the mode (below).
 - Smart review (v1.28.0) serves only places that are due or never seen at the chosen Level, so every right
   answer in it can move a place up. With none left it shows "All caught up", the next Level with new places, and
   when the next places come due (see `quiz/reviewQueue` in [architecture.md](architecture.md)).
+
+### Mode matters
+
+Since v1.31.0 (Stephen, 12-14) the way you answer limits how far a right answer can take a place
+(`masteryCap` in `quiz/modeRules.js`, passed to `ProgressStore.record` as `maxBox`):
+
+| Mode | Can move a place up to | Why |
+|---|---|---|
+| On map, Type it (also the daily and transit, which are map taps) | Box 4, mastered | Recall: you find or name it unaided |
+| Name it (multiple choice, also blitz) | Box 3 | Recognition from 4 options; a guess has a 1 in 4 chance |
+| Flashcards | Never moves up | Self-graded. "Again" still sends it back to box 0 |
+| Study | Not recorded | Browsing only |
+
+- A right, due, unhinted answer that hits the cap keeps the box **and the due time**, so the place stays due and Smart
+  review keeps offering it until it is found on the map or typed. The same applies to renewing a mastered place: Name it
+  can't reset its 21-day wait, though it never moves it down.
+- `ProgressStore.record` returns `up | early | hinted | capped | miss`. The results screen's "Mastery steps" says
+  "N need a map tap or typed answer for the last step" (and per place "find it On map or Type it to go further"), and
+  for cards "N known (cards don't move steps)".
+- Places mastered before v1.31.0 by multiple choice stay mastered.
+- Points also depend on the mode: see [scoring.md](scoring.md#points-by-mode-v1310).
+
+```mermaid
+flowchart LR
+  B0 --> B1 --> B2 --> B3
+  B3 -- "On map / Type it" --> B4[B4 mastered]
+  B3 -. "Name it: held, stays due" .-> B3
+```
 
 Until v1.26.0 the "when due" rule did not exist: 4 right answers in a row in one sitting mastered a place.
 Places mastered that way stayed mastered.

@@ -104,7 +104,7 @@ export class SessionMode {
     const pool = app.contextFor(targets);
     app.runRound({
       questions: app.generator.buildRound({ targets, pool, mode: session.mode, count: targets.length, picked: targets }),
-      mode: session.mode, pool, timeLimitMs: session.minutes * 60_000,
+      mode: session.mode, pool, timeLimitMs: session.minutes * 60_000, weighted: false,
       onFinish: (summary) => this.finish(summary),
     });
   }
