@@ -104,8 +104,10 @@ export class RoundController {
       if (!result.correct) this.mapView.setState(id, 'wrong');
       this.mapView.setState(result.correctId, 'correct');
       if (!result.correct) this.mapView.focus(result.correctId);
+      this.mapView.showLabel(result.correctId); // learn where it is, right or wrong
+    } else {
+      this.revealChoice(correct, result.correct ? null : chosen);
     }
-    this.mapView.showLabel(result.correctId); // learn where it is, right or wrong
     this.quizView.showResult({
       ...result,
       points: this.countOnly ? null : result.points,
@@ -116,6 +118,24 @@ export class RoundController {
       isLast: this.isLast(),
     });
     this.scheduleNext(result);
+  }
+
+  /**
+   * Multiple choice: the answer turns teal and is labelled. After a wrong pick, the picked place
+   * is drawn too (pink, dotted, labelled "Your pick") and the view fits both, so you see where
+   * the place you thought it was really is.
+   */
+  revealChoice(correct, picked) {
+    if (!picked || picked.id === correct.id) {
+      this.mapView.setState(correct.id, 'correct');
+      this.mapView.showLabel(correct.id);
+      return;
+    }
+    this.mapView.showLocations([correct, picked], { state: 'correct' });
+    this.mapView.setState(picked.id, 'wrong');
+    this.mapView.showLabel(correct.id);
+    this.mapView.addLabel(picked.id, { text: `Your pick: ${picked.name}`, variant: 'pick' });
+    this.mapView.fitAll([correct.id, picked.id]);
   }
 
   /**

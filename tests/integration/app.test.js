@@ -193,6 +193,19 @@ describe('App with real data and views', () => {
     expect(panel.querySelectorAll('.answer-info')).toHaveLength(1);
   });
 
+  // Stephen: after a wrong pick in Name it, show where the picked place really is.
+  it('draws a wrong Name it pick on the map, labelled, next to the answer', () => {
+    startWith({ mode: 'multiple-choice', categories: ['strait'] });
+    const target = app.round.session.current.target;
+    const wrongBtn = panel.querySelector(`.choices button:not([data-id="${target.id}"])`);
+    wrongBtn.click();
+    const picked = wrongBtn.dataset.id;
+    expect(mapView.calls.filter((c) => c[0] === 'showLocations').at(-1)).toEqual(['showLocations', [target.id, picked], 'correct']);
+    expect(mapView.states.get(picked)).toBe('wrong');
+    expect(mapView.calls).toContainEqual(['addLabel', picked, { text: `Your pick: ${repo.get(picked).name}`, variant: 'pick' }]);
+    expect(mapView.calls).toContainEqual(['fitAll', [target.id, picked]]);
+  });
+
   it('shows "why it matters" after answering a strait that has one', () => {
     const geo = fixture();
     geo.features.find((f) => f.properties.id === 'luzon-strait').properties.significance = 'Main deep-water route between the Pacific and the South China Sea.';
