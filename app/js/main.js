@@ -7,6 +7,7 @@ import { Settings } from './storage/Settings.js';
 import { ProgressStore } from './storage/ProgressStore.js';
 import { DailyStore } from './storage/DailyStore.js';
 import { BadgeStore } from './storage/BadgeStore.js';
+import { PointsStore } from './storage/PointsStore.js';
 import { BlitzStore } from './storage/BlitzStore.js';
 import { RouteStore } from './storage/RouteStore.js';
 import { loadRoutes } from './quiz/transit.js';
@@ -57,7 +58,7 @@ async function main() {
     startSplitter(settings, mapView);
     const app = new App({
       panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage), effects: new Effects(settings),
-      badges: new BadgeStore(window.localStorage), blitz: new BlitzStore(window.localStorage),
+      badges: new BadgeStore(window.localStorage), points: new PointsStore(window.localStorage), blitz: new BlitzStore(window.localStorage),
       routes: loadRoutes(routeData, repo, (msg) => console.warn(msg)), routeStore: new RouteStore(window.localStorage),
       leaderboard: LEADERBOARD.url && LEADERBOARD.key ? new LeaderboardClient(LEADERBOARD) : null,
       standings: LEADERBOARD.url && LEADERBOARD.key ? new StandingsClient(LEADERBOARD) : null,

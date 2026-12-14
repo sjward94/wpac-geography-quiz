@@ -4,6 +4,7 @@ import { RANKS } from '../quiz/achievements.js';
 import { GROUPS } from '../quiz/medals.js';
 import { insigniaSvg } from './insignia.js';
 import { medalSvg } from './medalArt.js';
+import { formatPoints } from '../quiz/lifetimePoints.js';
 
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 
@@ -97,7 +98,7 @@ function stat(value, label) {
 /** One medal family: art for the best tier earned, three tier pips and the next goal. */
 function medalCard(m) {
   const goal = m.next
-    ? `${m.next.label}: ${m.next.how} (${Math.min(m.value, m.next.target)} so far)`
+    ? `${m.next.label}: ${m.next.how} (${formatPoints(Math.min(m.value, m.next.target))} so far)`
     : 'All tiers earned';
   return el('div', { class: `medal-card${m.best ? ' earned' : ''}`, 'aria-label': `${m.name}: ${m.best ? `${m.best.label} earned` : 'none earned yet'}. ${goal}` },
     medalSvg(m, m.best?.id ?? null, 40),

@@ -28,7 +28,8 @@ import { CardsMode, CARDS } from '../modes/CardsMode.js';
 import { RoutesView } from './RoutesView.js';
 import { CardsView } from './CardsView.js';
 import { buildStats, rankFor } from '../quiz/achievements.js';
-import { allMedalIds, describeMedal, medalRows, medalTierCounts } from '../quiz/medals.js';
+import { allMedalIds, describeMedal, medalRows, medalTierCounts, MEDAL_TIER_MAX } from '../quiz/medals.js';
+import { estimateLifetimePoints } from '../quiz/lifetimePoints.js';
 import { RanksView } from './RanksView.js';
 import { StepTracker } from '../quiz/stepReport.js';
 import { masteryCap } from '../quiz/modeRules.js';
@@ -77,8 +78,9 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, blitz = null, routes = [], routeStore = null, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, blitz, routes, routeStore, leaderboard, standings, sessions, sessionStore, today, generator, release, shareUrl });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, points, blitz, routes, routeStore, leaderboard, standings, sessions, sessionStore, today, generator, release, shareUrl });
+    if (points && progress) points.seed(() => estimateLifetimePoints(repo.locations, progress));
     this.config = null;
     this.round = null;
     this.timerId = null;
@@ -410,6 +412,7 @@ export class App {
       onFinish: (summary) => { this.stopTimer(); onFinish(summary); },
       onAnswer: (r) => {
         this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, mode });
+        if (!countOnly) this.points?.add(r.points); // blitz and transit count answers, not points
         this.effects?.answer(r);
       },
       regionBounds, autoAdvanceMs, countOnly,
@@ -435,7 +438,7 @@ export class App {
   }
 
   stats() {
-    return buildStats({ locations: this.repo.locations, progress: this.progress, daily: this.daily, blitz: this.blitz, routes: this.routes, routeStore: this.routeStore });
+    return buildStats({ locations: this.repo.locations, progress: this.progress, daily: this.daily, blitz: this.blitz, routes: this.routes, routeStore: this.routeStore, points: this.points });
   }
 
   /** Rank and every medal (earned or not) for the Progress and Ranks screens. */
@@ -454,7 +457,7 @@ export class App {
     const stats = this.stats();
     this.badges.update(stats);
     const held = allMedalIds(stats).filter((id) => this.badges.earnedAt(id));
-    return { mastered: stats.mastered, total: stats.total, ...medalTierCounts(held) };
+    return { mastered: stats.mastered, total: stats.total, ...medalTierCounts(held, MEDAL_TIER_MAX) };
   }
 
   finishRound(summary) {

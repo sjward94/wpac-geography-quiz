@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.32.0",
+    "date": "2026-12-14",
+    "notes": [
+      "New Lifetime points medals: Points on the board, Career points and Hall of fame. Nine milestones from 1,000 to 1,000,000 points, on the Progress screen",
+      "Every point you earn in practice rounds, the daily challenge and group sessions now adds up. Your starting total is worked out from the places you have already answered right",
+      "The Ranks & medals board now counts up to 60 medals of each kind, to make room for the new ones"
+    ]
+  },
+  {
     "version": "1.31.0",
     "date": "2026-12-14",
     "notes": [

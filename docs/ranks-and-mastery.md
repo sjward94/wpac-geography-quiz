@@ -102,7 +102,7 @@ They are stylised drawings at phone size, not traced artwork.
 
 ## Medals
 
-`quiz/medals.js`: 25 families, each with bronze, silver and gold (75 medals). Kept once earned.
+`quiz/medals.js`: 28 families, each with bronze, silver and gold (84 medals). Kept once earned.
 
 | Group | Families | Tiers |
 |---|---|---|
@@ -110,10 +110,26 @@ They are stylised drawings at phone size, not traced artwork.
 | Milestones | Places mastered; Explorer (places answered); Sharpshooter (right answers); Expert (Level 5 places mastered); Comeback (mastered after 3+ misses) | 25/100/250; 50/150/all; 100/500/2000; 10/half/all; 1/10/25 |
 | Keep at it | Streak; Long haul; Sea days (days practiced); Daily duty (dailies played); Perfect daily | 3/7/14; 30/60/100; 10/50/100; 5/20/50; 1/5/15 |
 | Challenges | Lightning (blitz best); Navigator (clean transit routes) | 10/20/30; 1/half/all |
+| Lifetime points | Points on the board; Career points; Hall of fame | 1,000/5,000/10,000; 25,000/50,000/100,000; 250,000/500,000/1,000,000 |
 
 The art (`ui/medalArt.js`) is original: a ribbon in the family's colours over a bronze, silver or gold disc.
 It does not copy real US decorations. Old badges map to medals in `OLD_BADGES` (e.g. "All straits" becomes
 Strait master gold, with bronze and silver too).
+
+### Lifetime points
+
+`storage/PointsStore` keeps every point earned on the phone, never taken away. `App.runRound` adds each
+answer's points in practice rounds, the daily challenge and group sessions. Blitz and transit count right
+answers, not points, so they add nothing; flashcards and Study never score.
+
+The ladder (`POINTS_LADDER`) runs from a few rounds to years of play. A 10-question round earns about
+100 (Level 1, Name it) to 1,000 (Level 5, Type it), so bronze comes in 2 or 3 rounds, 100,000 in a few
+hundred, and 1,000,000 in a few thousand.
+
+Points weren't kept before v1.32.0. On first load the counter starts from an estimate
+(`quiz/lifetimePoints.estimateLifetimePoints`): each place's right answers times its level points at the
+Name it rate. It doesn't know about hints (worth half) or map and typed answers (worth more), so it is
+a middle guess. It is made once; after that only real points are added.
 
 Daily counts read `DailyStore`, which keeps the last 60 days, so Daily duty tops out at 50.
 
