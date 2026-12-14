@@ -94,7 +94,7 @@ export class App {
       onStartHere: () => this.startHere(),
       isNew: progress ? () => progress.summary(repo.locations.map((l) => l.id)).seen === 0 : null,
       levelCount: (level) => repo.locations.filter((l) => l.difficulty <= level).length,
-      reviewStatus: progress ? (level) => this.reviewStatus(level) : null,
+      reviewStatus: progress ? (level, mode) => this.reviewStatus(level, mode) : null,
       settings,
       daily: daily ? () => ({ label: dayLabel(this.today()), result: daily.get(this.today()) }) : null,
       onDaily: () => this.startDaily(),
@@ -148,7 +148,7 @@ export class App {
     });
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
-    this.caughtUp = new CaughtUpView(panel, { onLevel: (level) => this.moveUpTo(level), onBack: () => this.showMenu() });
+    this.caughtUp = new CaughtUpView(panel, { onLevel: (level) => this.moveUpTo(level), onMode: (mode) => this.switchModeTo(mode), onBack: () => this.showMenu() });
     this.quizView = new QuizView(panel, {
       lists,
       onChoose: (id) => this.round?.choose(id),
@@ -240,22 +240,29 @@ export class App {
         ? 'No places in this map view. Zoom out a little or pick other categories.'
         : 'Nothing to show yet. Star some places first.');
     }
-    // Smart review asks only about places that are due or new; with none left, say what's next.
+    // Smart review asks only about the places this mode serves now (due, or new where the
+    // mode takes new places; quiz/learningPath.js); with none left, say what's next.
     if (cfg.dueOnly && this.progress) {
-      pool = reviewQueue(pool, this.progress).ready;
+      pool = reviewQueue(pool, this.progress, cfg.mode).ready;
       if (!pool.length) return this.showCaughtUp(cfg);
     }
     // Smart review in Study mode walks through the places you need most.
-    if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length) : pool);
+    if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length, Math.random, STUDY) : pool);
     else if (cfg.mode === CARDS) this.cardsMode.start(pool);
     else this.startRound(pool);
   }
 
-  /** "All caught up": the next level with places to learn and when more come due. */
+  /** "All caught up": another mode or the next level with places ready, and when more come due. */
   showCaughtUp(cfg) {
     this.resetMap();
-    const queueAt = (level) => reviewQueue(this.poolFor(cfg.categories, { ...cfg, maxDifficulty: level }), this.progress);
-    this.caughtUp.render(caughtUpPlan(cfg.maxDifficulty, queueAt));
+    const queueAt = (level, mode) => reviewQueue(this.poolFor(cfg.categories, { ...cfg, maxDifficulty: level }), this.progress, mode);
+    this.caughtUp.render(caughtUpPlan(cfg.maxDifficulty, queueAt, cfg.mode));
+  }
+
+  /** Saves the mode for every quick round and starts Smart review in it. */
+  switchModeTo(mode) {
+    this.menu.setQuickMode(mode);
+    this.start({ ...this.config, mode });
   }
 
   /** Saves the higher level for every quick round and starts Smart review there. */
@@ -265,10 +272,15 @@ export class App {
     this.start({ ...this.config, maxDifficulty: level });
   }
 
-  /** Smart review counts at a level (whole area, every topic) and when more places come due. */
-  reviewStatus(level) {
+  /**
+   * Smart review counts at a level (whole area, every topic) for one mode: places ready
+   * in that mode (`ready`, `fresh`), overall `seen` and `mastered`, and when more come due.
+   */
+  reviewStatus(level, mode = null) {
     const pool = LocationRepository.filter(this.repo.locations, { maxDifficulty: level });
-    return { ...this.progress.summary(pool.map((l) => l.id)), batches: nextBatches(reviewQueue(pool, this.progress)) };
+    const q = reviewQueue(pool, this.progress, mode);
+    const { seen, mastered } = this.progress.summary(pool.map((l) => l.id));
+    return { seen, mastered, ready: q.ready.length, fresh: q.fresh, due: q.due, batches: nextBatches(q) };
   }
 
   /** Today's challenge: the same 10 places, in the same order, on every device. */
@@ -374,7 +386,7 @@ export class App {
     const pool = this.contextFor(targets);
     const n = count || targets.length;
     const picked = this.config.daily ? targets
-      : this.config.smart && this.progress ? smartPick(targets, this.progress, n) : null;
+      : this.config.smart && this.progress ? smartPick(targets, this.progress, n, Math.random, mode) : null;
     const questions = this.generator.buildRound({ targets, pool, mode, count: n, picked });
     this.runRound({
       questions, mode, pool, timeLimitMs: timerMin ? timerMin * 60_000 : null, weighted: !this.config.daily,
@@ -393,7 +405,7 @@ export class App {
   recordAnswer(id, { correct, hinted = false, mode = null }) {
     if (!this.progress) return;
     const before = this.progress.get(id)?.box ?? null;
-    const outcome = this.progress.record(id, { correct, hinted, maxBox: masteryCap(mode) });
+    const outcome = this.progress.record(id, { correct, hinted, maxBox: masteryCap(mode), mode });
     this.steps.note(id, before, this.progress.get(id).box, { correct: correct && !hinted, capped: outcome === 'capped', mode });
   }
 

@@ -13,7 +13,11 @@ const DAY = 24 * 60 * MINUTE;
 export const BOX_INTERVALS = Object.freeze([10 * MINUTE, DAY, 3 * DAY, 7 * DAY, 21 * DAY]);
 export const MASTERED_BOX = BOX_INTERVALS.length - 1;
 
-/** Per-device learning history, one record per place: { box, due, seen, right }. */
+/**
+ * Per-device learning history, one record per place: { box, due, seen, right, m }.
+ * `m` (added in v1.34.0) counts answers per mode, `{ [mode]: [seen, right] }`, where right
+ * means right without a hint. Older records have no `m`; it fills in as people play.
+ */
 export class ProgressStore {
   /** @param {Storage} storage @param {() => number} [now] */
   constructor(storage, now = () => Date.now()) {
@@ -85,9 +89,12 @@ export class ProgressStore {
    * kind of question. That includes renewing a mastered place: only a mode that can
    * reach the top box resets its 21-day wait. A right answer never moves a place down.
    *
+   * `mode` (optional) also counts the answer in that mode's history, which Smart review
+   * uses to bring up places you miss in that mode (quiz/learningPath.js).
+   *
    * @returns {'up'|'early'|'hinted'|'capped'|'miss'} what happened, for the results screen
    */
-  record(id, { correct, hinted = false, maxBox = MASTERED_BOX }) {
+  record(id, { correct, hinted = false, maxBox = MASTERED_BOX, mode = null }) {
     const now = this.now();
     const prev = this.items[id] ?? { box: 0, seen: 0, right: 0, due: now };
     const outcome = !correct ? 'miss' : hinted ? 'hinted' : prev.due > now ? 'early'
@@ -95,7 +102,10 @@ export class ProgressStore {
     const keep = outcome === 'early' || outcome === 'capped';
     const box = outcome === 'miss' ? 0 : outcome === 'up' ? Math.min(prev.box + 1, MASTERED_BOX) : prev.box;
     const due = keep ? prev.due : now + BOX_INTERVALS[box];
-    this.items[id] = { box, seen: prev.seen + 1, right: prev.right + (correct ? 1 : 0), due };
+    const next = { box, seen: prev.seen + 1, right: prev.right + (correct ? 1 : 0), due };
+    const m = mode ? countMode(prev.m, mode, correct && !hinted) : prev.m;
+    if (m) next.m = m;
+    this.items[id] = next;
     this.save();
     this.markActive();
     return outcome;
@@ -129,4 +139,10 @@ export class ProgressStore {
     this.items = {};
     this.save();
   }
+}
+
+/** A copy of a place's per-mode counts with one more answer in `mode`. */
+function countMode(m, mode, right) {
+  const [seen, wins] = Array.isArray(m?.[mode]) ? m[mode] : [0, 0];
+  return { ...(m && typeof m === 'object' ? m : {}), [mode]: [seen + 1, wins + (right ? 1 : 0)] };
 }

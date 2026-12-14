@@ -31,6 +31,9 @@ stateDiagram-v2
 - Smart review (v1.28.0) serves only places that are due or never seen at the chosen Level, so every right
   answer in it can move a place up. With none left it shows "All caught up", the next Level with new places, and
   when the next places come due (see `quiz/reviewQueue` in [architecture.md](architecture.md)).
+- Since v1.34.0 each mode's Smart review serves only the steps that mode works on (e.g. Name it skips step 3,
+  Type it starts at step 2), and puts places you miss most in that mode first. All modes share this one ladder.
+  See [smart-review.md](smart-review.md).
 
 ### Mode matters
 

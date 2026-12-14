@@ -142,4 +142,23 @@ describe('ProgressStore', () => {
     t += DAY; // missed a whole day
     expect(new ProgressStore(localStorage, now).streak()).toBe(0);
   });
+
+  describe('answers per mode', () => {
+    it('counts each mode separately, and a hinted right answer as not right', () => {
+      const p = new ProgressStore(localStorage, now);
+      p.record('a', { correct: true, mode: 'map-click' });
+      p.record('a', { correct: false, mode: 'map-click' });
+      p.record('a', { correct: true, hinted: true, mode: 'type-name' });
+      p.record('a', { correct: true });
+      expect(p.get('a').m).toEqual({ 'map-click': [2, 1], 'type-name': [1, 0] });
+      expect(new ProgressStore(localStorage, now).get('a').m).toEqual(p.get('a').m);
+    });
+
+    it('keeps records saved before per-mode counts and adds to them', () => {
+      localStorage.setItem('wpac-quiz:progress', JSON.stringify({ old: { box: 2, seen: 4, right: 3, due: t - 1 } }));
+      const p = new ProgressStore(localStorage, now);
+      p.record('old', { correct: true, mode: 'multiple-choice' });
+      expect(p.get('old')).toMatchObject({ box: 3, seen: 5, right: 4, m: { 'multiple-choice': [1, 1] } });
+    });
+  });
 });

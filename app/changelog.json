@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.34.0",
+    "date": "2026-12-14",
+    "notes": [
+      "The Mode switch now runs in the order you learn a place: Study, Cards, Name it, On map, Type it. A note beside it says which step you're on and what the mode does",
+      "Smart review now fits the mode. Study and Cards bring up new places and ones you just missed. Name it serves places on steps 0 to 2. On map serves any place that's due. Type it serves places from step 2 up",
+      "In each mode, the places you miss most in that mode come first",
+      "When a mode is caught up, a button takes you to the next mode with places ready, as well as the next Level. Your progress so far is kept"
+    ]
+  },
+  {
     "version": "1.33.0",
     "date": "2026-12-14",
     "notes": [
