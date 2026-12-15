@@ -410,8 +410,16 @@ describe('App with real data and views', () => {
     const playDaily = (answerRight) => {
       click('button.preset.daily');
       while (full.round && !full.round.finished) {
-        const target = full.round.session.current.target.id;
-        mapView.onSelect(answerRight(target) ? target : (target === 'guam' ? 'hainan' : 'guam'));
+        const { target, mode } = full.round.session.current;
+        const right = answerRight(target.id);
+        if (mode === 'map-click') mapView.onSelect(right ? target.id : (target.id === 'guam' ? 'hainan' : 'guam'));
+        else if (mode === 'type-name') {
+          panel.querySelector('.type-answer input').value = right ? target.name : 'zzzz';
+          panel.querySelector('.type-answer').dispatchEvent(new Event('submit', { cancelable: true }));
+        } else {
+          const choices = [...panel.querySelectorAll('.choices button')];
+          (choices.find((b) => (b.dataset.id === target.id) === right) ?? choices[0]).click();
+        }
         click('button', full.round.isLast() ? 'See results' : 'Next');
       }
     };

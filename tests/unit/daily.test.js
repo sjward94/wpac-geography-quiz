@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { dailyPick, answerMarks, dailyShareText, formatScore } from '../../app/js/quiz/daily.js';
+import { dailyPick, dailyModes, answerMarks, dailyShareText, formatScore } from '../../app/js/quiz/daily.js';
 import { legacyBand } from '../../app/js/quiz/scoring.js';
 import { DailyStore } from '../../app/js/storage/DailyStore.js';
 import { dayKey, previousDay, dayLabel } from '../../app/js/time/day.js';
@@ -41,6 +41,18 @@ describe('dailyPick', () => {
 
   it('changes from day to day', () => {
     expect(ids(dailyPick(places, '2026-12-09'))).not.toEqual(ids(dailyPick(places, '2026-12-10')));
+  });
+});
+
+describe('dailyModes', () => {
+  it('asks 4 Name it, then 3 Find it, then 3 Type it', () => {
+    expect(dailyModes(10)).toEqual([
+      ...Array(4).fill('multiple-choice'), ...Array(3).fill('map-click'), ...Array(3).fill('type-name'),
+    ]);
+  });
+
+  it('always gives one mode per question', () => {
+    for (const n of [1, 3, 7, 12]) expect(dailyModes(n)).toHaveLength(n);
   });
 });
 

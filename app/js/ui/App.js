@@ -18,7 +18,8 @@ import { reviewQueue, nextBatches, caughtUpPlan, continueMode } from '../quiz/re
 import { CaughtUpView } from './CaughtUpView.js';
 import { ProgressView } from './ProgressView.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
-import { dailyPick, answerMarks, dailyShareText, formatScore, isLegacyResult } from '../quiz/daily.js';
+import { dailyPick, dailyModes, dailySeed, answerMarks, dailyShareText, formatScore, isLegacyResult } from '../quiz/daily.js';
+import { seededRandom } from '../quiz/random.js';
 import { LEVELS, MAX_LEVEL } from '../quiz/scoring.js';
 import { dayKey, dayLabel } from '../time/day.js';
 import { locationsInView } from '../geo/inView.js';
@@ -315,7 +316,7 @@ export class App {
     return { seen, mastered, ready: q.ready.length, fresh: q.fresh, due: q.due, waiting: q.waiting.length, locked: q.locked, done: q.done, batches: nextBatches(q) };
   }
 
-  /** Today's challenge: the same 10 places, in the same order, on every device. */
+  /** Today's challenge: the same 10 places, in the same order and modes, on every device. */
   startDaily() {
     const day = this.today();
     this.config = { ...WHOLE_MAP, count: DAILY_SIZE, daily: day };
@@ -430,7 +431,10 @@ export class App {
     const n = count || targets.length;
     const picked = this.config.daily ? targets
       : this.config.smart && this.progress ? smartPick(targets, this.progress, n, Math.random, mode) : null;
-    const questions = this.generator.buildRound({ targets, pool, mode, count: n, picked });
+    // The daily mixes Name it, Find it and Type it, with the same wrong options on every device.
+    const daily = this.config.daily;
+    const generator = daily ? new QuestionGenerator(seededRandom(dailySeed(daily))) : this.generator;
+    const questions = generator.buildRound({ targets, pool, mode, count: n, picked, modes: daily ? dailyModes(n) : null });
     this.runRound({
       questions, mode, pool, timeLimitMs: timerMin ? timerMin * 60_000 : null, weighted: !this.config.daily,
       onFinish: (summary) => this.finishRound(summary),
@@ -481,7 +485,7 @@ export class App {
       lookup: (id) => this.repo.get(id),
       onFinish: (summary) => { this.stopTimer(); onFinish(summary); },
       onAnswer: (r) => {
-        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, mode });
+        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, mode: r.mode ?? mode });
         if (!countOnly) this.points?.add(r.points); // blitz and transit count answers, not points
         this.effects?.answer(r);
       },

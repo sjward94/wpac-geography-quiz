@@ -1,8 +1,25 @@
 import { shuffle, hashString, seededRandom } from './random.js';
 import { dayLabel } from '../time/day.js';
 import { legacyBand } from './scoring.js';
+import { MODES } from './QuestionGenerator.js';
 
 export const DAILY_COUNT = 10;
+
+/**
+ * How the daily is asked (Stephen, 12-14): a mix of Name it, Find it and Type it, easiest kind
+ * first, the same for everyone. Each question's place still comes from dailyPick's mixed levels.
+ */
+const MODE_MIX = [[MODES.MULTIPLE_CHOICE, 0.4], [MODES.MAP_CLICK, 0.3], [MODES.TYPE_NAME, 0.3]];
+
+/** A mode per question, in order: 4 Name it, 3 Find it, 3 Type it for a round of 10. */
+export function dailyModes(count = DAILY_COUNT) {
+  const modes = MODE_MIX.flatMap(([mode, share]) => Array(Math.round(count * share)).fill(mode));
+  while (modes.length < count) modes.push(MODES.TYPE_NAME);
+  return modes.slice(0, count);
+}
+
+/** Seed for everything random in a day's challenge (places, and wrong options in Name it). */
+export const dailySeed = (day) => hashString(`wpac-daily:${day}`);
 /**
  * Share of each band in a daily round: mostly easy, a couple of hard. Bands are the old 1-3 scale
  * (Basic / Intermediate+Proficient / Advanced+Expert, see legacyBand), so the 5-level change
@@ -18,7 +35,7 @@ const LEVEL_MIX = [[1, 0.4], [2, 0.4], [3, 0.2]];
  * @param {string} day "YYYY-MM-DD"
  */
 export function dailyPick(locations, day, count = DAILY_COUNT) {
-  const rng = seededRandom(hashString(`wpac-daily:${day}`));
+  const rng = seededRandom(dailySeed(day));
   const sorted = [...locations].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const shuffled = shuffle(sorted, rng);
   const picked = [];

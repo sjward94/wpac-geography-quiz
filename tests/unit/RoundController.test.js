@@ -184,6 +184,43 @@ describe('RoundController', () => {
     expect(onAnswer.mock.calls.map(([r]) => [r.correctId, r.correct])).toEqual([['a', true], ['b', false], ['a', false]]);
   });
 
+  describe('mixed-mode rounds (the daily)', () => {
+    const mixed = (onAnswer = vi.fn()) => setup({
+      mode: MODES.MULTIPLE_CHOICE, onAnswer,
+      questions: [{ target: a, mode: MODES.MAP_CLICK }, { target: b, mode: MODES.TYPE_NAME }, { target: a, mode: MODES.MAP_CLICK }],
+    });
+
+    it('asks each question in its own mode and records that mode with the answer', () => {
+      const onAnswer = vi.fn();
+      const { round, mapView, quizView } = mixed(onAnswer);
+      expect(quizView.renderQuestion).toHaveBeenLastCalledWith(expect.objectContaining({ prompt: 'Tap: A' }));
+      mapView.onSelect('a');
+      expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ correct: true, mode: MODES.MAP_CLICK }));
+      round.next();
+      expect(quizView.renderQuestion).toHaveBeenLastCalledWith(expect.objectContaining({ typing: true }));
+      round.typeAnswer('b');
+      expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ correct: true, mode: MODES.TYPE_NAME }));
+    });
+
+    it('draws the tap map again after a non-map question', () => {
+      const { round, mapView } = mixed();
+      const tapMaps = () => mapView.calls.filter((c) => c[0] === 'showRegion').length;
+      expect(tapMaps()).toBe(1);
+      mapView.onSelect('a');
+      round.next(); // Type it: only the target is shown
+      round.typeAnswer('b');
+      round.next(); // Find it again: every place must be tappable once more
+      expect(tapMaps()).toBe(2);
+    });
+
+    it('records a skip under the skipped question\'s mode', () => {
+      const onAnswer = vi.fn();
+      const { round } = mixed(onAnswer);
+      round.next();
+      expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ correct: false, mode: MODES.MAP_CLICK }));
+    });
+  });
+
   describe('type the name', () => {
     const typed = (onAnswer = vi.fn()) => setup({ mode: MODES.TYPE_NAME, onAnswer });
 

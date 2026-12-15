@@ -47,9 +47,9 @@ multiplied by the mode's weight (`MODE_RULES` in `quiz/modeRules.js`):
 - Where it shows: the menu's Level line ("up to 45 pts each (Find it ×1.5)", or "practice, no points" for Cards and
   Study), the results line under the score ("… · Type it ×2 points") and the Ranks & mastery rules. No new buttons.
 - Best scores compare percentages within one mode, so the weights don't change which round is a new best.
-- **Daily challenge and group sessions score by level only.** Everyone plays the daily on the map and everyone in a
-  session plays the session's one mode, so a weight couldn't change who is ahead; it would only inflate the numbers
-  and need new server limits. So the weekly leaderboard is unchanged: no mid-week switch, and the server's 100-500
+- **Daily challenge and group sessions score by level only.** Everyone plays the same daily mix (4 Name it, 3 Find
+  it, 3 Type it since v1.36.0) and everyone in a session plays the session's one mode, so a weight couldn't change
+  who is ahead; it would only inflate the numbers and need new server limits. So the weekly leaderboard is unchanged: no mid-week switch, and the server's 100-500
   check and session points (10-50) stay as they are. `App.runRound({ weighted: false })` turns weights off.
 - Mode also decides how far a right answer moves a place toward mastered: see
   [ranks-and-mastery.md](ranks-and-mastery.md#mode-matters).
