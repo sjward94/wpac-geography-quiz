@@ -48,5 +48,8 @@ One line (25 words or fewer, public sources) on why a strait or chokepoint matte
 ## Optional: `mnemonic`
 A short memory tip (15 words or fewer) for places that are easy to mix up. Shown after the answer and in Study as "Memory tip". Edited in the question-bank spreadsheet's mnemonic column.
 
+## Memory aids: `app/data/place-notes.json`
+Pronunciation, name meaning, a "did you know" fact, why it matters and memory tips, kept outside the bank so rebuilds don't wipe them. Notes can also fill `significance` and `mnemonic` where the bank has none. See [place-notes.md](place-notes.md).
+
 ## Transit routes: `app/data/routes.json`
 `{ "routes": [{ "id", "name", "from": "<place id or null>", "to": "<text>", "steps": [{ "id": "<place id>", "accept": ["<other ids that count>"] }] }] }`. Steps are in the order a ship passes them. A test checks every id exists in the question bank; a route with an unknown id is skipped with a console warning.

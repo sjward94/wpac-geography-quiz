@@ -33,7 +33,7 @@ export class CardsView {
   back({ position, loc, path = null }) {
     replace(this.root,
       el('div', { class: 'status' }, el('span', { text: `Card ${position}` })),
-      el('div', { class: 'card back' }, el('h2', { text: loc.displayName }), ...placeDetails(loc, { icao: false })),
+      el('div', { class: 'card back' }, el('h2', { text: loc.displayName }), ...placeDetails(loc, { icao: false, open: true })),
       path ? pathPips(path.p, { current: 'cards', now: path.now }) : null,
       el('p', { class: 'fine', text: 'Did you know it? Got it! opens it in Name it.' }),
       el('div', { class: 'actions' },

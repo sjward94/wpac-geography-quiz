@@ -19,7 +19,7 @@ function files(dir, out = []) {
 describe('no emojis in the app', () => {
   it('keeps emoji out of every screen, style and release note', () => {
     const root = resolve(process.cwd(), 'app');
-    const hits = files(join(root, 'js')).concat([join(root, 'css/styles.css'), join(root, 'index.html'), join(root, 'changelog.json')])
+    const hits = files(join(root, 'js')).concat([join(root, 'css/styles.css'), join(root, 'index.html'), join(root, 'changelog.json'), join(root, 'data/place-notes.json')])
       .filter((p) => !ALLOWED.has(p.slice(root.length + 1)))
       .flatMap((p) => readFileSync(p, 'utf8').split('\n').map((line, i) => [p, i + 1, line]).filter(([, , line]) => EMOJI.test(line)))
       .map(([p, n, line]) => `${p.slice(root.length + 1)}:${n}: ${line.trim().slice(0, 80)}`);
