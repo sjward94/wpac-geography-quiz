@@ -44,15 +44,16 @@ function startUpdates() {
 async function main() {
   const panel = document.getElementById('panel');
   try {
-    const [basemap, locations, bathymetry, changelog, build, routeData] = await Promise.all([
+    const [basemap, locations, bathymetry, changelog, build, routeData, notes] = await Promise.all([
       loadJSON('data/basemap.geojson'),
       loadJSON('data/locations.geojson'),
       loadJSON('data/bathymetry.geojson').catch(() => null), // optional: app still works without it
       loadJSON('changelog.json').catch(() => []),
       loadJSON('build.json').catch(() => null),
       loadJSON('data/routes.json').catch(() => null),
+      loadJSON('data/place-notes.json').catch(() => null), // optional: memory aids
     ]);
-    const repo = LocationRepository.fromGeoJSON(locations, basemap, (msg) => console.warn(msg));
+    const repo = LocationRepository.fromGeoJSON(locations, basemap, (msg) => console.warn(msg), notes);
     const mapView = new MapView(document.getElementById('map'), basemap, L, bathymetry);
     const settings = new Settings(window.localStorage);
     startSplitter(settings, mapView);

@@ -1,0 +1,239 @@
+{
+ "_about": "Memory aids per place, keyed by location id. Fields: say, origin, trivia, why, tip. See docs/place-notes.md.",
+ "notes": {
+  "babuyan-channel": {
+   "say": "bah-BOO-yahn",
+   "origin": "Named for the Babuyan Islands.",
+   "trivia": "Humpback whales gather around the Babuyan Islands to breed each winter and spring."
+  },
+  "balabac-strait": {
+   "say": "bah-LAH-bahk",
+   "origin": "Named for Balabac Island, at the southern tip of Palawan.",
+   "trivia": "Balabac is home to the Balabac mouse-deer, a hoofed animal about the size of a rabbit."
+  },
+  "bali-strait": {
+   "say": "BAH-lee",
+   "origin": "Named for Bali, the island on its east side.",
+   "trivia": "At its north end it is only about 2.4 km wide; ferries cross in under an hour.",
+   "tip": "Bali Strait is Java's east door to Bali; Lombok Strait is Bali's east door."
+  },
+  "balintang-channel": {
+   "say": "bah-LIN-tahng"
+  },
+  "bashi-channel": {
+   "say": "BAH-shee",
+   "origin": "Named by English buccaneer William Dampier in 1687 after basi, a sugarcane wine he drank in the Batanes.",
+   "trivia": "A 2006 earthquake off southern Taiwan cut most undersea cables here and slowed internet across Asia for weeks."
+  },
+  "basilan-strait": {
+   "say": "bah-SEE-lahn",
+   "origin": "Named for Basilan Island, on its south side.",
+   "trivia": "Zamboanga City, on its north shore, speaks Chavacano, a Spanish-based creole.",
+   "tip": "Basilan sits just below Zamboanga's tip; the strait is the gap between them."
+  },
+  "bohai-strait": {
+   "say": "BOH-hy",
+   "origin": "Named for the Bohai Sea, which it opens into. Hai means sea in Chinese.",
+   "trivia": "The Miaodao (Changshan) Islands string across it from Shandong toward Liaodong.",
+   "tip": "The mouth of the Bohai Sea: Liaodong is the upper jaw, Shandong the lower."
+  },
+  "bussol-strait": {
+   "say": "boo-SOHL",
+   "origin": "Named for La Boussole ('the compass'), one of La Pérouse's two ships.",
+   "trivia": "At nearly 58 km wide, it is the widest channel in the Kuril chain."
+  },
+  "first-kuril-strait": {
+   "say": "KOOR-il",
+   "origin": "Kuril comes from the Ainu word kur, meaning person. It is first because the numbering starts at Kamchatka.",
+   "trivia": "Soviet troops landed on Shumshu in August 1945, days after Japan announced its surrender: one of the last battles of World War II."
+  },
+  "fourth-kuril-strait": {
+   "say": "KOOR-il",
+   "origin": "Kuril comes from the Ainu word kur, meaning person. Russians numbered the straits from Kamchatka southward.",
+   "trivia": "A 1952 tsunami destroyed the town of Severo-Kurilsk on Paramushir, just north of this strait."
+  },
+  "frieza-strait": {
+   "say": "FREE-zuh",
+   "origin": "Named for Dutch navigator Maarten de Vries, who sailed through it in 1643.",
+   "trivia": "De Vries thought Urup was part of North America and named it Company Land."
+  },
+  "jeju-strait": {
+   "say": "JEH-joo",
+   "origin": "Korean, roughly 'district across the sea'. Older European maps call the island Quelpart.",
+   "trivia": "Jeju's volcano Hallasan, at 1,947 m, is South Korea's highest mountain.",
+   "tip": "The gap between Korea's southern tip and Jeju, the big island below it."
+  },
+  "kamchatka-strait": {
+   "say": "kam-CHAT-kuh",
+   "origin": "Named for the Kamchatka Peninsula. The Commander Islands are named for Commander Vitus Bering.",
+   "trivia": "Bering died on Bering Island, across the strait, in 1741 after his ship was wrecked there."
+  },
+  "kanmon-strait": {
+   "say": "KAHN-mohn",
+   "origin": "Joins the second character of Shimonoseki (kan) and the first of Moji (mon), the ports on each side.",
+   "trivia": "Tunnels for road, rail and people run under it; you can walk from Honshu to Kyushu in about 15 minutes.",
+   "tip": "KAN-MON: shimonoseKI on Honshu meets MOji on Kyushu."
+  },
+  "karimata-strait": {
+   "say": "kah-ree-MAH-tah",
+   "origin": "Named for the Karimata Islands off western Borneo.",
+   "trivia": "In the last ice age it was dry land, part of Sundaland, joining Borneo to Sumatra and Asia."
+  },
+  "korea-strait": {
+   "say": "kuh-REE-uh",
+   "origin": "Korea comes from Goryeo, the dynasty that ruled when Arab and Chinese traders spread the name.",
+   "trivia": "On a clear day, Tsushima Island is visible from Busan, about 50 km away."
+  },
+  "la-perouse-strait": {
+   "say": "lah pay-ROOZ",
+   "origin": "Named for French explorer Jean-François de La Pérouse, who sailed through it in 1787. Soya is the Japanese name, after Cape Sōya.",
+   "trivia": "La Pérouse vanished a year later; his wrecked ships were found at Vanikoro in the Solomon Islands."
+  },
+  "lombok-strait": {
+   "say": "LOM-bok",
+   "origin": "Usually explained as Sasak lomboq, 'straight'. Lombok is also the Javanese word for chili pepper.",
+   "trivia": "It is a main path of the Indonesian Throughflow, the current that carries Pacific water into the Indian Ocean."
+  },
+  "luzon-strait": {
+   "say": "loo-ZON",
+   "origin": "Luzon comes from Tagalog lusong, a wooden mortar for pounding rice.",
+   "trivia": "US submariners in World War II called these waters 'Convoy College' for the many Japanese convoys sunk here."
+  },
+  "makassar-strait": {
+   "say": "muh-KASS-ur",
+   "origin": "Named for the Makassarese people and their port city of Makassar in southwest Sulawesi.",
+   "trivia": "The Wallace Line runs down it: Asian animals on the Borneo side, Australian-type animals beyond Sulawesi."
+  },
+  "mindoro-strait": {
+   "say": "min-DOR-oh",
+   "origin": "Said to come from Spanish mina de oro, 'gold mine'.",
+   "trivia": "Apo Reef, in the strait, is one of the largest continuous coral reefs in the world."
+  },
+  "miyako-strait": {
+   "say": "mee-YAH-koh",
+   "origin": "Named for Miyako-jima, the island on its southwest side. Kerama Gap comes from the Kerama Islands just west of Okinawa.",
+   "trivia": "At about 250 km wide, it is so wide that it holds high seas and international airspace in the middle."
+  },
+  "nemuro-strait": {
+   "say": "neh-MOO-roh",
+   "origin": "Named for the town and peninsula of Nemuro on Hokkaido's eastern tip. Russia calls it the Kunashirsky Strait.",
+   "trivia": "Kunashir is clearly visible from Hokkaido across the strait; Japan calls the disputed islands the Northern Territories."
+  },
+  "ombai-strait": {
+   "say": "OM-by",
+   "origin": "Ombai is an old European name for Alor, the island on its north side.",
+   "trivia": "It is about 3,250 m deep at most, and whales, whale sharks and manta rays migrate through it."
+  },
+  "osumi-strait": {
+   "say": "OH-soo-mee",
+   "origin": "Named for the Ōsumi Peninsula and old Ōsumi Province of southern Kyushu.",
+   "trivia": "Tanegashima, on its south side, hosts Japan's main rocket launch site and is where firearms first reached Japan, in 1543."
+  },
+  "qiongzhou-strait": {
+   "say": "chyong-JOH",
+   "origin": "Qiong is an old name for Hainan; Qiongzhou was its old prefecture.",
+   "trivia": "Hainan has no bridge to the mainland; trains cross the strait on ferries.",
+   "tip": "Qiong means Hainan: the Qiongzhou Strait is Hainan's moat."
+  },
+  "san-bernardino-strait": {
+   "say": "san ber-nar-DEE-noh",
+   "origin": "Spanish, named for Saint Bernardine of Siena.",
+   "trivia": "Halsey's fleet left it unguarded in 1944, so Kurita's battleships slipped through and surprised Taffy 3 off Samar."
+  },
+  "sibutu-passage": {
+   "say": "see-BOO-too",
+   "origin": "Named for Sibutu Island, on its east side.",
+   "trivia": "The 1898 treaty line missed Sibutu; the US paid Spain $100,000 for it and Cagayan de Sulu in 1900."
+  },
+  "singapore-strait": {
+   "say": "SING-uh-por",
+   "origin": "Singapore comes from Sanskrit Singapura, 'lion city'.",
+   "trivia": "Horsburgh Lighthouse guards its eastern entrance; the World Court awarded its rock to Singapore in 2008."
+  },
+  "strait-of-malacca": {
+   "say": "muh-LAK-uh",
+   "origin": "Named for the port city of Malacca (Melaka). Legend says its founder named it after the melaka tree he rested under.",
+   "trivia": "Its depth sets a ship-size class: a 'Malaccamax' tanker draws about 20 m in a strait about 25 m deep."
+  },
+  "strait-of-nevelskoy": {
+   "say": "nev-el-SKOY",
+   "origin": "Named for Russian admiral Gennady Nevelskoy, who showed in 1849 that Sakhalin is an island.",
+   "trivia": "Stalin began a rail tunnel to Sakhalin under it in 1950; work stopped after his death in 1953.",
+   "tip": "Nevelskoy is the narrow neck of the Tatar Strait, near its south end."
+  },
+  "sunda-strait": {
+   "say": "SOON-duh",
+   "origin": "Named for the Sundanese people of western Java.",
+   "trivia": "Krakatoa's 1883 eruption was heard about 4,800 km away, the loudest sound in recorded history."
+  },
+  "surigao-strait": {
+   "say": "soo-ree-GAH-oh",
+   "origin": "Named for Surigao, the province and city on Mindanao's northeast tip.",
+   "trivia": "Magellan's expedition anchored at Limasawa, near its southern approach, in 1521."
+  },
+  "taiwan-strait": {
+   "say": "ty-WAHN",
+   "origin": "Taiwan likely comes from Tayouan, a coastal place name near Tainan used by the Dutch. Formosa is Portuguese for 'beautiful'.",
+   "trivia": "Much of it is under 100 m deep; in the last ice age it was dry land.",
+   "tip": "Formosa means 'beautiful': the Formosa Strait is the 130 km gap west of Taiwan."
+  },
+  "tatar-strait": {
+   "say": "TAH-tur",
+   "origin": "From Tartary, the old European name for all of northeast Asia. Japan calls it the Mamiya Strait, after explorer Mamiya Rinzō.",
+   "trivia": "Europeans long thought Sakhalin was a peninsula; Mamiya (1809) and Nevelskoy (1849) proved the strait goes through."
+  },
+  "tokara-strait": {
+   "say": "toh-KAH-rah",
+   "origin": "Named for the Tokara Islands, a chain of small volcanic islands south of Yakushima.",
+   "trivia": "The Watase Line, a wildlife boundary between temperate and tropical Asia, runs through it."
+  },
+  "torres-strait": {
+   "say": "TOR-ez",
+   "origin": "Named for Spanish navigator Luis Váez de Torres, who sailed through it in 1606.",
+   "trivia": "Spain kept Torres's discovery secret; the British only learned of it after capturing Manila in 1762.",
+   "tip": "Torres is the reef-filled gap at Australia's top, between Cape York and New Guinea."
+  },
+  "tsugaru-strait": {
+   "say": "tsoo-GAH-roo",
+   "origin": "Named for the Tsugaru region at the northern tip of Honshu.",
+   "trivia": "Blakiston's Line runs through it: brown bears live north of it, black bears and snow monkeys south of it."
+  },
+  "tsushima-strait": {
+   "say": "tsoo-SHEE-mah",
+   "origin": "Japanese, usually read as tsu (harbor) plus shima (island): 'harbor island'.",
+   "trivia": "The Mongol invasion fleets of 1274 and 1281 struck Tsushima first on their way to Japan."
+  },
+  "verde-island-passage": {
+   "say": "VER-deh",
+   "origin": "Spanish verde, 'green', after Verde Island in the middle of it.",
+   "trivia": "Batangas City, on its north shore, is one of the Philippines' busiest ports.",
+   "tip": "Verde means green: the green passage between Luzon and Mindoro."
+  },
+  "vitiaz-strait": {
+   "say": "VIT-yahz",
+   "origin": "Named for the Russian corvette Vityaz, which carried explorer Nicholas Miklouho-Maclay here in 1871.",
+   "trivia": "A later Soviet research ship Vityaz measured the Mariana Trench at over 11,000 m in 1957.",
+   "tip": "Vitiaz is the gap at New Guinea's Huon Peninsula: Bismarck Sea above, Solomon Sea below."
+  },
+  "wetar-strait": {
+   "say": "WEH-tar",
+   "origin": "Named for Wetar Island, on its north side.",
+   "trivia": "Timor-Leste's capital Dili and its Atauro Island face each other across the strait."
+  },
+  "yokoate-channel": {
+   "say": "yoh-koh-AH-tay",
+   "origin": "Named for Yokoatejima, the southernmost of the Tokara Islands.",
+   "trivia": "Yokoatejima is a small, uninhabited volcanic island about 60 km northwest of Amami Ōshima."
+  },
+  "yonaguni-iriomote-waterway": {
+   "say": "yoh-nah-GOO-nee, ee-ree-oh-MOH-tay",
+   "origin": "Named for the two islands on either side.",
+   "trivia": "Iriomote is home to the Iriomote cat, one of the rarest wild cats on Earth; Yonaguni has hosted a Japanese coastal radar unit since 2016."
+  },
+  "yonaguni-taiwan-passage": {
+   "say": "yoh-nah-GOO-nee, ty-WAHN",
+   "origin": "Named for Yonaguni and Taiwan, the land on either side.",
+   "trivia": "On a few clear days a year, Taiwan's mountains can be seen from Yonaguni."
+  }
+ }
+}

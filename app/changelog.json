@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.37.0",
+    "date": "2026-12-15",
+    "notes": [
+      "New memory aids for places: Say it (how to pronounce the name), Name means, Did you know, and Why it matters",
+      "After an answer, tap More about this place to see them. They show open in Study and Cards",
+      "First batch: all 45 straits. Seas, islands, bases and the rest are coming next"
+    ]
+  },
+  {
     "version": "1.36.0",
     "date": "2026-12-15",
     "notes": [

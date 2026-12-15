@@ -29,6 +29,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Smart review: a 10-question round at your chosen Level and mode with only the places that mode can help with now: due for review (the ones you miss most in that mode first, spaced out over days as you get them right) and, except in Type it, places you have never seen (easiest first). When nothing is left it says you are caught up, offers the next mode or Level with places ready and says when the next places will be ready. Progress stays on the device. See [docs/smart-review.md](docs/smart-review.md).
 - First run: 3 short cards ending in **Start here** (5 easy questions); the menu keeps a "New here? Start here" card until the first answer.
 - Quick-start presets plus a Custom round that adds topics, area, length and timer to the Mode and Level switches.
+- Memory aids for each place: how to say it, what the name means, a "did you know" fact and why it matters to CTF-74, shown with every answer and in Study ([details](docs/place-notes.md)).
 - Colourblind-safe answer colours with dashed/solid/dotted outlines, screen-reader headings and labels, large tap targets ([details](docs/accessibility.md)).
 - The answer's name is shown on the map after each question; first-run tips; larger-text option; bases use shape as well as colour.
 - **Find it on the map**: tap the named place among the outlined shapes.

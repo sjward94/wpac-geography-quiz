@@ -37,6 +37,17 @@ describe('LocationRepository.fromGeoJSON', () => {
     expect(warnings.join('\n')).toMatch(/no basemap country/);
   });
 
+  it('merges memory-aid notes and warns about notes for unknown places', () => {
+    const warnings = [];
+    const repo = LocationRepository.fromGeoJSON(
+      fc(feature({ id: 'a', name: 'A', significance: 'Bank says so.' })), basemap, (w) => warnings.push(w),
+      { notes: { a: { say: 'AY', origin: 'Letter A.', trivia: 'First.', why: 'Note says so.' }, ghost: { say: 'BOO' } } },
+    );
+    const a = repo.get('a');
+    expect([a.pronunciation, a.nameOrigin, a.trivia, a.significance]).toEqual(['AY', 'Letter A.', 'First.', 'Bank says so.']);
+    expect(warnings).toEqual(['Note for unknown place "ghost"']);
+  });
+
   it('splits bases by operator: explicit operator first, then subcategory', () => {
     const pt = { type: 'Point', coordinates: [120, 20] };
     const repo = LocationRepository.fromGeoJSON(fc(

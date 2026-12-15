@@ -95,7 +95,7 @@ export class StudyView {
     replace(this.info,
       el('h2', { class: 'place-name', text: loc.name }),
       this.lists ? starButton(this.lists, loc) : null,
-      ...placeDetails(loc),
+      ...placeDetails(loc, { open: true }),
       this.learnBlock(loc, studied),
       el('p', { class: 'fine' }, feedbackLink('Report a problem with this item', {
         type: FEEDBACK_CONFIG.types.wrongAnswer, item: `${loc.name} [${loc.id}]`,

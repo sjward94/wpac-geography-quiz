@@ -3,6 +3,7 @@ import { validateFeature } from './validateFeature.js';
 import { quizCategory } from './categories.js';
 import { toPacificLongitudes } from '../geo/dateline.js';
 import { isLevel } from '../quiz/scoring.js';
+import { readNotes, noteFields } from './placeNotes.js';
 
 /** Holds the quiz locations and answers lookups by id and category. */
 export class LocationRepository {
@@ -15,8 +16,10 @@ export class LocationRepository {
   /**
    * Builds a repository from the question-bank and basemap GeoJSON.
    * Invalid features are skipped and reported through `onWarning`.
+   * `notesFile` (app/data/place-notes.json) adds memory aids; notes for unknown ids are reported.
    */
-  static fromGeoJSON(locationsFc, basemapFc, onWarning = () => {}) {
+  static fromGeoJSON(locationsFc, basemapFc, onWarning = () => {}, notesFile = null) {
+    const notes = readNotes(notesFile, onWarning);
     const byIso = new Map(basemapFc.features.map((f) => [f.properties.iso_a3, f.geometry]));
     const byId = new Map(basemapFc.features.map((f) => [f.properties.id, f.geometry]));
     const countryShape = (p) => byIso.get(p?.iso_a3) ?? byId.get(p?.id);
@@ -38,10 +41,11 @@ export class LocationRepository {
       const labelAt = Number.isFinite(p.lon) && Number.isFinite(p.lat)
         ? toPacificLongitudes({ type: 'Point', coordinates: [p.lon, p.lat] }).coordinates : null;
       locations.push(new Location({
-        ...p, category: quizCategory(p), difficulty: isLevel(p.difficulty) ? p.difficulty : 2,
+        ...p, ...noteFields(p, notes.get(id)), category: quizCategory(p), difficulty: isLevel(p.difficulty) ? p.difficulty : 2,
         labelAt, geometry: toPacificLongitudes(geometry),
       }));
     }
+    for (const id of notes.keys()) if (!seen.has(id)) onWarning(`Note for unknown place "${id}"`);
     return new LocationRepository(locations);
   }
 

@@ -222,6 +222,19 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('.answer-info .why').textContent).toBe('Why it matters: Main deep-water route between the Pacific and the South China Sea.');
   });
 
+  it('shows how to say it after an answer and folds the deeper notes', () => {
+    const notes = { notes: { 'luzon-strait': { say: 'loo-ZON', origin: 'Tagalog lusong, a rice mortar.', trivia: 'Has three channels.' } } };
+    const repo2 = LocationRepository.fromGeoJSON(fixture(), read('basemap.geojson'), () => {}, notes);
+    const app2 = new App({ panel, repo: repo2, mapView, scores: new ScoreStore(localStorage), generator: new QuestionGenerator(seededRng(3)) });
+    app2.practice([repo2.get('luzon-strait')]);
+    app2.round.giveUp();
+    expect(panel.querySelector('.answer-info .say').textContent).toBe('Say it: loo-ZON');
+    const more = panel.querySelector('.answer-info details.more-about');
+    expect(more.open).toBe(false);
+    expect(more.querySelector('.origin').textContent).toBe('Name means: Tagalog lusong, a rice mortar.');
+    expect(more.querySelector('.trivia').textContent).toBe('Did you know: Has three channels.');
+  });
+
   it('shows the offline badge once the app is saved, and keeps it across menus', () => {
     app.menu.setOffline('saving');
     expect(panel.querySelector('.offline-badge').textContent).toBe('Saving for offline use…');
@@ -915,6 +928,15 @@ describe('App with real data and views', () => {
 });
 
 describe('bundled data', () => {
+  it('every place note is valid and matches a real place', () => {
+    const warnings = [];
+    const repo = LocationRepository.fromGeoJSON(read('locations.geojson'), read('basemap.geojson'), (w) => warnings.push(w), read('place-notes.json'));
+    expect(warnings).toEqual([]);
+    // Respellings mark the stressed syllable in capitals so they read the same for everyone.
+    const unstressed = repo.locations.filter((l) => l.pronunciation && !/[A-Z]{2,}/.test(l.pronunciation)).map((l) => l.id);
+    expect(unstressed).toEqual([]);
+  });
+
   it('the fixture also loads cleanly', () => {
     const warnings = [];
     LocationRepository.fromGeoJSON(fixture(), read('basemap.geojson'), (w) => warnings.push(w));
