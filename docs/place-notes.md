@@ -45,6 +45,10 @@ flowchart LR
 - `npm run check:data` fails on those warnings and prints how many places have each field.
 - The app still works if the file is missing.
 
+## Coverage (v1.38.0)
+
+All 382 places have Say it and Why it matters; 377 have Did you know; 272 have Name means (left out where no reliable source explains the name); memory tips stay on the 75 easily confused places.
+
 ## Sources
 
 Written from public sources (mainly Wikipedia and the sources listed on each bank item). Name meanings are checked, because folk etymologies are common. Report errors with the in-app "Report a problem" link (type "Wrong info").

@@ -1,15 +1,105 @@
 {
  "_about": "Memory aids per place, keyed by location id. Fields: say, origin, trivia, why, tip. See docs/place-notes.md.",
  "notes": {
+  "aleutian-basin": {
+   "say": "uh-LOO-shun",
+   "trivia": "It is very flat, covered by thick sediment from Alaskan and Siberian rivers.",
+   "why": "Deep Bering Sea water north of the Aleutians, on the route between the Pacific and the Arctic."
+  },
+  "aleutian-islands": {
+   "say": "uh-LOO-shun",
+   "origin": "Named for the Aleut people, whose own name for themselves is Unangan.",
+   "trivia": "Japan occupied Attu and Kiska in 1942, the only US soil in North America held by an enemy in World War II.",
+   "why": "US northern flank between the Bering Sea and the Pacific; the great-circle route from Asia to North America passes along it."
+  },
+  "aleutian-trench": {
+   "say": "uh-LOO-shun",
+   "trivia": "The 1964 Alaska earthquake, the second-strongest ever recorded, happened along it.",
+   "why": "Deep water along the Aleutians' Pacific side, on the northern routes across the Pacific."
+  },
+  "amami-islands": {
+   "say": "ah-MAH-mee",
+   "origin": "Named for Amami Ōshima, the largest island; the name may come from the mythical Amamikyu, creator of the Ryukyus.",
+   "trivia": "The Amami rabbit, a dark, short-eared 'living fossil', lives only here.",
+   "why": "Japan stations missile and air defense units on Amami Ōshima, covering the central Ryukyu gaps."
+  },
+  "andersen-air-force-base": {
+   "say": "AN-der-sun",
+   "origin": "Named for Brigadier General James Roy Andersen, lost at sea in 1945.",
+   "trivia": "Its runways sit on a cliff-top plateau at Guam's northern end.",
+   "why": "US bomber and tanker hub on Guam; Navy P-8As fly from it during exercises such as Valiant Shield."
+  },
+  "antonio-bautista-air-base": {
+   "say": "bow-TEES-tah",
+   "origin": "Named for Colonel Antonio Bautista, a Philippine Air Force pilot killed in 1974.",
+   "trivia": "Puerto Princesa's underground river is a short drive away.",
+   "why": "EDCA site closest to the Spratlys; Philippine aircraft patrol the disputed waters from here."
+  },
+  "arafura-sea": {
+   "say": "ar-uh-FOOR-uh",
+   "origin": "Possibly from Alfoer, an old name for the people of the Moluccan interior; the origin is uncertain.",
+   "trivia": "It averages only about 50 to 80 m deep; Australia and New Guinea were joined by land across it in the last ice age.",
+   "why": "Shallow, wide sea north of Australia that submarines find hard to hide in; approach to Darwin and the Torres Strait."
+  },
+  "aru-islands": {
+   "say": "AH-roo",
+   "trivia": "Alfred Russel Wallace collected the greater bird-of-paradise here in 1857.",
+   "why": "Sit on the shallow Sahul Shelf in the Arafura Sea, close to Australia's northern approaches."
+  },
+  "australia": {
+   "say": "aw-STRAYL-yuh",
+   "origin": "Latin australis, 'southern'.",
+   "trivia": "It is the only country that covers a whole continent.",
+   "why": "US treaty ally getting nuclear-powered submarines under AUKUS; Darwin and Tindal host US forces."
+  },
+  "avacha-bay": {
+   "say": "ah-VAH-chuh",
+   "origin": "Named for the Avacha River, which flows into it.",
+   "trivia": "It is one of the largest natural harbors in the world, guarded by the active Avachinsky volcano.",
+   "why": "Holds Vilyuchinsk, home of Russia's Pacific ballistic-missile submarines, opening straight into the Pacific."
+  },
+  "babeldaob": {
+   "say": "bah-bel-THOWB",
+   "trivia": "Palau's capital building, opened in 2006, looks like the US Capitol.",
+   "why": "Palau is tied to the US by a compact of free association; a US over-the-horizon radar is being built here."
+  },
   "babuyan-channel": {
    "say": "bah-BOO-yahn",
    "origin": "Named for the Babuyan Islands.",
    "trivia": "Humpback whales gather around the Babuyan Islands to breed each winter and spring."
   },
+  "babuyan-islands": {
+   "say": "bah-BOO-yahn",
+   "origin": "Babuyan means 'pigpen' in Tagalog; how the islands got the name is not recorded.",
+   "trivia": "Several of the islands, including Didicas and Babuyan Claro, are active volcanoes.",
+   "why": "Fill the middle of the Luzon Strait, between the Balintang and Babuyan channels."
+  },
+  "baengnyeong-island": {
+   "say": "BENG-nyung",
+   "origin": "Korean, 'white wing', for its shape like a bird.",
+   "trivia": "It is closer to North Korea than to South Korea's mainland, about 15 km from the North's coast.",
+   "why": "South Korean outpost on the Northern Limit Line; the ROKS Cheonan was torpedoed nearby in 2010."
+  },
+  "balabac-island-edca-site": {
+   "say": "bah-LAH-bahk",
+   "trivia": "Balabac is home to the Balabac mouse-deer, a hoofed animal the size of a rabbit.",
+   "why": "EDCA site at the Balabac Strait, between the South China Sea and the Sulu Sea."
+  },
   "balabac-strait": {
    "say": "bah-LAH-bahk",
    "origin": "Named for Balabac Island, at the southern tip of Palawan.",
    "trivia": "Balabac is home to the Balabac mouse-deer, a hoofed animal about the size of a rabbit."
+  },
+  "bali": {
+   "say": "BAH-lee",
+   "trivia": "It is the only Hindu-majority island in Indonesia.",
+   "why": "Sits between the Bali and Lombok straits; Lombok is the deep-water alternative to Malacca."
+  },
+  "bali-sea": {
+   "say": "BAH-lee",
+   "origin": "Named for Bali, on its southern edge.",
+   "trivia": "The Wallace Line, dividing Asian and Australian wildlife, runs through it.",
+   "why": "Connects the Java Sea and Lombok Strait to the deep seas of eastern Indonesia."
   },
   "bali-strait": {
    "say": "BAH-lee",
@@ -19,6 +109,37 @@
   },
   "balintang-channel": {
    "say": "bah-LIN-tahng"
+  },
+  "banda-sea": {
+   "say": "BAN-duh",
+   "origin": "Named for the Banda Islands, the original Spice Islands.",
+   "trivia": "The Dutch traded Manhattan to the English in 1667 to keep Run, a tiny Banda nutmeg island.",
+   "why": "Deep central Indonesian sea on the Ombai-Wetar route between the Pacific and Indian Oceans.",
+   "tip": "Banda is the deep bowl in the middle of eastern Indonesia, inside the curve of Timor and Seram."
+  },
+  "bandar-seri-begawan": {
+   "say": "BUN-dar SEH-ree beh-GAH-wun",
+   "origin": "Malay, 'port of the honored one', for Sultan Omar Ali Saifuddien III.",
+   "trivia": "Kampong Ayer, its water village on stilts, houses thousands of people.",
+   "why": "Capital of Brunei, a small South China Sea claimant."
+  },
+  "bangka": {
+   "say": "BAHNG-kah",
+   "origin": "Possibly from Sanskrit vanga, 'tin'.",
+   "trivia": "Tin mining here has been going on for nearly 300 years.",
+   "why": "Off Sumatra beside the Bangka Strait, on the route from the South China Sea to the Sunda Strait."
+  },
+  "bangkok": {
+   "say": "BANG-kok",
+   "origin": "From Bang Makok, 'village of wild plums'. Its full Thai name is the longest place name in the world.",
+   "trivia": "Thais call it Krung Thep, 'city of angels'.",
+   "why": "Capital of US treaty ally Thailand."
+  },
+  "basa-air-base": {
+   "say": "BAH-sah",
+   "origin": "Named for Lieutenant César Basa, a Filipino pilot killed fighting Japanese aircraft in 1941.",
+   "trivia": "It was a Japanese base during World War II.",
+   "why": "EDCA site in central Luzon and home of Philippine Air Force fighters, near Clark."
   },
   "bashi-channel": {
    "say": "BAH-shee",
@@ -31,21 +152,328 @@
    "trivia": "Zamboanga City, on its north shore, speaks Chavacano, a Spanish-based creole.",
    "tip": "Basilan sits just below Zamboanga's tip; the strait is the gap between them."
   },
+  "batanes-islands": {
+   "say": "bah-TAH-nes",
+   "origin": "Named for the Ivatan people, the islands' original inhabitants.",
+   "trivia": "Ivatan houses have thick stone walls and cogon-grass roofs to survive typhoons.",
+   "why": "Philippines' closest land to Taiwan, about 150 km; overlooks the Bashi Channel where US and Philippine forces now exercise."
+  },
+  "beijing": {
+   "say": "bay-JING",
+   "origin": "Chinese, 'northern capital'.",
+   "trivia": "Its Forbidden City has about 980 buildings.",
+   "why": "Seat of the Central Military Commission that commands the PLA Navy."
+  },
+  "benham-rise": {
+   "say": "BEN-um",
+   "origin": "Named for US Navy Admiral Andrew Benham, whose ship surveyed it. The Philippines renamed it Philippine Rise in 2017.",
+   "trivia": "Its shallowest point, Benham Bank, is about 50 m below the surface.",
+   "why": "Philippine seabed east of Luzon where Chinese survey ships have been seen."
+  },
+  "bering-sea": {
+   "say": "BAIR-ing",
+   "origin": "Named for Danish-born Russian explorer Vitus Bering, who sailed it in 1728 and 1741.",
+   "trivia": "Its fisheries supply a large share of all the seafood caught in US waters.",
+   "why": "Links the Pacific with the Arctic through the Bering Strait; Russian ships and submarines pass between the Pacific and Northern fleets here."
+  },
+  "biak": {
+   "say": "BEE-ak",
+   "trivia": "In 1944 Japanese troops held out in caves on Biak for weeks after the US landing.",
+   "why": "Off New Guinea's north coast facing the Pacific; Indonesia has an air base here."
+  },
+  "bismarck-archipelago": {
+   "say": "BIZ-mark",
+   "origin": "Named for German chancellor Otto von Bismarck when Germany colonized it in 1884.",
+   "trivia": "Rabaul was buried in ash by twin volcanic eruptions in 1994 and the capital moved to Kokopo.",
+   "why": "Japan's WWII bastion at Rabaul; today Manus's Lombrum naval base is being upgraded with Australian and US help."
+  },
+  "bismarck-sea": {
+   "say": "BIZ-mark",
+   "origin": "Named for German chancellor Otto von Bismarck, when this was German New Guinea.",
+   "trivia": "In the 1943 Battle of the Bismarck Sea, Allied aircraft sank a whole Japanese troop convoy.",
+   "why": "Overlooked by Manus Island's Lombrum naval base, which Australia and the US are upgrading."
+  },
+  "bohai-sea": {
+   "say": "BOH-hy",
+   "origin": "Hai means sea in Chinese; Bohai is an ancient name for the region around the sea.",
+   "trivia": "It is very shallow, averaging only about 18 m deep.",
+   "why": "China's most sheltered waters, with the Huludao nuclear submarine shipyard and the Lüshun base; reachable only through the Bohai Strait."
+  },
   "bohai-strait": {
    "say": "BOH-hy",
    "origin": "Named for the Bohai Sea, which it opens into. Hai means sea in Chinese.",
    "trivia": "The Miaodao (Changshan) Islands string across it from Shandong toward Liaodong.",
    "tip": "The mouth of the Bohai Sea: Liaodong is the upper jaw, Shandong the lower."
   },
+  "bohol": {
+   "say": "boh-HOL",
+   "trivia": "It is home to the tarsier, one of the smallest primates; each of its eyes is as big as its brain.",
+   "why": "Visayan island on the Bohol Sea route from the Surigao Strait to the Sulu Sea."
+  },
+  "bohol-sea": {
+   "say": "boh-HOL",
+   "origin": "Named for Bohol Island, on its north side.",
+   "trivia": "Bohol's Chocolate Hills are over 1,200 grass-covered mounds that turn brown in the dry season.",
+   "why": "Route from the Surigao Strait to the Sulu Sea; Nishimura's force crossed it toward Surigao in 1944."
+  },
+  "bolshoy-kamen-zvezda-shipyard": {
+   "say": "bol-SHOY KAH-men, ZVYEZ-dah",
+   "origin": "Russian, 'big stone'. Zvezda means 'star'.",
+   "trivia": "Zvezda now builds huge ice-class tankers for Russia's Arctic gas projects.",
+   "why": "Repairs and refits Pacific Fleet nuclear submarines across the bay from Vladivostok."
+  },
+  "bonin-islands": {
+   "say": "BOH-nin",
+   "origin": "From Japanese mujin, 'no people', because they were uninhabited when found.",
+   "trivia": "The first settlers, in 1830, included Americans and Europeans; some of their descendants still live on Chichijima.",
+   "why": "Part of the Second Island Chain between Japan and the Marianas; a waypoint for Chinese naval exercises far into the Pacific."
+  },
+  "borneo": {
+   "say": "BOR-nee-oh",
+   "origin": "From Brunei, the sultanate whose name Europeans gave to the whole island. Indonesia calls it Kalimantan.",
+   "trivia": "Mount Kinabalu, at 4,095 m, is one of the highest peaks between the Himalayas and New Guinea.",
+   "why": "Its north coast faces the southern South China Sea and the Spratlys; Malaysia and Brunei have claims there."
+  },
+  "bougainville": {
+   "say": "BOO-gun-vil",
+   "origin": "Named for French explorer Louis Antoine de Bougainville, who sailed past it in 1768.",
+   "trivia": "Its people voted 98% for independence from Papua New Guinea in 2019.",
+   "why": "Possible new Pacific state on the Solomon Sea, in a region where China seeks security ties."
+  },
+  "bowers-basin": {
+   "say": "BOW-erz",
+   "trivia": "It is enclosed by the curve of Bowers Ridge.",
+   "why": "Deep water in the central Bering Sea, north of the Aleutians."
+  },
+  "bowers-ridge": {
+   "say": "BOW-erz",
+   "trivia": "It curves like a hook out from the central Aleutians.",
+   "why": "Bering Sea ridge north of the Aleutians, shaping the deep water there."
+  },
+  "brunei": {
+   "say": "broo-NY",
+   "origin": "The source of the name Borneo; its own origin is uncertain.",
+   "trivia": "Its sultan has one of the world's largest palaces, with about 1,700 rooms.",
+   "why": "Small South China Sea claimant on Borneo's north coast; oil and gas make it rich."
+  },
+  "busan": {
+   "say": "BOO-sahn",
+   "origin": "Korean, 'cauldron mountain', for a mountain shaped like a cooking pot.",
+   "trivia": "It was one of the few cities South Korea held throughout the Korean War, inside the Pusan Perimeter.",
+   "why": "Korea's largest port; US Navy ships and submarines visit, and the ROK Navy's main base at Jinhae is next door."
+  },
   "bussol-strait": {
    "say": "boo-SOHL",
    "origin": "Named for La Boussole ('the compass'), one of La Pérouse's two ships.",
    "trivia": "At nearly 58 km wide, it is the widest channel in the Kuril chain."
   },
+  "calamian-islands": {
+   "say": "kah-lah-MYAHN",
+   "trivia": "Coron, the main town, is a top wreck-diving site, with Japanese ships sunk by US aircraft in 1944.",
+   "why": "Between the South China Sea and the Sulu Sea at Palawan's northern end, beside the Mindoro Strait."
+  },
+  "cam-ranh-bay": {
+   "say": "kahm RAHN",
+   "trivia": "Russia's Baltic Fleet stopped here in 1905 on its way to defeat at Tsushima.",
+   "why": "One of the best deep-water harbors in Asia, on the South China Sea; Vietnam now hosts foreign navy visits here."
+  },
+  "cambodia": {
+   "say": "kam-BOH-dee-uh",
+   "origin": "From Kambuja, an old Sanskrit-based name for the Khmer kingdom.",
+   "trivia": "Angkor Wat is the largest religious monument in the world.",
+   "why": "China helped rebuild its Ream Naval Base, a possible Chinese foothold on the Gulf of Thailand."
+  },
+  "camp-blaz": {
+   "say": "BLAHZ",
+   "origin": "Named for Brigadier General Vicente Blaz, the first Chamorro Marine general.",
+   "trivia": "It was the first new Marine Corps base since 1952.",
+   "why": "New Marine base on Guam for Marines moving from Okinawa, spreading US forces across the Second Island Chain."
+  },
+  "camp-melchor-dela-cruz": {
+   "say": "mel-CHOR deh-lah KROOZ",
+   "trivia": "Gamu is in Isabela, one of the Philippines' main rice and corn provinces.",
+   "why": "EDCA site in northern Luzon, the Philippine Army's base for the region."
+  },
+  "caroline-islands": {
+   "say": "KAIR-uh-line",
+   "origin": "Named for King Charles II of Spain (Carolus), in the 1680s.",
+   "trivia": "Carolinian navigators still sail by stars and swells without instruments.",
+   "why": "Spread across the approaches between Guam, Palau and New Guinea; Palau and Micronesia are tied to the US by compacts of free association."
+  },
+  "cebu": {
+   "say": "seh-BOO",
+   "trivia": "Magellan was killed on nearby Mactan island in 1521 by the chief Lapulapu.",
+   "why": "The Philippines' main domestic shipping hub, with ferries to the whole Visayas and Mindanao."
+  },
+  "cebu-city": {
+   "say": "seh-BOO",
+   "trivia": "It is the oldest city in the Philippines, founded by the Spanish in 1565.",
+   "why": "The Philippines' busiest domestic port; ferries link it with most of the Visayas and Mindanao."
+  },
+  "celebes-sea": {
+   "say": "SEL-uh-beez",
+   "origin": "Celebes is the old European name for Sulawesi.",
+   "trivia": "It is over 6,000 m deep in places, much deeper than the Sulu Sea next to it.",
+   "why": "Deep route from the Pacific through the Makassar Strait to the Indian Ocean, an alternative to Malacca for large ships."
+  },
+  "ceram-sea": {
+   "say": "SEH-rahm",
+   "origin": "Named for Seram (Ceram) Island, on its south side.",
+   "trivia": "Seram's rainforests are home to many birds found nowhere else, such as the salmon-crested cockatoo.",
+   "why": "Links the Pacific side of eastern Indonesia with the Banda Sea."
+  },
+  "chaho": {
+   "say": "CHAH-hoh",
+   "trivia": "It has submarine tunnels dug into the hillside.",
+   "why": "East Sea Fleet submarine base north of Sinpo."
+  },
+  "challenger-deep": {
+   "say": "CHAL-en-jer",
+   "origin": "Named for HMS Challenger, whose 1872-76 expedition first sounded the area.",
+   "trivia": "Only a few dozen people have reached the bottom, most of them since 2019.",
+   "why": "Shows the extreme depths right next to Guam's submarine base."
+  },
+  "changi-naval-base": {
+   "say": "CHAHNG-ee",
+   "trivia": "It was built on reclaimed land and opened in 2004.",
+   "why": "Singapore base that can berth US carriers; US littoral ships have rotated here, at the Singapore Strait."
+  },
+  "china": {
+   "say": "CHY-nuh",
+   "origin": "Probably from Qin, the dynasty that first unified China in 221 BC.",
+   "trivia": "Its coast guard is the largest in the world.",
+   "why": "The pacing challenge: the world's largest navy, growing nuclear submarine force and claims across the South and East China seas."
+  },
+  "chuuk-lagoon": {
+   "say": "CHOOK",
+   "origin": "Chuukese, 'mountain'. Truk was the old spelling.",
+   "trivia": "Over 50 Japanese wrecks sunk by US carrier strikes in 1944 lie in the lagoon, making it a top wreck dive site.",
+   "why": "Shows how a big sheltered lagoon can become a fleet base; still on the routes across the Central Pacific."
+  },
+  "clark-air-base": {
+   "say": "KLARK",
+   "origin": "Named for Major Harold Clark, a US pilot killed in 1919.",
+   "trivia": "It was the largest US base outside the US until Mount Pinatubo buried it in ash in 1991.",
+   "why": "Now Philippine; US P-8As have flown from it to patrol the South China Sea."
+  },
+  "commander-islands": {
+   "say": "kuh-MAN-der",
+   "origin": "Named for Commander Vitus Bering, who died on Bering Island in 1741.",
+   "trivia": "Steller's sea cow, a giant relative of the manatee, lived only here and was hunted to extinction within 27 years of its discovery.",
+   "why": "Russia's easternmost islands, guarding the Kamchatka Strait between the Bering Sea and the Pacific."
+  },
+  "coral-sea": {
+   "say": "KOR-ul",
+   "origin": "Named for its many coral reefs, including the Great Barrier Reef.",
+   "trivia": "The 1942 Battle of the Coral Sea was the first battle in which the opposing ships never saw each other.",
+   "why": "Australia's northeast approaches and the route between the US and Australia; Solomon Islands security ties with China are close by."
+  },
+  "daito-islands": {
+   "say": "DY-toh",
+   "origin": "Japanese, 'great east', for their place east of Okinawa.",
+   "trivia": "They are raised coral atolls with cliffs, so ships cannot dock; people and cargo are lifted ashore by crane.",
+   "why": "Isolated Japanese islands in the Philippine Sea, on the routes Chinese ships take into the Pacific east of Okinawa."
+  },
+  "dalian": {
+   "say": "dah-LYEN",
+   "origin": "Chinese form of the Russian Dalny, 'far away'.",
+   "trivia": "China's first carrier, Liaoning, was the unfinished Soviet Varyag, towed from Ukraine and finished in Dalian.",
+   "why": "Shipyard for China's first two carriers and many destroyers; near the Xiaopingdao submarine base."
+  },
+  "darwin": {
+   "say": "DAR-win",
+   "origin": "Named for Charles Darwin by HMS Beagle's crew in 1839; Darwin himself never visited.",
+   "trivia": "Japan bombed it more than 60 times in 1942-43, starting with a raid bigger than Pearl Harbor's in bombs dropped.",
+   "why": "Hosts US Marine Rotational Force-Darwin each year; a Chinese company's 99-year lease of the port caused concern."
+  },
+  "davao-city": {
+   "say": "dah-VOW",
+   "trivia": "By land area, it is one of the largest cities in the world.",
+   "why": "Mindanao's main port, facing the Celebes Sea; a hub for southern Philippine security operations."
+  },
+  "davao-gulf": {
+   "say": "dah-VOW",
+   "origin": "Named for the city of Davao on its shore.",
+   "trivia": "Mount Apo, the Philippines' highest peak at about 2,950 m, overlooks it.",
+   "why": "Southern Mindanao's main port, facing the Celebes Sea; on the route to Indonesia."
+  },
+  "detroit-seamount": {
+   "say": "dee-TROYT",
+   "trivia": "It is about 76-81 million years old.",
+   "why": "Northern Emperor Seamounts, east of Kamchatka on routes into the North Pacific."
+  },
+  "dili": {
+   "say": "DIL-ee",
+   "trivia": "A 27 m Cristo Rei statue looks out over its bay.",
+   "why": "Capital of Timor-Leste, on the Wetar Strait."
+  },
+  "east-caroline-basin": {
+   "say": "KAIR-uh-line",
+   "trivia": "It is over 4,000 m deep.",
+   "why": "Deep water south of the Carolines, on routes between Micronesia and New Guinea."
+  },
+  "east-china-sea": {
+   "say": "EEST CHY-nuh",
+   "origin": "Named for its place east of China. China calls it Donghai, the 'East Sea'.",
+   "trivia": "The Kuroshio current runs along its eastern edge, carrying warm water north toward Japan.",
+   "why": "China's Eastern Theater navy operates here; it holds the disputed Senkakus and leads to the Ryukyu straits into the Pacific."
+  },
+  "east-korea-bay": {
+   "say": "EEST kuh-REE-uh",
+   "origin": "Named for its place on Korea's east coast.",
+   "trivia": "North Korea's main submarine-building port, Sinpo, is on this bay.",
+   "why": "North Korea tests submarine-launched missiles here, from the Sinpo shipyard on its shore."
+  },
+  "eauripik-rise": {
+   "say": "ay-OO-ree-pik",
+   "origin": "Named for Eauripik Atoll in Yap State.",
+   "why": "Undersea ridge splitting the Caroline basins, between Guam, Palau and New Guinea."
+  },
+  "emperor-seamounts": {
+   "say": "EM-per-er",
+   "origin": "Named for Japanese emperors.",
+   "trivia": "They were made by the same hotspot that now feeds Hawaii's volcanoes.",
+   "why": "Undersea mountain chain from Kamchatka toward Hawaii, on routes into the North Pacific."
+  },
+  "federated-states-of-micronesia": {
+   "say": "my-kroh-NEE-zhuh",
+   "origin": "Greek, 'small islands'.",
+   "trivia": "Its four states are Yap, Chuuk, Pohnpei and Kosrae.",
+   "why": "US compact state across the Central Pacific approaches between Guam and Hawaii."
+  },
+  "fiery-cross-reef": {
+   "say": "FY-ree KROSS",
+   "origin": "Named for the British ship Fiery Cross, wrecked there in 1860.",
+   "trivia": "Before 2014 it was a reef mostly under water at high tide.",
+   "why": "One of China's 'big three' Spratly bases, with a 3,000 m runway, hangars, radars and missiles."
+  },
+  "first-island-chain": {
+   "say": "FURST",
+   "origin": "Term from US strategy in the 1950s, taken up by Chinese planners in the 1980s.",
+   "trivia": "Chinese strategists sometimes describe it as a fence that keeps China's navy in.",
+   "why": "The line China wants to break out past; the straits through it are where allies watch Chinese ships and submarines."
+  },
   "first-kuril-strait": {
    "say": "KOOR-il",
    "origin": "Kuril comes from the Ainu word kur, meaning person. It is first because the numbering starts at Kamchatka.",
    "trivia": "Soviet troops landed on Shumshu in August 1945, days after Japan announced its surrender: one of the last battles of World War II."
+  },
+  "flores-sea": {
+   "say": "FLOR-ez",
+   "origin": "Portuguese flores, 'flowers', after Cabo das Flores on the island of Flores.",
+   "trivia": "Komodo dragons live on the islands along its southern edge.",
+   "why": "Connects the Lombok Strait and Bali Sea to the Banda Sea, part of the deep route east of Malacca."
+  },
+  "fokino-abrek-bay": {
+   "say": "FOH-kee-noh, ah-BREK",
+   "origin": "Fokino is named for Admiral Vitaly Fokin.",
+   "trivia": "Like Vilyuchinsk, it is a closed town that needs a permit to visit.",
+   "why": "Pacific Fleet attack submarines and ASW units are based in its bays, east of Vladivostok."
+  },
+  "fort-magsaysay": {
+   "say": "mahg-SY-sy",
+   "origin": "Named for Ramon Magsaysay, Philippine president from 1953 to 1957.",
+   "why": "EDCA site where US and Philippine troops train together during Balikatan."
   },
   "fourth-kuril-strait": {
    "say": "KOOR-il",
@@ -57,11 +485,297 @@
    "origin": "Named for Dutch navigator Maarten de Vries, who sailed through it in 1643.",
    "trivia": "De Vries thought Urup was part of North America and named it Company Land."
   },
+  "greater-sunda-islands": {
+   "say": "SOON-duh",
+   "origin": "Named for the Sundanese of western Java; Sunda became the name for the whole shelf and island group.",
+   "trivia": "They sit on the Sunda Shelf, which was dry land joining them to Asia in the last ice age.",
+   "why": "Frame the Malacca, Sunda, Lombok and Makassar routes between the Indian Ocean and the Pacific."
+  },
+  "guadalcanal": {
+   "say": "gwah-dul-kuh-NAL",
+   "origin": "Named by a Spanish expedition in 1568 for Guadalcanal, a village in Spain.",
+   "trivia": "So many ships sank off its north coast that the waters are called Iron Bottom Sound.",
+   "why": "Holds Honiara, capital of the Solomon Islands, which signed a 2022 security pact with China."
+  },
+  "guam": {
+   "say": "GWAHM",
+   "origin": "From Chamorro Guåhan, often read as 'we have'.",
+   "trivia": "Japan occupied it from 1941 to 1944; Liberation Day, 21 July, is still its biggest holiday.",
+   "why": "Home of Naval Base Guam, its attack submarines and Andersen Air Force Base: America's anchor in the western Pacific."
+  },
+  "guangzhou": {
+   "say": "gwahng-JOH",
+   "origin": "Chinese, 'broad prefecture'. Canton comes from the Portuguese form of Guangdong.",
+   "trivia": "For about 80 years before 1842 it was the only Chinese port open to Western traders.",
+   "why": "Southern China's hub on the Pearl River, home to shipyards that build PLA Navy ships."
+  },
+  "gulf-of-carpentaria": {
+   "say": "kar-pen-TAIR-ee-uh",
+   "origin": "Named for Pieter de Carpentier, governor-general of the Dutch East Indies, by an expedition of 1623.",
+   "trivia": "It is home to the 'morning glory', a long roll cloud that glider pilots ride each spring.",
+   "why": "Shallow gulf on Australia's north coast, inside the Torres Strait; little through traffic."
+  },
+  "gulf-of-papua": {
+   "say": "PAP-yoo-uh",
+   "origin": "Papua is often said to come from Malay papuwah, 'frizzy-haired'; the origin is uncertain.",
+   "trivia": "The Fly River, one of New Guinea's largest, empties into it through a huge delta.",
+   "why": "Approach to Port Moresby, Papua New Guinea's capital, from the Coral Sea; part of Australia's northern approaches."
+  },
+  "gulf-of-thailand": {
+   "say": "TY-land",
+   "origin": "Named for Thailand, which means 'land of the free'. It used to be called the Gulf of Siam.",
+   "trivia": "It is shallow, at most about 85 m deep.",
+   "why": "China helped expand Cambodia's Ream naval base on its shore; Thailand's navy is based at Sattahip."
+  },
+  "gulf-of-tomini": {
+   "say": "toh-MEE-nee",
+   "origin": "Named for the Tomini people of central Sulawesi.",
+   "trivia": "The Togian Islands in its middle are one of the few places where all three main coral reef types are found.",
+   "why": "Large, nearly enclosed gulf in Sulawesi, off the Molucca Sea route; little through traffic."
+  },
+  "gulf-of-tonkin": {
+   "say": "TON-kin",
+   "origin": "Tonkin comes from Đông Kinh, 'eastern capital', an old name for Hanoi. China calls it the Beibu Gulf.",
+   "trivia": "Ha Long Bay, with nearly 2,000 limestone islets, is on its northwest shore.",
+   "why": "Next to Hainan and China's Yulin submarine base; the 1964 incident here led to US escalation in Vietnam."
+  },
+  "habomai-islands": {
+   "say": "hah-BOH-my",
+   "trivia": "Some are only about 4 km from Hokkaido's Cape Nosappu.",
+   "why": "Part of the Northern Territories dispute; Russian border guards patrol right up to Hokkaido's coast."
+  },
+  "haeju-naval-base": {
+   "say": "HEH-joo",
+   "trivia": "Haeju Bay sits just north of South Korea's Yeonpyeong Island.",
+   "why": "West Sea Fleet base close to South Korea's border islands and the scene of naval clashes."
+  },
+  "hagatna": {
+   "say": "hah-GAHT-nyah",
+   "origin": "Chamorro; the Spanish spelling Agaña became Agana.",
+   "trivia": "It has only about 1,000 residents but is the capital of the whole island.",
+   "why": "Capital of Guam, the US territory that hosts submarines and bombers."
+  },
+  "hainan": {
+   "say": "HY-nahn",
+   "origin": "Chinese, 'south of the sea', for its place across the Qiongzhou Strait.",
+   "trivia": "It is China's only tropical province and has its own free-trade port.",
+   "why": "Home of China's Yulin submarine base, with tunnels for nuclear submarines, giving direct deep-water access to the South China Sea."
+  },
+  "haiphong": {
+   "say": "hy-FONG",
+   "origin": "Vietnamese, 'sea defense'.",
+   "trivia": "The US mined its harbor in 1972 to cut North Vietnam's seaborne supplies.",
+   "why": "Northern Vietnam's main port on the Gulf of Tonkin, across from China's Hainan."
+  },
+  "halmahera": {
+   "say": "hal-mah-HAIR-uh",
+   "origin": "Local name, often read as 'mother land'.",
+   "trivia": "It is one of the world's top nickel-mining areas, much of it run with Chinese investment.",
+   "why": "Northern Moluccas, between the Pacific and the Molucca and Halmahera seas."
+  },
+  "halmahera-sea": {
+   "say": "hal-mah-HAIR-uh",
+   "origin": "Named for Halmahera, the largest island of the northern Moluccas.",
+   "trivia": "US forces built a large World War II base on Morotai, just north of Halmahera, in 1944.",
+   "why": "Gateway between the Pacific and eastern Indonesia near New Guinea's western tip."
+  },
+  "hanoi": {
+   "say": "ha-NOY",
+   "origin": "Vietnamese, 'inside the river', for its place in a bend of the Red River.",
+   "trivia": "Its 'Hanoi Hilton' prison held US POWs, including future senator John McCain.",
+   "why": "Capital of Vietnam, a South China Sea claimant that balances between China and the US."
+  },
+  "hawaiian-emperor-bend": {
+   "say": "huh-WY-un EM-per-er",
+   "trivia": "The bend records a change in the Pacific plate's motion about 47 million years ago.",
+   "why": "Landmark undersea feature on routes between the western Pacific and Hawaii."
+  },
+  "hawaiian-islands": {
+   "say": "huh-WY-un",
+   "origin": "Named for the largest island, Hawai'i; the name may refer to Hawaiki, the legendary Polynesian homeland.",
+   "trivia": "Kilauea on the Big Island is one of the most active volcanoes on Earth.",
+   "why": "Home of INDOPACOM, Pacific Fleet and Pearl Harbor; the rear base for all US Navy operations in the western Pacific."
+  },
+  "hawaiian-ridge": {
+   "say": "huh-WY-un",
+   "trivia": "Midway Atoll sits on it.",
+   "why": "The Hawaiian chain and its undersea extension northwest to Kure Atoll, including Midway."
+  },
+  "hess-rise": {
+   "say": "HESS",
+   "origin": "Named for US geologist and Navy officer Harry Hess, who helped explain seafloor spreading.",
+   "trivia": "Hess commanded the attack transport USS Cape Johnson in WWII and used its echo sounder to map the seafloor.",
+   "why": "Undersea plateau in the central North Pacific, east of the Emperor chain."
+  },
+  "ho-chi-minh-city": {
+   "say": "HOH chee MIN",
+   "origin": "Named in 1976 for Vietnamese communist leader Ho Chi Minh. Locals still say Saigon.",
+   "trivia": "Its old port lies well up the Saigon River, far from the open sea.",
+   "why": "Vietnam's largest city; Vietnam is a key South China Sea claimant and a growing US partner."
+  },
+  "hokkaido": {
+   "say": "hoh-KY-doh",
+   "origin": "Japanese, 'northern sea road', a name given in 1869.",
+   "trivia": "It was the land of the Ainu people; Japan only fully settled it from the 1860s.",
+   "why": "Japan's northern front facing Russia across La Pérouse Strait and the Kurils; home to the JGSDF's Northern Army."
+  },
+  "hong-kong": {
+   "say": "hong KONG",
+   "origin": "Cantonese, 'fragrant harbor'.",
+   "trivia": "Its Victoria Harbour was a regular port call for US Navy ships until China began refusing visits in 2016-19.",
+   "why": "Former British colony with a PLA garrison; US Navy port calls there were a barometer of US-China relations."
+  },
+  "honiara": {
+   "say": "hoh-nee-AR-uh",
+   "origin": "From a local phrase often given as 'facing the east and southeast wind'.",
+   "trivia": "It grew up around the US base built during the Guadalcanal campaign.",
+   "why": "Capital of the Solomon Islands, which signed a 2022 security pact with China."
+  },
+  "honshu": {
+   "say": "HON-shoo",
+   "origin": "Japanese, 'main island' or 'main province'.",
+   "trivia": "It is the seventh-largest island in the world and holds about 80% of Japan's people.",
+   "why": "Home to Yokosuka, Maizuru and the US Seventh Fleet; the center of the US-Japan alliance."
+  },
+  "huludao-bohai-shipyard": {
+   "say": "HOO-loo-dow",
+   "origin": "Chinese, 'gourd island', for its shape.",
+   "trivia": "It is China's only known shipyard building nuclear submarines.",
+   "why": "Builds China's Jin-class missile submarines and new nuclear attack submarines; new hulls here are a key indicator."
+  },
+  "incheon": {
+   "say": "IN-chun",
+   "origin": "Korean; the name dates from 1413.",
+   "trivia": "Its tides of about 9 m set the date and hour of the 1950 Inchon landing.",
+   "why": "Seoul's port on the Yellow Sea, near the Northern Limit Line islands."
+  },
+  "indonesia": {
+   "say": "in-doh-NEE-zhuh",
+   "origin": "Greek, 'Indian islands'.",
+   "trivia": "It is the world's largest Muslim-majority country.",
+   "why": "Controls the Malacca, Sunda, Lombok and Makassar routes between the Pacific and Indian oceans."
+  },
+  "ishigaki": {
+   "say": "ee-shee-GAH-kee",
+   "origin": "Japanese, 'stone wall'.",
+   "trivia": "Kabira Bay is famous for its black pearls and clear water.",
+   "why": "Administers the Senkakus; Japan opened a missile base here in 2023."
+  },
+  "itu-aba": {
+   "say": "EE-too AH-bah",
+   "trivia": "It has its own fresh water and grows vegetables, but a 2016 tribunal still ruled it is a rock, not a full island.",
+   "why": "Largest natural Spratly island, held by Taiwan, with a runway and a coast guard garrison."
+  },
+  "iturup": {
+   "say": "ee-too-ROOP",
+   "trivia": "Pearl Harbor's attack fleet sailed from Hitokappu Bay on Iturup in November 1941.",
+   "why": "Largest southern Kuril; Russia keeps an air base with fighter jets and coastal missiles here."
+  },
+  "iwo-jima": {
+   "say": "EE-woh JEE-mah",
+   "origin": "Japanese, 'sulfur island'. Japan renamed it Iōtō in 2007, its prewar reading.",
+   "trivia": "The flag-raising photo on Mount Suribachi in 1945 is one of the most reproduced images in history.",
+   "why": "JMSDF air station used for US carrier pilot landing practice; a Second Island Chain waypoint."
+  },
+  "izu-islands": {
+   "say": "EE-zoo",
+   "origin": "Named for the Izu Peninsula and old Izu Province.",
+   "trivia": "Hachijō-jima was a place of exile for convicts and samurai in the Edo period.",
+   "why": "Run south from Tokyo Bay toward the Bonins, forming the northern stretch of the Second Island Chain."
+  },
+  "izu-ogasawara-trench": {
+   "say": "EE-zoo oh-gah-sah-WAH-rah",
+   "trivia": "It reaches over 9,700 m deep.",
+   "why": "Deep water east of the Izu and Bonin islands, along the Second Island Chain."
+  },
+  "jakarta": {
+   "say": "juh-KAR-tuh",
+   "origin": "From Jayakarta, Sanskrit for 'victorious city'. The Dutch called it Batavia.",
+   "trivia": "It is sinking up to 25 cm a year in places, so Indonesia is building a new capital, Nusantara, on Borneo.",
+   "why": "Capital of Indonesia, which controls the straits between the Pacific and Indian oceans."
+  },
+  "japan": {
+   "say": "juh-PAN",
+   "origin": "From an old Chinese reading of Nippon, 'origin of the sun'.",
+   "trivia": "It has about 1,500 earthquakes a year that people can feel.",
+   "why": "The key US ally in the region; hosts the Seventh Fleet and watches every Russian and Chinese exit from the Sea of Japan and East China Sea."
+  },
+  "japan-basin": {
+   "say": "juh-PAN",
+   "trivia": "It is over 3,500 m deep.",
+   "why": "The deepest water in the Sea of Japan, where submarines from Vladivostok can go deep."
+  },
+  "japan-trench": {
+   "say": "juh-PAN",
+   "trivia": "The 2011 earthquake shifted the seafloor near it by up to 50 m.",
+   "why": "Deep water close to Japan's Pacific coast; a source of the earthquakes and tsunamis that affect bases in Japan."
+  },
+  "java": {
+   "say": "JAH-vuh",
+   "origin": "Possibly from jáwa-wut, a kind of millet; the origin is uncertain.",
+   "trivia": "It is the most populous island on Earth, with over 150 million people.",
+   "why": "Indonesia's heartland, between the Java Sea and the Indian Ocean, flanked by the Sunda and Bali straits."
+  },
+  "java-sea": {
+   "say": "JAH-vuh",
+   "origin": "Named for Java, Indonesia's most populous island.",
+   "trivia": "Most of it is under 60 m deep; it was dry land in the last ice age.",
+   "why": "Shallow sea at the heart of Indonesia, on the routes from the South China Sea to the Sunda and Lombok straits.",
+   "tip": "Java Sea sits on top of Java, with Borneo to the north."
+  },
+  "jeju-island": {
+   "say": "JEH-joo",
+   "origin": "Korean, roughly 'district across the sea'. Older European maps call it Quelpart.",
+   "trivia": "Its women divers, haenyeo, free-dive for shellfish and are on UNESCO's heritage list.",
+   "why": "ROK Navy base at Gangjeong covers the East China Sea approaches and the route to the Korea Strait."
+  },
+  "jeju-naval-base": {
+   "say": "JEH-joo",
+   "trivia": "Protesters fought its construction at Gangjeong village for years before it opened in 2016.",
+   "why": "ROK Navy base covering the East China Sea approaches and the sea lanes into Korea."
+  },
   "jeju-strait": {
    "say": "JEH-joo",
    "origin": "Korean, roughly 'district across the sea'. Older European maps call the island Quelpart.",
    "trivia": "Jeju's volcano Hallasan, at 1,947 m, is South Korea's highest mountain.",
    "tip": "The gap between Korea's southern tip and Jeju, the big island below it."
+  },
+  "jianggezhuang-naval-base": {
+   "say": "jyahng-guh-JWAHNG",
+   "trivia": "China's first nuclear submarines, the Han class, were based here.",
+   "why": "Nuclear attack submarine base with a tunnel into the hillside; Northern Theater submarines sail from here into the Yellow Sea."
+  },
+  "jiangnan-shipyard-changxing-island": {
+   "say": "jyahng-NAHN",
+   "origin": "Chinese, 'south of the river' (the Yangtze).",
+   "trivia": "The shipyard's roots go back to 1865, making it one of China's oldest.",
+   "why": "Built the carrier Fujian, the first with catapults, and many Type 052D and 055 destroyers."
+  },
+  "jinhae": {
+   "say": "JIN-heh",
+   "trivia": "Its cherry blossom festival draws over a million visitors each spring.",
+   "why": "Main base of the ROK Navy and its submarine force, next to Busan and the Korea Strait."
+  },
+  "jmsdf-hachinohe-air-base": {
+   "say": "hah-chee-NOH-heh",
+   "trivia": "Hachinohe is famous for its morning market, one of the largest in Japan.",
+   "why": "JMSDF patrol aircraft base in northern Honshu covering the Tsugaru Strait and Russian forces to the north."
+  },
+  "jmsdf-kanoya-air-base": {
+   "say": "KAH-noh-yah",
+   "trivia": "Kamikaze flights took off from here in 1945; a museum on the base tells their story.",
+   "why": "JMSDF patrol aircraft base covering the Ōsumi Strait and the northern Ryukyus."
+  },
+  "joseph-bonaparte-gulf": {
+   "say": "JOH-zef BOH-nuh-part",
+   "origin": "Named by French explorer Nicolas Baudin in 1803 for Joseph Bonaparte, Napoleon's older brother.",
+   "trivia": "Its tides reach about 7 m, and saltwater crocodiles live along its shores.",
+   "why": "Off Australia's northwest coast on the Timor Sea, near the offshore gas fields."
+  },
+  "kadena-air-base": {
+   "say": "kah-DEH-nah",
+   "trivia": "It is the largest US Air Force base in the Pacific.",
+   "why": "Main base for Navy P-8A squadrons deployed to the 7th Fleet; covers the East China Sea and Ryukyu straits."
   },
   "kamchatka-strait": {
    "say": "kam-CHAT-kuh",
@@ -74,60 +788,666 @@
    "trivia": "Tunnels for road, rail and people run under it; you can walk from Honshu to Kyushu in about 15 minutes.",
    "tip": "KAN-MON: shimonoseKI on Honshu meets MOji on Kyushu."
   },
+  "kaohsiung": {
+   "say": "gow-SHYUNG",
+   "origin": "Japanese-era name; the Japanese characters meant 'high hero'. The original local name was Takau.",
+   "trivia": "Its harbor has two entrances; the second was cut through the Cijin sandbar in 1975.",
+   "why": "Taiwan's main port and home of Zuoying, its largest naval base, and its submarine shipyard."
+  },
   "karimata-strait": {
    "say": "kah-ree-MAH-tah",
    "origin": "Named for the Karimata Islands off western Borneo.",
    "trivia": "In the last ice age it was dry land, part of Sundaland, joining Borneo to Sumatra and Asia."
+  },
+  "kinmen": {
+   "say": "KIN-men",
+   "origin": "Chinese, 'golden gate'. Quemoy comes from the local Hokkien pronunciation.",
+   "trivia": "Kinmen's shell casings from the 1958 bombardment are still turned into kitchen knives.",
+   "why": "Taiwan's island just off Xiamen; shelled by China in 1954 and 1958, now watched closely by China's coast guard."
+  },
+  "kobe": {
+   "say": "KOH-bay",
+   "origin": "Japanese, from kanbe, the name for families who served a local shrine.",
+   "trivia": "The 1995 Great Hanshin earthquake killed over 6,000 people and wrecked the port.",
+   "why": "Big port and submarine-building city: Mitsubishi and Kawasaki build JMSDF submarines in Kobe."
+  },
+  "komandorski-basin": {
+   "say": "koh-mahn-DOR-skee",
+   "origin": "Named for the Commander (Komandorski) Islands.",
+   "trivia": "It formed as a small spreading basin behind the Aleutian arc.",
+   "why": "Deep western Bering Sea water close to Kamchatka."
+  },
+  "komandorski-ridge": {
+   "say": "koh-mahn-DOR-skee",
+   "origin": "Named for the Commander (Komandorski) Islands.",
+   "trivia": "The 1943 Battle of the Komandorski Islands was a daylight gun duel with no aircraft involved.",
+   "why": "Separates the Bering Sea from the Pacific next to Kamchatka."
+  },
+  "komsomolsk-on-amur": {
+   "say": "kom-soh-MOLSK",
+   "origin": "Named for the Komsomol, the Communist youth league whose volunteers built it in 1932.",
+   "trivia": "It also has the aircraft plant that builds Su-35 and Su-57 fighters.",
+   "why": "Its Amur shipyard builds Russian submarines and corvettes; new hulls sail down the Amur to the sea."
   },
   "korea-strait": {
    "say": "kuh-REE-uh",
    "origin": "Korea comes from Goryeo, the dynasty that ruled when Arab and Chinese traders spread the name.",
    "trivia": "On a clear day, Tsushima Island is visible from Busan, about 50 km away."
   },
+  "korsakov": {
+   "say": "KOR-sah-kof",
+   "origin": "Named for Mikhail Korsakov, a 19th-century governor of Eastern Siberia.",
+   "trivia": "Japan held it as Ōtomari until 1945.",
+   "why": "Russian port on Aniva Bay facing La Pérouse Strait, with a naval patrol and coast guard presence."
+  },
+  "kuala-lumpur": {
+   "say": "KWAH-lah LOOM-poor",
+   "origin": "Malay, 'muddy confluence', where two rivers meet.",
+   "trivia": "It started in the 1850s as a tin-mining camp.",
+   "why": "Capital of Malaysia, a Malacca Strait and Spratly claimant state."
+  },
+  "kunashir": {
+   "say": "koo-nah-SHEER",
+   "origin": "From Ainu, often said to mean 'black island'.",
+   "trivia": "Tyatya, a volcano about 1,800 m high, towers over its northern end.",
+   "why": "Disputed island in sight of Hokkaido; Russia keeps troops and coastal missiles here."
+  },
+  "kunsan-air-base": {
+   "say": "KOON-sahn",
+   "trivia": "Its fighter wing is nicknamed the 'Wolf Pack'.",
+   "why": "US F-16 base on the Yellow Sea coast, facing China across the sea."
+  },
+  "kure": {
+   "say": "KOO-reh",
+   "trivia": "The battleship Yamato was built here; the city's Yamato Museum has a 1:10 model.",
+   "why": "JMSDF submarine flotilla and escort base on the Seto Inland Sea."
+  },
+  "kuril-basin": {
+   "say": "KOOR-il",
+   "trivia": "It is over 3,000 m deep.",
+   "why": "The deepest part of Russia's Okhotsk bastion, where missile submarines can hide."
+  },
+  "kuril-islands": {
+   "say": "KOOR-il",
+   "origin": "From the Ainu word kur, 'person'. Japan calls them Chishima, 'thousand islands'.",
+   "trivia": "Russia and Japan have never signed a World War II peace treaty, largely because of the southern Kurils.",
+   "why": "The Kurils fence off the Sea of Okhotsk, Russia's missile submarine bastion; Russia has placed coastal missiles and troops on them."
+  },
+  "kuril-kamchatka-trench": {
+   "say": "KOOR-il kam-CHAT-kuh",
+   "trivia": "It reaches about 9,600 m deep.",
+   "why": "Deep Pacific water right off Kamchatka, giving Russian submarines from Vilyuchinsk quick access to depth."
+  },
+  "kyushu": {
+   "say": "KYOO-shoo",
+   "origin": "Japanese, 'nine provinces', for the nine old provinces on the island.",
+   "trivia": "Sakurajima, an island volcano facing Kagoshima city, erupts several times a year.",
+   "why": "Home to Sasebo (US Navy and JMSDF), facing Korea and China across the East China Sea."
+  },
+  "kyushu-palau-ridge": {
+   "say": "KYOO-shoo pah-LOW",
+   "trivia": "Okinotorishima sits on top of it.",
+   "why": "Long undersea ridge splitting the Philippine Sea, on the routes from the Ryukyus to Guam."
+  },
   "la-perouse-strait": {
    "say": "lah pay-ROOZ",
    "origin": "Named for French explorer Jean-François de La Pérouse, who sailed through it in 1787. Soya is the Japanese name, after Cape Sōya.",
    "trivia": "La Pérouse vanished a year later; his wrecked ships were found at Vanikoro in the Solomon Islands."
+  },
+  "laem-chabang": {
+   "say": "lam chah-BAHNG",
+   "origin": "Thai; laem means 'cape'.",
+   "trivia": "It handles more than half of Thailand's container trade.",
+   "why": "Near Sattahip, Thailand's main naval base, often used for US Navy port visits and exercise Cobra Gold."
+  },
+  "lal-lo-airport": {
+   "say": "lahl-LOH",
+   "trivia": "The airport opened in 2014 but saw few commercial flights.",
+   "why": "EDCA site in northern Luzon about 400 km from Taiwan."
+  },
+  "lesser-sunda-islands": {
+   "say": "SOON-duh",
+   "origin": "Named in contrast to the Greater Sunda Islands. Indonesia calls them Nusa Tenggara, 'southeast islands'.",
+   "trivia": "Komodo dragons live only on a few of these islands.",
+   "why": "Their gaps, Lombok, Ombai and Wetar, are the deep alternatives to Malacca between the Indian Ocean and the Pacific."
+  },
+  "leyte": {
+   "say": "LAY-tee",
+   "trivia": "Typhoon Haiyan in 2013 devastated Tacloban, Leyte's capital; over 6,000 people died across the region.",
+   "why": "Faces Leyte Gulf and the Surigao Strait; the 1944 landings here led to the largest naval battle in history."
+  },
+  "leyte-gulf": {
+   "say": "LAY-tee",
+   "origin": "Named for Leyte Island, on its western side.",
+   "trivia": "MacArthur waded ashore at Palo on Leyte Gulf in 1944, keeping his promise 'I shall return'.",
+   "why": "Pacific doorway to the central Philippines beside the Surigao Strait; the 1944 landings and battle are still studied in naval doctrine."
+  },
+  "liancourt-rocks": {
+   "say": "lee-an-KOOR",
+   "origin": "Named for the French whaler Le Liancourt, which charted them in 1849.",
+   "trivia": "A small Korean police unit guards them; for decades a fishing couple were the only civilian residents.",
+   "why": "A sore point between US allies South Korea and Japan that complicates trilateral cooperation."
+  },
+  "lombok": {
+   "say": "LOM-bok",
+   "origin": "Usually explained as Sasak lomboq, 'straight'. Lombok is also the Javanese word for chili pepper.",
+   "trivia": "Mount Rinjani, Indonesia's second-highest volcano, has a crater lake with a smaller volcano inside it.",
+   "why": "Its strait to the west is the deep route large ships take instead of Malacca."
   },
   "lombok-strait": {
    "say": "LOM-bok",
    "origin": "Usually explained as Sasak lomboq, 'straight'. Lombok is also the Javanese word for chili pepper.",
    "trivia": "It is a main path of the Indonesian Throughflow, the current that carries Pacific water into the Indian Ocean."
   },
+  "longpo-naval-base": {
+   "say": "LONG-poh",
+   "trivia": "Satellite images show tunnel entrances big enough for submarines cut into the hill.",
+   "why": "Home of China's Jin-class SSBNs and a carrier pier, with quick access to deep South China Sea water."
+  },
+  "louisiade-archipelago": {
+   "say": "loo-EE-zee-ahd",
+   "origin": "Named by French explorer Bougainville in 1768 for King Louis XV.",
+   "trivia": "Japan's 1942 invasion fleet for Port Moresby turned back near here after the Battle of the Coral Sea.",
+   "why": "Southeastern tip of New Guinea between the Coral and Solomon seas, on the approaches to Australia."
+  },
+  "lumbia-air-base": {
+   "say": "LOOM-bee-ah",
+   "trivia": "It was Cagayan de Oro's civilian airport until 2013.",
+   "why": "EDCA site in northern Mindanao."
+  },
+  "lushun-naval-base": {
+   "say": "LOO-shwun",
+   "origin": "Chinese, 'smooth travel'. Port Arthur was the British name, for Lieutenant William Arthur.",
+   "trivia": "Japan's surprise torpedo attack on the Russian fleet here in 1904 started the Russo-Japanese War.",
+   "why": "Northern Theater naval port at the Bohai Strait, guarding the entrance to China's innermost sea."
+  },
+  "luzon": {
+   "say": "loo-ZON",
+   "origin": "From Tagalog lusong, a wooden rice mortar.",
+   "trivia": "Mount Pinatubo's 1991 eruption here helped end the US presence at Clark Air Base.",
+   "why": "Holds Manila, Subic Bay and several EDCA sites; its north faces Taiwan across the Luzon Strait."
+  },
   "luzon-strait": {
    "say": "loo-ZON",
    "origin": "Luzon comes from Tagalog lusong, a wooden mortar for pounding rice.",
    "trivia": "US submariners in World War II called these waters 'Convoy College' for the many Japanese convoys sunk here."
+  },
+  "macclesfield-bank": {
+   "say": "MAK-ulz-feeld",
+   "origin": "Named for HMS Macclesfield, an East India Company ship, in 1701.",
+   "trivia": "It is one of the largest atolls in the world, but entirely underwater.",
+   "why": "Submerged atoll that China claims as the 'Zhongsha Islands', between the Paracels and Scarborough Shoal."
+  },
+  "mactan-benito-ebuen-air-base": {
+   "say": "mahk-TAHN, beh-NEE-toh eh-BWEN",
+   "origin": "Named for Major General Benito Ebuen, a Philippine Air Force commander.",
+   "trivia": "Mactan is where Lapulapu defeated Magellan in 1521.",
+   "why": "EDCA site in Cebu, central to the Visayas."
+  },
+  "magellan-seamounts": {
+   "say": "muh-JEL-un",
+   "origin": "Named for explorer Ferdinand Magellan.",
+   "trivia": "China has applied to explore them for cobalt-rich crusts.",
+   "why": "Seamounts east of the Marianas where Chinese survey ships have worked."
+  },
+  "maizuru": {
+   "say": "my-ZOO-roo",
+   "trivia": "It was the main port for Japanese POWs returning from Siberia after World War II.",
+   "why": "JMSDF base on the Sea of Japan facing Russia and North Korea."
   },
   "makassar-strait": {
    "say": "muh-KASS-ur",
    "origin": "Named for the Makassarese people and their port city of Makassar in southwest Sulawesi.",
    "trivia": "The Wallace Line runs down it: Asian animals on the Borneo side, Australian-type animals beyond Sulawesi."
   },
+  "malaysia": {
+   "say": "muh-LAY-zhuh",
+   "origin": "From Malay, plus the Greek-Latin ending -sia, 'land of the Malays'.",
+   "trivia": "Its Petronas Towers were the world's tallest buildings from 1998 to 2004.",
+   "why": "Lines the Strait of Malacca and claims part of the Spratlys; its waters off Sabah and Sarawak see frequent Chinese coast guard visits."
+  },
+  "maluku-islands": {
+   "say": "mah-LOO-koo",
+   "origin": "Probably from Arabic jazirat al-muluk, 'land of many kings'; the origin is debated.",
+   "trivia": "Cloves and nutmeg grew only here until the 1700s, making them worth more than gold in Europe.",
+   "why": "Eastern Indonesia's straits and seas, Molucca and Halmahera, link the Pacific to the deep Banda Sea route."
+  },
+  "manila": {
+   "say": "muh-NIL-uh",
+   "origin": "From Tagalog may nilad, 'there is nilad', a mangrove shrub that grew on the shore.",
+   "trivia": "It is one of the most densely populated cities in the world.",
+   "why": "Capital of a US treaty ally on the front line of South China Sea disputes."
+  },
+  "manila-bay": {
+   "say": "muh-NIL-uh",
+   "origin": "From Tagalog may nilad, 'there is nilad', a mangrove shrub that grew on the shore.",
+   "trivia": "In 1898, Commodore Dewey destroyed the Spanish fleet here without losing a sailor in combat.",
+   "why": "Approach to Manila and the Philippine Navy; Corregidor at its mouth was the last US stronghold in 1942."
+  },
+  "manila-trench": {
+   "say": "muh-NIL-uh",
+   "trivia": "Scientists warn a large quake here could send a tsunami across the South China Sea.",
+   "why": "Deep water west of Luzon, along the eastern edge of the South China Sea."
+  },
+  "manus": {
+   "say": "MAH-noos",
+   "trivia": "In WWII the US built a huge naval base here at Seeadler Harbor.",
+   "why": "Lombrum naval base is being rebuilt with Australian and US money, giving a port north of New Guinea."
+  },
+  "marcus-wake-seamounts": {
+   "say": "MAR-kus WAYK",
+   "origin": "Named for Marcus Island (Minami-Torishima) and Wake Island.",
+   "trivia": "They are among the oldest seamounts in the Pacific, over 100 million years old.",
+   "why": "Seamount chain on the routes between Japan and Wake Island."
+  },
+  "mariana-islands": {
+   "say": "mair-ee-AH-nuh",
+   "origin": "Named for Mariana of Austria, queen regent of Spain, who sponsored the Jesuit mission there in 1668.",
+   "trivia": "Magellan's fleet landed at Guam in 1521, the first European landfall in the Pacific islands.",
+   "why": "US territory at the heart of the Second Island Chain; Guam, Tinian and Saipan anchor US forces west of Hawaii."
+  },
+  "mariana-trench": {
+   "say": "mair-ee-AH-nuh",
+   "origin": "Named for the nearby Mariana Islands.",
+   "trivia": "If Mount Everest were placed in its deepest point, its peak would still be over 2 km underwater.",
+   "why": "Marks where the Pacific plate dives under the Philippine Sea plate; its depths and slopes shape the undersea environment east of Guam."
+  },
+  "mariana-trough": {
+   "say": "mair-ee-AH-nuh TROF",
+   "trivia": "Hydrothermal vents along it host unusual sea life.",
+   "why": "Active spreading basin just west of Guam and the Marianas."
+  },
+  "matsu-islands": {
+   "say": "MAHT-soo",
+   "origin": "Named for Mazu, the sea goddess said to be buried here.",
+   "trivia": "The tunnels dug for the islands' defense are now tourist sites, and its 'blue tears' glowing plankton draws visitors.",
+   "why": "Taiwan's outpost off Fuzhou; its undersea internet cables were cut by ships in 2023."
+  },
+  "matua": {
+   "say": "mah-TOO-ah",
+   "trivia": "In 2009, the International Space Station photographed Sarychev volcano on Matua erupting.",
+   "why": "Russia is rebuilding Matua's WWII airfield as a military outpost in the middle of the Kurils."
+  },
+  "mayang-do": {
+   "say": "MAH-yahng-doh",
+   "trivia": "Its submarine pens are cut into the island's rock.",
+   "why": "One of North Korea's two main East Sea submarine bases, next to Sinpo."
+  },
+  "mcas-futenma": {
+   "say": "foo-TEN-mah",
+   "trivia": "It sits in the middle of Ginowan city, and plans to replace it have been debated since 1996.",
+   "why": "Marine aviation base in central Okinawa supporting III Marine Expeditionary Force."
+  },
+  "mcas-iwakuni": {
+   "say": "ee-wah-KOO-nee",
+   "trivia": "Its runway was moved onto reclaimed land in the sea to cut noise for the city.",
+   "why": "Home of the carrier air wing for the Yokosuka-based carrier and Marine F-35Bs."
+  },
+  "mcb-hawaii-kaneohe-bay": {
+   "say": "kah-neh-OH-heh",
+   "trivia": "It was attacked minutes before Pearl Harbor on 7 December 1941.",
+   "why": "Home of Navy P-8A patrol squadrons that deploy to the western Pacific."
+  },
+  "meiji-seamount": {
+   "say": "MAY-jee",
+   "origin": "Named for Emperor Meiji of Japan; the Emperor chain is named for Japanese emperors.",
+   "trivia": "It is slowly being carried into the Kuril-Kamchatka Trench, where it will disappear.",
+   "why": "The northern end of the Emperor chain near Kamchatka, close to Russian submarine routes."
+  },
+  "melville-island-australia": {
+   "say": "MEL-vil",
+   "origin": "Named for Robert Dundas, 2nd Viscount Melville, First Lord of the Admiralty.",
+   "trivia": "Fort Dundas, built here in 1824, was the first British settlement in northern Australia; it failed after five years.",
+   "why": "Guards the approaches to Darwin, where US Marines and aircraft rotate each year."
+  },
+  "mid-pacific-mountains": {
+   "say": "MID puh-SIF-ik",
+   "trivia": "Its flat-topped guyots were once islands that sank as the seafloor cooled.",
+   "why": "Seamount chain between Wake Island and Hawaii, on routes across the Central Pacific."
+  },
+  "minami-torishima": {
+   "say": "mee-NAH-mee toh-ree-SHEE-mah",
+   "origin": "Japanese, 'south bird island'. Marcus Island was its old English name.",
+   "trivia": "Rare-earth-rich mud was found on the seafloor around it in 2013.",
+   "why": "Japan's easternmost point, giving it a large exclusive economic zone; a JMSDF and weather station sits on it."
+  },
+  "mindanao": {
+   "say": "min-dah-NOW",
+   "origin": "Probably from the Maguindanao people, 'people of the flood plain'.",
+   "trivia": "The Philippine eagle, one of the world's largest eagles, survives mainly in its forests.",
+   "why": "Southern Philippines facing the Celebes Sea; US special forces supported Philippine counter-terrorism here."
+  },
+  "mindoro": {
+   "say": "min-DOR-oh",
+   "origin": "Said to come from Spanish mina de oro, 'gold mine'.",
+   "trivia": "The tamaraw, a small wild buffalo, lives only on Mindoro.",
+   "why": "Lines the Mindoro Strait and Verde Island Passage, routes between the South China Sea and inner Philippine seas."
+  },
   "mindoro-strait": {
    "say": "min-DOR-oh",
    "origin": "Said to come from Spanish mina de oro, 'gold mine'.",
    "trivia": "Apo Reef, in the strait, is one of the largest continuous coral reefs in the world."
+  },
+  "misawa-air-base": {
+   "say": "mee-SAH-wah",
+   "trivia": "It is the only joint US Air Force, Navy and Japanese air base in Japan.",
+   "why": "Northern P-8A site, close to the Tsugaru Strait and Russian forces around the Sea of Okhotsk."
+  },
+  "mischief-reef": {
+   "say": "MIS-chif",
+   "origin": "Named after Heribert Mischief, a German sailor in the crew that charted it in 1791.",
+   "trivia": "China first built 'fishermen's shelters' on stilts here in 1995.",
+   "why": "One of China's 'big three' Spratly bases, inside the Philippines' exclusive economic zone near Second Thomas Shoal."
+  },
+  "miyako-jima": {
+   "say": "mee-YAH-koh JEE-mah",
+   "trivia": "Its Irabu Bridge, over 3.5 km long, was Japan's longest toll-free bridge when it opened in 2015.",
+   "why": "Japan placed missile units here in 2019-20 covering the Miyako Strait, China's main exit to the Pacific."
   },
   "miyako-strait": {
    "say": "mee-YAH-koh",
    "origin": "Named for Miyako-jima, the island on its southwest side. Kerama Gap comes from the Kerama Islands just west of Okinawa.",
    "trivia": "At about 250 km wide, it is so wide that it holds high seas and international airspace in the middle."
   },
+  "molucca-sea": {
+   "say": "muh-LUK-uh",
+   "origin": "Named for the Moluccas (Maluku), the islands once famous for cloves and nutmeg.",
+   "trivia": "Two island arcs are colliding beneath it, one of the few places on Earth where that happens.",
+   "why": "Deep passage from the Pacific into eastern Indonesia between Sulawesi and Halmahera."
+  },
+  "naha-air-base": {
+   "say": "NAH-hah",
+   "trivia": "Its fighters scramble against Chinese aircraft more than any other base in Japan.",
+   "why": "JMSDF P-3C base watching the Ryukyu straits; Japan's busiest air defense base."
+  },
+  "nampo-naval-base": {
+   "say": "NAHM-poh",
+   "trivia": "A huge sea barrage at Nampo, about 8 km long, holds back the tide from the Taedong River.",
+   "why": "HQ of North Korea's West Sea Fleet, on the Yellow Sea near Pyongyang."
+  },
+  "nankai-trough": {
+   "say": "NAHN-ky TROF",
+   "origin": "Japanese, 'southern sea'.",
+   "trivia": "Japan estimates a high chance of a great earthquake here within the next 30 years.",
+   "why": "A great Nankai quake and tsunami could hit Kure, Kobe and other bases along Japan's south coast."
+  },
+  "natuna-besar": {
+   "say": "nah-TOO-nah buh-SAR",
+   "origin": "Indonesian; besar means 'big'.",
+   "trivia": "Indonesia renamed the waters to its north the North Natuna Sea in 2017, pushing back on China's claims.",
+   "why": "Indonesia's front line against Chinese claims in the southern South China Sea, with an expanded air and naval base."
+  },
+  "natuna-islands": {
+   "say": "nah-TOO-nah",
+   "trivia": "Natuna has one of the world's largest undeveloped natural gas fields.",
+   "why": "China's nine-dash line overlaps Indonesia's waters here; Indonesia has built up forces on Natuna Besar."
+  },
+  "naval-air-facility-atsugi": {
+   "say": "AHT-soo-gee",
+   "trivia": "General MacArthur landed here on 30 August 1945 to start the occupation of Japan.",
+   "why": "JMSDF P-1 patrol aircraft and US Navy helicopters fly from here, covering the approaches to Tokyo Bay."
+  },
+  "naval-base-camilo-osias": {
+   "say": "kah-MEE-loh oh-SEE-ahs",
+   "origin": "Named for Camilo Osias, a Philippine senator and educator.",
+   "trivia": "Santa Ana is next to Palaui Island, a protected marine reserve.",
+   "why": "EDCA site on Luzon's northern tip, facing the Luzon Strait and Taiwan."
+  },
+  "naval-base-guam": {
+   "say": "GWAHM",
+   "trivia": "Apra Harbor is one of the largest deep-water harbors in the Pacific islands.",
+   "why": "Home of forward-deployed US attack submarines at Polaris Point and a submarine tender; key to US undersea power in the Pacific."
+  },
+  "negros": {
+   "say": "NAY-grohs",
+   "origin": "Spanish, named for the dark-skinned Ati people the explorers met there.",
+   "trivia": "It produces about half of the Philippines' sugar.",
+   "why": "Central Visayan island between Panay and Cebu, on the inner sea lanes of the Philippines."
+  },
   "nemuro-strait": {
    "say": "neh-MOO-roh",
    "origin": "Named for the town and peninsula of Nemuro on Hokkaido's eastern tip. Russia calls it the Kunashirsky Strait.",
    "trivia": "Kunashir is clearly visible from Hokkaido across the strait; Japan calls the disputed islands the Northern Territories."
+  },
+  "new-britain": {
+   "say": "noo BRIT-un",
+   "origin": "Named by English explorer William Dampier in 1700.",
+   "trivia": "Rabaul's harbor is a flooded volcanic caldera, still ringed by active volcanoes.",
+   "why": "Rabaul was Japan's main South Pacific base in WWII; the island sits on the Bismarck and Solomon seas."
+  },
+  "new-guinea": {
+   "say": "noo GIN-ee",
+   "origin": "Named in 1545 by Spanish explorer Íñigo Ortiz de Retes, who thought the people looked like those of Guinea in Africa.",
+   "trivia": "Over 800 languages are spoken on the island, more than anywhere else on Earth.",
+   "why": "Forms the north wall of Australia's approaches; Indonesia and Papua New Guinea share it."
+  },
+  "ngerulmud": {
+   "say": "neh-ROOL-mood",
+   "trivia": "It is one of the smallest capitals in the world by population, with only a few hundred people.",
+   "why": "Capital of Palau, a US compact state."
+  },
+  "ningbo": {
+   "say": "NING-boh",
+   "origin": "Chinese, 'calm waves'.",
+   "trivia": "Its Tianyi Pavilion, built in 1561, is China's oldest surviving private library.",
+   "why": "HQ of the Eastern Theater Navy, which faces Taiwan, Japan's Ryukyus and the East China Sea."
+  },
+  "ningbo-zhoushan": {
+   "say": "NING-boh JOH-shahn",
+   "origin": "Ningbo means 'calm waves'. Zhoushan means 'boat mountain'.",
+   "trivia": "It has been the world's busiest port by cargo tonnage for more than a decade.",
+   "why": "Next to the Eastern Theater Navy headquarters at Ningbo and the Zhoushan naval base facing the East China Sea."
+  },
+  "north-korea": {
+   "say": "north kuh-REE-uh",
+   "origin": "Korea comes from Goryeo, a dynasty that ruled from 918 to 1392.",
+   "trivia": "Its two coasts are so far apart by sea that its navy is split into two fleets that cannot easily help each other.",
+   "why": "Building ballistic-missile submarines at Sinpo; a nuclear threat to the region and to US forces in Japan and Guam."
+  },
+  "northern-mariana-islands-us": {
+   "say": "mair-ee-AH-nuh",
+   "origin": "Named for Mariana of Austria, queen regent of Spain.",
+   "trivia": "Its people have been US citizens since 1986.",
+   "why": "Saipan and Tinian back up Guam; the US is building a divert airfield on Tinian."
+  },
+  "ogasawara-plateau": {
+   "say": "oh-gah-sah-WAH-rah",
+   "origin": "Named for the Ogasawara (Bonin) Islands.",
+   "trivia": "It is slowly being dragged into the Izu-Ogasawara Trench.",
+   "why": "Shallower seafloor east of the Bonins, along the Second Island Chain."
+  },
+  "okinawa": {
+   "say": "oh-kee-NAH-wah",
+   "origin": "Japanese, often read as 'rope in the open sea', for its long, thin shape.",
+   "trivia": "The 1945 Battle of Okinawa was the largest amphibious assault in the Pacific war.",
+   "why": "Hosts Kadena Air Base and most US forces in Japan; in the center of the First Island Chain."
+  },
+  "okinawa-trough": {
+   "say": "oh-kee-NAH-wah TROF",
+   "trivia": "It is a young back-arc basin, still slowly pulling apart.",
+   "why": "Deep water inside the Ryukyus, cutting the shallow East China Sea shelf off from the island chain."
+  },
+  "okinotorishima": {
+   "say": "oh-kee-noh-toh-ree-SHEE-mah",
+   "origin": "Japanese, 'remote bird island'.",
+   "trivia": "Japan surrounded its two tiny rocks with concrete and titanium nets to stop them eroding.",
+   "why": "Japan claims a 200 nm zone around it; China says it is a rock, not an island, and sends survey ships."
   },
   "ombai-strait": {
    "say": "OM-by",
    "origin": "Ombai is an old European name for Alor, the island on its north side.",
    "trivia": "It is about 3,250 m deep at most, and whales, whale sharks and manta rays migrate through it."
   },
+  "ominato": {
+   "say": "oh-MEE-nah-toh",
+   "trivia": "It is on Mutsu Bay, near Mount Osore, a volcanic site linked to the afterlife in Japanese belief.",
+   "why": "JMSDF base near the Tsugaru Strait, watching traffic between the Sea of Japan and the Pacific."
+  },
+  "osan-air-base": {
+   "say": "OH-sahn",
+   "trivia": "It is only about 77 km from the DMZ.",
+   "why": "Main US Air Force base in South Korea, home of the 7th Air Force."
+  },
+  "osumi-islands": {
+   "say": "OH-soo-mee",
+   "origin": "Named for old Ōsumi Province of southern Kyushu.",
+   "trivia": "Yakushima has cedar trees thought to be over 2,000 years old and inspired the forest in the film Princess Mononoke.",
+   "why": "Northern gatepost of the Ryukyus; Japan's Mageshima island here is becoming a base for US and Japanese aircraft training."
+  },
   "osumi-strait": {
    "say": "OH-soo-mee",
    "origin": "Named for the Ōsumi Peninsula and old Ōsumi Province of southern Kyushu.",
    "trivia": "Tanegashima, on its south side, hosts Japan's main rocket launch site and is where firearms first reached Japan, in 1543."
+  },
+  "palau": {
+   "say": "pah-LOW",
+   "origin": "From Belau, the local name; the origin is uncertain.",
+   "trivia": "Visitors must sign a pledge to protect the environment, stamped in their passport.",
+   "why": "US compact state east of the Philippines; a US over-the-horizon radar is being built there."
+  },
+  "palau-international-airport": {
+   "say": "pah-LOW",
+   "origin": "Named for Roman Tmetuchl, a Palauan leader.",
+   "trivia": "Palau has no army; the US is responsible for its defense under a compact.",
+   "why": "Palau's gateway; a US over-the-horizon radar here will watch the western Pacific."
+  },
+  "palau-trench": {
+   "say": "pah-LOW",
+   "trivia": "It reaches about 8,000 m deep.",
+   "why": "Deep water off Palau, at the southern end of the Second Island Chain."
+  },
+  "palawan": {
+   "say": "pah-LAH-wahn",
+   "origin": "The origin of the name is not clear; it may come from Chinese Pa-lao-yu, 'land of beautiful harbors'.",
+   "trivia": "Its underground river runs over 8 km through a cave to the sea.",
+   "why": "The Philippines' closest big island to the Spratlys; Oyster Bay and Antonio Bautista Air Base face the disputed waters."
+  },
+  "palikir": {
+   "say": "PAH-lee-keer",
+   "trivia": "Pohnpei, its island, holds Nan Madol, a ruined city of stone built on artificial islets.",
+   "why": "Capital of the Federated States of Micronesia, a US compact state."
+  },
+  "panay": {
+   "say": "pah-NY",
+   "trivia": "Boracay, the famous white-sand island, sits just off its northern tip.",
+   "why": "Western Visayan island between the Sulu Sea and the Sibuyan Sea routes."
+  },
+  "papua-new-guinea": {
+   "say": "PAP-yoo-uh noo GIN-ee",
+   "origin": "Papua is often said to come from a Malay word for 'frizzy-haired'; New Guinea was named for Guinea in Africa.",
+   "trivia": "Over 800 languages are spoken there, more than in any other country.",
+   "why": "Australia's closest neighbor; the US and Australia are upgrading its Lombrum naval base on Manus."
+  },
+  "paracel-islands": {
+   "say": "PAIR-uh-sel",
+   "origin": "Probably from Portuguese parcel, 'shoal' or 'reef'.",
+   "trivia": "China took the whole group from South Vietnam in a short naval battle in January 1974.",
+   "why": "China's military hub of the northern South China Sea, close to Hainan and the Yulin submarine base."
+  },
+  "paramushir": {
+   "say": "pah-rah-moo-SHEER",
+   "origin": "From Ainu, often given as 'wide island'.",
+   "trivia": "US bombers from the Aleutians raided Japanese bases here from 1943 to 1945.",
+   "why": "Northern Kuril island near Kamchatka, between the Fourth and Second Kuril straits."
+  },
+  "parece-vela-basin": {
+   "say": "pah-REH-seh VEH-lah",
+   "origin": "Spanish, 'looks like a sail', the old name of Okinotorishima, whose rocks resembled a ship's sail.",
+   "trivia": "It formed by seafloor spreading between about 30 and 15 million years ago.",
+   "why": "Deep basin between the Kyushu-Palau Ridge and the Marianas, on the way to Guam."
+  },
+  "paya-lebar-air-base": {
+   "say": "PY-ah LEH-bar",
+   "origin": "Malay, 'wide swamp'.",
+   "trivia": "It was Singapore's main international airport until Changi opened in 1981.",
+   "why": "US Navy P-8As have rotated here since 2015, covering the Strait of Malacca and South China Sea."
+  },
+  "pearl-harbor": {
+   "say": "PURL HAR-ber",
+   "origin": "Named for the pearl oysters once found in its waters.",
+   "trivia": "USS Arizona's wreck still leaks small drops of oil, called 'black tears'.",
+   "why": "HQ of the US Pacific Fleet and its submarine force (COMSUBPAC); many attack submarines are home-ported here."
+  },
+  "peleliu": {
+   "say": "PEL-eh-loo",
+   "trivia": "The battle was planned to take four days but took over two months.",
+   "why": "A lesson in how costly island fighting can be; Palau's airstrips here are being looked at for US use again."
+  },
+  "penghu": {
+   "say": "PUNG-hoo",
+   "origin": "Chinese; Pescadores is Portuguese for 'fishermen'.",
+   "trivia": "A single banyan tree about 300 years old in Tongliang covers an entire temple courtyard.",
+   "why": "Taiwan's island group in the middle of the strait, with naval and air bases covering the approaches to Taiwan's west coast."
+  },
+  "peter-the-great-gulf": {
+   "say": "PEE-ter the GRAYT",
+   "origin": "Named in 1859 for Tsar Peter the Great, founder of the Russian Navy.",
+   "trivia": "Vladivostok means 'ruler of the East' in Russian.",
+   "why": "Holds Vladivostok, headquarters of the Russian Pacific Fleet, and nearby naval bases; the fleet's main home port."
+  },
+  "petropavlovsk-kamchatsky": {
+   "say": "peh-troh-PAV-lofsk kam-CHAT-skee",
+   "origin": "Named for Saints Peter and Paul, after Bering's two ships, St. Peter and St. Paul.",
+   "trivia": "No road links it to the rest of Russia; you arrive by air or sea.",
+   "why": "Kamchatka's capital on Avacha Bay, beside the Vilyuchinsk submarine base."
+  },
+  "philippine-sea": {
+   "say": "FIL-ih-peen",
+   "origin": "Named for the Philippines, which take their name from King Philip II of Spain.",
+   "trivia": "The 1944 Battle of the Philippine Sea was nicknamed the 'Great Marianas Turkey Shoot' for the Japanese aircraft lost.",
+   "why": "The main battlespace between the first and second island chains; Chinese ships pass through it to reach Guam and the open Pacific."
+  },
+  "philippine-trench": {
+   "say": "FIL-ih-peen",
+   "trivia": "It reaches about 10,500 m, one of the deepest trenches on Earth.",
+   "why": "Deep water close to the Philippines' Pacific coast, east of Mindanao and Samar."
+  },
+  "philippines": {
+   "say": "FIL-ih-peenz",
+   "origin": "Named for King Philip II of Spain in 1543.",
+   "trivia": "It has about 7,600 islands, but over 90% of the land is on 11 of them.",
+   "why": "US treaty ally with EDCA sites from Luzon to Palawan, on the front line of South China Sea disputes."
+  },
+  "phnom-penh": {
+   "say": "puh-NOM PEN",
+   "origin": "Khmer, 'Penh's hill', after Lady Penh, who founded a temple there in legend.",
+   "trivia": "It sits where the Tonle Sap River meets the Mekong.",
+   "why": "Capital of Cambodia, which has let China help build the Ream naval base."
+  },
+  "pohang-air-base": {
+   "say": "POH-hahng",
+   "trivia": "Pohang is home to POSCO, one of the world's largest steelmakers.",
+   "why": "ROK Navy patrol aircraft base, including new P-8As, covering the Sea of Japan."
+  },
+  "port-klang": {
+   "say": "KLAHNG",
+   "origin": "Named for the Klang River and town.",
+   "trivia": "It is one of the 15 busiest container ports in the world.",
+   "why": "Malaysia's main port on the Strait of Malacca; ships wait off it for berths in the strait."
+  },
+  "port-moresby": {
+   "say": "MORZ-bee",
+   "origin": "Named in 1873 by Captain John Moresby for his father, Admiral Fairfax Moresby.",
+   "trivia": "Japan's attempt to take it by sea in 1942 was stopped at the Battle of the Coral Sea.",
+   "why": "Capital of Papua New Guinea, Australia's closest neighbor."
+  },
+  "pratas-island": {
+   "say": "PRAH-tahs",
+   "origin": "Portuguese prata, 'silver', perhaps for the silver-white sand.",
+   "trivia": "The atoll is a national park with one of the region's healthiest coral reefs.",
+   "why": "Taiwan's lonely outpost near China's coast and the Luzon Strait, guarded by its coast guard."
+  },
+  "pyongyang": {
+   "say": "pyung-YAHNG",
+   "origin": "Korean, 'flat land'.",
+   "trivia": "Its 105-floor Ryugyong Hotel, begun in 1987, has never opened.",
+   "why": "Seat of the Kim regime, which directs North Korea's missile and submarine programs."
+  },
+  "qingdao": {
+   "say": "CHING-dow",
+   "origin": "Chinese, 'green island'.",
+   "trivia": "Germany held it from 1898 to 1914 and left behind Tsingtao, the famous beer.",
+   "why": "HQ of the Northern Theater Navy, guarding the Yellow Sea and Bohai; nearby Jianggezhuang is a nuclear submarine base."
   },
   "qiongzhou-strait": {
    "say": "chyong-JOH",
@@ -135,20 +1455,290 @@
    "trivia": "Hainan has no bridge to the mainland; trains cross the strait on ferries.",
    "tip": "Qiong means Hainan: the Qiongzhou Strait is Hainan's moat."
   },
+  "raaf-base-darwin": {
+   "say": "RAF",
+   "trivia": "It shares its runway with Darwin International Airport.",
+   "why": "Australian base hosting US aircraft and P-8As; covers the Timor and Arafura seas."
+  },
+  "raaf-base-tindal": {
+   "say": "TIN-dul",
+   "origin": "Named for Wing Commander Archibald Tindal, the first RAAF airman killed on Australian soil, at Darwin in 1942.",
+   "trivia": "It is Australia's main fighter base in the north.",
+   "why": "Being upgraded with facilities for six US B-52 bombers, deep in northern Australia."
+  },
+  "ream-naval-base": {
+   "say": "ree-UM",
+   "trivia": "Cambodia demolished a US-funded building at Ream in 2020 before China-funded work began.",
+   "why": "China's first overseas naval foothold in Southeast Asia, on the Gulf of Thailand."
+  },
+  "reed-bank": {
+   "say": "REED",
+   "origin": "Named on British charts. The Philippines calls it Recto Bank, after senator Claro M. Recto.",
+   "trivia": "A Chinese vessel sank a Filipino fishing boat here in 2019.",
+   "why": "Oil and gas prize in the Philippines' zone that China also claims; the site of repeated survey-ship standoffs."
+  },
+  "riau-islands": {
+   "say": "REE-ow",
+   "trivia": "Batam's factories and ferries make it almost a suburb of Singapore, an hour away by boat.",
+   "why": "Line the south side of the Singapore Strait, the narrowest point on the Malacca route."
+  },
+  "rota": {
+   "say": "ROH-tuh",
+   "origin": "Spanish name; Chamorros call it Luta.",
+   "trivia": "It has a quarry of latte stones, the stone pillars that held up ancient Chamorro houses.",
+   "why": "Northern Mariana island right next to Guam, on the approaches to Andersen Air Force Base."
+  },
+  "russia": {
+   "say": "RUSH-uh",
+   "origin": "From the Rus', medieval Norse-Slavic traders who founded Kievan Rus'.",
+   "trivia": "It spans 11 time zones, from the Baltic to the Bering Strait.",
+   "why": "Its Pacific Fleet, with ballistic-missile submarines in Kamchatka, operates from the Sea of Japan to the Bering Sea."
+  },
+  "ryukyu-islands": {
+   "say": "ree-YOO-kyoo",
+   "origin": "From the Chinese name Liuqiu; the islands were the independent Ryukyu Kingdom until Japan annexed them in 1879.",
+   "trivia": "Karate began in the Ryukyu Kingdom, mixing local fighting styles with Chinese martial arts.",
+   "why": "The First Island Chain's southern wall; every Chinese navy route from the East China Sea to the Pacific passes through its gaps."
+  },
+  "ryukyu-trench": {
+   "say": "ree-YOO-kyoo",
+   "trivia": "It reaches over 7,000 m deep.",
+   "why": "Deep water just outside the Ryukyu straits, where Chinese ships and submarines enter the Pacific."
+  },
+  "saipan": {
+   "say": "SY-pan",
+   "trivia": "Japan's loss of Saipan in 1944 brought down Prime Minister Tojo's government.",
+   "why": "Capital of the Northern Marianas; its harbor and airport back up Guam for US forces."
+  },
+  "saipan-international-airport": {
+   "say": "SY-pan",
+   "trivia": "It was built on Japan's wartime Aslito airfield.",
+   "why": "Alternate airfield to Guam for US forces during exercises."
+  },
+  "sakhalin": {
+   "say": "SAK-uh-leen",
+   "origin": "From Manchu sahaliyan ula angga hada, 'peak at the mouth of the black river' (the Amur).",
+   "trivia": "Anton Chekhov visited its penal colony in 1890 and wrote a book on it.",
+   "why": "Russia's oil and gas island, between the Sea of Japan and the Sea of Okhotsk, facing Hokkaido across La Pérouse Strait."
+  },
+  "sakishima-islands": {
+   "say": "sah-KEE-shee-mah",
+   "origin": "Japanese, 'the islands ahead' (at the far end of the chain).",
+   "trivia": "Ishigaki and Iriomote are among the few places in Japan with mangrove forests.",
+   "why": "Japan's front line nearest Taiwan, with new missile and radar units on Miyako, Ishigaki and Yonaguni."
+  },
+  "samar": {
+   "say": "SAH-mar",
+   "trivia": "The San Juanico Bridge, over 2 km long, links Samar to Leyte.",
+   "why": "Faces the Philippine Sea; the San Bernardino Strait at its north end is a Pacific door into the Philippines."
+  },
+  "samar-sea": {
+   "say": "SAH-mar",
+   "origin": "Named for Samar, the Philippines' third-largest island.",
+   "trivia": "Samar's Langun-Gobingob is one of the largest cave systems in the Philippines.",
+   "why": "Small inner sea near the San Bernardino Strait, on a route between the Pacific and the central Philippines."
+  },
   "san-bernardino-strait": {
    "say": "san ber-nar-DEE-noh",
    "origin": "Spanish, named for Saint Bernardine of Siena.",
    "trivia": "Halsey's fleet left it unguarded in 1944, so Kurita's battleships slipped through and surprised Taffy 3 off Samar."
+  },
+  "sangihe-islands": {
+   "say": "SAHNG-ee-hay",
+   "trivia": "Karangetang, on Siau, is one of Indonesia's most active volcanoes.",
+   "why": "Stepping stones between Sulawesi and Mindanao on the Philippine-Indonesian border."
+  },
+  "sasebo": {
+   "say": "SAH-seh-boh",
+   "trivia": "It was a major Imperial Japanese Navy base, and US forces took it over in 1945.",
+   "why": "US amphibious ships and minesweepers are based here, along with JMSDF ships, facing the Korea Strait."
+  },
+  "savu-sea": {
+   "say": "SAH-voo",
+   "origin": "Named for Savu (Sawu) Island, at its southern edge.",
+   "trivia": "It is a marine park and a migration route for blue whales and sperm whales.",
+   "why": "Deep sea south of Flores, linking the Indonesian straits with the Indian Ocean side of Timor."
+  },
+  "scarborough-shoal": {
+   "say": "SKAR-buh-ruh",
+   "origin": "Named for the British East India Company ship Scarborough, wrecked here in 1784.",
+   "trivia": "Its lagoon is about 150 square km but only a few rocks stay above water.",
+   "why": "Seized by China in 2012, only about 220 km from Luzon; a possible site for another Chinese artificial island."
+  },
+  "sea-of-japan": {
+   "say": "juh-PAN",
+   "origin": "Named for Japan, which forms its eastern side. Korea calls it the East Sea.",
+   "trivia": "Its only exits are four straits: Tatar, La Pérouse, Tsugaru and Korea-Tsushima.",
+   "why": "Home waters of the Russian Pacific Fleet at Vladivostok; its four exit straits are classic chokepoints for watching ships and submarines leave.",
+   "tip": "Japan's back yard: the sea between Japan and the Korea-Russia coast."
+  },
+  "sea-of-okhotsk": {
+   "say": "oh-KOTSK",
+   "origin": "Named for Okhotsk, the first Russian settlement on the Pacific coast (1647).",
+   "trivia": "It is the southernmost sea in the Northern Hemisphere to freeze over each winter.",
+   "why": "Russia's ballistic-missile submarine bastion, shielded by the Kurils and Kamchatka; Vilyuchinsk submarines patrol here."
+  },
+  "second-island-chain": {
+   "say": "SEK-und",
+   "origin": "Term from US strategy, taken up by Chinese planners in the 1980s.",
+   "trivia": "Guam sits right in its middle.",
+   "why": "The line where the US bases its forward forces, from Japan to Guam and Palau; China aims to reach past it."
+  },
+  "second-thomas-shoal": {
+   "say": "SEK-und TOM-us",
+   "trivia": "The Philippines ran the rusting BRP Sierra Madre aground here on purpose in 1999.",
+   "why": "China's coast guard has used water cannon and ramming against Philippine resupply boats here."
+  },
+  "senkaku-islands": {
+   "say": "SEN-kah-koo",
+   "origin": "Japanese senkaku, 'pointed pinnacles', a translation of the British name Pinnacle Islands.",
+   "trivia": "Japanese bonito-flake factories ran on Uotsuri-jima until about 1940; the islands have been empty since.",
+   "why": "China's coast guard patrols near them almost daily; the US says they fall under its defense treaty with Japan."
+  },
+  "seoul": {
+   "say": "SOHL",
+   "origin": "Korean, an old word for 'capital'.",
+   "trivia": "About half of South Korea's people live in greater Seoul.",
+   "why": "South Korea's capital, within artillery range of North Korea."
+  },
+  "seto-inland-sea": {
+   "say": "SEH-toh",
+   "origin": "Japanese seto means a narrow strait; the sea is named for the narrow straits that link it to the ocean.",
+   "trivia": "It holds about 3,000 islands, and three bridge routes now link Honshu and Shikoku across it.",
+   "why": "Sheltered home of the JMSDF base and submarine force at Kure; its three narrow entrances make it a natural harbor."
+  },
+  "shanghai": {
+   "say": "shang-HY",
+   "origin": "Chinese, 'upon the sea'.",
+   "trivia": "Its Yangshan deep-water port is built on islands 30 km offshore, linked by a bridge over 32 km long.",
+   "why": "China's largest port and shipbuilding center; Jiangnan Shipyard on nearby Changxing Island builds carriers and destroyers."
+  },
+  "shatsky-rise": {
+   "say": "SHAT-skee",
+   "origin": "Named for Soviet geologist Nikolai Shatsky.",
+   "trivia": "Its Tamu Massif may be one of the largest single volcanoes on Earth.",
+   "why": "Large undersea plateau east of Japan on routes from Japan toward Hawaii."
+  },
+  "shelikhov-gulf": {
+   "say": "SHEL-ih-khov",
+   "origin": "Named for Grigory Shelikhov, an 18th-century Russian fur trader who founded the first Russian colony in Alaska.",
+   "trivia": "Its Penzhina Bay has tides up to about 13 m, the highest in the Pacific.",
+   "why": "Remote northern arm of the Sea of Okhotsk, Russia's submarine bastion; little traffic and ice-bound much of the year."
+  },
+  "shenzhen": {
+   "say": "SHUN-jun",
+   "origin": "Chinese, 'deep drains', for the paddy-field ditches of the fishing village it once was.",
+   "trivia": "It grew from a town of about 30,000 in 1979 to over 17 million people.",
+   "why": "Major container port and tech hub on the Pearl River Delta, facing Hong Kong."
+  },
+  "shikoku": {
+   "say": "shee-KOH-koo",
+   "origin": "Japanese, 'four provinces', for its four old provinces.",
+   "trivia": "An 88-temple Buddhist pilgrimage loops around the island, about 1,200 km on foot.",
+   "why": "Lines the south side of the Seto Inland Sea, the sheltered waters of the Kure naval base."
+  },
+  "shikoku-basin": {
+   "say": "shee-KOH-koo",
+   "origin": "Named for Shikoku, to its north.",
+   "trivia": "It formed when the Izu-Bonin arc split apart, opening a new seafloor.",
+   "why": "Deep water south of Japan's main islands between the Ryukyus and the Izu-Bonin chain."
+  },
+  "shikotan": {
+   "say": "shee-KOH-tahn",
+   "origin": "From Ainu, said to mean 'large village'.",
+   "trivia": "A 1956 Soviet-Japanese declaration offered to return Shikotan and the Habomais after a peace treaty, which was never signed.",
+   "why": "Smallest of the four disputed islands Japan claims; a bargaining chip in any Russia-Japan settlement."
+  },
+  "shirshov-ridge": {
+   "say": "SHEER-shof",
+   "origin": "Named for Soviet oceanographer Pyotr Shirshov.",
+   "trivia": "Shirshov drifted across the Arctic on an ice floe in 1937-38 on the first North Pole drifting station.",
+   "why": "Splits the western Bering Sea, close to Kamchatka."
+  },
+  "shumshu": {
+   "say": "SHOOM-shoo",
+   "trivia": "The 1945 battle here was fought after Japan announced its surrender and was one of the last of World War II.",
+   "why": "Northernmost Kuril, just across the First Kuril Strait from Kamchatka's Cape Lopatka."
   },
   "sibutu-passage": {
    "say": "see-BOO-too",
    "origin": "Named for Sibutu Island, on its east side.",
    "trivia": "The 1898 treaty line missed Sibutu; the US paid Spain $100,000 for it and Cagayan de Sulu in 1900."
   },
+  "sibuyan-sea": {
+   "say": "see-BOO-yahn",
+   "origin": "Named for Sibuyan Island, in the middle of it.",
+   "trivia": "The wreck of the Musashi was found 1 km down in 2015 by a team led by Microsoft co-founder Paul Allen.",
+   "why": "Central Philippine route between the San Bernardino Strait and the South China Sea; Kurita's Center Force crossed it in 1944."
+  },
+  "sihanoukville": {
+   "say": "see-AH-nook-vil",
+   "origin": "Named for King Norodom Sihanouk, who opened the port in the 1960s.",
+   "trivia": "Chinese casinos and construction transformed it in the 2010s.",
+   "why": "Cambodia's only deep-water port, next to Ream Naval Base, which China helped rebuild."
+  },
+  "simushir": {
+   "say": "see-moo-SHEER",
+   "trivia": "Its Broutona Bay is a flooded volcanic crater whose narrow mouth hid Soviet submarines.",
+   "why": "The old Kraternaya submarine base shows why the central Kurils matter: they guard the Bussol Strait."
+  },
+  "singapore": {
+   "say": "SING-uh-por",
+   "origin": "Sanskrit Singapura, 'lion city'.",
+   "trivia": "About a quarter of its land has been reclaimed from the sea.",
+   "why": "Guards the Singapore Strait; hosts US littoral ships and P-8As and can berth carriers at Changi."
+  },
   "singapore-strait": {
    "say": "SING-uh-por",
    "origin": "Singapore comes from Sanskrit Singapura, 'lion city'.",
    "trivia": "Horsburgh Lighthouse guards its eastern entrance; the World Court awarded its rock to Singapore in 2008."
+  },
+  "sinpo": {
+   "say": "SIN-poh",
+   "trivia": "North Korea launched its first submarine-launched ballistic missile from here in 2015-16.",
+   "why": "North Korea's ballistic missile submarine yard; new boats and launch tests here are closely watched."
+  },
+  "solomon-islands": {
+   "say": "SOL-uh-mun",
+   "origin": "Named in 1568 by Spanish explorer Mendaña, hoping they held King Solomon's gold.",
+   "trivia": "It has over 900 islands, and most people speak Pijin.",
+   "why": "Its 2022 security pact with China raised concerns about a Chinese base astride US-Australia sea lanes."
+  },
+  "solomon-islands-archipelago": {
+   "say": "SOL-uh-mun",
+   "origin": "Named by Spanish explorer Álvaro de Mendaña in 1568, hoping they held King Solomon's gold.",
+   "trivia": "John F. Kennedy's PT-109 was sunk here in 1943; islanders carried his message, scratched on a coconut.",
+   "why": "Site of the 1942-43 Solomons campaign; a 2022 Solomon Islands security pact with China raised concerns about a Chinese base."
+  },
+  "solomon-sea": {
+   "say": "SOL-uh-mun",
+   "origin": "Named for the Solomon Islands, which Spanish explorer Mendaña named in 1568 after King Solomon's legendary riches.",
+   "trivia": "It holds the New Britain Trench, over 9,000 m deep.",
+   "why": "Site of the 1942-43 Solomons campaign; still on the routes between the US, Australia and Papua New Guinea."
+  },
+  "south-china-sea": {
+   "say": "SOWTH CHY-nuh",
+   "origin": "Named by Europeans for its place south of China. Vietnam calls it the East Sea, the Philippines the West Philippine Sea.",
+   "trivia": "Trillions of dollars of trade pass through it each year.",
+   "why": "China's Southern Theater navy and the Yulin submarine base on Hainan; disputed islands, Chinese-built outposts and frequent close encounters."
+  },
+  "south-korea": {
+   "say": "sowth kuh-REE-uh",
+   "origin": "Korea comes from Goryeo, a dynasty that ruled from 918 to 1392.",
+   "trivia": "It builds more ships than any country except China.",
+   "why": "US treaty ally with a strong navy and submarine force, facing North Korea on two seas."
+  },
+  "sovetskaya-gavan": {
+   "say": "sah-VYET-skah-yah GAH-vun",
+   "origin": "Russian, 'Soviet harbor'.",
+   "trivia": "The Russian frigate Pallada was scuttled in its bay in 1856 to avoid capture.",
+   "why": "Pacific Fleet port on the Tatar Strait, with an air base nearby."
+  },
+  "spratly-islands": {
+   "say": "SPRAT-lee",
+   "origin": "Named for Richard Spratly, a British whaling captain who sighted one of the islands in 1843.",
+   "trivia": "Over 100 reefs and islets; very few are natural islands above water at high tide.",
+   "why": "Six claimants; China's three big artificial islands here have runways, radars and missiles in the middle of the South China Sea."
   },
   "strait-of-malacca": {
    "say": "muh-LAK-uh",
@@ -161,15 +1751,84 @@
    "trivia": "Stalin began a rail tunnel to Sakhalin under it in 1950; work stopped after his death in 1953.",
    "tip": "Nevelskoy is the narrow neck of the Tatar Strait, near its south end."
   },
+  "su-ao-naval-base": {
+   "say": "soo-OW",
+   "trivia": "Su'ao is also a big fishing port, famous for its natural cold springs.",
+   "why": "Taiwan's east-coast base, facing the Pacific, harder for China to reach from the strait."
+  },
+  "subi-reef": {
+   "say": "SOO-bee",
+   "trivia": "It is only about 25 km from the Philippine-held island of Thitu (Pag-asa).",
+   "why": "One of China's 'big three' Spratly bases, with a 3,000 m runway; watches the Philippine island of Thitu."
+  },
+  "subic-bay": {
+   "say": "SOO-bik",
+   "trivia": "When the US left in 1992 it was the largest US Navy base outside the US.",
+   "why": "Deep-water bay on the South China Sea now used for US ship visits, repairs and a growing defense role."
+  },
+  "suiko-seamount": {
+   "say": "soo-EE-koh",
+   "origin": "Named for Empress Suiko of Japan, who reigned around 600 AD.",
+   "trivia": "Drilling showed it formed at a different latitude, suggesting the Hawaiian hotspot has moved.",
+   "why": "Middle of the Emperor chain, on routes between Japan and Alaska."
+  },
+  "sulawesi": {
+   "say": "soo-lah-WAY-see",
+   "origin": "Possibly from sula (island) and besi (iron), for its iron ore. Celebes is the old European name.",
+   "trivia": "Its four-armed shape is one of the most recognizable on any map.",
+   "why": "Sits between the Makassar Strait and the Molucca Sea, two deep routes between the Pacific and Indian Oceans.",
+   "tip": "Sulawesi looks like a letter K, or an orchid: four arms around a center."
+  },
+  "sulu-archipelago": {
+   "say": "SOO-loo",
+   "trivia": "The Sultanate of Sulu once ruled much of north Borneo; Malaysia paid its heirs a yearly fee for Sabah until 2013.",
+   "why": "Links Mindanao to Borneo; long a route for smuggling, piracy and militants between the Philippines, Malaysia and Indonesia."
+  },
+  "sulu-sea": {
+   "say": "SOO-loo",
+   "origin": "Named for the Sulu Archipelago and the old Sultanate of Sulu.",
+   "trivia": "Tubbataha Reef, in the middle of it, is a UNESCO World Heritage Site that a US minesweeper ran aground on in 2013.",
+   "why": "Inner Philippine sea linking the South China Sea and the Celebes Sea; long troubled by piracy and kidnapping."
+  },
+  "sumatra": {
+   "say": "soo-MAH-truh",
+   "origin": "Probably from Samudra, an old kingdom whose name means 'ocean'.",
+   "trivia": "The 2004 Indian Ocean tsunami started off its northern tip.",
+   "why": "Lines the southwest side of the Strait of Malacca, the world's busiest oil chokepoint."
+  },
   "sunda-strait": {
    "say": "SOON-duh",
    "origin": "Named for the Sundanese people of western Java.",
    "trivia": "Krakatoa's 1883 eruption was heard about 4,800 km away, the loudest sound in recorded history."
   },
+  "surabaya": {
+   "say": "soo-rah-BY-ah",
+   "origin": "Javanese, from sura (shark) and baya (crocodile), from a legend of the two fighting.",
+   "trivia": "Its shark-and-crocodile statue is the city's symbol.",
+   "why": "Home of Indonesia's main naval base and the PAL shipyard that builds its submarines and warships."
+  },
   "surigao-strait": {
    "say": "soo-ree-GAH-oh",
    "origin": "Named for Surigao, the province and city on Mindanao's northeast tip.",
    "trivia": "Magellan's expedition anchored at Limasawa, near its southern approach, in 1521."
+  },
+  "taipei": {
+   "say": "ty-PAY",
+   "origin": "Chinese, 'north of Taiwan'.",
+   "trivia": "Taipei 101 was the world's tallest building from 2004 to 2010.",
+   "why": "Taiwan's capital, about 180 km from mainland China."
+  },
+  "taiwan": {
+   "say": "ty-WAHN",
+   "origin": "Probably from Tayouan, a coastal place name near Tainan used by the Dutch.",
+   "trivia": "It has been self-governing since 1949, when the Republic of China government moved there.",
+   "why": "The most likely flashpoint between the US and China; its defense depends on control of the surrounding seas."
+  },
+  "taiwan-island": {
+   "say": "ty-WAHN",
+   "origin": "Probably from Tayouan, a coastal place name near Tainan used by the Dutch. Formosa is Portuguese for 'beautiful island'.",
+   "trivia": "It makes most of the world's most advanced computer chips.",
+   "why": "The center of the First Island Chain and the most likely flashpoint for a US-China conflict."
   },
   "taiwan-strait": {
    "say": "ty-WAHN",
@@ -177,15 +1836,93 @@
    "trivia": "Much of it is under 100 m deep; in the last ice age it was dry land.",
    "tip": "Formosa means 'beautiful': the Formosa Strait is the 130 km gap west of Taiwan."
   },
+  "talaud-islands": {
+   "say": "tah-LOWD",
+   "trivia": "They are home to the red-and-blue lory, a parrot found nowhere else.",
+   "why": "Indonesia's northernmost islands, facing the Philippine Sea near Mindanao."
+  },
+  "tanegashima": {
+   "say": "tah-neh-gah-SHEE-mah",
+   "origin": "Japanese, 'seed island'.",
+   "trivia": "Portuguese traders brought the first firearms to Japan here in 1543, and Japanese guns were long called tanegashima.",
+   "why": "JAXA's main rocket launch site; overlooks the Ōsumi Strait south of Kyushu."
+  },
+  "tanimbar-islands": {
+   "say": "tah-NIM-bar",
+   "trivia": "The Masela gas field lies offshore, one of Indonesia's largest.",
+   "why": "On the northern side of the Arafura Sea, between eastern Indonesia and northern Australia."
+  },
+  "tanjung-pelepas": {
+   "say": "TAHN-joong peh-LEH-pahs",
+   "origin": "Malay; tanjung means 'cape'.",
+   "trivia": "Maersk shifted much of its transshipment from Singapore to it in 2000, overnight making it a major port.",
+   "why": "Container port at the southern tip of Malaysia facing Singapore, on the Malacca route."
+  },
   "tatar-strait": {
    "say": "TAH-tur",
    "origin": "From Tartary, the old European name for all of northeast Asia. Japan calls it the Mamiya Strait, after explorer Mamiya Rinzō.",
    "trivia": "Europeans long thought Sakhalin was a peninsula; Mamiya (1809) and Nevelskoy (1849) proved the strait goes through."
   },
+  "thailand": {
+   "say": "TY-land",
+   "origin": "Thai, 'land of the free'. It was called Siam until 1939.",
+   "trivia": "It is the only Southeast Asian country never colonized by a European power.",
+   "why": "US treaty ally; hosts Cobra Gold, one of the largest military exercises in Asia."
+  },
+  "tianjin": {
+   "say": "tyen-JIN",
+   "origin": "Chinese, 'heavenly ford' (river crossing).",
+   "trivia": "A 2015 chemical explosion at the port was felt kilometers away and killed over 170 people.",
+   "why": "Beijing's port on the Bohai Sea, deep inside waters reached only through the Bohai Strait."
+  },
+  "timor": {
+   "say": "TEE-mor",
+   "origin": "From Malay timur, 'east'.",
+   "trivia": "Timor-Leste became independent in 2002, the first new country of the 21st century.",
+   "why": "Lines the deep Ombai-Wetar route between the Pacific and Indian Oceans, near Darwin."
+  },
+  "timor-leste": {
+   "say": "TEE-mor LESH-tay",
+   "origin": "Timor means 'east' in Malay; leste is Portuguese for 'east', so the name means 'east east'.",
+   "trivia": "It became independent in 2002, the first new country of the 21st century.",
+   "why": "Small state on the deep Ombai-Wetar route; China and Australia both seek influence there."
+  },
+  "timor-sea": {
+   "say": "TEE-mor",
+   "origin": "Named for Timor; timur means 'east' in Malay.",
+   "trivia": "Its gas fields were the subject of a 2018 treaty that set the sea boundary between Australia and Timor-Leste.",
+   "why": "Approach to Darwin, where US Marines rotate each year; between Australia and the deep Ombai-Wetar route."
+  },
+  "tinian": {
+   "say": "TIN-ee-un",
+   "trivia": "North Field was once the busiest airfield in the world, with four long runways.",
+   "why": "The US military is reopening North Field as a backup airfield to spread forces beyond Guam."
+  },
+  "tinian-international-airport": {
+   "say": "TIN-ee-un",
+   "trivia": "The atomic bomb loading pits are preserved at nearby North Field.",
+   "why": "US divert airfield being built so aircraft can operate if Guam is attacked."
+  },
+  "toejo-dong": {
+   "say": "TWEH-joh-dong",
+   "why": "HQ of North Korea's East Sea Fleet on the Sea of Japan coast."
+  },
   "tokara-strait": {
    "say": "toh-KAH-rah",
    "origin": "Named for the Tokara Islands, a chain of small volcanic islands south of Yakushima.",
    "trivia": "The Watase Line, a wildlife boundary between temperate and tropical Asia, runs through it."
+  },
+  "tokyo": {
+   "say": "TOH-kee-oh",
+   "origin": "Japanese, 'eastern capital'. It was called Edo until 1868.",
+   "trivia": "Greater Tokyo is the most populous metropolitan area in the world.",
+   "why": "Seat of Japan's government and the US Forces Japan headquarters at Yokota."
+  },
+  "tokyo-bay": {
+   "say": "TOH-kee-oh",
+   "origin": "Named for Tokyo, which means 'eastern capital'.",
+   "trivia": "Japan signed its World War II surrender aboard USS Missouri in Tokyo Bay on 2 September 1945.",
+   "why": "Holds Fleet Activities Yokosuka, home of the US Seventh Fleet and its forward-deployed carrier."
   },
   "torres-strait": {
    "say": "TOR-ez",
@@ -198,10 +1935,37 @@
    "origin": "Named for the Tsugaru region at the northern tip of Honshu.",
    "trivia": "Blakiston's Line runs through it: brown bears live north of it, black bears and snow monkeys south of it."
   },
+  "tsushima": {
+   "say": "tsoo-SHEE-mah",
+   "origin": "Japanese, usually read as 'harbor island'.",
+   "trivia": "Its leopard cat, the Tsushima yamaneko, lives nowhere else in Japan.",
+   "why": "Splits the Korea Strait; Japan has a radar station here watching ships enter and leave the Sea of Japan."
+  },
   "tsushima-strait": {
    "say": "tsoo-SHEE-mah",
    "origin": "Japanese, usually read as tsu (harbor) plus shima (island): 'harbor island'.",
    "trivia": "The Mongol invasion fleets of 1274 and 1281 struck Tsushima first on their way to Japan."
+  },
+  "ulithi": {
+   "say": "OO-lih-thee",
+   "trivia": "In 1945 it held over 600 US ships at once, the world's largest naval anchorage at the time.",
+   "why": "Classic example of a forward fleet anchorage between Guam and Palau."
+  },
+  "ulleungdo": {
+   "say": "OOL-lung-doh",
+   "trivia": "It was a separate kingdom, Usan-guk, until Silla conquered it in 512.",
+   "why": "South Korea's outpost in the Sea of Japan, between the Korean coast and the disputed Liancourt Rocks."
+  },
+  "umnak-plateau": {
+   "say": "OOM-nak",
+   "origin": "Named for Umnak Island in the eastern Aleutians.",
+   "trivia": "It sits on the Bering Sea side of the eastern Aleutians.",
+   "why": "Shallower seafloor near the eastern Aleutian passes into the Bering Sea."
+  },
+  "urup": {
+   "say": "oo-ROOP",
+   "trivia": "Maarten de Vries thought it was part of North America in 1643 and named it Company Land.",
+   "why": "Uninhabited island between the Frieza and Bussol straits, the deep gaps out of the Sea of Okhotsk."
   },
   "verde-island-passage": {
    "say": "VER-deh",
@@ -209,21 +1973,147 @@
    "trivia": "Batangas City, on its north shore, is one of the Philippines' busiest ports.",
    "tip": "Verde means green: the green passage between Luzon and Mindoro."
   },
+  "vietnam": {
+   "say": "vee-et-NAHM",
+   "origin": "Vietnamese, 'Viet of the south'.",
+   "trivia": "Its coastline is over 3,200 km long.",
+   "why": "Major South China Sea claimant, with Cam Ranh Bay and its own Kilo-class submarine force."
+  },
+  "vilyuchinsk-rybachiy": {
+   "say": "vil-YOO-chinsk, rih-BAH-chee",
+   "origin": "Vilyuchinsk is named for Vilyuchik volcano. Rybachiy means 'fishing'.",
+   "trivia": "It is a closed town: outsiders need a special permit to enter.",
+   "why": "Home of Russia's Pacific ballistic-missile and cruise-missile submarines; it opens straight into the Pacific."
+  },
+  "visayan-sea": {
+   "say": "vih-SY-un",
+   "origin": "Named for the Visayas, the central island group of the Philippines.",
+   "trivia": "It is one of the most heavily fished seas in the Philippines.",
+   "why": "Inner Philippine sea among the Visayas; carries the ferry and fishing traffic of the central islands."
+  },
+  "visayas": {
+   "say": "vih-SY-us",
+   "origin": "Named for the Visayan (Bisaya) people; the origin of Bisaya itself is debated.",
+   "trivia": "Cebuano, a Visayan language, is spoken by more people than any Philippine language except Tagalog.",
+   "why": "The middle of the Philippines; its seas and straits link the Pacific with the Sulu and South China seas."
+  },
   "vitiaz-strait": {
    "say": "VIT-yahz",
    "origin": "Named for the Russian corvette Vityaz, which carried explorer Nicholas Miklouho-Maclay here in 1871.",
    "trivia": "A later Soviet research ship Vityaz measured the Mariana Trench at over 11,000 m in 1957.",
    "tip": "Vitiaz is the gap at New Guinea's Huon Peninsula: Bismarck Sea above, Solomon Sea below."
   },
+  "vladivostok": {
+   "say": "vlad-ih-VOS-tok",
+   "origin": "Russian, 'ruler of the East'.",
+   "trivia": "It is the eastern end of the Trans-Siberian Railway, 9,289 km from Moscow.",
+   "why": "HQ of the Russian Pacific Fleet; surface ships and some submarines are based here and at nearby bays."
+  },
+  "volcano-islands": {
+   "say": "vol-KAY-noh",
+   "origin": "English translation of the Japanese Kazan Rettō, 'volcano chain'.",
+   "trivia": "Nishinoshima, nearby, has grown from a new volcanic eruption since 2013.",
+   "why": "Iwo Jima hosts a JMSDF airfield that US carrier pilots use for landing practice."
+  },
+  "vostochny-port": {
+   "say": "vah-STOTCH-nee",
+   "origin": "Russian, 'eastern'.",
+   "trivia": "It is the end point for much of Russia's coal shipped to Asia.",
+   "why": "Russian Far East export port near Nakhodka on the Sea of Japan, east of Vladivostok."
+  },
+  "west-caroline-basin": {
+   "say": "KAIR-uh-line",
+   "trivia": "It is over 4,000 m deep.",
+   "why": "Deep water north of New Guinea, on the approaches between Palau and Australia."
+  },
+  "west-philippine-basin": {
+   "say": "FIL-ih-peen",
+   "trivia": "It is one of the oldest parts of the Philippine Sea floor, about 40-60 million years old.",
+   "why": "The deep water of the western Philippine Sea that Chinese ships cross toward Guam."
+  },
   "wetar-strait": {
    "say": "WEH-tar",
    "origin": "Named for Wetar Island, on its north side.",
    "trivia": "Timor-Leste's capital Dili and its Atauro Island face each other across the strait."
   },
+  "white-beach-naval-facility": {
+   "say": "WHITE BEECH",
+   "trivia": "It sits on the Katsuren Peninsula on Okinawa's quieter east side.",
+   "why": "Okinawa's deep-water pier for US Navy ships, including attack submarine port calls."
+  },
+  "wonsan-naval-base": {
+   "say": "WON-sahn",
+   "trivia": "The USS Pueblo was seized off Wonsan in 1968 and is still held in Pyongyang.",
+   "why": "Large East Sea Fleet base on the Sea of Japan; a frequent site of missile launches."
+  },
+  "woody-island": {
+   "say": "WOOD-ee",
+   "trivia": "Sansha, the Chinese 'city' that administers its sea claims, is based on this small island.",
+   "why": "China's administrative and military hub for the Paracels, with a runway, fighter jets and missile deployments."
+  },
+  "xiangshan-submarine-base": {
+   "say": "shyahng-SHAHN",
+   "origin": "Chinese, 'elephant mountain'.",
+   "why": "Eastern Theater diesel submarine base south of Ningbo, facing the East China Sea and Taiwan."
+  },
+  "xiaopingdao-naval-base": {
+   "say": "shyow-PING-dow",
+   "origin": "Chinese, 'little flat island'.",
+   "trivia": "China's experimental Golf-class ballistic missile submarine was tested from here for decades.",
+   "why": "Submarine missile test site near Dalian; new submarine launches and tests here are watched closely."
+  },
+  "yamato-rise": {
+   "say": "yah-MAH-toh",
+   "origin": "Named for the Japanese survey ship Yamato, which charted it in the 1920s.",
+   "trivia": "North Korean and Chinese fishing boats often clash with Japan's coast guard over it.",
+   "why": "Shallow bank in the middle of the Sea of Japan; a busy fishing ground."
+  },
+  "yap": {
+   "say": "YAHP",
+   "trivia": "Its stone money discs, called rai, can be over 3 m wide and are still used for big deals.",
+   "why": "On the approaches between Guam and Palau, within the US compact area of Micronesia."
+  },
+  "yap-trench": {
+   "say": "YAHP",
+   "trivia": "It reaches about 8,500 m deep.",
+   "why": "Deep water east of Yap, between Guam and Palau."
+  },
+  "yellow-sea": {
+   "say": "YEL-oh",
+   "origin": "Named for the yellow silt carried in by the Yellow River and other Chinese rivers. Korea calls it the West Sea.",
+   "trivia": "Its tides at Incheon reach about 9 m, which made the 1950 Inchon landing so risky.",
+   "why": "Shallow sea between China and Korea; home to China's North Sea Fleet at Qingdao and contested with North Korea along the Northern Limit Line."
+  },
+  "yeonpyeong-island": {
+   "say": "YUN-pyung",
+   "trivia": "It is famous for blue crabs, and fishing boats from both Koreas and China crowd its waters in crab season.",
+   "why": "North Korean artillery shelled it in 2010; a flashpoint on the Northern Limit Line."
+  },
   "yokoate-channel": {
    "say": "yoh-koh-AH-tay",
    "origin": "Named for Yokoatejima, the southernmost of the Tokara Islands.",
    "trivia": "Yokoatejima is a small, uninhabited volcanic island about 60 km northwest of Amami Ōshima."
+  },
+  "yokohama": {
+   "say": "yoh-koh-HAH-mah",
+   "origin": "Japanese, 'horizontal beach', for the sandbar the old fishing village stood on.",
+   "trivia": "It was a small fishing village until it became one of Japan's first ports opened to foreign trade, in 1859.",
+   "why": "Major port on Tokyo Bay, near Yokosuka and the US Army's North Dock logistics base."
+  },
+  "yokosuka": {
+   "say": "yoh-KOH-skah",
+   "trivia": "Its dry dock was built in the 1870s with French help and is still in use.",
+   "why": "HQ of the US Seventh Fleet and home port of the forward-deployed carrier; the heart of the US Navy in the western Pacific."
+  },
+  "yokota-air-base": {
+   "say": "yoh-KOH-tah",
+   "trivia": "It controls a large block of airspace over Tokyo, which civilian flights must route around.",
+   "why": "HQ of US Forces Japan and the main US airlift hub in Japan."
+  },
+  "yonaguni": {
+   "say": "yoh-nah-GOO-nee",
+   "trivia": "Divers argue about whether the stepped rocks of the Yonaguni Monument are natural or carved.",
+   "why": "Japan's westernmost island, 110 km from Taiwan, with radar and electronic warfare units since 2016."
   },
   "yonaguni-iriomote-waterway": {
    "say": "yoh-nah-GOO-nee, ee-ree-oh-MOH-tay",
@@ -234,6 +2124,29 @@
    "say": "yoh-nah-GOO-nee, ty-WAHN",
    "origin": "Named for Yonaguni and Taiwan, the land on either side.",
    "trivia": "On a few clear days a year, Taiwan's mountains can be seen from Yonaguni."
+  },
+  "yulin-naval-base": {
+   "say": "YOO-lin",
+   "origin": "Chinese, 'elm forest'.",
+   "trivia": "Sanya, next door, is China's top beach resort.",
+   "why": "Southern Theater base on Hainan's south coast with deep water just offshore, ideal for submarines."
+  },
+  "zhanjiang": {
+   "say": "jahn-JYAHNG",
+   "origin": "Chinese, 'clear river'.",
+   "trivia": "France held it as Kwangchowan from 1898 to 1945.",
+   "why": "HQ of the Southern Theater Navy, which covers the South China Sea and its artificial islands."
+  },
+  "zhoushan-naval-base": {
+   "say": "JOH-shahn",
+   "origin": "Chinese, 'boat mountain'.",
+   "trivia": "The Zhoushan islands hold over 1,300 islands, the largest archipelago off China's coast.",
+   "why": "Eastern Theater base in the Zhoushan islands; ships sortie from here toward the Miyako Strait."
+  },
+  "zuoying-naval-base": {
+   "say": "zwoh-YING",
+   "trivia": "Taiwan's first home-built submarine, Hai Kun, was launched in Kaohsiung in 2023.",
+   "why": "Taiwan's largest naval base, home of its submarines and main fleet."
   }
  }
 }
