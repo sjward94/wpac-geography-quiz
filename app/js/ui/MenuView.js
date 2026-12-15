@@ -178,7 +178,7 @@ export class MenuView {
   /** Today's challenge: same 10 places for everyone; shows today's result once played. */
   dailyButton() {
     const { label, result } = this.daily();
-    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${marksText(result.marks)} · tap to play again` : 'Same 10 places for everyone today · Find on map';
+    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${marksText(result.marks)} · tap to play again` : 'Same 10 for everyone today · Name it, Find it, Type it';
     return el('button', { type: 'button', class: `preset daily${result ? ' done' : ''}`, onClick: () => this.onDaily?.() },
       el('strong', { text: `Daily challenge · ${label}` }), el('span', { text: hint }));
   }

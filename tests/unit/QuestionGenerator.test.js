@@ -15,6 +15,15 @@ describe('QuestionGenerator', () => {
     expect(round[0].choices).toBeUndefined();
   });
 
+  it('in a mixed round, gives each question its own mode and options only to Name it', () => {
+    const modes = [MODES.MULTIPLE_CHOICE, MODES.MAP_CLICK, MODES.TYPE_NAME];
+    const round = gen.buildRound({ targets: seas, mode: MODES.MULTIPLE_CHOICE, count: 3, modes });
+    expect(round.map((q) => q.mode)).toEqual(modes);
+    expect(round[0].choices).toHaveLength(4);
+    expect(round[1].choices).toBeUndefined();
+    expect(round[2].choices).toBeUndefined();
+  });
+
   it('gives multiple-choice questions four unique options including the answer', () => {
     for (const q of gen.buildRound({ targets: seas, mode: MODES.MULTIPLE_CHOICE })) {
       const ids = q.choices.map((c) => c.id);

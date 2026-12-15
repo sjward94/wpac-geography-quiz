@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.36.0",
+    "date": "2026-12-15",
+    "notes": [
+      "The daily challenge is now a mix: 4 Name it, then 3 Find it, then 3 Type it. Everyone still gets the same 10 places, and the same options in Name it",
+      "Daily answers count toward each place's path in the mode they were asked in. Daily points are unchanged (by level only)"
+    ]
+  },
+  {
     "version": "1.35.0",
     "date": "2026-12-14",
     "notes": [

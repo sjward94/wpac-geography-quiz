@@ -19,13 +19,18 @@ export class QuestionGenerator {
    * @param {string} opts.mode one of MODES
    * @param {number} [opts.count] questions wanted; capped at pool size
    * @param {number} [opts.choiceCount] options per multiple-choice question
-   * @returns {{target: object, choices?: object[]}[]}
+   * @param {string[]|null} [opts.modes] a mode per question, for mixed rounds (the daily); each
+   *   question then carries its `mode`. Missing entries use `mode`.
+   * @returns {{target: object, choices?: object[], mode?: string}[]}
    */
-  buildRound({ targets, pool = targets, mode, count = 10, choiceCount = 4, picked: preset = null }) {
+  buildRound({ targets, pool = targets, mode, count = 10, choiceCount = 4, picked: preset = null, modes = null }) {
     // `picked`: targets already chosen (e.g. by Smart review); otherwise pick at random.
     const picked = preset ?? shuffle(targets, this.rng).slice(0, Math.min(count, targets.length));
-    if (mode === MODES.MAP_CLICK || mode === MODES.TYPE_NAME) return picked.map((target) => ({ target }));
-    return picked.map((target) => ({ target, choices: this.choicesFor(target, pool, choiceCount) }));
+    return picked.map((target, i) => {
+      const m = modes?.[i] ?? mode;
+      const q = m === MODES.MAP_CLICK || m === MODES.TYPE_NAME ? { target } : { target, choices: this.choicesFor(target, pool, choiceCount) };
+      return modes ? { ...q, mode: m } : q;
+    });
   }
 
   /**

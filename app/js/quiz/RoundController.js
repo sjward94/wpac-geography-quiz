@@ -57,30 +57,39 @@ export class RoundController {
     return { missKm, close: missKm <= closeMarginKm(extentKm(target.geometry)) };
   }
 
+  /** The current question's mode: its own in a mixed round (the daily), else the round's. */
+  get qMode() {
+    return this.session.current?.mode ?? this.mode;
+  }
+
   start() {
-    if (this.mode === MODES.MAP_CLICK) {
-      // Overlaps: if the target is anywhere under the tap (e.g. a sea around a tapped strait), it counts.
-      this.mapView.showLocations(this.pool, {
-        onSelect: (best, _ids, detail) => this.tap(best, detail),
-      });
-      this.mapView.showRegion(this.regionBounds ?? undefined);
-    }
     this.showQuestion();
+  }
+
+  /** Draws every place in the pool for tapping. Overlaps: if the target is anywhere under the tap (e.g. a sea around a tapped strait), it counts. */
+  showTapMap() {
+    this.mapView.showLocations(this.pool, {
+      onSelect: (best, _ids, detail) => this.tap(best, detail),
+    });
+    this.mapView.showRegion(this.regionBounds ?? undefined);
+    this.tapMapShown = true;
   }
 
   showQuestion() {
     const q = this.session.current;
     const { index, questions, score } = this.session;
-    const isMapClick = this.mode === MODES.MAP_CLICK;
+    const isMapClick = this.qMode === MODES.MAP_CLICK;
     this.mapView.clearLabel();
     if (isMapClick) {
+      if (!this.tapMapShown) this.showTapMap();
       this.mapView.setAllStates('idle');
       for (const [id, state] of Object.entries(q.marks ?? {})) this.mapView.setState(id, state);
     } else {
+      this.tapMapShown = false;
       this.mapView.showLocations([q.target], { state: 'target' });
       this.mapView.focus(q.target.id);
     }
-    const typing = this.mode === MODES.TYPE_NAME;
+    const typing = this.qMode === MODES.TYPE_NAME;
     this.quizView.renderQuestion({
       prompt: q.prompt ?? (isMapClick ? `Tap: ${q.target.name}` : typing ? 'Type the name of the highlighted place' : 'What is the highlighted place?'),
       compact: !!this.autoAdvanceMs,
@@ -97,10 +106,10 @@ export class RoundController {
     if (this.finished) return;
     const result = this.session.answer(id, nearness);
     if (!result) return; // already answered; wait for Next
-    this.onAnswer(result);
+    this.onAnswer({ ...result, mode: this.qMode });
     const correct = this.lookup(result.correctId);
     const chosen = this.lookup(id);
-    if (this.mode === MODES.MAP_CLICK) {
+    if (this.qMode === MODES.MAP_CLICK) {
       if (!result.correct) this.mapView.setState(id, 'wrong');
       this.mapView.setState(result.correctId, 'correct');
       if (!result.correct) this.mapView.focus(result.correctId);
@@ -149,7 +158,7 @@ export class RoundController {
     if (!normalize(text)) return;
     const result = this.session.answer(correct ? target.id : TYPED_WRONG);
     if (!result) return;
-    this.onAnswer(result);
+    this.onAnswer({ ...result, mode: this.qMode });
     this.mapView.showLabel(target.id);
     const message = correct
       ? (exact ? `Correct: ${target.displayName}` : `Correct. Spelled: ${target.displayName}`)
@@ -165,10 +174,10 @@ export class RoundController {
   hint() {
     if (this.finished || !this.session.useHint()) return;
     const q = this.session.current;
-    if (this.mode === MODES.MAP_CLICK) {
+    if (this.qMode === MODES.MAP_CLICK) {
       this.mapView.focusArea(q.target.id);
       this.quizView.showHint('Zoomed in to the general area. A right answer now earns half points.');
-    } else if (this.mode === MODES.TYPE_NAME) {
+    } else if (this.qMode === MODES.TYPE_NAME) {
       this.quizView.showHint(`${typingHint(q.target.name)} (half points)`);
     } else {
       const wrong = q.choices.filter((c) => c.id !== q.target.id).slice(0, Math.max(0, q.choices.length - 2));
@@ -182,9 +191,9 @@ export class RoundController {
     if (this.finished) return;
     const result = this.session.giveUp();
     if (!result) return;
-    this.onAnswer(result);
+    this.onAnswer({ ...result, mode: this.qMode });
     const target = this.lookup(result.correctId);
-    if (this.mode === MODES.MAP_CLICK) {
+    if (this.qMode === MODES.MAP_CLICK) {
       this.mapView.setState(result.correctId, 'correct');
       this.mapView.focus(result.correctId);
     }
@@ -207,8 +216,9 @@ export class RoundController {
   next() {
     if (this.finished) return;
     const skipped = !this.session.hasAnsweredCurrent && this.session.current;
+    const mode = this.qMode;
     this.session.next();
-    if (skipped) this.onAnswer(this.session.answers.at(-1)); // a skip counts as a miss
+    if (skipped) this.onAnswer({ ...this.session.answers.at(-1), mode }); // a skip counts as a miss
     if (this.session.isFinished) this.finish();
     else this.showQuestion();
   }
