@@ -62,6 +62,7 @@ export function stepFeedback({ mode, outcome, p, now }) {
       return { tone: 'up', text: `✓ ${m.label} step ${n} of ${m.steps}${next}` };
     }
     case 'early': return { tone: 'info', text: `Not due yet in ${m.label}, so no step${next}` };
+    case 'close': return { tone: 'info', text: `Close, so it stays on step ${n} of ${m.steps} in ${m.label}` };
     case 'hinted': return { tone: 'info', text: `Hint used, so it stays on step ${n} of ${m.steps}` };
     case 'locked': return { tone: 'info', text: `Practice only: clear this step in ${prev} first` };
     case 'done': return { tone: 'info', text: `${m.label} is done for this place · keep going in the next mode` };

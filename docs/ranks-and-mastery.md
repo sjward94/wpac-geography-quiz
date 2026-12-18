@@ -33,6 +33,9 @@ flowchart LR
 - **Misses.** A miss (wrong, give-up or skip) shows the answer and drops the place one step **in that mode**. It
   comes back after that step's wait, at least 10 minutes. A miss on a mastered place drops it to the 21-day step,
   so it isn't mastered until that step is cleared again.
+- **Close Find it taps hold.** A wrong map tap close enough for partial points (see [scoring.md](scoring.md))
+  doesn't drop a step: the place stays on its step with the same wait, and it doesn't count toward two misses
+  in a row. It just doesn't move up (Stephen, 12-18). A close but wrong Type it spelling is still a miss.
 - **Two misses in a row** in a mode also drop one step in the mode before (Find it or Type it → Name it,
   Name it → Cards, Cards → Study), which closes the later steps until it is cleared again. Study is the floor.
 - **Study and Cards** clear with a **Got it!** button (`ProgressStore.gotIt`). "Again" on a card counts as a miss in Cards.
@@ -40,7 +43,7 @@ flowchart LR
   question mode. Their answers follow the same rules, so places not yet open there are practice only.
 
 `ProgressStore.record` returns what happened (`up`, `mastered`, `renewed`, `early`, `hinted`, `locked`, `done`,
-`back`, `sentBack`, `miss`). The answer screen shows it in a line plus the place's path dots
+`back`, `sentBack`, `miss`, `close`). The answer screen shows it in a line plus the place's path dots
 (`ui/pathPips.js`); the results screen sums it per mode and per topic.
 
 ### What people see

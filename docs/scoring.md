@@ -23,8 +23,9 @@ Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/modeRules.js` (
   point or edge (`geo/distance.js`). Feedback says e.g. "Close: 40 km off ... · +15 pts".
 - Partial points (hint or close) are rounded down to a multiple of 5 and are never less than 5, so they stay whole
   numbers the leaderboard and sessions accept.
-- A close answer is still a miss for Smart review, "Retry missed" and "X of Y right"; it shows as 🟨 in the daily
-  share squares, like a hinted right answer. Name it has no "close" (it's a pick from a list). Type it has its own
+- A close answer is still a miss for "Retry missed" and "X of Y right"; it shows as 🟨 in the daily
+  share squares, like a hinted right answer. On the learning path (v1.40.0) a close map tap holds the step instead
+  of dropping it (see [ranks-and-mastery.md](ranks-and-mastery.md#mastered)). Name it has no "close" (it's a pick from a list). Type it has its own
   sliding scale (below).
 - A round's score is points out of the points available, e.g. `230 / 300 pts (77%)`, with "8 of 10 right" under it.
 - The Level switch (1 to 5) includes every easier level. The default is 3 Proficient. A level saved on the old 1-3
@@ -42,7 +43,7 @@ Stephen chose (12-18) to score typed names by how close the spelling is, not jus
   least 5, never above full); under 60% alike (`SPELLING_MIN`) = 0. A hint then halves it (rounded down to 5, at least 5).
 - **Right or miss is unchanged:** a typo within the allowance (1 in 5-9 letters, 2 in 10+, none in 4 or fewer) still
   counts as right for the learning path, Smart review and "X of Y right". A wrong spelling that is 60%+ alike is a
-  miss there but marked close (🟨 / ~ in the daily), like a close map tap.
+  miss there but marked close (🟨 / ~ in the daily). Unlike a close map tap, it still drops a step.
 - Nearest-5 rounding, not down, so a one-letter slip on a small question isn't punished hard (a 10-point question
   at 94% alike stays 10). On big questions every letter shows: Level 5 Type it (100) at 94% = 95.
 

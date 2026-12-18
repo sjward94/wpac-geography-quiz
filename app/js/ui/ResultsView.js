@@ -71,7 +71,7 @@ export class ResultsView {
   stepSummary(steps) {
     const { modes, topics, places } = steps;
     const ORDER = Object.fromEntries(CHANGES.map((k, i) => [k, i]));
-    const NOTE = { early: ' (not due yet, so no step)', hinted: ' (hint used, no step)', locked: ' (practice only: an earlier mode comes first)', done: ' (finished in this mode)', sentBack: ' (two misses in a row)' };
+    const NOTE = { early: ' (not due yet, so no step)', hinted: ' (hint used, no step)', close: ' (close tap: step held)', locked: ' (practice only: an earlier mode comes first)', done: ' (finished in this mode)', sentBack: ' (two misses in a row)' };
     const where = (p) => (p.before === p.after ? stepLabel(p.after, p.mode) : `${stepLabel(p.before, p.mode)} → ${stepLabel(p.after, p.mode)}`);
     return el('section', { class: 'steps' },
       el('h3', { text: 'Learning path' }),
@@ -120,7 +120,7 @@ export class ResultsView {
 
 const CHANGE_TEXT = {
   mastered: (n) => `${n} mastered`, up: (n) => `${n} up a step`, renewed: (n) => `${n} still known`,
-  back: (n) => `${n} back a step`, sentBack: (n) => `${n} sent back a mode`, miss: (n) => `${n} missed`,
+  back: (n) => `${n} back a step`, sentBack: (n) => `${n} sent back a mode`, miss: (n) => `${n} missed`, close: (n) => `${n} close, step held`,
   early: (n) => `${n} right but not due yet`, hinted: (n) => `${n} right with a hint`,
   locked: (n) => `${n} practice only (locked)`, done: (n) => `${n} already done here`,
 };

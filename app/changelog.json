@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.40.0",
+    "date": "2026-12-18",
+    "notes": [
+      "A close Find it tap (one that earns partial points) no longer sends a place back a step on your learning path. It stays where it was and just doesn't move up",
+      "A close tap also doesn't count toward two misses in a row"
+    ]
+  },
+  {
     "version": "1.39.0",
     "date": "2026-12-18",
     "notes": [
