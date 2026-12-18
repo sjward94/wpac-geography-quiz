@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.41.0",
+    "date": "2026-12-18",
+    "notes": [
+      "A close Type it spelling (60% or more alike) no longer sends a place back a step on your learning path. It stays where it was and just doesn't move up, like a close Find it tap"
+    ]
+  },
+  {
     "version": "1.40.0",
     "date": "2026-12-18",
     "notes": [

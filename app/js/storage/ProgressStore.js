@@ -87,7 +87,7 @@ export class ProgressStore {
    * Records one answer in `mode` and moves the place along that mode's ladder
    * (quiz/learningPath.js `applyAnswer`): a right, unhinted answer when the step is due and
    * open clears it; a miss drops one step, and a second miss in a row also drops one step in
-   * the mode before. A `close` miss (a map tap within partial-credit range) holds the step
+   * the mode before. A `close` miss (a map tap in partial-credit range, or a 60%+ alike spelling) holds the step
    * instead. Modes off the path (blitz) only count the answer.
    *
    * @returns {string} what happened (`up`, `mastered`, `early`, `locked`, `back`, ... see applyAnswer)

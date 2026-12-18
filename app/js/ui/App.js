@@ -485,9 +485,8 @@ export class App {
       lookup: (id) => this.repo.get(id),
       onFinish: (summary) => { this.stopTimer(); onFinish(summary); },
       onAnswer: (r) => {
-        // A close map tap holds the step; a close typed spelling is still a miss.
-        const closeTap = Boolean(r.close) && r.spelling == null;
-        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, close: closeTap, mode: r.mode ?? mode });
+        // A close miss (map tap in partial-credit range, or a 60%+ alike spelling) holds the step.
+        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, close: Boolean(r.close), mode: r.mode ?? mode });
         if (!countOnly) this.points?.add(r.points); // blitz and transit count answers, not points
         this.effects?.answer(r);
       },
