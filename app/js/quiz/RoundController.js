@@ -1,11 +1,20 @@
 import { MODES } from './QuestionGenerator.js';
 import { matchAnswer, normalize, typingHint } from './answerMatch.js';
 import { judgeTap } from './tapJudge.js';
-import { closeMarginKm } from './scoring.js';
+import { closeMarginKm, SPELLING_MIN } from './scoring.js';
 import { distanceKm, extentKm } from '../geo/distance.js';
 
 /** Stands in for the chosen id when typed text doesn't match. */
 const TYPED_WRONG = '(typed)';
+
+/** Feedback for a typed answer: exact, a forgiven typo, close spelling or wrong, with how alike it was. */
+export function typedMessage(text, target, { correct, exact, similarity }) {
+  const alike = `${Math.round(similarity * 100)}% alike`;
+  if (exact) return `Correct: ${target.displayName}`;
+  if (correct) return `Correct. Spelled: ${target.displayName} (${alike})`;
+  if (similarity >= SPELLING_MIN) return `Close: you typed "${text.trim()}" (${alike}). This is ${target.displayName}.`;
+  return `You typed "${text.trim()}". This is ${target.displayName}.`;
+}
 
 /**
  * Runs one round: connects a QuizSession to the map and quiz panel.
@@ -149,21 +158,19 @@ export class RoundController {
 
   /**
    * Type-the-name: checks the text against the name, other names and ICAO code.
-   * Empty input is ignored. A forgiven typo still shows the right spelling.
+   * Empty input is ignored. Points slide with how alike the spelling is (see spellingPoints);
+   * a forgiven typo still counts as right, and the right spelling is always shown.
    */
   typeAnswer(text) {
     if (this.finished || this.session.hasAnsweredCurrent) return;
-    const target = this.session.current.target;
-    const { correct, exact } = matchAnswer(target, text);
     if (!normalize(text)) return;
-    const result = this.session.answer(correct ? target.id : TYPED_WRONG);
+    const target = this.session.current.target;
+    const { correct, exact, similarity } = matchAnswer(target, text);
+    const result = this.session.answer(correct ? target.id : TYPED_WRONG, { spelling: similarity });
     if (!result) return;
     this.onAnswer({ ...result, mode: this.qMode });
     this.mapView.showLabel(target.id);
-    const message = correct
-      ? (exact ? `Correct: ${target.displayName}` : `Correct. Spelled: ${target.displayName}`)
-      : `You typed "${text.trim()}". This is ${target.displayName}.`;
-    this.quizView.showResult({ ...result, points: this.countOnly ? null : result.points, target, message, isLast: this.isLast() });
+    this.quizView.showResult({ ...result, points: this.countOnly ? null : result.points, target, message: typedMessage(text, target, { correct, exact, similarity }), isLast: this.isLast() });
     this.scheduleNext(result);
   }
 

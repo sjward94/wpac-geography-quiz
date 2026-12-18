@@ -27,6 +27,20 @@ export const CLOSE_SHARE = 0.5;
 export const CLOSE_KM = Object.freeze({ min: 50, max: 150, shareOfSize: 0.25 });
 
 /** How near (km) a wrong tap must be to a place of this size (km across) to count as close. */
+/** Type it: spelling less alike than this (see answerMatch.similarity) earns nothing. */
+export const SPELLING_MIN = 0.6;
+
+/**
+ * Type it points before any hint: full for the exact name, otherwise full x similarity rounded to the
+ * nearest 5 (at least 5), and none under SPELLING_MIN. Worked in whole hundredths so it matches the server.
+ */
+export function spellingPoints(full, similarity) {
+  const pct = Math.floor(similarity * 100 + 1e-9);
+  if (pct >= 100) return full;
+  if (pct < SPELLING_MIN * 100) return 0;
+  return Math.min(full, Math.max(5, Math.round((full * pct) / 500) * 5));
+}
+
 export function closeMarginKm(sizeKm) {
   return Math.min(CLOSE_KM.max, Math.max(CLOSE_KM.min, sizeKm * CLOSE_KM.shareOfSize));
 }
@@ -52,12 +66,19 @@ export function pointsFor(difficulty, mode = null) {
 /**
  * Points earned for one answer: full when right, half when right after a hint or when a map
  * tap was close (see closeMarginKm), a quarter when close after a hint, none otherwise.
+ * Typed answers pass `spelling` (0 to 1) instead: points slide with it (see spellingPoints),
+ * then halve after a hint.
  * Partial points are rounded down to a multiple of 5, but never below 5, so they stay
  * whole numbers the leaderboard and sessions accept.
  */
-export function awardFor({ correct, hinted = false, close = false }, difficulty, mode = null) {
-  if (!correct && !close) return 0;
+export function awardFor({ correct, hinted = false, close = false, spelling = null }, difficulty, mode = null) {
   const full = pointsFor(difficulty, mode);
+  const halve = (pts) => Math.max(5, Math.floor((pts * HINT_SHARE) / 5) * 5);
+  if (spelling != null) {
+    const pts = spellingPoints(full, spelling);
+    return pts && hinted ? halve(pts) : pts;
+  }
+  if (!correct && !close) return 0;
   const share = (correct ? 1 : CLOSE_SHARE) * (hinted ? HINT_SHARE : 1);
   if (share === 1) return full;
   return Math.max(5, Math.floor((full * share) / 5) * 5);

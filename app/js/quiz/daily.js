@@ -52,12 +52,13 @@ export function dailyPick(locations, day, count = DAILY_COUNT) {
 }
 
 /**
- * One mark per answer: green full points, yellow partial (right after a hint, or a close map tap), red none.
+ * One mark per answer: green full points, yellow partial (right after a hint, a close map tap, or a typed
+ * name that was only alike), red none.
  * Stored and sent to the leaderboard as colored squares (the server checks that format);
  * shown in the app and in share text as plain marks via `marksText`.
  */
 export function answerMarks(answers) {
-  return answers.map((a) => (a.correct && !a.hinted ? '🟩' : a.correct || a.close ? '🟨' : '🟥')).join('');
+  return answers.map((a) => (a.correct && !a.hinted && !(a.spelling < 1) ? '🟩' : a.correct || a.close ? '🟨' : '🟥')).join('');
 }
 
 const MARK_TEXT = { '🟩': '✓', '🟨': '~', '🟥': '✗' };

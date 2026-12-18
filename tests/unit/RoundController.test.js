@@ -242,6 +242,24 @@ describe('RoundController', () => {
       expect(mapView.calls).toContainEqual(['showLabel', 'a']);
     });
 
+    it('slides points with the spelling and says how alike it was', () => {
+      const malacca = loc('m', 'strait', { name: 'Strait of Malacca', difficulty: 3 });
+      const mapView = fakeMapView();
+      const quizView = { renderQuestion: vi.fn(), showResult: vi.fn(), setTimer: vi.fn(), showHint: vi.fn(), eliminate: vi.fn() };
+      const onAnswer = vi.fn();
+      const session = new QuizSession([{ target: malacca }, { target: malacca }], { pointsMode: MODES.TYPE_NAME });
+      const round = new RoundController({ session, mode: MODES.TYPE_NAME, pool: [malacca], mapView, quizView, lookup: () => malacca, onFinish: vi.fn(), onAnswer });
+      round.start();
+      round.typeAnswer('Strait of Malaca'); // 1 typo in 17: right, 94% alike
+      expect(quizView.showResult).toHaveBeenLastCalledWith(expect.objectContaining({
+        correct: true, points: 55, message: 'Correct. Spelled: Strait of Malacca (94% alike)' }));
+      round.next();
+      round.typeAnswer('Strait of Molukka'); // 4 edits: a miss for review, but close
+      expect(quizView.showResult).toHaveBeenLastCalledWith(expect.objectContaining({
+        correct: false, close: true, points: 45, message: 'Close: you typed "Strait of Molukka" (76% alike). This is Strait of Malacca.' }));
+      expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ correct: false, chosenId: '(typed)' }));
+    });
+
     it('ignores an empty answer and gives a spelling hint', () => {
       const { round, quizView } = typed();
       round.typeAnswer('   ');

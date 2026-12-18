@@ -49,6 +49,7 @@ export const MASTERY_RULES = Object.freeze([
   'Mastered = the 21-day step cleared in both Find it and Type it, so at least 32 days. Mastered places are checked again every 21 days.',
   'Right answers before a place is due, or after a hint, score points but don\'t move it. A miss shows the answer and drops it one step in that mode; two misses in a row also drop it one step in the mode before.',
   'Points: Name it ×1, Find it ×1.5, Type it ×2. Study and Cards earn no points.',
+  'Type it points slide with your spelling: exact = full, 80% alike = about 80%, under 60% alike = none.',
 ]);
 
 /** @returns {{index: number, name: string, next: {name: string, need: number}|null}} need = more places to master */

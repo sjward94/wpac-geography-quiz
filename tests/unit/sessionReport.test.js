@@ -43,6 +43,14 @@ describe('sessionAnswers', () => {
   it('flags a close map tap so the server can give partial points', () => {
     expect(sessionAnswers([{ correctId: 'c', correct: false, close: true, missKm: 20 }])).toEqual([{ id: 'c', ok: false, close: true }]);
   });
+
+  it('sends how alike a typed name was instead of close, and nothing extra for an exact one', () => {
+    expect(sessionAnswers([
+      { correctId: 'a', correct: true, spelling: 1 },
+      { correctId: 'b', correct: true, hinted: true, spelling: 0.9 },
+      { correctId: 'c', correct: false, close: true, spelling: 0.7 },
+    ])).toEqual([{ id: 'a', ok: true }, { id: 'b', ok: true, hint: true, spell: 0.9 }, { id: 'c', ok: false, spell: 0.7 }]);
+  });
 });
 
 describe('pickSessionPlaces', () => {

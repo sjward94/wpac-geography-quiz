@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.39.0",
+    "date": "2026-12-18",
+    "notes": [
+      "Type it now scores your spelling on a sliding scale: the exact name earns full points, a close spelling earns points by how alike it is (94% alike = about 94% of the points), and under 60% alike earns none",
+      "Feedback shows how alike your answer was. A small typo still counts as right for your learning path; a close but wrong spelling counts as a miss there, like a close map tap",
+      "A hint still halves the points, and ICAO codes still have to be exact"
+    ]
+  },
+  {
     "version": "1.38.0",
     "date": "2026-12-15",
     "notes": [

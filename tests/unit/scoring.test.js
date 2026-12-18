@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { LEVELS, MAX_LEVEL, pointsFor, awardFor, legacyBand, fromLegacyLevel, isLevel, closeMarginKm } from '../../app/js/quiz/scoring.js';
+import { LEVELS, MAX_LEVEL, pointsFor, awardFor, legacyBand, fromLegacyLevel, isLevel, closeMarginKm, spellingPoints, SPELLING_MIN } from '../../app/js/quiz/scoring.js';
 
 describe('scoring', () => {
   it('has five levels worth 10 points per level', () => {
@@ -59,5 +59,28 @@ describe('scoring', () => {
   it('maps levels to the old 1-3 bands and old settings to new levels', () => {
     expect([1, 2, 3, 4, 5].map(legacyBand)).toEqual([1, 2, 2, 3, 3]);
     expect([1, 2, 3, 7].map(fromLegacyLevel)).toEqual([1, 3, 5, null]);
+  });
+
+  describe('Type it sliding scale', () => {
+    it('gives full points only for an exact spelling', () => {
+      expect(spellingPoints(60, 1)).toBe(60);
+      expect(spellingPoints(60, 0.99)).toBe(60); // 59.4 rounds to 60: a one-letter slip in a long name
+      expect(spellingPoints(100, 0.94)).toBe(95);
+    });
+
+    it('rounds to the nearest 5, at least 5, and gives none under the minimum', () => {
+      expect(spellingPoints(20, 0.8)).toBe(15); // 16 -> 15
+      expect(spellingPoints(20, 0.88)).toBe(20); // 17.6 -> 20
+      expect(spellingPoints(10, 0.75)).toBe(10); // 7.5 -> 10 (halves round up, as on the server)
+      expect(spellingPoints(10, 0.6)).toBe(5);
+      expect(spellingPoints(100, SPELLING_MIN - 0.01)).toBe(0);
+    });
+
+    it('halves the slid points after a hint, and ignores "correct" when spelling is given', () => {
+      expect(awardFor({ correct: false, spelling: 0.8 }, 3, 'type-name')).toBe(50); // 60 x 0.8 = 48 -> 50
+      expect(awardFor({ correct: true, hinted: true, spelling: 0.8 }, 3, 'type-name')).toBe(25);
+      expect(awardFor({ correct: true, hinted: true, spelling: 1 }, 3, 'type-name')).toBe(30);
+      expect(awardFor({ correct: false, hinted: true, spelling: 0.5 }, 3, 'type-name')).toBe(0);
+    });
   });
 });

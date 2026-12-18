@@ -16,7 +16,7 @@ Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/modeRules.js` (
 | 4 | Advanced | 40 | 84 |
 | 5 | Expert | 50 | 91 |
 
-- Right answer: the place's full points. Right after a hint: half (5 to 25). Wrong, skipped or "I give up": 0.
+- Right answer: the place's full points (Type it: see the sliding scale below). Right after a hint: half (5 to 25). Wrong, skipped or "I give up": 0.
 - **Close (Find it on the map only):** a wrong tap within the place's close margin earns half points, a quarter if a
   hint was used too. The margin is 50 km, growing to a quarter of the place's size (bounding-box diagonal) for big
   places, at most 150 km (`closeMarginKm`). Distance is measured on the ground from the tap to the place's nearest
@@ -24,12 +24,50 @@ Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/modeRules.js` (
 - Partial points (hint or close) are rounded down to a multiple of 5 and are never less than 5, so they stay whole
   numbers the leaderboard and sessions accept.
 - A close answer is still a miss for Smart review, "Retry missed" and "X of Y right"; it shows as 🟨 in the daily
-  share squares, like a hinted right answer. Name it has no "close" (it's a pick from a list), and Type it already
-  accepts small spelling mistakes as right.
+  share squares, like a hinted right answer. Name it has no "close" (it's a pick from a list). Type it has its own
+  sliding scale (below).
 - A round's score is points out of the points available, e.g. `230 / 300 pts (77%)`, with "8 of 10 right" under it.
 - The Level switch (1 to 5) includes every easier level. The default is 3 Proficient. A level saved on the old 1-3
   scale carries over: Basic stays 1, Intermediate becomes 3, Advanced (everything) becomes 5.
 - Blitz, transit routes and flashcards still count right answers: they are about speed or order, not weight.
+
+## Type it sliding scale (v1.39.0)
+
+Stephen chose (12-18) to score typed names by how close the spelling is, not just right or wrong.
+
+- **Similarity** (`answerMatch.similarity`): 1 minus edits (insert, delete, substitute) per letter of the longer of
+  the typed text and the name, after the usual normalizing (case, accents, punctuation, a leading "the"). The best
+  match over the name, other names and bracketed parts counts, kept in whole hundredths. ICAO codes are 1 or 0.
+- **Points** (`scoring.spellingPoints`): exact = full; otherwise full × similarity, rounded to the **nearest** 5 (at
+  least 5, never above full); under 60% alike (`SPELLING_MIN`) = 0. A hint then halves it (rounded down to 5, at least 5).
+- **Right or miss is unchanged:** a typo within the allowance (1 in 5-9 letters, 2 in 10+, none in 4 or fewer) still
+  counts as right for the learning path, Smart review and "X of Y right". A wrong spelling that is 60%+ alike is a
+  miss there but marked close (🟨 / ~ in the daily), like a close map tap.
+- Nearest-5 rounding, not down, so a one-letter slip on a small question isn't punished hard (a 10-point question
+  at 94% alike stays 10). On big questions every letter shows: Level 5 Type it (100) at 94% = 95.
+
+| Typed (target "Strait of Malacca", Level 3 Type it ×2 = 60) | Alike | Right? | Points |
+|---|---|---|---|
+| Strait of Malacca | 100% | right | 60 |
+| Strait of Malaca | 94% | right (typo) | 55 |
+| Strait of Molukka | 76% | miss, close | 45 |
+| Malacca | 41% | miss | 0 |
+
+Feedback reads e.g. "Correct. Spelled: Strait of Malacca (94% alike) · +55 pts" or "Close: you typed ... (76% alike)".
+
+```mermaid
+flowchart LR
+  T["Typed text"] --> N["normalize"] --> S["similarity vs every accepted name (best, hundredths)"]
+  S -->|"100%"| F["full points"]
+  S -->|"60-99%"| P["full x similarity, nearest 5"]
+  S -->|"< 60%"| Z["0"]
+  F & P --> H{"hint?"} -->|yes| Half["halve, down to 5"]
+```
+
+- **Daily:** the score is worked out on the phone and posted as before (any multiple of 5), so no server change.
+- **Group sessions:** a typed answer that isn't exact sends `"spell": 0.94` instead of `close`; the server applies
+  the same rule ([`supabase/typed_spelling.sql`](../supabase/typed_spelling.sql), apply before deploying the app).
+  An older server ignores `spell` and scores right/wrong only.
 
 ## Points by mode (v1.31.0)
 
@@ -78,7 +116,8 @@ flowchart LR
 - The leader's phone sends each question's points with the session (`create_session(..., p_points)`).
 - The server still works out every score from the answers, with the same rule as the app: the question's points if
   right, half if hinted, half for a close tap (`"close": true` in the answer), a quarter for close after a hint
-  ([`supabase/partial_credit.sql`](../supabase/partial_credit.sql)).
+  ([`supabase/partial_credit.sql`](../supabase/partial_credit.sql)), and a sliding share for typed spelling
+  (`"spell"`, [`supabase/typed_spelling.sql`](../supabase/typed_spelling.sql)).
   Sessions made by an older app version have no points stored and score 10 per question.
 - Levels 1-5 are accepted. See [group-sessions.md](group-sessions.md).
 

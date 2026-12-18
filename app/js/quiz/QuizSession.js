@@ -1,4 +1,4 @@
-import { awardFor, pointsFor } from './scoring.js';
+import { awardFor, pointsFor, SPELLING_MIN } from './scoring.js';
 
 /**
  * Tracks progress, answers, score and the optional time limit of one round.
@@ -83,17 +83,22 @@ export class QuizSession {
    * Records an answer for the current question. Ignores repeat answers.
    * `missKm` (map taps) is how far a wrong tap was from the place; `close` marks it near
    * enough for partial points. Both are kept on the result for feedback.
+   * `spelling` (Type it) is how alike the typed name was, 0 to 1: points slide with it, and a
+   * wrong but still alike spelling (SPELLING_MIN or more) is marked close.
    */
-  answer(chosenId, { gaveUp = false, close = false, missKm = null } = {}) {
+  answer(chosenId, { gaveUp = false, close = false, missKm = null, spelling = null } = {}) {
     if (this.isFinished || this.hasAnsweredCurrent) return null;
     const { target } = this.current;
     const correct = !gaveUp && chosenId === target.id;
     const hinted = this.hinted.has(this.index);
-    const isClose = !correct && !gaveUp && close;
+    const typed = spelling != null && !gaveUp;
+    const isClose = !correct && !gaveUp && (typed ? spelling >= SPELLING_MIN : close);
     const result = {
       questionIndex: this.index, chosenId, correctId: target.id, gaveUp, correct, hinted,
       ...(isClose ? { close: true } : {}), ...(missKm != null && !correct ? { missKm } : {}),
-      points: awardFor({ correct, hinted, close: isClose }, target.difficulty, this.pointsMode), maxPoints: this.full(target),
+      ...(typed ? { spelling } : {}),
+      points: awardFor({ correct, hinted, close: isClose, spelling: typed ? spelling : null }, target.difficulty, this.pointsMode),
+      maxPoints: this.full(target),
     };
     this.answers.push(result);
     return result;
