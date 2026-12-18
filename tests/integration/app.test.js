@@ -712,6 +712,28 @@ describe('App with real data and views', () => {
       expect(progress.get(one.id).k['multiple-choice'][0]).toBe(2);
     });
 
+    it('promotes on path steps before anything is mastered, shows progress to the next rank, and tells a lost rank', () => {
+      // Study + Cards on every place = 2 of 15 steps each (13%): Master Chief, with Ensign next.
+      repo.locations.forEach((l) => { progress.gotIt(l.id, 'study'); progress.gotIt(l.id, 'cards'); });
+      click('button.tile', 'Progress');
+      const card = panel.querySelector('.rank-card');
+      expect(card.textContent).toContain('MCPO · Master Chief Petty Officer');
+      expect(card.textContent).toMatch(/Master \d+ more places? for Ensign/);
+      expect(card.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('0');
+      click('button.rank-card');
+      expect(panel.querySelector('.rank-row.current').textContent).toContain('MCPO');
+      expect(panel.textContent).toContain(`You have cleared ${(repo.locations.length * 2).toLocaleString('en-US')} of ${(repo.locations.length * 15).toLocaleString('en-US')} path steps`);
+      click('button', 'Back');
+
+      // Lose the Cards step everywhere (6.7%: PO1), then finish a round: the results say so.
+      repo.locations.forEach((l) => { progress.items[l.id].k.cards = [0, 0, 0]; });
+      const one = repo.locations[0];
+      full.practice([one]);
+      full.round.giveUp();
+      click('button', 'See results');
+      expect(panel.querySelector('.celebrate .rank-down').textContent).toContain('Now Petty Officer 1st Class');
+    });
+
     it('opens the rank ladder and mastery rules from Progress and from Settings & help', () => {
       click('button.tile', 'Progress');
       click('button.rank-card');

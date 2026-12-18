@@ -180,6 +180,8 @@ html.large-text .place-label { font-size: 1rem; }
 .rank-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 button.rank-card { cursor: pointer; }
 button.rank-card:hover, button.rank-card:focus-visible { border-color: var(--gold); }
+.rank-progress { display: block; height: 8px; border-radius: 4px; overflow: hidden; background: var(--border); margin: 4px 0 2px; }
+.rank-progress i { display: block; height: 100%; background: var(--gold); }
 .rank-card .rank-more { color: var(--gold); font-size: 0.85rem; margin-top: 4px; }
 .rules { padding-left: 1.2em; }
 .rules li { margin: 4px 0; }
@@ -191,7 +193,7 @@ button.rank-card:hover, button.rank-card:focus-visible { border-color: var(--gol
 .rank-row.current { background: var(--surface); outline: 1px solid var(--gold); }
 .rank-row.current strong, .rank-row.current em { color: var(--gold); }
 .rank-row.ahead { opacity: 0.6; }
-.rank-up, .new-medal { display: flex; align-items: center; gap: 6px; }
+.rank-up, .rank-down, .new-medal { display: flex; align-items: center; gap: 6px; }
 .medal-group h4 { margin: 10px 0 4px; color: var(--muted); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; }
 .medals { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
 .medal-card { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 10px; border: 1px dashed var(--border); font-size: 0.85rem; }

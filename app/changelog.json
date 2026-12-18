@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.43.0",
+    "date": "2026-12-18",
+    "notes": [
+      "Ranks now show progress from day one. Enlisted ranks (Seaman Apprentice to Master Chief) come from learning-path steps: every Study, Cards, Name it, Find it and Type it step you clear counts, so most people are promoted in their first session or two",
+      "Officer ranks (Ensign and up) still come from places mastered, and need less than before: Ensign at 5% of places mastered instead of 15%",
+      "Your rank follows where you stand now. Misses that send places back a step can cost a rank, and reviewing them earns it back. Everyone has been re-ranked under the new rules",
+      "Progress shows a bar toward your next rank"
+    ]
+  },
+  {
     "version": "1.42.0",
     "date": "2026-12-18",
     "notes": [

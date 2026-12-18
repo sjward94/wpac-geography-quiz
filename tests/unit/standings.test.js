@@ -6,6 +6,7 @@ import { StandingsSync, signature } from '../../app/js/leaderboard/StandingsSync
 import { feedLine, masteryPercent, rankAt, timeAgo } from '../../app/js/leaderboard/standingsText.js';
 import { Settings } from '../../app/js/storage/Settings.js';
 import { RANKS, rankFor } from '../../app/js/quiz/achievements.js';
+import { PATH_STEPS } from '../../app/js/quiz/learningPath.js';
 import { medalTierCounts, MEDALS, MEDAL_TIER_MAX } from '../../app/js/quiz/medals.js';
 
 const config = { url: 'https://abc.supabase.co', key: 'sb_publishable_x' };
@@ -16,13 +17,13 @@ const memoryStorage = () => {
 };
 
 describe('StandingsClient', () => {
-  it('sends mastered/total and medal counts, never a rank', async () => {
+  it('sends steps, mastered/total and medal counts, never a rank', async () => {
     const fetchFn = reply({ ok: true, rank_index: 3 });
     const c = new StandingsClient(config, { fetchFn });
-    expect(await c.share({ device: 'dev-12345678', nickname: 'N', mastered: 12, total: 354, gold: 1, silver: 2, bronze: 3 })).toEqual({ ok: true, rank_index: 3 });
+    expect(await c.share({ device: 'dev-12345678', nickname: 'N', mastered: 12, steps: 400, total: 354, gold: 1, silver: 2, bronze: 3 })).toEqual({ ok: true, rank_index: 3 });
     const [url, init] = fetchFn.mock.calls[0];
     expect(url).toBe('https://abc.supabase.co/rest/v1/rpc/share_standing');
-    expect(JSON.parse(init.body)).toEqual({ p_device: 'dev-12345678', p_nickname: 'N', p_mastered: 12, p_total: 354, p_gold: 1, p_silver: 2, p_bronze: 3 });
+    expect(JSON.parse(init.body)).toEqual({ p_device: 'dev-12345678', p_nickname: 'N', p_mastered: 12, p_steps: 400, p_total: 354, p_gold: 1, p_silver: 2, p_bronze: 3 });
   });
 
   it('passes on refusals and turns odd replies into network errors', async () => {
@@ -85,7 +86,7 @@ describe('StandingsSync', () => {
     expect(client.remove).toHaveBeenCalledWith(settings.deviceId);
     expect(settings.standingsShared).toBe(false);
     expect(settings.standingSent).toBeNull();
-    expect(signature(snap, 'N')).toBe('N|10|100|0|1|2');
+    expect(signature(snap, 'N')).toBe('N|0|10|100|0|1|2');
   });
 });
 
@@ -118,10 +119,18 @@ describe('standings text', () => {
 });
 
 describe('rank rules shared with the server', () => {
-  it('the SQL rank ladder matches RANKS', () => {
-    const sql = readFileSync(resolve(process.cwd(), 'supabase/standings.sql'), 'utf8');
-    const ladder = sql.match(/unnest\(array\[([\d,\s]+)\]\)/)[1].split(',').map(Number);
-    expect(ladder).toEqual(RANKS.map((r) => r.pct));
+  it('the SQL rank ladders and steps per place match RANKS and PATH_STEPS', () => {
+    const sql = readFileSync(resolve(process.cwd(), 'supabase/rank_steps.sql'), 'utf8');
+    const [officer, enlisted] = [...sql.matchAll(/unnest\(array\[([\d.,\s]+)\]::numeric\[\]\)/g)].map((m) => m[1].split(',').map(Number));
+    expect(enlisted).toEqual(RANKS.filter((r) => r.track === 'steps').map((r) => r.pct));
+    expect(officer).toEqual(RANKS.filter((r) => r.track === 'mastered').map((r) => r.pct));
+    expect(Number(sql.match(/standings_path_steps\(\) returns int[\s\S]*?select (\d+)/)[1])).toBe(PATH_STEPS);
+  });
+
+  it('path steps alone do not trigger a post; a rank change does', () => {
+    const snap = { mastered: 10, total: 100, gold: 0, silver: 1, bronze: 2 };
+    expect(signature({ ...snap, steps: 50 }, 'N')).toBe(signature({ ...snap, steps: 51 }, 'N'));
+    expect(signature({ ...snap, rank: 2 }, 'N')).not.toBe(signature({ ...snap, rank: 3 }, 'N'));
   });
 
   it('the SQL medal cap matches MEDAL_TIER_MAX and fits every medal family', () => {
@@ -131,8 +140,8 @@ describe('rank rules shared with the server', () => {
     expect(MEDALS.length).toBeLessThanOrEqual(MEDAL_TIER_MAX);
   });
 
-  it('regression: 57 of 100 mastered is RDML, not CAPT (float rounding)', () => {
-    expect(rankFor({ total: 100, mastered: 57 }).name).toBe('Rear Admiral (lower half)');
+  it('regression: 50 of 100 mastered is RDML, not CAPT (float rounding)', () => {
+    expect(rankFor({ total: 100, mastered: 50 }).name).toBe('Rear Admiral (lower half)');
   });
 
   it('counts held medals by tier', () => {

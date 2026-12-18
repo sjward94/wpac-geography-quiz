@@ -510,8 +510,8 @@ export class App {
   checkAchievements() {
     if (!this.badges || !this.progress) return null;
     const stats = this.stats();
-    const { badges, rankUp } = this.badges.update(stats);
-    return { medals: badges.map(describeMedal).filter(Boolean), rankUp, rank: rankUp ? rankFor(stats) : null };
+    const { badges, rankUp, rankDown } = this.badges.update(stats);
+    return { medals: badges.map(describeMedal).filter(Boolean), rankUp, rankDown, rank: rankUp || rankDown ? rankFor(stats) : null };
   }
 
   stats() {
@@ -523,7 +523,7 @@ export class App {
     const stats = this.stats();
     this.badges.update(stats);
     return {
-      rank: rankFor(stats), total: stats.total, mastered: stats.mastered,
+      rank: rankFor(stats), total: stats.total, mastered: stats.mastered, steps: stats.steps, totalSteps: stats.totalSteps,
       medals: medalRows(stats, (id) => this.badges.earnedAt(id)),
       medalCount: { earned: allMedalIds(stats).filter((id) => this.badges.earnedAt(id)).length, total: allMedalIds(stats).length },
     };
@@ -534,7 +534,7 @@ export class App {
     const stats = this.stats();
     this.badges.update(stats);
     const held = allMedalIds(stats).filter((id) => this.badges.earnedAt(id));
-    return { mastered: stats.mastered, total: stats.total, ...medalTierCounts(held, MEDAL_TIER_MAX) };
+    return { mastered: stats.mastered, steps: stats.steps, total: stats.total, rank: rankFor(stats).index, ...medalTierCounts(held, MEDAL_TIER_MAX) };
   }
 
   finishRound(summary) {
