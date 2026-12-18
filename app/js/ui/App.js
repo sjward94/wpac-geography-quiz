@@ -449,10 +449,10 @@ export class App {
    * Feeds the learning path and notes the place's step change for the results screen.
    * `lastStep` lets the answer screen show what the answer did (ui/pathPips.js).
    */
-  recordAnswer(id, { correct, hinted = false, mode = null }) {
+  recordAnswer(id, { correct, hinted = false, close = false, mode = null }) {
     if (!this.progress) return null;
     const before = cleared(this.progress.get(id), mode);
-    const outcome = this.progress.record(id, { correct, hinted, mode });
+    const outcome = this.progress.record(id, { correct, hinted, close, mode });
     return this.noteStep(id, mode, outcome, before);
   }
 
@@ -485,7 +485,9 @@ export class App {
       lookup: (id) => this.repo.get(id),
       onFinish: (summary) => { this.stopTimer(); onFinish(summary); },
       onAnswer: (r) => {
-        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, mode: r.mode ?? mode });
+        // A close map tap holds the step; a close typed spelling is still a miss.
+        const closeTap = Boolean(r.close) && r.spelling == null;
+        this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, close: closeTap, mode: r.mode ?? mode });
         if (!countOnly) this.points?.add(r.points); // blitz and transit count answers, not points
         this.effects?.answer(r);
       },

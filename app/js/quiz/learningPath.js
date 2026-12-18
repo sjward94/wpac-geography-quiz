@@ -174,11 +174,12 @@ export function stageOf(p) {
  * - `up` (step cleared), `mastered` (that made it mastered), `renewed` (a mastered place's recheck),
  * - `early` (right, but not due), `hinted` (right after a hint: no step), `locked` (mode not open yet),
  *   `done` (mode finished: nothing left to clear here),
+ * - `close` (a near-miss map tap in Find it: holds the step, its wait and the misses count),
  * - `back` (miss: one step down), `sentBack` (second miss in a row: also one step down in the mode before),
  *   `miss` (missed on the first step: nowhere to drop).
  * Modes off the path (blitz, null) change nothing.
  */
-export function applyAnswer(p, id, { correct, hinted = false, now }) {
+export function applyAnswer(p, id, { correct, hinted = false, close = false, now }) {
   const m = pathStep(id);
   const k = { ...(p?.k ?? {}) };
   if (!m) return { k, outcome: 'off-path' };
@@ -195,6 +196,7 @@ export function applyAnswer(p, id, { correct, hinted = false, now }) {
     k[id] = [next, due, 0];
     return { k, outcome: isMastered({ k }) ? 'mastered' : 'up' };
   }
+  if (close) { k[id] = [s.cleared, s.due, s.misses]; return { k, outcome: 'close' }; }
   const down = Math.max(s.cleared - 1, 0);
   const misses = s.misses + 1;
   const drop = (c) => now + Math.max(m.gaps[Math.min(c, m.steps - 1)], RETRY_MS);

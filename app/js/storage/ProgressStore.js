@@ -87,14 +87,15 @@ export class ProgressStore {
    * Records one answer in `mode` and moves the place along that mode's ladder
    * (quiz/learningPath.js `applyAnswer`): a right, unhinted answer when the step is due and
    * open clears it; a miss drops one step, and a second miss in a row also drops one step in
-   * the mode before. Modes off the path (blitz) only count the answer.
+   * the mode before. A `close` miss (a map tap within partial-credit range) holds the step
+   * instead. Modes off the path (blitz) only count the answer.
    *
    * @returns {string} what happened (`up`, `mastered`, `early`, `locked`, `back`, ... see applyAnswer)
    */
-  record(id, { correct, hinted = false, mode = null }) {
+  record(id, { correct, hinted = false, close = false, mode = null }) {
     const now = this.now();
     const prev = this.items[id] ?? null;
-    const { k, outcome } = applyAnswer(prev, mode, { correct, hinted, now });
+    const { k, outcome } = applyAnswer(prev, mode, { correct, hinted, close, now });
     const next = { seen: (prev?.seen ?? 0) + 1, right: (prev?.right ?? 0) + (correct ? 1 : 0), k };
     const m = mode ? countMode(prev?.m, mode, correct && !hinted) : prev?.m;
     if (m) next.m = m;

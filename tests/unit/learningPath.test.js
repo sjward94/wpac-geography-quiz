@@ -141,6 +141,18 @@ describe('learning path', () => {
       expect(play(p, [[MAP, false], [MAP, true], [MAP, false]]).outcome).toBe('back'); // a right answer breaks the run
     });
 
+    it('holds the step on a close map tap: no drop, same wait, and it does not count toward a send-back', () => {
+      const p = placeAt({ study: 1, cards: 1, [MC]: 3, [MAP]: 3 });
+      const close = applyAnswer(p, MAP, { correct: false, close: true, now: NOW });
+      expect(close.outcome).toBe('close');
+      expect(close.k[MAP]).toEqual(p.k[MAP]);
+      expect(close.k[MC]).toEqual(p.k[MC]);
+      const after = { ...p, k: close.k };
+      expect(play(after, [[MAP, false]]).outcome).toBe('back'); // a later real miss is still the first in a row
+      const mastered = placeAt({ study: 1, cards: 1, [MC]: 3, [MAP]: 5, [TYPE]: 5 });
+      expect(isMastered({ k: applyAnswer(mastered, MAP, { correct: false, close: true, now: NOW }).k })).toBe(true);
+    });
+
     it('sends Cards back to Study, and Study is the floor', () => {
       const r = play(placeAt({ study: 1, cards: 1 }), [[CARDS, false], [CARDS, false]]);
       expect(r.p.k.study[0]).toBe(0);
