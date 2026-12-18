@@ -174,7 +174,7 @@ export function stageOf(p) {
  * - `up` (step cleared), `mastered` (that made it mastered), `renewed` (a mastered place's recheck),
  * - `early` (right, but not due), `hinted` (right after a hint: no step), `locked` (mode not open yet),
  *   `done` (mode finished: nothing left to clear here),
- * - `close` (a near-miss map tap in Find it: holds the step, its wait and the misses count),
+ * - `close` (a close miss: a map tap in partial-credit range or a 60%+ alike spelling; holds the step, its wait and the misses count),
  * - `back` (miss: one step down), `sentBack` (second miss in a row: also one step down in the mode before),
  *   `miss` (missed on the first step: nowhere to drop).
  * Modes off the path (blitz, null) change nothing.
