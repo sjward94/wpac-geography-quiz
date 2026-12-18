@@ -80,6 +80,23 @@ describe('QuizSession', () => {
       expect(new QuizSession(weighted).maxScore).toBe(90);
     });
 
+    it('slides typed points with the spelling and marks an alike miss close', () => {
+      const s = new QuizSession(weighted, { pointsMode: 'type-name' });
+      expect(s.answer('p1', { spelling: 0.8 })).toMatchObject({ correct: true, points: 15, maxPoints: 20, spelling: 0.8 });
+      s.next();
+      const miss = s.answer('(typed)', { spelling: 0.7 });
+      expect(miss).toMatchObject({ correct: false, close: true, points: 40 }); // 60 x 0.7 = 42 -> 40
+      s.next();
+      expect(s.answer('(typed)', { spelling: 0.3 })).toMatchObject({ correct: false, points: 0 });
+      expect(s.answers[2].close).toBeUndefined();
+      expect(s.summary()).toMatchObject({ correct: 1, close: 1, score: 55 });
+    });
+
+    it('gives nothing for a give-up even with a spelling', () => {
+      const s = new QuizSession(weighted);
+      expect(s.answer(null, { gaveUp: true, spelling: 0.9 })).toMatchObject({ points: 0 });
+    });
+
     it('gives half points for a right answer after a hint, none for a miss or give-up', () => {
       const s = new QuizSession(weighted);
       s.useHint();

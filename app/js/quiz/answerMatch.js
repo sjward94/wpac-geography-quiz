@@ -2,6 +2,7 @@
  * Checks a typed answer against a place's name, other names and ICAO code.
  * Case, accents, punctuation and a leading "the" are ignored, and small typos
  * in names are forgiven. ICAO codes must be exact (RJTY and RJTT are different fields).
+ * `similarity` grades the spelling for points (see spellingPoints in scoring.js).
  */
 
 /** "Strait of Malacca!" -> "strait of malacca" */
@@ -51,17 +52,28 @@ export function acceptedNames(loc) {
   return [...out];
 }
 
+/** How alike two normalized names are, 0 to 1: 1 minus edits per letter of the longer one. */
+export function similarity(a, b) {
+  const longest = Math.max(a.length, b.length);
+  return longest ? 1 - editDistance(a, b) / longest : 1;
+}
+
 /**
- * @returns {{ correct: boolean, exact: boolean }} exact is false when a typo was forgiven
+ * @returns {{ correct: boolean, exact: boolean, similarity: number }}
+ *   correct: the name, or a small typo in it (counts as right for review and mastery);
+ *   exact: false when a typo was forgiven;
+ *   similarity: the best match against any accepted name, 0 to 1 (ICAO codes are 1 or 0).
  */
 export function matchAnswer(loc, typed) {
   const guess = normalize(typed);
-  if (!guess) return { correct: false, exact: false };
-  if (loc.icao && guess === normalize(loc.icao)) return { correct: true, exact: true };
+  if (!guess) return { correct: false, exact: false, similarity: 0 };
+  if (loc.icao && guess === normalize(loc.icao)) return { correct: true, exact: true, similarity: 1 };
   const names = acceptedNames(loc);
-  if (names.includes(guess)) return { correct: true, exact: true };
-  const close = names.some((n) => editDistance(guess, n, typoAllowance(n.length)) <= typoAllowance(n.length));
-  return { correct: close, exact: false };
+  if (names.includes(guess)) return { correct: true, exact: true, similarity: 1 };
+  const correct = names.some((n) => editDistance(guess, n, typoAllowance(n.length)) <= typoAllowance(n.length));
+  const best = Math.max(0, ...names.map((n) => similarity(guess, n)));
+  // Two decimals, so the phone and the group-session server work from the same number.
+  return { correct, exact: false, similarity: Math.floor(best * 100 + 1e-9) / 100 };
 }
 
 /** Type-mode hint: 'Starts with "Ma", 17 letters' (spaces not counted). */

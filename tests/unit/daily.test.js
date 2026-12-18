@@ -60,6 +60,7 @@ describe('share text', () => {
   it('marks right, right-after-hint and missed answers', () => {
     expect(answerMarks([{ correct: true }, { correct: true, hinted: true }, { correct: false }])).toBe('🟩🟨🟥');
     expect(answerMarks([{ correct: false, close: true }])).toBe('🟨');
+    expect(answerMarks([{ correct: true, spelling: 0.9 }, { correct: true, spelling: 1 }])).toBe('🟨🟩'); // typo = partial points
   });
 
   it('shows points, and keeps the old form for results saved before points', () => {

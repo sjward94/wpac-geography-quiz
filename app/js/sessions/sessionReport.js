@@ -12,9 +12,16 @@ export function pickSessionPlaces(repo, { categories, level, count }, rng = Math
   return shuffle(pool, rng).slice(0, count);
 }
 
-/** One answer per question for the server: unanswered questions (time ran out) are left out and count as missed. */
+/**
+ * One answer per question for the server: unanswered questions (time ran out) are left out and count as missed.
+ * A typed answer that wasn't spelled exactly sends `spell` (0 to 1, two decimals) instead of `close`, so the
+ * server can slide its points the same way (supabase/typed_spelling.sql). An older server ignores `spell`.
+ */
 export function sessionAnswers(answers) {
-  return answers.map((a) => ({ id: a.correctId, ok: a.correct, ...(a.hinted ? { hint: true } : {}), ...(a.close ? { close: true } : {}) }));
+  return answers.map((a) => {
+    const spell = a.spelling != null && a.spelling < 1 && a.spelling > 0 ? { spell: a.spelling } : null;
+    return { id: a.correctId, ok: a.correct, ...(a.hinted ? { hint: true } : {}), ...(spell ?? (a.close ? { close: true } : {})) };
+  });
 }
 
 /**
