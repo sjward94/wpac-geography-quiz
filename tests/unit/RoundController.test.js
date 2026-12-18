@@ -3,6 +3,7 @@ import { RoundController } from '../../app/js/quiz/RoundController.js';
 import { QuizSession } from '../../app/js/quiz/QuizSession.js';
 import { MODES } from '../../app/js/quiz/QuestionGenerator.js';
 import { loc, fakeMapView } from '../helpers.js';
+import { buildNameIndex } from '../../app/js/quiz/answerMatch.js';
 
 const a = loc('a');
 const b = loc('b');
@@ -258,6 +259,16 @@ describe('RoundController', () => {
       expect(quizView.showResult).toHaveBeenLastCalledWith(expect.objectContaining({
         correct: false, close: true, points: 45, message: 'Close: you typed "Strait of Molukka" (76% alike). This is Strait of Malacca.' }));
       expect(onAnswer).toHaveBeenLastCalledWith(expect.objectContaining({ correct: false, chosenId: '(typed)' }));
+    });
+
+    it('says Correct with full points for the key words alone', () => {
+      const kadena = loc('k', 'base', { name: 'Kadena Air Base', difficulty: 2 });
+      const quizView = { renderQuestion: vi.fn(), showResult: vi.fn(), setTimer: vi.fn(), showHint: vi.fn(), eliminate: vi.fn() };
+      const session = new QuizSession([{ target: kadena }], { pointsMode: MODES.TYPE_NAME });
+      const round = new RoundController({ session, mode: MODES.TYPE_NAME, pool: [kadena], mapView: fakeMapView(), quizView, lookup: () => kadena, onFinish: vi.fn(), names: buildNameIndex([kadena]) });
+      round.start();
+      round.typeAnswer('kadena');
+      expect(quizView.showResult).toHaveBeenCalledWith(expect.objectContaining({ correct: true, points: 40, message: 'Correct: Kadena Air Base' }));
     });
 
     it('ignores an empty answer and gives a spelling hint', () => {

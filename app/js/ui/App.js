@@ -1,3 +1,4 @@
+import { buildNameIndex } from '../quiz/answerMatch.js';
 import { MenuView, STUDY } from './MenuView.js';
 import { QuizView } from './QuizView.js';
 import { ResultsView } from './ResultsView.js';
@@ -491,6 +492,7 @@ export class App {
         this.effects?.answer(r);
       },
       regionBounds, autoAdvanceMs, countOnly,
+      names: (this.nameIndex ??= buildNameIndex(this.repo.locations)),
     });
     this.round.start();
     this.startTimer();

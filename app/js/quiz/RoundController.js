@@ -10,7 +10,7 @@ const TYPED_WRONG = '(typed)';
 /** Feedback for a typed answer: exact, a forgiven typo, close spelling or wrong, with how alike it was. */
 export function typedMessage(text, target, { correct, exact, similarity }) {
   const alike = `${Math.round(similarity * 100)}% alike`;
-  if (exact) return `Correct: ${target.displayName}`;
+  if (exact || similarity >= 1) return `Correct: ${target.displayName}`; // the name, or its key words
   if (correct) return `Correct. Spelled: ${target.displayName} (${alike})`;
   if (similarity >= SPELLING_MIN) return `Close: you typed "${text.trim()}" (${alike}). This is ${target.displayName}.`;
   return `You typed "${text.trim()}". This is ${target.displayName}.`;
@@ -39,8 +39,9 @@ export class RoundController {
    * route so far in the transit challenge). `countOnly` shows right answers instead of points
    * while playing (blitz and transit count, they don't weigh).
    */
-  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null, autoAdvanceMs = null, countOnly = false, timers = globalThis }) {
-    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds, autoAdvanceMs, countOnly, timers });
+  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null, autoAdvanceMs = null, countOnly = false, timers = globalThis, names = null }) {
+    // `names` (answerMatch.buildNameIndex over every place) lets Type it refuse another place's name.
+    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds, autoAdvanceMs, countOnly, timers, names });
     this.finished = false;
   }
 
@@ -165,7 +166,7 @@ export class RoundController {
     if (this.finished || this.session.hasAnsweredCurrent) return;
     if (!normalize(text)) return;
     const target = this.session.current.target;
-    const { correct, exact, similarity } = matchAnswer(target, text);
+    const { correct, exact, similarity } = matchAnswer(target, text, { names: this.names });
     const result = this.session.answer(correct ? target.id : TYPED_WRONG, { spelling: similarity });
     if (!result) return;
     this.onAnswer({ ...result, mode: this.qMode });
