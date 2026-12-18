@@ -57,6 +57,27 @@ Stephen chose (12-18) to score typed names by how close the spelling is, not jus
 
 Feedback reads e.g. "Correct. Spelled: Strait of Malacca (94% alike) · +55 pts" or "Close: you typed ... (76% alike)".
 
+### Key words weigh more (v1.42.0)
+
+Stephen (12-18): "Answers like Kadena should count 100% for Kadena Air Base... Each word in a location name has a
+different amount of importance." He picked full points for the key words alone.
+
+- `answerMatch.GENERIC_WORDS` lists words that say what kind of place it is (strait, sea, islands, trench, air,
+  base, naval, airport, ...). Everything else in a name is a key word; "of", "the", "and" are ignored.
+- **Key words alone** ("Kadena", "Malacca", "East China"): scored against the place's key words, at
+  `KEY_ONLY_SHARE` (1 = full points). Within the typo allowance it counts as right.
+- **With generic words** ("Kadena Naval Base"): 90% key words + 10% generic words (`GENERIC_WEIGHT`), so a wrong
+  generic word costs about 5%.
+- The score is the better of this and the whole-name similarity above.
+- **Not another place:** `buildNameIndex` (all places, built once in `App.runRound`) maps every name and key-word name
+  to its places. Typing another place's exact name scores 0 ("South China Sea" for East China Sea). Key words alone
+  score nothing when they are another place's name or shared with another place: "Japan" (country, Sea of Japan,
+  Japan Trench, Japan Basin), "Mariana" (islands, trench, trough), "Tsushima" (island, strait). In 78 of the 243
+  names with generic words the key word is shared like this, so the full name is still needed there.
+- A bracket part made only of generic words is no longer a name by itself ("Taiwan (island)" no longer accepts "island").
+- Feedback for key words alone reads "Correct: Kadena Air Base". Group sessions need no change: a full-score answer
+  sends no `spell`, and anything less sends the score as before.
+
 ```mermaid
 flowchart LR
   T["Typed text"] --> N["normalize"] --> S["similarity vs every accepted name (best, hundredths)"]

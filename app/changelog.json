@@ -1,5 +1,14 @@
 [
   {
+    "version": "1.42.0",
+    "date": "2026-12-18",
+    "notes": [
+      "Type it now weighs each word: the words that name the place matter most. \"Kadena\" for Kadena Air Base or \"Malacca\" for Strait of Malacca earns full points and counts as right",
+      "Words like Air Base, Strait, Sea, Islands and Trench count for little, so a wrong one (Kadena Naval Base) costs only a few points",
+      "When the key word alone fits more than one place, the full name is still needed. For example, Japan is a country and Mariana is an island chain, a trench and a trough. Another place's exact name earns nothing"
+    ]
+  },
+  {
     "version": "1.41.0",
     "date": "2026-12-18",
     "notes": [

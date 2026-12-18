@@ -19,7 +19,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Light and dark themes: Auto follows your phone; change it in ⚙️ Settings & help.
 - "Why it matters" notes on every strait (shipping, submarine transit, ASW), from public sources.
 - Name it options come from nearby places of the same type, so you can't guess by region.
-- Type the name mode: other names and ICAO codes count, small typos still count as right, and points slide with how alike the spelling is ([scoring](docs/scoring.md#type-it-sliding-scale-v1390)).
+- Type the name mode: other names and ICAO codes count, small typos still count as right, points slide with how alike the spelling is, and the key words alone ("Kadena") are enough when no other place shares them ([scoring](docs/scoring.md#type-it-sliding-scale-v1390)).
 - Drill one area: zoom the map, then tap This map view (or pick Area: What the map shows now).
 - Sound and vibration on answers, with an on/off switch in ⚙️ Settings & help.
 - Daily challenge: the same 10 places for everyone each day, asked as 4 Name it, 3 Find it and 3 Type it, with a score to share in a group chat (no server needed).
