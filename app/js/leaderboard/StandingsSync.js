@@ -1,11 +1,12 @@
 /**
  * Keeps this phone's entry on the rank & medal standings up to date, only when the
  * player has opted in, and only when the rank, mastery or medal counts changed
- * since the last accepted post (so ordinary rounds don't call the server).
+ * since the last accepted post (so ordinary rounds don't call the server). Path steps
+ * alone don't trigger a post; they ride along when the rank changes.
  */
 export class StandingsSync {
   /**
-   * @param {{client: object, settings: object, snapshot: () => {mastered: number, total: number, gold: number, silver: number, bronze: number}}} deps
+   * @param {{client: object, settings: object, snapshot: () => {mastered: number, steps: number, total: number, rank: number, gold: number, silver: number, bronze: number}}} deps
    */
   constructor({ client, settings, snapshot }) {
     Object.assign(this, { client, settings, snapshot });
@@ -44,6 +45,6 @@ export class StandingsSync {
 }
 
 /** Everything the board shows for this phone, as one string. */
-export function signature({ mastered, total, gold, silver, bronze }, nickname) {
-  return [nickname, mastered, total, gold, silver, bronze].join('|');
+export function signature({ mastered, total, rank = 0, gold, silver, bronze }, nickname) {
+  return [nickname, rank, mastered, total, gold, silver, bronze].join('|');
 }

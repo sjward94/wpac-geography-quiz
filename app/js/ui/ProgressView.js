@@ -2,7 +2,7 @@ import { el, replace } from './dom.js';
 import { progressByCategory, mostMissed, pathStages } from '../quiz/progressReport.js';
 import { pathStep } from '../quiz/learningPath.js';
 import { pathPips } from './pathPips.js';
-import { RANKS } from '../quiz/achievements.js';
+import { RANKS, nextRankLine } from '../quiz/achievements.js';
 import { GROUPS } from '../quiz/medals.js';
 import { insigniaSvg } from './insignia.js';
 import { medalSvg } from './medalArt.js';
@@ -88,7 +88,10 @@ export class ProgressView {
       el('span', { class: 'rank-text' },
         el('span', { class: 'fine', text: `Rank · ${r.grade}` }),
         el('strong', { text: `${r.abbr} · ${rank.name}` }),
-        el('span', { class: 'fine', text: rank.next ? `Master ${rank.next.need} more place${rank.next.need === 1 ? '' : 's'} for ${rank.next.name}` : 'Top rank. Every place mastered.' }),
+        rank.next ? el('span', { class: 'rank-progress', role: 'progressbar', 'aria-label': `Progress to ${rank.next.name}`,
+          'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(rank.next.progress * 100)) },
+        el('i', { style: { width: `${rank.next.progress * 100}%` } })) : null,
+        el('span', { class: 'fine', text: nextRankLine(rank.next) }),
         this.onRanks ? el('span', { class: 'rank-more', text: 'All ranks and what mastered means ›' }) : null));
   }
 

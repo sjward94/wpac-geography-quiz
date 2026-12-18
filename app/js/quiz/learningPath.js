@@ -156,7 +156,10 @@ export function nextDue(p, id, now) {
   return waits.length ? Math.min(...waits) : null;
 }
 
-/** Total steps cleared along the whole path (0-15), for "weakest first" ordering. */
+/** Steps on the whole path for one place (Study 1 + Cards 1 + Name it 3 + Find it 5 + Type it 5 = 15). */
+export const PATH_STEPS = LEARNING_PATH.reduce((n, m) => n + m.steps, 0);
+
+/** Total steps cleared along the whole path (0-15), for "weakest first" ordering and enlisted ranks. */
 export function pathPosition(p) {
   return LEARNING_PATH.reduce((s, m) => s + Math.min(cleared(p, m.id), m.steps), 0);
 }
