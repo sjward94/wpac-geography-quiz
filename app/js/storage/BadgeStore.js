@@ -3,10 +3,11 @@ import { earnedMedalIds, migrateBadges } from '../quiz/medals.js';
 
 const KEY = 'wpac-quiz:badges';
 /**
- * 3 = two-track ranks (v1.43.0): `rank` is the rank now, not the highest reached.
+ * 4 = ranks by weighted mastery score (v1.44.0). 3 = two-track ranks (v1.43.0).
+ * Since 3, `rank` is the rank now, not the highest reached.
  * 2 = the full Navy ladder by mastery (v1.26.0). Saves without it hold an index on the old 12-rank ladder.
  */
-const LADDER = 3;
+const LADDER = 4;
 /** 1 = medal ids ("strait:gold"). Saves without it hold the 12 badge ids from before v1.27.0. */
 const MEDALS = 1;
 
@@ -28,9 +29,9 @@ export class BadgeStore {
       if (d && typeof d === 'object' && d.earned && typeof d.earned === 'object') {
         const rank = Number(d.rank) || 0;
         const earned = d.medals === MEDALS ? d.earned : migrateBadges(d.earned);
-        // Before ladder 3 the saved rank was the highest under the old rule: re-rank quietly (no "down" notice) once.
+        // A save under an older rank rule is re-ranked quietly (no "down" notice) once.
         const quiet = d.ladder !== LADDER;
-        return { earned, rank: d.ladder === 2 || d.ladder === LADDER ? rank : migrateOldRankIndex(rank), ladder: LADDER, medals: MEDALS, quiet };
+        return { earned, rank: d.ladder >= 2 ? rank : migrateOldRankIndex(rank), ladder: LADDER, medals: MEDALS, quiet };
       }
     } catch { /* corrupt */ }
     return { earned: {}, rank: 0, ladder: LADDER, medals: MEDALS };

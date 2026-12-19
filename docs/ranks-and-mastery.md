@@ -71,55 +71,67 @@ Points by mode are unchanged: see [scoring.md](scoring.md#points-by-mode-v1310).
 
 ## Ranks
 
-Two tracks (Stephen, 12-18, v1.43.0). Mastery takes at least 32 days, so ranks by mastery alone showed
-no progress for a month. Now:
+One **mastery score** sets every rank (Stephen, 12-19, v1.44.0). It replaced the two-track rule of v1.43.0
+(enlisted by path steps, officers by places mastered), which promoted enlisted too easily.
 
-- **Enlisted, E-1 to E-9: path steps.** Each place has 15 steps (Study 1, Cards 1, Name it 3, Find it 5,
-  Type it 5; `PATH_STEPS`). Rank = share of all steps cleared (`stats.steps`, summed with `pathPosition`).
-- **Officers, ENS to FADM: places mastered.** Rank = share of all places mastered. An officer rank always
-  wins over an enlisted one, whatever the steps.
-- A share is reached at `ceil(pct% × count)` (`shareOf`), so Fleet Admiral needs every place.
-- **Rank follows current progress both ways** (Stephen). A miss that drops steps or un-masters a place can
-  cost a rank, and the results screen says so ("Now Seaman. Misses sent some places back…").
-  Earning it back announces the promotion again.
+- **Journey points per place** (`journeyPoints`, `STEP_WEIGHTS` in `quiz/learningPath.js`): each cleared step
+  counts by how long it proves the place was remembered. A mastered place has 83 (`JOURNEY_POINTS`).
+
+  | Mode | Steps | Points per step | Total |
+  |---|---|---|---|
+  | Study | 1 | 1 | 1 |
+  | Cards | 1 | 1 | 1 |
+  | Name it | 3 | 1, 2, 4 | 7 |
+  | Find it | 5 | 1, 2, 4, 8, 22 | 37 |
+  | Type it | 5 | 1, 2, 4, 8, 22 | 37 |
+
+- **Harder places weigh more:** a place's points are multiplied by its Level, 1-5 (`placeWeight`).
+- **Score** = sum of weighted points / the most possible (`stats.journey / stats.journeyMax`). On the 382-place
+  bank the most is 98,438. A rank is reached at `ceil(pct% x journeyMax)` (`pointsFor`), so Fleet Admiral needs
+  every place mastered. The score shown is floored to hundredths (`scorePct`).
+- **Rank follows the score both ways** (Stephen). A miss that drops a step can cost a rank; the results screen
+  says so, and earning it back announces the promotion again. A mastered place that misses its 21-day recheck
+  drops to the 21-day step and loses 22 points in that mode.
 
 ```mermaid
 flowchart LR
-  P["Path steps cleared<br/>(15 per place)"] --> E["E-1 .. E-9"]
-  M["Places mastered"] --> O["ENS .. FADM"]
-  E --> R{"Rank now"}
-  O -->|"any officer rank reached wins"| R
+  S["Steps cleared per place<br/>(weighted 1..22)"] --> J["Journey points 0-83"]
+  L["Place Level 1-5"] --> X(("x"))
+  J --> X --> T["Sum over places"]
+  T --> P["Score = sum / most possible"] --> R["Rank"]
 ```
 
-Numbers below are for the 382-place bank (5,730 steps). Times are rough, for someone clearing about
-15 steps a day.
+### Thresholds
 
-| Grade | Rank | % of steps | Steps | About |  | Grade | Rank | % mastered | Places |
-|---|---|---|---|---|---|---|---|---|---|
-| E-1 | SR Seaman Recruit | 0 | 0 | start | | O-1 | ENS Ensign | 5 | 20 |
-| E-2 | SA Seaman Apprentice | 0.25 | 15 | first session | | O-2 | LTJG Lieutenant Junior Grade | 10 | 39 |
-| E-3 | SN Seaman | 1 | 58 | 4 days | | O-3 | LT Lieutenant | 15 | 58 |
-| E-4 | PO3 Petty Officer 3rd Class | 2 | 115 | 1 week | | O-4 | LCDR Lieutenant Commander | 22 | 85 |
-| E-5 | PO2 Petty Officer 2nd Class | 3.5 | 201 | 2 weeks | | O-5 | CDR Commander | 30 | 115 |
-| E-6 | PO1 Petty Officer 1st Class | 5 | 287 | 3 weeks | | O-6 | CAPT Captain | 40 | 153 |
-| E-7 | CPO Chief Petty Officer | 7 | 402 | 4 weeks | | O-7 | RDML Rear Admiral (lower half) | 50 | 191 |
-| E-8 | SCPO Senior Chief Petty Officer | 9.5 | 545 | 5 weeks | | O-8 | RADM Rear Admiral | 60 | 230 |
-| E-9 | MCPO Master Chief Petty Officer | 12 | 688 | 6-7 weeks | | O-9 | VADM Vice Admiral | 70 | 268 |
-| | | | | | | O-10 | ADM Admiral | 85 | 325 |
-| | | | | | | O-11 | FADM Fleet Admiral | 100 | 382 |
+Set from a model (`/tmp` script, not kept): about 20 answers a day, 85% right, Smart review first, new places
+easiest first. "About" is for that pace; 40 a day is roughly twice as fast.
 
-`rankFor` also returns `next`: what the next rank takes (`need` steps or places), and `progress` (0-1)
-from this rank's threshold toward it. Crossing from MCPO to ENS starts the bar over on places mastered.
-The Progress rank card shows the bar and `nextRankLine` ("Clear 12 more path steps for Petty Officer
-2nd Class", "Master 3 more places for Ensign"); the Ranks & mastery screen lists `RANK_RULES` and each
-rank's steps or places.
+| Grade | Rank | Score | About |  | Grade | Rank | Score |
+|---|---|---|---|---|---|---|---|
+| E-1 | SR Seaman Recruit | 0 | start | | O-1 | ENS Ensign | 10% |
+| E-2 | SA Seaman Apprentice | 0.05% | 2 days | | O-2 | LTJG Lieutenant Junior Grade | 13% |
+| E-3 | SN Seaman | 0.2% | 1 week | | O-3 | LT Lieutenant | 17% |
+| E-4 | PO3 Petty Officer 3rd Class | 0.45% | 2 weeks | | O-4 | LCDR Lieutenant Commander | 21% |
+| E-5 | PO2 Petty Officer 2nd Class | 0.75% | 3 weeks | | O-5 | CDR Commander | 25% |
+| E-6 | PO1 Petty Officer 1st Class | 1.25% | 1 month | | O-6 | CAPT Captain | 32% |
+| E-7 | CPO Chief Petty Officer | 3.5% | 2 months | | O-7 | RDML Rear Admiral (lower half) | 40% |
+| E-8 | SCPO Senior Chief Petty Officer | 5% | 2.5 months | | O-8 | RADM Rear Admiral | 50% |
+| E-9 | MCPO Master Chief Petty Officer | 7.5% | 3.5 months | | O-9 | VADM Vice Admiral | 62% |
+| | | | | | O-10 | ADM Admiral | 80% |
+| | | | | | O-11 | FADM Fleet Admiral | 100% |
+
+At 20 answers a day the model reaches ENS in about 4 months and LCDR in about a year; the top ranks take
+much longer, since mastering all 382 places needs about 5,000 right answers plus rechecks.
+
+`rankFor` returns `next`: its `pct`, the journey points still `need`ed, and `progress` (0-1) from this rank's
+threshold, for the Progress card's bar. `nextRankLine` reads "Mastery score 0.62% · Petty Officer 2nd Class
+at 0.75%". The Ranks & mastery screen lists `RANK_RULES` and each rank's score.
 
 ### Saved rank
 
-`BadgeStore` saves the rank **now** (with `ladder: 3`), not the highest reached, so it can announce a
-promotion (`rankUp`) or a lost rank (`rankDown`). A save from before v1.43.0 (`ladder: 2`, highest rank
-under the mastery-only rule) is re-ranked once, quietly: a higher rank is announced as a promotion, a lower
-one is not announced. Saves from before v1.26.0 (12-rank ladder) are still mapped by name first
+`BadgeStore` saves the rank **now** (with `ladder: 4`), not the highest reached, so it can announce a
+promotion (`rankUp`) or a lost rank (`rankDown`). A save under an older rank rule (`ladder` 2 or 3) is
+re-ranked once, quietly: a higher rank is announced as a promotion, a lower one is not announced. Saves from before v1.26.0 (12-rank ladder) are still mapped by name first
 (`migrateOldRankIndex`).
 
 The standings board recomputes rank on the server with the same rules: see [standings.md](standings.md).

@@ -1,4 +1,4 @@
-import { isMastered as masteredPlace, pathPosition, PATH_STEPS } from './learningPath.js';
+import { isMastered as masteredPlace, journeyPoints, JOURNEY_POINTS } from './learningPath.js';
 
 /**
  * Ranks, plus the stats snapshot that ranks and medals (quiz/medals.js) read.
@@ -7,35 +7,28 @@ import { isMastered as masteredPlace, pathPosition, PATH_STEPS } from './learnin
  * Stats: { total, mastered, seen, right, byCategory: {[cat]: {total, mastered}},
  *          expert: {total, mastered}, comebacks, streak, activeDays,
  *          dailyPlayed, dailyPerfect, blitzBest, routesTotal, routesCleared, lifetimePoints,
- *          steps (path steps cleared), totalSteps }
+ *          journey (weighted journey points), journeyMax }
  */
 
 /**
- * Two tracks (Stephen, 12-18), so people see promotions long before anything is mastered:
- * - Enlisted, E-1 to E-9: share of all learning-path steps cleared (15 per place, see
- *   quiz/learningPath.js). The first promotion comes in a first session or two, MCPO in
- *   about six weeks of daily practice.
- * - Officers, O-1 to Fleet Admiral: share of all places mastered. A commission (Ensign)
- *   needs 5% mastered; Fleet Admiral needs every place.
- * Rank follows current progress both ways: a miss that drops steps or un-masters a place
- * can cost a rank. Warrant officers are left out to keep one straight ladder.
+ * Rank by mastery score (Stephen, 12-19): one weighted share of the way to mastering every place.
+ * Each place earns journey points for the steps it has cleared (quiz/learningPath.js STEP_WEIGHTS,
+ * 83 when mastered), times its Level (1-5), so harder places and long-term steps count most.
+ * Score = sum of those / the most possible. Fleet Admiral needs every place mastered.
+ * Thresholds were set from a model of about 20 answers a day: SA in 2-3 days, PO3 about 2 weeks,
+ * CPO about 2 months, MCPO 3-4 months, ENS about 4 months. Rank follows the score both ways.
+ * Warrant officers are left out to keep one straight ladder.
  */
-export const STEPS = 'steps';
-export const MASTERED = 'mastered';
-
 export const RANKS = Object.freeze([
-  [0, 'Seaman Recruit', 'SR', 'E-1'], [0.25, 'Seaman Apprentice', 'SA', 'E-2'], [1, 'Seaman', 'SN', 'E-3'],
-  [2, 'Petty Officer 3rd Class', 'PO3', 'E-4'], [3.5, 'Petty Officer 2nd Class', 'PO2', 'E-5'],
-  [5, 'Petty Officer 1st Class', 'PO1', 'E-6'], [7, 'Chief Petty Officer', 'CPO', 'E-7'],
-  [9.5, 'Senior Chief Petty Officer', 'SCPO', 'E-8'], [12, 'Master Chief Petty Officer', 'MCPO', 'E-9'],
-  [5, 'Ensign', 'ENS', 'O-1'], [10, 'Lieutenant Junior Grade', 'LTJG', 'O-2'], [15, 'Lieutenant', 'LT', 'O-3'],
-  [22, 'Lieutenant Commander', 'LCDR', 'O-4'], [30, 'Commander', 'CDR', 'O-5'], [40, 'Captain', 'CAPT', 'O-6'],
-  [50, 'Rear Admiral (lower half)', 'RDML', 'O-7'], [60, 'Rear Admiral', 'RADM', 'O-8'],
-  [70, 'Vice Admiral', 'VADM', 'O-9'], [85, 'Admiral', 'ADM', 'O-10'], [100, 'Fleet Admiral', 'FADM', 'O-11'],
-].map(([pct, name, abbr, grade]) => Object.freeze({ pct, name, abbr, grade, track: grade.startsWith('E') ? STEPS : MASTERED })));
-
-/** Index of Ensign, the first rank on the mastered track. */
-export const FIRST_OFFICER = RANKS.findIndex((r) => r.track === MASTERED);
+  [0, 'Seaman Recruit', 'SR', 'E-1'], [0.05, 'Seaman Apprentice', 'SA', 'E-2'], [0.2, 'Seaman', 'SN', 'E-3'],
+  [0.45, 'Petty Officer 3rd Class', 'PO3', 'E-4'], [0.75, 'Petty Officer 2nd Class', 'PO2', 'E-5'],
+  [1.25, 'Petty Officer 1st Class', 'PO1', 'E-6'], [3.5, 'Chief Petty Officer', 'CPO', 'E-7'],
+  [5, 'Senior Chief Petty Officer', 'SCPO', 'E-8'], [7.5, 'Master Chief Petty Officer', 'MCPO', 'E-9'],
+  [10, 'Ensign', 'ENS', 'O-1'], [13, 'Lieutenant Junior Grade', 'LTJG', 'O-2'], [17, 'Lieutenant', 'LT', 'O-3'],
+  [21, 'Lieutenant Commander', 'LCDR', 'O-4'], [25, 'Commander', 'CDR', 'O-5'], [32, 'Captain', 'CAPT', 'O-6'],
+  [40, 'Rear Admiral (lower half)', 'RDML', 'O-7'], [50, 'Rear Admiral', 'RADM', 'O-8'],
+  [62, 'Vice Admiral', 'VADM', 'O-9'], [80, 'Admiral', 'ADM', 'O-10'], [100, 'Fleet Admiral', 'FADM', 'O-11'],
+].map(([pct, name, abbr, grade]) => Object.freeze({ pct, name, abbr, grade })));
 
 /** The 12-rank ladder before v1.26.0, by index, so a saved highest rank can be carried over. */
 export const OLD_RANK_NAMES = Object.freeze(['Seaman Recruit', 'Seaman', 'Petty Officer 3rd Class', 'Petty Officer 1st Class',
@@ -52,16 +45,17 @@ export function migrateOldRankIndex(oldIndex) {
  */
 export const shareOf = (pct, outOf) => Math.ceil((pct * outOf) / 100 - 1e-9);
 
-/** Places to master for a rank: its share of `total`, rounded up (officer track). */
-export const placesFor = (rank, total) => shareOf(rank.pct, total);
+/** Journey points a rank needs: its share of the most possible, rounded up. */
+export const pointsFor = (rank, journeyMax) => shareOf(rank.pct, journeyMax);
 
-/** Path steps to clear for a rank: its share of every step on the path (enlisted track). */
-export const stepsFor = (rank, total) => shareOf(rank.pct, total * PATH_STEPS);
+/** A place's weight in the score: its Level, 1-5. */
+export const placeWeight = (loc) => Math.min(5, Math.max(1, Number(loc.difficulty) || 1));
 
-/** What a rank is measured in, for this player: [have, need]. */
-function measure(rank, { total, mastered, steps }) {
-  return rank.track === STEPS ? [steps, stepsFor(rank, total)] : [mastered, placesFor(rank, total)];
-}
+/** The score as a percentage, floored to hundredths so it never shows a rank's number early. */
+export const scorePct = ({ journey, journeyMax }) => (journeyMax ? Math.floor((journey * 10000) / journeyMax) / 100 : 0);
+
+/** "0.62%", "12%" */
+export const formatPct = (pct) => `${Number(pct.toFixed(2))}%`;
 
 /**
  * Plain-language rules for "mastered", shown on the Ranks screen and in Settings & help.
@@ -78,44 +72,35 @@ export const MASTERY_RULES = Object.freeze([
 ]);
 
 /**
- * Rank now: the highest officer rank the places mastered reach, else the highest enlisted
- * rank the path steps reach. `next` says what the next rank takes: `need` more steps or
- * places (`unit`), and `progress` (0-1) from this rank toward it, for a progress bar.
- * @param {{total: number, mastered: number, steps?: number}} stats
- * @returns {{index: number, name: string, next: {name: string, need: number, unit: 'step'|'place', progress: number}|null}}
+ * Rank now, from the mastery score. `next` says what the next rank takes: `need` more journey
+ * points, its `pct`, and `progress` (0-1) from this rank toward it, for a progress bar.
+ * @param {{journey?: number, journeyMax?: number}} stats
+ * @returns {{index: number, name: string, next: {name: string, abbr: string, pct: number, need: number, progress: number}|null}}
  */
-export function rankFor({ total, mastered, steps = 0 }) {
-  const have = { total, mastered, steps };
-  const reached = (r) => { const [v, need] = measure(r, have); return v >= need; };
+export function rankFor({ journey = 0, journeyMax = 0 }) {
   let index = 0;
-  RANKS.forEach((r, i) => { if (r.track === STEPS && reached(r)) index = i; });
-  RANKS.forEach((r, i) => { if (r.track === MASTERED && reached(r)) index = i; });
+  RANKS.forEach((r, i) => { if (journeyMax && journey >= pointsFor(r, journeyMax)) index = i; });
+  const rank = RANKS[index];
   const nextRank = RANKS[index + 1];
-  return { index, name: RANKS[index].name, next: nextRank ? nextGoal(RANKS[index], nextRank, have) : null };
+  if (!nextRank) return { index, name: rank.name, next: null };
+  const from = pointsFor(rank, journeyMax);
+  const target = pointsFor(nextRank, journeyMax);
+  const progress = target > from ? Math.min(1, Math.max(0, (journey - from) / (target - from))) : 0;
+  return { index, name: rank.name, next: { name: nextRank.name, abbr: nextRank.abbr, pct: nextRank.pct, need: Math.max(1, target - journey), progress } };
 }
 
-/** How far along to the next rank. Crossing to Ensign starts the bar over on the mastered track. */
-function nextGoal(rank, nextRank, have) {
-  const [value, target] = measure(nextRank, have);
-  const from = rank.track === nextRank.track ? measure(rank, have)[1] : 0;
-  const progress = target > from ? Math.min(1, Math.max(0, (value - from) / (target - from))) : 0;
-  return { name: nextRank.name, need: Math.max(1, target - value), unit: nextRank.track === STEPS ? 'step' : 'place', progress };
+/** "Mastery score 0.62% · Petty Officer 2nd Class at 0.75%" */
+export function nextRankLine(next, stats) {
+  const score = `Mastery score ${formatPct(scorePct(stats))}`;
+  return next ? `${score} · ${next.name} at ${formatPct(next.pct)}` : `${score} · top rank: every place mastered`;
 }
 
-/** "Clear 12 more path steps for Petty Officer 2nd Class", "Master 3 more places for Ensign". */
-export function nextRankLine(next) {
-  if (!next) return 'Top rank: every place mastered';
-  const plural = next.need === 1 ? '' : 's';
-  return next.unit === 'step'
-    ? `Clear ${next.need} more path step${plural} for ${next.name}`
-    : `Master ${next.need} more place${plural} for ${next.name}`;
-}
-
-/** How ranks are earned, for the Ranks screen. Keep in step with RANKS and rankFor. */
+/** How ranks are earned, for the Ranks screen. Keep in step with RANKS, rankFor and STEP_WEIGHTS. */
 export const RANK_RULES = Object.freeze([
-  'Enlisted ranks (E-1 to E-9) come from path steps. Every place has 15: Study 1, Cards 1, Name it 3, Find it 5 and Type it 5. Each step you clear counts.',
-  'Officer ranks (Ensign and up) come from places mastered. Ensign needs 5% of all places mastered; Fleet Admiral needs every place.',
-  'Your rank follows where you stand now. A miss that sends places back a step can cost a rank, and reviewing them earns it back.',
+  'Your rank comes from your mastery score: how far every place is along its path to mastered, as a share of all places.',
+  'Later steps count more, because they prove you remember. Study 1 point, Cards 1, Name it 1, 2 and 4, Find it and Type it 1, 2, 4, 8 and 22 each. A mastered place has 83.',
+  'Harder places count more: each place\'s points are multiplied by its Level, 1 to 5.',
+  'Fleet Admiral needs every place mastered. Your rank follows your score both ways: a miss that sends a place back a step can cost a rank, and reviewing earns it back.',
 ]);
 
 /**
@@ -126,7 +111,8 @@ export function buildStats({ locations, progress, daily = null, blitz = null, ro
   const byCategory = {};
   const expert = { total: 0, mastered: 0 };
   let mastered = 0;
-  let steps = 0;
+  let journey = 0;
+  let journeyMax = 0;
   let seen = 0;
   let right = 0;
   let comebacks = 0;
@@ -136,7 +122,8 @@ export function buildStats({ locations, progress, daily = null, blitz = null, ro
     const isMastered = masteredPlace(p);
     row.total += 1;
     if (loc.difficulty === 5) expert.total += 1;
-    if (p) { seen += 1; right += p.right ?? 0; steps += pathPosition(p); }
+    journeyMax += placeWeight(loc) * JOURNEY_POINTS;
+    if (p) { seen += 1; right += p.right ?? 0; journey += placeWeight(loc) * journeyPoints(p); }
     if (!isMastered) continue;
     row.mastered += 1;
     mastered += 1;
@@ -144,7 +131,7 @@ export function buildStats({ locations, progress, daily = null, blitz = null, ro
     if ((p.seen ?? 0) - (p.right ?? 0) >= 3) comebacks += 1;
   }
   return {
-    total: locations.length, mastered, steps, totalSteps: locations.length * PATH_STEPS, seen, right, byCategory, expert, comebacks,
+    total: locations.length, mastered, journey, journeyMax, seen, right, byCategory, expert, comebacks,
     streak: progress.streak(), activeDays: progress.activeDayCount(),
     dailyPlayed: daily?.playedCount() ?? 0, dailyPerfect: daily?.perfectCount() ?? 0, blitzBest: blitz?.best ?? 0,
     routesTotal: routes.length, routesCleared: routeStore?.clearedCount(routes) ?? 0,
