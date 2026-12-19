@@ -8,7 +8,7 @@ export const STANDINGS_ERROR_TEXT = Object.freeze({
 
 /**
  * Talks to the rank & medal standings functions in supabase/standings.sql.
- * The server works out the rank from path steps, mastered and total; the app never sends a rank.
+ * The server works out the rank from the mastery score (journey points of the most possible); the app never sends a rank.
  */
 export class StandingsClient {
   /** @param {{url: string, key: string}} config @param {{fetchFn?: typeof fetch}} [opts] */
@@ -17,9 +17,9 @@ export class StandingsClient {
   }
 
   /** @returns {Promise<{ok: boolean, rank_index?: number, error?: string}>} */
-  async share({ device, nickname, mastered, steps = 0, total, gold, silver, bronze }) {
+  async share({ device, nickname, mastered, journey = 0, journeyMax = 0, total, gold, silver, bronze }) {
     const res = await this.rpc.call('share_standing', {
-      p_device: device, p_nickname: nickname, p_mastered: mastered, p_steps: steps, p_total: total, p_gold: gold, p_silver: silver, p_bronze: bronze,
+      p_device: device, p_nickname: nickname, p_mastered: mastered, p_journey: journey, p_journey_max: journeyMax, p_total: total, p_gold: gold, p_silver: silver, p_bronze: bronze,
     });
     return okOrError(res);
   }

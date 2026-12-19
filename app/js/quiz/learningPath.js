@@ -156,10 +156,27 @@ export function nextDue(p, id, now) {
   return waits.length ? Math.min(...waits) : null;
 }
 
-/** Steps on the whole path for one place (Study 1 + Cards 1 + Name it 3 + Find it 5 + Type it 5 = 15). */
-export const PATH_STEPS = LEARNING_PATH.reduce((n, m) => n + m.steps, 0);
+/**
+ * Journey points per step, by mode (Stephen, 12-19): a step counts by how long it proves the place
+ * was remembered, so the 21-day steps carry most of the weight. One place's journey is 83 points.
+ */
+export const STEP_WEIGHTS = Object.freeze({
+  [STUDY]: Object.freeze([1]),
+  [CARDS]: Object.freeze([1]),
+  [MODES.MULTIPLE_CHOICE]: Object.freeze([1, 2, 4]),
+  [MODES.MAP_CLICK]: Object.freeze([1, 2, 4, 8, 22]),
+  [MODES.TYPE_NAME]: Object.freeze([1, 2, 4, 8, 22]),
+});
 
-/** Total steps cleared along the whole path (0-15), for "weakest first" ordering and enlisted ranks. */
+/** Journey points for a fully mastered place (83). */
+export const JOURNEY_POINTS = LEARNING_PATH.reduce((n, m) => n + STEP_WEIGHTS[m.id].reduce((a, b) => a + b, 0), 0);
+
+/** Journey points a place has earned: the weights of the steps it has cleared in every mode (0-83). */
+export function journeyPoints(p) {
+  return LEARNING_PATH.reduce((n, m) => n + STEP_WEIGHTS[m.id].slice(0, Math.min(cleared(p, m.id), m.steps)).reduce((a, b) => a + b, 0), 0);
+}
+
+/** Total steps cleared along the whole path (0-15), for "weakest first" ordering. */
 export function pathPosition(p) {
   return LEARNING_PATH.reduce((s, m) => s + Math.min(cleared(p, m.id), m.steps), 0);
 }

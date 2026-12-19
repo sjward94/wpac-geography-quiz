@@ -523,7 +523,7 @@ export class App {
     const stats = this.stats();
     this.badges.update(stats);
     return {
-      rank: rankFor(stats), total: stats.total, mastered: stats.mastered, steps: stats.steps, totalSteps: stats.totalSteps,
+      rank: rankFor(stats), total: stats.total, mastered: stats.mastered, journey: stats.journey, journeyMax: stats.journeyMax,
       medals: medalRows(stats, (id) => this.badges.earnedAt(id)),
       medalCount: { earned: allMedalIds(stats).filter((id) => this.badges.earnedAt(id)).length, total: allMedalIds(stats).length },
     };
@@ -534,7 +534,7 @@ export class App {
     const stats = this.stats();
     this.badges.update(stats);
     const held = allMedalIds(stats).filter((id) => this.badges.earnedAt(id));
-    return { mastered: stats.mastered, steps: stats.steps, total: stats.total, rank: rankFor(stats).index, ...medalTierCounts(held, MEDAL_TIER_MAX) };
+    return { mastered: stats.mastered, journey: stats.journey, journeyMax: stats.journeyMax, total: stats.total, rank: rankFor(stats).index, ...medalTierCounts(held, MEDAL_TIER_MAX) };
   }
 
   finishRound(summary) {
