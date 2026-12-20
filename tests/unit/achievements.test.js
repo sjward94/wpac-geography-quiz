@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { rankFor, RANKS, OLD_RANK_NAMES, migrateOldRankIndex, buildStats, nextRankLine, shareOf, scorePct } from '../../app/js/quiz/achievements.js';
+import { rankFor, RANKS, OLD_RANK_NAMES, migrateOldRankIndex, buildStats, nextRankLine, shareOf, scorePct, levelGate } from '../../app/js/quiz/achievements.js';
 import { JOURNEY_POINTS, journeyPoints } from '../../app/js/quiz/learningPath.js';
 import { DailyStore } from '../../app/js/storage/DailyStore.js';
 import { BadgeStore } from '../../app/js/storage/BadgeStore.js';
@@ -10,33 +10,56 @@ const stats = achievementStats;
 
 describe('ranks', () => {
   // A most-possible score of 10,000 journey points keeps the numbers round: 1% = 100 points.
-  const at = (journey) => stats({ journey, journeyMax: 10000 });
+  // Every Level mastered (gate 5), so only the score counts; the Level gate tests below set their own.
+  const allLevels = { 1: { total: 1, mastered: 1 } };
+  const at = (journey, levels = allLevels) => stats({ journey, journeyMax: 10000, levels });
 
   it('starts at Seaman Recruit and says what the next rank takes', () => {
-    expect(rankFor(at(0))).toEqual({ index: 0, name: 'Seaman Recruit', next: { name: 'Seaman Apprentice', abbr: 'SA', pct: 0.05, need: 5, progress: 0 } });
+    expect(rankFor(at(0))).toEqual({ index: 0, name: 'Seaman Recruit', next: { name: 'Seaman Apprentice', abbr: 'SA', pct: 0.15, need: 15, gate: null, progress: 0 } });
   });
 
   it('climbs every Navy rank from E-1 to O-10 on one score, then Fleet Admiral only at 100%', () => {
     expect(RANKS.map((r) => r.abbr)).toEqual(['SR', 'SA', 'SN', 'PO3', 'PO2', 'PO1', 'CPO', 'SCPO', 'MCPO',
       'ENS', 'LTJG', 'LT', 'LCDR', 'CDR', 'CAPT', 'RDML', 'RADM', 'VADM', 'ADM', 'FADM']);
     RANKS.slice(1).forEach((r, i) => expect(r.pct).toBeGreaterThan(RANKS[i].pct));
-    for (const [journey, abbr] of [[4, 'SR'], [5, 'SA'], [20, 'SN'], [45, 'PO3'], [75, 'PO2'], [125, 'PO1'], [350, 'CPO'],
-      [500, 'SCPO'], [750, 'MCPO'], [1000, 'ENS'], [7999, 'VADM'], [8000, 'ADM'], [9999, 'ADM'], [10000, 'FADM']]) {
+    for (const [journey, abbr] of [[14, 'SR'], [15, 'SA'], [100, 'SN'], [200, 'PO3'], [350, 'PO2'], [550, 'PO1'], [800, 'CPO'],
+      [1100, 'SCPO'], [1500, 'MCPO'], [2000, 'ENS'], [8699, 'VADM'], [8700, 'ADM'], [9999, 'ADM'], [10000, 'FADM']]) {
       expect(RANKS[rankFor(at(journey)).index].abbr).toBe(abbr);
     }
     expect(rankFor(at(10000)).next).toBeNull();
   });
 
   it('goes down when the score drops', () => {
-    expect(rankFor(at(1000)).name).toBe('Ensign');
-    expect(rankFor(at(999)).name).toBe('Master Chief Petty Officer');
+    expect(rankFor(at(2000)).name).toBe('Ensign');
+    expect(rankFor(at(1999)).name).toBe('Master Chief Petty Officer');
   });
 
   it('measures progress from this rank toward the next', () => {
-    // PO3 at 45, PO2 at 75: 60 is halfway.
-    expect(rankFor(at(60)).next).toEqual({ name: 'Petty Officer 2nd Class', abbr: 'PO2', pct: 0.75, need: 15, progress: 0.5 });
-    expect(nextRankLine(rankFor(at(62)).next, at(62))).toBe('Mastery score 0.62% · Petty Officer 2nd Class at 0.75%');
+    // PO3 at 200, PO2 at 350: 275 is halfway.
+    expect(rankFor(at(275)).next).toEqual({ name: 'Petty Officer 2nd Class', abbr: 'PO2', pct: 3.5, need: 75, gate: null, progress: 0.5 });
+    expect(nextRankLine(rankFor(at(262)).next, at(262))).toBe('Mastery score 2.62% · Petty Officer 2nd Class at 3.5%');
     expect(nextRankLine(null, at(10000))).toBe('Mastery score 100% · top rank: every place mastered');
+  });
+
+  it('holds each band until its Levels are mastered, counting up from Level 1', () => {
+    const lv = (...mastered) => Object.fromEntries([10, 10, 10, 10, 10].map((total, i) => [i + 1, { total, mastered: mastered[i] ?? 0 }]));
+    expect(levelGate(lv(10, 10, 9, 10, 10))).toBe(2);
+    expect(levelGate(lv())).toBe(0);
+    expect(levelGate({})).toBe(5); // no places at any Level: nothing to master
+    for (const [levels, abbr] of [[lv(9), 'PO1'], [lv(10), 'MCPO'], [lv(10, 10), 'LCDR'], [lv(10, 10, 10), 'CAPT'], [lv(10, 10, 10, 10), 'ADM'], [lv(10, 10, 10, 10, 10), 'FADM']]) {
+      expect(RANKS[rankFor(at(10000, levels)).index].abbr).toBe(abbr);
+    }
+    expect(rankFor(at(10000, lv(0, 10, 10, 10, 10))).name).toBe('Petty Officer 1st Class'); // Level 1 first
+    expect(rankFor(at(300, lv(10, 10))).name).toBe('Petty Officer 3rd Class'); // the score still has to get there
+  });
+
+  it('says which Level a held rank needs, and the score too when that is short', () => {
+    const lv1 = (mastered) => ({ 1: { total: 72, mastered }, 2: { total: 82, mastered: 0 } });
+    const held = rankFor(at(1200, lv1(52)));
+    expect(held).toMatchObject({ name: 'Petty Officer 1st Class', next: { name: 'Chief Petty Officer', need: 0, gate: { level: 1, mastered: 52, total: 72 } } });
+    expect(held.next.progress).toBeCloseTo(52 / 72);
+    expect(nextRankLine(held.next, at(1200))).toBe('Mastery score 12% · Master all Level 1 places for Chief Petty Officer (52 of 72)');
+    expect(nextRankLine(rankFor(at(600, lv1(52))).next, at(600))).toBe('Mastery score 6% · Master all Level 1 places and reach 8% for Chief Petty Officer (52 of 72)');
   });
 
   it('never shows the score at a rank\'s number before the rank is reached', () => {
@@ -45,7 +68,7 @@ describe('ranks', () => {
   });
 
   it('needs every point for Fleet Admiral even when the share rounds to 100%', () => {
-    expect(rankFor({ journey: 98437, journeyMax: 98438 }).next).toMatchObject({ name: 'Fleet Admiral', need: 1 });
+    expect(rankFor({ journey: 98437, journeyMax: 98438, levels: {} }).next).toMatchObject({ name: 'Fleet Admiral', need: 1 });
   });
 
   it('regression: float noise never asks for an extra point', () => {
@@ -93,16 +116,16 @@ describe('BadgeStore', () => {
   beforeEach(() => localStorage.clear());
 
   it('announces each medal, promotion and lost rank once, and keeps medals after a streak ends', () => {
-    const at = (journey, over = {}) => stats({ journey, journeyMax: 10000, ...over });
+    const at = (journey, over = {}) => stats({ journey, journeyMax: 10000, levels: {}, ...over });
     const store = new BadgeStore(localStorage, () => 42);
-    expect(store.update(at(5, { streak: 7 }))).toEqual({ badges: ['streak:bronze', 'streak:silver'], rankUp: 'Seaman Apprentice', rankDown: null });
-    expect(store.update(at(5))).toEqual({ badges: [], rankUp: null, rankDown: null });
+    expect(store.update(at(15, { streak: 7 }))).toEqual({ badges: ['streak:bronze', 'streak:silver'], rankUp: 'Seaman Apprentice', rankDown: null });
+    expect(store.update(at(15))).toEqual({ badges: [], rankUp: null, rankDown: null });
     const again = new BadgeStore(localStorage);
     expect(again.earnedAt('streak:silver')).toBe(42);
-    expect(again.update(at(45)).rankUp).toBe('Petty Officer 3rd Class');
-    expect(again.update(at(44))).toMatchObject({ rankUp: null, rankDown: 'Seaman' });
-    expect(again.update(at(44)).rankDown).toBeNull();
-    expect(again.update(at(45)).rankUp).toBe('Petty Officer 3rd Class'); // earned back: announced again
+    expect(again.update(at(200)).rankUp).toBe('Petty Officer 3rd Class');
+    expect(again.update(at(199))).toMatchObject({ rankUp: null, rankDown: 'Seaman' });
+    expect(again.update(at(199)).rankDown).toBeNull();
+    expect(again.update(at(200)).rankUp).toBe('Petty Officer 3rd Class'); // earned back: announced again
   });
 
   it('turns badges from before medals into the matching medals, lower tiers included', () => {
@@ -114,19 +137,19 @@ describe('BadgeStore', () => {
   });
 
   it('re-ranks a save from an older rank rule quietly: promotions announced, no lost-rank notice', () => {
-    const at = (journey) => stats({ journey, journeyMax: 10000 });
+    const at = (journey) => stats({ journey, journeyMax: 10000, levels: {} });
     localStorage.setItem('wpac-quiz:badges', JSON.stringify({ earned: {}, rank: 8, ladder: 3 })); // MCPO under the two-track rule
     const store = new BadgeStore(localStorage);
-    expect(store.update(at(45))).toMatchObject({ rankUp: null, rankDown: null }); // now PO3
-    expect(store.update(at(20)).rankDown).toBe('Seaman'); // later drops are told
+    expect(store.update(at(200))).toMatchObject({ rankUp: null, rankDown: null }); // now PO3
+    expect(store.update(at(100)).rankDown).toBe('Seaman'); // later drops are told
     localStorage.setItem('wpac-quiz:badges', JSON.stringify({ earned: {}, rank: 1, ladder: 3 }));
-    expect(new BadgeStore(localStorage).update(at(45)).rankUp).toBe('Petty Officer 3rd Class');
+    expect(new BadgeStore(localStorage).update(at(200)).rankUp).toBe('Petty Officer 3rd Class');
   });
 
   it('maps a rank saved on the old 12-rank ladder before re-ranking', () => {
     localStorage.setItem('wpac-quiz:badges', JSON.stringify({ earned: {}, rank: 4 })); // old index 4 = Chief Petty Officer
     const store = new BadgeStore(localStorage);
-    expect(store.update(stats({ journey: 350, journeyMax: 10000 })).rankUp).toBeNull(); // still CPO
-    expect(new BadgeStore(localStorage).update(stats({ journey: 500, journeyMax: 10000 })).rankUp).toBe('Senior Chief Petty Officer');
+    expect(store.update(stats({ journey: 800, journeyMax: 10000, levels: {} })).rankUp).toBeNull(); // still CPO
+    expect(new BadgeStore(localStorage).update(stats({ journey: 1100, journeyMax: 10000, levels: {} })).rankUp).toBe('Senior Chief Petty Officer');
   });
 });

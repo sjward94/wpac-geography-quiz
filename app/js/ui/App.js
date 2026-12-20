@@ -541,7 +541,7 @@ export class App {
     const stats = this.stats();
     this.badges.update(stats);
     const held = allMedalIds(stats).filter((id) => this.badges.earnedAt(id));
-    return { mastered: stats.mastered, journey: stats.journey, journeyMax: stats.journeyMax, total: stats.total, rank: rankFor(stats).index, ...medalTierCounts(held, MEDAL_TIER_MAX) };
+    return { mastered: stats.mastered, journey: stats.journey, journeyMax: stats.journeyMax, levelGate: stats.levelGate, total: stats.total, rank: rankFor(stats).index, ...medalTierCounts(held, MEDAL_TIER_MAX) };
   }
 
   finishRound(summary) {

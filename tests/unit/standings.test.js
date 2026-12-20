@@ -5,7 +5,7 @@ import { StandingsClient } from '../../app/js/leaderboard/StandingsClient.js';
 import { StandingsSync, signature } from '../../app/js/leaderboard/StandingsSync.js';
 import { feedLine, masteryPercent, rankAt, timeAgo } from '../../app/js/leaderboard/standingsText.js';
 import { Settings } from '../../app/js/storage/Settings.js';
-import { RANKS, rankFor } from '../../app/js/quiz/achievements.js';
+import { RANKS, rankFor, GATE_CAPS } from '../../app/js/quiz/achievements.js';
 import { JOURNEY_POINTS } from '../../app/js/quiz/learningPath.js';
 import { medalTierCounts, MEDALS, MEDAL_TIER_MAX } from '../../app/js/quiz/medals.js';
 
@@ -20,10 +20,10 @@ describe('StandingsClient', () => {
   it('sends the mastery score, mastered/total and medal counts, never a rank', async () => {
     const fetchFn = reply({ ok: true, rank_index: 3 });
     const c = new StandingsClient(config, { fetchFn });
-    expect(await c.share({ device: 'dev-12345678', nickname: 'N', mastered: 12, journey: 4000, journeyMax: 98438, total: 382, gold: 1, silver: 2, bronze: 3 })).toEqual({ ok: true, rank_index: 3 });
+    expect(await c.share({ device: 'dev-12345678', nickname: 'N', mastered: 12, journey: 4000, journeyMax: 98438, levelGate: 1, total: 382, gold: 1, silver: 2, bronze: 3 })).toEqual({ ok: true, rank_index: 3 });
     const [url, init] = fetchFn.mock.calls[0];
     expect(url).toBe('https://abc.supabase.co/rest/v1/rpc/share_standing');
-    expect(JSON.parse(init.body)).toEqual({ p_device: 'dev-12345678', p_nickname: 'N', p_mastered: 12, p_journey: 4000, p_journey_max: 98438, p_total: 382, p_gold: 1, p_silver: 2, p_bronze: 3 });
+    expect(JSON.parse(init.body)).toEqual({ p_device: 'dev-12345678', p_nickname: 'N', p_mastered: 12, p_journey: 4000, p_journey_max: 98438, p_level_gate: 1, p_total: 382, p_gold: 1, p_silver: 2, p_bronze: 3 });
   });
 
   it('passes on refusals and turns odd replies into network errors', async () => {
@@ -86,7 +86,7 @@ describe('StandingsSync', () => {
     expect(client.remove).toHaveBeenCalledWith(settings.deviceId);
     expect(settings.standingsShared).toBe(false);
     expect(settings.standingSent).toBeNull();
-    expect(signature(snap, 'N')).toBe('s2|N|0|10|100|0|1|2');
+    expect(signature(snap, 'N')).toBe('s3|N|0|10|100|0|1|2');
   });
 });
 
@@ -121,8 +121,10 @@ describe('standings text', () => {
 describe('rank rules shared with the server', () => {
   it('the SQL rank ladder and points per place match RANKS and JOURNEY_POINTS', () => {
     const sql = readFileSync(resolve(process.cwd(), 'supabase/rank_score.sql'), 'utf8');
-    const ladder = sql.match(/unnest\(array\[([\d.,\s]+)\]::numeric\[\]\)/)[1].split(',').map(Number);
+    const latest = readFileSync(resolve(process.cwd(), 'supabase/rank_ladder_gates.sql'), 'utf8');
+    const ladder = latest.match(/unnest\(array\[([\d.,\s]+)\]::numeric\[\]\)/)[1].split(',').map(Number);
     expect(ladder).toEqual(RANKS.map((r) => r.pct));
+    expect(latest.match(/array\[([\d,\s]+)\]::smallint\[\]/)[1].split(',').map(Number)).toEqual([...GATE_CAPS]);
     expect(Number(sql.match(/standings_journey_points\(\) returns int[\s\S]*?select (\d+)/)[1])).toBe(JOURNEY_POINTS);
   });
 
@@ -139,8 +141,8 @@ describe('rank rules shared with the server', () => {
     expect(MEDALS.length).toBeLessThanOrEqual(MEDAL_TIER_MAX);
   });
 
-  it('regression: a score of exactly 40% is RDML, not CAPT (float rounding)', () => {
-    expect(rankFor({ journey: 40, journeyMax: 100 }).name).toBe('Rear Admiral (lower half)');
+  it('regression: a score of exactly 58% is RDML, not CAPT (float rounding)', () => {
+    expect(rankFor({ journey: 58, journeyMax: 100, levels: {} }).name).toBe('Rear Admiral (lower half)');
   });
 
   it('counts held medals by tier', () => {

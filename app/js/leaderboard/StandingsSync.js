@@ -6,7 +6,7 @@
  */
 export class StandingsSync {
   /**
-   * @param {{client: object, settings: object, snapshot: () => {mastered: number, journey: number, journeyMax: number, total: number, rank: number, gold: number, silver: number, bronze: number}}} deps
+   * @param {{client: object, settings: object, snapshot: () => {mastered: number, journey: number, journeyMax: number, levelGate: number, total: number, rank: number, gold: number, silver: number, bronze: number}}} deps
    */
   constructor({ client, settings, snapshot }) {
     Object.assign(this, { client, settings, snapshot });
@@ -46,8 +46,8 @@ export class StandingsSync {
 
 /**
  * Everything the board shows for this phone, as one string. The leading version changes when
- * what the server needs changes (v1.44.0: the mastery score), so every phone posts once after an update.
+ * what the server needs changes (v1.44.0: the mastery score; v1.46.0: Level gates), so every phone posts once after an update.
  */
 export function signature({ mastered, total, rank = 0, gold, silver, bronze }, nickname) {
-  return ['s2', nickname, rank, mastered, total, gold, silver, bronze].join('|');
+  return ['s3', nickname, rank, mastered, total, gold, silver, bronze].join('|');
 }
