@@ -1044,6 +1044,12 @@ describe('bundled data', () => {
     expect(camp.geometry.coordinates).toEqual([121.865, 17.072]);
   });
 
+  // Stephen 12-20: Ream is a Cambodian base, so it sits with Other bases, not Chinese bases.
+  it('lists Ream Naval Base under other bases', () => {
+    const ream = read('locations.geojson').features.find((f) => f.properties.id === 'ream-naval-base');
+    expect(ream.properties.operator).toBe('other');
+  });
+
   it('loads every feature without warnings', () => {
     const warnings = [];
     LocationRepository.fromGeoJSON(read('locations.geojson'), read('basemap.geojson'), (w) => warnings.push(w));
