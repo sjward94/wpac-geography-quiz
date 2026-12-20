@@ -1,3 +1,4 @@
+import { MAP_ATTR } from './MapScreen.js';
 import { NO_HOME_ATTR } from './HomeButton.js';
 import { el, replace } from './dom.js';
 
@@ -18,7 +19,7 @@ export class OnboardingView {
     const tip = TIPS[index];
     const last = index === TIPS.length - 1;
     replace(this.root,
-      el('div', { class: 'tip', role: 'group', [NO_HOME_ATTR]: true, 'aria-label': `Step ${index + 1} of ${TIPS.length}` },
+      el('div', { class: 'tip', role: 'group', [NO_HOME_ATTR]: true, [MAP_ATTR]: true, 'aria-label': `Step ${index + 1} of ${TIPS.length}` },
         el('div', { class: 'tip-dots', 'aria-hidden': 'true' }, TIPS.map((_, i) => el('i', { class: i === index ? 'on' : null }))),
         el('h2', { text: tip.title }),
         el('p', { text: tip.text })),

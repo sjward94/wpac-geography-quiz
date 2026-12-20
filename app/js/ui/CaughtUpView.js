@@ -45,10 +45,10 @@ function places(n) {
   return `${n} ${n === 1 ? 'place' : 'places'}`;
 }
 
-/** "8 places are still locked: clear them in Name it first. 3 are finished in Name it." */
+/** "8 places open here once you clear them in Name it. 3 are finished in Name it." */
 export function otherText({ label, prev }, { locked = 0, done = 0 }) {
   const parts = [];
-  if (locked && prev) parts.push(`${places(locked)} ${locked === 1 ? 'is' : 'are'} still locked: clear ${locked === 1 ? 'it' : 'them'} in ${pathStep(prev).label} first.`);
+  if (locked && prev) parts.push(`${places(locked)} open${locked === 1 ? 's' : ''} here once you clear ${locked === 1 ? 'it' : 'them'} in ${pathStep(prev).label}.`);
   if (done) parts.push(`${places(done)} ${done === 1 ? 'is' : 'are'} finished in ${label} and moved on.`);
   return parts.join(' ');
 }

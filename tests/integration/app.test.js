@@ -112,6 +112,11 @@ describe('App with real data and views', () => {
     const progress = new ProgressStore(localStorage);
     const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });
     fresh.showMenu();
+    // Until then, everything else waits behind one fold so Start here is the obvious way in.
+    const fold = panel.querySelector('details.more-ways');
+    expect(fold.open).toBe(false);
+    expect(fold.querySelector('.presets')).toBeTruthy();
+    expect(panel.querySelector('.tiles').closest('details')).toBeNull(); // Settings & help stays in reach
     click('button.start-here');
     expect(fresh.config).toMatchObject({ preset: 'Start here', mode: 'study' });
     expect(fresh.studyList).toHaveLength(5);
@@ -121,6 +126,7 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('.place-name').textContent).toBe(fresh.studyList[1].name); // moved on to the next place
     fresh.showMenu();
     expect(panel.querySelector('button.start-here')).toBeNull();
+    expect(panel.querySelector('details.more-ways')).toBeNull();
     expect(panel.querySelector('button.continue').textContent).toMatch(/Continue learning1 to review in Cards/);
   });
 
@@ -285,17 +291,22 @@ describe('App with real data and views', () => {
     expect(panel.querySelector('.answer-info').textContent).toContain(target.fact);
   });
 
-  it('drills only what the map shows now, and keeps that view for the round', () => {
+  it('drills an area picked on the map, and keeps that view for the round', () => {
+    click('button.preset', 'This map viewPick an area on the map, then drill it');
+    expect(app.round).toBeNull(); // the map comes back first so the area can be picked
+    expect(panel.querySelector('[data-map]').textContent).toBe('Pick an area');
     mapView.view = [128, 30, 135, 40]; // around Tsushima and Korea
-    click('button.preset', 'This map viewZoom the map to an area first, then tap');
+    click('button', 'Start');
     const ids = app.round.session.questions.map((q) => q.target.id);
     expect(ids).toContain('tsushima-strait');
     expect(ids).not.toContain('malacca-strait');
     expect(mapView.calls).toContainEqual(['showRegion', [[30, 128], [40, 135]]]);
     app.showMenu();
+    click('button.preset', 'This map viewPick an area on the map, then drill it');
     mapView.view = [170, -40, 175, -35]; // empty ocean
-    click('button.preset', 'This map viewZoom the map to an area first, then tap');
-    expect(panel.querySelector('.error').textContent).toContain('No places in this map view');
+    click('button', 'Start');
+    expect(panel.querySelector('.error').textContent).toContain('No places in this view');
+    expect(panel.textContent).toContain('Pick an area'); // stays put so the user can zoom out
   });
 
   it('plays sound and vibration on answers, with a mute switch in Settings', () => {
@@ -356,13 +367,14 @@ describe('App with real data and views', () => {
       smart.showMenu();
     });
     const smartButton = () => panel.querySelector('button.preset.smart');
-    const badge = (mode) => panel.querySelector(`input[name=quick-mode][value="${mode}"]`).nextElementSibling.querySelector('.badge:not(.empty)')?.textContent ?? null;
+    const badge = (mode) => panel.querySelector(`input[name=quick-mode][value="${mode}"]`).nextElementSibling.querySelector('.badge:not(.empty)'); // a padlock carries data-badge="locked"
+    const badgeOf = (mode) => { const b = badge(mode); return b ? (b.dataset.badge ?? b.textContent) : null; };
 
     it('says all caught up on the menu with when the next round is ready, and badges the modes', () => {
       expect(smartButton().textContent).toContain('All caught up · 10 places ready in 24 h');
-      expect(badge('multiple-choice')).toBeNull();
-      expect(badge('map-click')).toMatch(/^\d+$/); // Find it's first step opened right away
-      expect(badge('study')).toBeNull();
+      expect(badgeOf('multiple-choice')).toBeNull();
+      expect(badgeOf('map-click')).toMatch(/^\d+$/); // Find it's first step opened right away
+      expect(badgeOf('study')).toBeNull();
       expect(panel.querySelector('button.continue').textContent).toMatch(/\d+ to review in Find it/);
     });
 
@@ -391,7 +403,7 @@ describe('App with real data and views', () => {
       vi.advanceTimersByTime(24 * 60 * 60_000 + 1000);
       smart.showMenu();
       expect(smartButton().textContent).toMatch(/\d+ ready · /);
-      expect(badge('multiple-choice')).toMatch(/^\d+$/);
+      expect(badgeOf('multiple-choice')).toMatch(/^\d+$/);
       smartButton().click();
       expect(smart.round.session.questions.every((q) => q.target.difficulty <= 2)).toBe(true);
     });
@@ -400,13 +412,13 @@ describe('App with real data and views', () => {
       progress.reset();
       progress.gotIt(smart.repo.locations.find((l) => l.difficulty <= 2).id, 'study');
       smart.showMenu();
-      expect(badge('cards')).toBe('1');
-      expect(badge('type-name')).toBe('locked');
+      expect(badgeOf('cards')).toBe('1');
+      expect(badgeOf('type-name')).toBe('locked');
       pick('quick-mode', 'type-name');
       expect(panel.querySelector('.mode-note').textContent).toBe('5 of 5 · Spell it from memory · 5 steps over 32 days');
-      expect(smartButton().textContent).toContain('Locked: nothing open here yet. Start with Name it');
+      expect(smartButton().textContent).toContain('Practice only for now: places open here after Name it');
       smartButton().click();
-      expect(panel.textContent).toMatch(/\d+ places are still locked: clear them in Name it first\./);
+      expect(panel.textContent).toMatch(/\d+ places open here once you clear them in Name it\./);
       click('button', 'Menu');
       click('button.continue'); // the studied place is ready in Cards: reviews before new places
       expect(smart.config.mode).toBe('cards');
@@ -628,8 +640,9 @@ describe('App with real data and views', () => {
       expect(routeStore.clearedCount([route])).toBe(1);
       expect(panel.querySelector('.celebrate').textContent).toContain('New medal: Navigator (Gold)');
       // No test-out: these places haven't been through Study, Cards and Name it yet.
-      expect(panel.querySelector('.steps-headline').textContent).toBe('Find it 3 practice only (locked)');
-      expect(panel.querySelector('.step-topics').textContent).toContain('Straits: 1 practice only (locked)');
+      // One line instead of the same words for every topic.
+      expect(panel.querySelector('.steps-headline').textContent).toBe("Practice only: these places open in Find it after Name it, so this round didn't move them along the learning path.");
+      expect(panel.querySelector('.step-topics')).toBeNull();
       click('button', 'Other routes');
       expect(panel.querySelector('.preset.route').textContent).toContain('✓ Best 3/3');
     });

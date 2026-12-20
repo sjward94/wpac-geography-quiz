@@ -157,8 +157,10 @@ Now three rules apply together:
    inside (the sea around a strait). Dots are ranked by distance from their centre, so of two overlapping dots the
    one you aimed at wins. Tapping inside the target's own area always counts (a sea, even on a strait inside it).
 3. **Too vague to judge → zoom in.** If the two nearest places are within 8 px of each other (`AMBIGUITY_PX`), the app
-   says "Too many places under your finger. Zoom in and tap again." The tap isn't scored, right or wrong, and the check
-   doesn't depend on which place is the target, so it gives nothing away. At full zoom the nearest place is taken instead.
+   zooms in two levels around the finger (`MapView.zoomAt`) and says "the map zoomed in where you tapped. Tap again."
+   The tap isn't scored, right or wrong. Neither the check nor the zoom depends on which place is the target (the zoom
+   centres on the tap, never the answer), so it gives nothing away. At full zoom the nearest place is taken instead.
+   (Stephen ruled out starting each question zoomed to the target's region, since that would hint at the answer.)
 
 The magnifier (touch and hold) is judged at its own, larger scale, so aiming with it still works when zoomed out.
 

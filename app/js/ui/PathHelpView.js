@@ -39,7 +39,7 @@ export class PathHelpView {
       el('h3', { text: 'Reading the dots' }),
       el('p', { class: 'fine', text: 'Each place shows its dots after an answer, in Study, on cards and on Progress. A filled dot is a cleared step.' }),
       pathPips(EXAMPLE, { now: 0 }),
-      el('p', { class: 'fine', text: 'This place is done in Study, Cards and Name it, 2 steps into Find it and 1 into Type it. The mode buttons show how many places are due in each, and "locked" when nothing is open yet.' }),
+      el('p', { class: 'fine', text: 'This place is done in Study, Cards and Name it, 2 steps into Find it and 1 into Type it. The mode buttons show how many places are due in each, and a padlock when nothing is open there yet.' }),
       el('h3', { text: 'The rules' }),
       el('ul', { class: 'rules' }, MASTERY_RULES.map((t) => el('li', { text: t }))),
       el('div', { class: 'actions' }, el('button', { class: 'primary', text: 'Back', onClick: onBack })));

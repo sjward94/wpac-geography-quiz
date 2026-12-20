@@ -40,6 +40,9 @@ export const REGION_BOUNDS = [[-12, 92], [62, 178]];
 /** Extent of the bundled basemap and bathymetry (see scripts/build-basemap.mjs REGION_BBOX). */
 export const DATA_BOUNDS = [[-45, 60], [75, 240]];
 
+/** Zoom levels added when a tap is too crowded to judge (each level doubles the scale). */
+const ZOOM_STEP_CROWDED = 2;
+
 /**
  * Wraps Leaflet. Draws the unlabeled basemap and the quiz shapes, reports taps,
  * and recolors shapes by state. No tile servers are used.
@@ -271,6 +274,16 @@ export class MapView {
     } else {
       this.map.flyToBounds(layer.getBounds().pad(0.6), { maxZoom, duration: 0.6 });
     }
+  }
+
+  /**
+   * A tap too crowded to judge: zoom in around the finger, so the user only has to tap again.
+   * Centred on the tap, not the target, so it gives nothing away.
+   * @param {[number, number]} at [lon, lat] in the map's longitudes, as handleTap reports it
+   */
+  zoomAt([lon, lat], { by = ZOOM_STEP_CROWDED } = {}) {
+    const zoom = Math.min(this.map.getZoom() + by, this.map.getMaxZoom());
+    this.map.setZoomAround(this.L.latLng(lat, lon), zoom);
   }
 
   /** Hint: zooms toward the shape with lots of surrounding context, so it narrows the search without giving it away. */

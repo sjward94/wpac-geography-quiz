@@ -19,7 +19,7 @@ const COUNT_OPTIONS = [10, 20, 0]; // 0 = all
 const TIMER_OPTIONS = [0, 2, 5]; // minutes, 0 = off
 /** Level switch on the menu: 1 to 5, each including the easier ones. Numbers keep five options on one phone row. */
 export const LEVELS = Object.freeze(SCALE.map((l) => ({ id: String(l.level), label: String(l.level), ariaLabel: `Level ${l.level}, ${l.label}` })));
-const REGION_OPTIONS = [['both', 'Whole area'], ['nwpac', 'NW Pacific'], ['wpac', 'W Pacific'], ['view', 'What the map shows now']];
+const REGION_OPTIONS = [['both', 'Whole area'], ['nwpac', 'NW Pacific'], ['wpac', 'W Pacific'], ['view', 'An area I pick on the map']];
 
 const ALL = CATEGORIES.map((c) => c.id);
 const BASES = ALL.filter((id) => id.startsWith('base_'));
@@ -34,7 +34,7 @@ export const PRESETS = Object.freeze([
     config: { categories: BASES, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both' } },
   { label: 'Straits & seas', hint: 'Chokepoints and waters',
     config: { categories: ['strait', 'sea'], mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'both' } },
-  { label: 'This map view', hint: 'Zoom the map to an area first, then tap',
+  { label: 'This map view', hint: 'Pick an area on the map, then drill it',
     config: { categories: ALL, mode: MODES.MAP_CLICK, count: 10, timerMin: 0, maxDifficulty: 3, region: 'view' } },
 ]);
 
@@ -58,10 +58,12 @@ export class MenuView {
     const custom = el('details', { class: 'custom', open: prev.custom === true },
       el('summary', { text: 'Custom round' }), this.form);
     const challenges = this.challenges();
-    replace(this.root,
-      el('h2', { class: 'app-title', text: 'Western Pacific Geography', [NO_HOME_ATTR]: true }),
-      this.startHereCard(),
-      this.daily || this.openSession ? section('Today', this.sessionStrip(), this.daily ? this.dailyButton() : null, this.boardStrip()) : null,
+    const isNew = !!(this.onStartHere && this.isNew?.());
+    const today = this.daily || this.openSession
+      ? section('Today', this.sessionStrip(), this.daily ? this.dailyButton() : null, this.boardStrip()) : null;
+    const rest = [
+      // A new user who came for a group session still sees it straight away.
+      isNew ? null : today,
       section('Practice',
         this.continueButton(),
         this.quickModeSwitch(),
@@ -76,6 +78,15 @@ export class MenuView {
           el('strong', { text: 'Join a session' }), el('span', { text: 'Enter the code your leader gives you' })),
         el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onRunSession() },
           el('strong', { text: 'Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
+    ];
+    replace(this.root,
+      el('h2', { class: 'app-title', text: 'Western Pacific Geography', [NO_HOME_ATTR]: true }),
+      this.startHereCard(),
+      isNew ? this.sessionOnly() : null,
+      // Until the first answer, one clear way in: everything else waits behind one fold.
+      isNew ? el('details', { class: 'custom more-ways' },
+        el('summary', { text: 'Or look around first' }),
+        this.daily ? section('Today', this.dailyButton(), this.boardStrip()) : null, rest) : rest,
       this.tiles(),
       el('p', { class: 'fine' }, 'Unclassified. Built from public sources only. ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
@@ -136,8 +147,16 @@ export class MenuView {
       el('button', { type: 'button', class: 'tile', onClick }, el('span', { text: label })))) : null;
   }
 
+  /** For a new user: an open group session goes above the fold, the rest of Today below it. */
+  sessionOnly() {
+    if (!this.openSession) return null;
+    const box = section('Today', this.sessionStrip(() => { box.hidden = false; }));
+    box.hidden = true; // only once a session turns out to be open
+    return box;
+  }
+
   /** "Session open: Straits drill" at the top when a leader in your group has one running. */
-  sessionStrip() {
+  sessionStrip(onOpen = null) {
     if (!this.openSession) return null;
     const strip = el('button', { type: 'button', class: 'board-strip session-open', hidden: true },
       el('strong', { text: 'Session open' }), el('span', { class: 'board-detail' }), el('i', { text: '›', 'aria-hidden': 'true' }));
@@ -146,6 +165,7 @@ export class MenuView {
       strip.querySelector('.board-detail').textContent = `${s.title} · ${s.leader} · tap to start`;
       strip.addEventListener('click', () => this.onOpenSession?.(s.code));
       strip.hidden = false;
+      onOpen?.();
     }).catch(() => {});
     return strip;
   }
@@ -245,7 +265,7 @@ export class MenuView {
     const build = () => segmented({ name: 'quick-mode', label: 'Mode, in learning order',
       options: QUICK_MODES.map((m) => {
         const badge = this.modeBadge(m.id);
-        const ready = badge && badge !== 'locked' ? `, ${badge} ready` : badge ? ', locked' : '';
+        const ready = badge && badge !== 'locked' ? `, ${badge} ready` : badge ? ', practice only for now' : '';
         return { ...m, badge, ariaLabel: `${m.label}${ready}` };
       }),
       current: this.quickMode, onChange: (m) => {
@@ -300,7 +320,7 @@ export class MenuView {
 
   /**
    * For the chosen mode and level: what this mode's Smart review picks until there's history,
-   * then "12 ready · 30 mastered", "All caught up · 10 places ready in 3 h", or "Locked: nothing open here yet".
+   * then "12 ready · 30 mastered", "All caught up · 10 places ready in 3 h", or "Practice only for now".
    */
   reviewHint() {
     const mode = this.quickMode;
@@ -309,7 +329,7 @@ export class MenuView {
     const { seen, due, mastered, fresh, batches, locked, waiting, done } = this.reviewStatus(this.level, mode);
     if (!seen) return fallback;
     if (!due && !fresh) {
-      if (locked && !waiting && !done) return `Locked: nothing open here yet. Start with ${pathStep(pathStep(mode).prev)?.label ?? 'Study'}`;
+      if (locked && !waiting && !done) return `Practice only for now: places open here after ${pathStep(pathStep(mode).prev)?.label ?? 'Study'}`;
       return batches ? `All caught up · ${readyText(batches.round)}` : 'All caught up';
     }
     const parts = [`${due + fresh} ready`, `${mastered} mastered`];

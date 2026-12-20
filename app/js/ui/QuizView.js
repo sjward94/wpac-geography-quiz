@@ -1,3 +1,4 @@
+import { MAP_ATTR } from './MapScreen.js';
 import { el, formatDuration, replace } from './dom.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
 import { starButton } from './ListPicker.js';
@@ -24,7 +25,7 @@ export class QuizView {
       el('button', { class: 'choice', 'data-id': c.id, text: c.name, onClick: () => this.handlers.onChoose(c.id) }));
     this.typeForm = typing ? this.typingForm() : null;
     replace(this.root,
-      el('div', { class: 'status' }, el('span', { text: `${progress} · ${score == null ? `${right} right` : `${score} pts`}` }), this.timer),
+      el('div', { class: 'status', [MAP_ATTR]: true }, el('span', { text: `${progress} · ${score == null ? `${right} right` : `${score} pts`}` }), this.timer),
       el('h2', { class: 'prompt', text: prompt }),
       this.choiceButtons.length ? el('div', { class: 'choices' }, this.choiceButtons) : null,
       this.typeForm,

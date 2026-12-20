@@ -1,3 +1,4 @@
+import { MAP_ATTR } from './MapScreen.js';
 import { el, replace } from './dom.js';
 import { placeDetails } from './placeDetails.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
@@ -23,7 +24,7 @@ export class StudyView {
     this.position = el('span', { class: 'position' });
     replace(this.root,
       this.onSearch ? this.searchBox() : null,
-      el('div', { class: 'study-nav' },
+      el('div', { class: 'study-nav', [MAP_ATTR]: true },
         el('button', { text: '◀ Prev', onClick: () => this.onPrev?.() }),
         this.position,
         el('button', { class: 'primary', text: 'Next ▶', onClick: () => this.onNext?.() })),

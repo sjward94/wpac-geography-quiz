@@ -47,7 +47,7 @@ export class RoundController {
 
   /**
    * A map tap. `detail.hits` (from MapView) are judged by judgeTap: the target must be the
-   * nearest place, and a tap too vague to judge asks for a zoom instead of scoring.
+   * nearest place, and a tap too vague to judge zooms in around the tap instead of scoring.
    * Without detail (a direct pick), the best id is the answer. A stand-in id counts as the target.
    */
   tap(best, detail = null) {
@@ -55,7 +55,14 @@ export class RoundController {
     if (!q) return this.choose(best);
     const verdict = detail ? judgeTap(detail.hits, { accept: [q.target.id, ...(q.accept ?? [])], canZoomIn: detail.canZoomIn }) : { id: best };
     if (!verdict) return undefined;
-    if (verdict.zoomIn) return this.quizView.showNotice?.('Too many places under your finger. Zoom in and tap again.');
+    if (verdict.zoomIn) {
+      // Zoom in around the finger (never toward the target, so it gives nothing away) and ask again.
+      if (detail.at && this.mapView.zoomAt) {
+        this.mapView.zoomAt(detail.at);
+        return this.quizView.showNotice?.('Too many places there to tell apart, so the map zoomed in where you tapped. Tap again.');
+      }
+      return this.quizView.showNotice?.('Too many places under your finger. Zoom in and tap again.');
+    }
     const counts = verdict.id === q.target.id || (q.accept ?? []).includes(verdict.id);
     if (counts) return this.choose(q.target.id);
     return this.choose(verdict.id, detail?.at ? this.nearness(q.target, detail.at) : {});

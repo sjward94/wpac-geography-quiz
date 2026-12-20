@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.47.0",
+    "date": "2026-12-20",
+    "notes": [
+      "On phones, screens that don't use the map (menu, progress, results, settings and more) now use the whole screen, so there's far less scrolling. The map comes back for rounds, Study and Cards",
+      "This map view now shows the map first: zoom to the area you want, then tap Start",
+      "New users see one clear way in, Start here, with everything else under Or look around first until their first answer. An open group session still shows straight away",
+      "Modes that aren't open yet show a small padlock instead of the word locked, and a round that was all practice says so in one line instead of once per topic",
+      "In Find it, a tap too crowded to judge now zooms the map in around your finger, so you just tap again. It zooms where you tapped, not toward the answer"
+    ]
+  },
+  {
     "version": "1.46.0",
     "date": "2026-12-20",
     "notes": [

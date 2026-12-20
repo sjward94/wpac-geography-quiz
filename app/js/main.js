@@ -19,6 +19,7 @@ import { SessionStore } from './sessions/SessionStore.js';
 import { App } from './ui/App.js';
 import { PanelSplitter } from './ui/PanelSplitter.js';
 import { HomeButton } from './ui/HomeButton.js';
+import { MapScreen } from './ui/MapScreen.js';
 import { Effects } from './ui/Effects.js';
 import { OfflineWatcher } from './pwa/OfflineStatus.js';
 import { Banner } from './ui/Banner.js';
@@ -67,6 +68,7 @@ async function main() {
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
     });
     new HomeButton({ button: document.getElementById('home-btn'), bar: document.getElementById('panel-top'), panel, onHome: () => app.showMenu() });
+    new MapScreen({ layout: document.querySelector('.layout'), panel, map: document.getElementById('map'), onShow: () => mapView.refreshSize() });
     // A shared session link (#join=CODE) opens the join screen; the hash is then cleared so a reload shows the menu.
     const openLink = () => { if (app.openLink(location.hash)) { history.replaceState(null, '', location.pathname + location.search); return true; } return false; };
     if (!openLink()) app.showStart();
