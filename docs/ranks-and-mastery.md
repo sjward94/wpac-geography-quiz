@@ -119,7 +119,7 @@ flowchart LR
 
 ### Thresholds
 
-Spread out in v1.45.0 (Stephen, 12-20: "already being at E-8 after 5% is too fast"): enlisted ranks run to 15%,
+Spread out in v1.46.0 (Stephen, 12-20: "already being at E-8 after 5% is too fast"): enlisted ranks run to 15%,
 officers start at 20%, and each step up is a bit bigger than the last. Times come from a model (not kept): Smart
 review first, new places easiest first, 85% right. On the database: `supabase/rank_ladder_spread.sql`.
 

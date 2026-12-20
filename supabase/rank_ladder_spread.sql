@@ -1,4 +1,4 @@
--- Spreads out the rank ladder (v1.45.0, Stephen 12-20: "already being at E-8 after 5% is too fast").
+-- Spreads out the rank ladder (v1.46.0, Stephen 12-20: "already being at E-8 after 5% is too fast").
 -- Run after rank_score.sql. Safe to run twice. No rows are deleted: ranks are recomputed.
 -- Must match RANKS in app/js/quiz/achievements.js (tests/unit/standings.test.js checks this).
 
