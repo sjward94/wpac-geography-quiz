@@ -260,7 +260,7 @@
    "say": "BOO-sahn",
    "origin": "Korean, 'cauldron mountain', for a mountain shaped like a cooking pot.",
    "trivia": "It was one of the few cities South Korea held throughout the Korean War, inside the Pusan Perimeter.",
-   "why": "Korea's largest port; US Navy ships and submarines visit, and the ROK Navy's main base at Jinhae is next door."
+   "why": "Korea's largest port and home of the ROK Navy's fleet headquarters; US Navy ships and submarines visit."
   },
   "bussol-strait": {
    "say": "boo-SOHL",
@@ -331,7 +331,7 @@
    "say": "CHAL-en-jer",
    "origin": "Named for HMS Challenger, whose 1872-76 expedition first sounded the area.",
    "trivia": "Only a few dozen people have reached the bottom, most of them since 2019.",
-   "why": "Shows the extreme depths right next to Guam's submarine base."
+   "why": "Shows the extreme depths about 300 km southwest of Guam's submarine base."
   },
   "changi-naval-base": {
    "say": "CHAHNG-ee",
@@ -478,7 +478,7 @@
   "fourth-kuril-strait": {
    "say": "KOOR-il",
    "origin": "Kuril comes from the Ainu word kur, meaning person. Russians numbered the straits from Kamchatka southward.",
-   "trivia": "A 1952 tsunami destroyed the town of Severo-Kurilsk on Paramushir, just north of this strait."
+   "trivia": "A 1952 tsunami destroyed the town of Severo-Kurilsk, at the far northern end of Paramushir."
   },
   "frieza-strait": {
    "say": "FREE-zuh",
@@ -640,7 +640,7 @@
   "huludao-bohai-shipyard": {
    "say": "HOO-loo-dow",
    "origin": "Chinese, 'gourd island', for its shape.",
-   "trivia": "It is China's only known shipyard building nuclear submarines.",
+   "trivia": "It is China's main shipyard for nuclear submarines.",
    "why": "Builds China's Jin-class missile submarines and new nuclear attack submarines; new hulls here are a key indicator."
   },
   "incheon": {
@@ -754,7 +754,7 @@
   "jinhae": {
    "say": "JIN-heh",
    "trivia": "Its cherry blossom festival draws over a million visitors each spring.",
-   "why": "Main base of the ROK Navy and its submarine force, next to Busan and the Korea Strait."
+   "why": "Historic home of the ROK Navy, with its Naval Academy and submarine command, next to Busan and the Korea Strait."
   },
   "jmsdf-hachinohe-air-base": {
    "say": "hah-chee-NOH-heh",
@@ -786,7 +786,7 @@
    "say": "KAHN-mohn",
    "origin": "Joins the second character of Shimonoseki (kan) and the first of Moji (mon), the ports on each side.",
    "trivia": "Tunnels for road, rail and people run under it; you can walk from Honshu to Kyushu in about 15 minutes.",
-   "tip": "KAN-MON: shimonoseKI on Honshu meets MOji on Kyushu."
+   "tip": "KAN-MON: one character from Shimonoseki on Honshu, one from Moji on Kyushu."
   },
   "kaohsiung": {
    "say": "gow-SHYUNG",
@@ -902,7 +902,7 @@
   },
   "lal-lo-airport": {
    "say": "lahl-LOH",
-   "trivia": "The airport opened in 2014 but saw few commercial flights.",
+   "trivia": "Built as Cagayan North International Airport, it saw its first commercial flights only in 2018.",
    "why": "EDCA site in northern Luzon about 400 km from Taiwan."
   },
   "lesser-sunda-islands": {
@@ -1086,7 +1086,7 @@
   "mcb-hawaii-kaneohe-bay": {
    "say": "kah-neh-OH-heh",
    "trivia": "It was attacked minutes before Pearl Harbor on 7 December 1941.",
-   "why": "Home of Navy P-8A patrol squadrons that deploy to the western Pacific."
+   "why": "Hawaii base where Navy P-8A squadrons deploy on rotation; its own squadrons moved to Whidbey Island in 2016-17."
   },
   "meiji-seamount": {
    "say": "MAY-jee",
@@ -1404,7 +1404,7 @@
   },
   "philippines": {
    "say": "FIL-ih-peenz",
-   "origin": "Named for King Philip II of Spain in 1543.",
+   "origin": "Named in 1543 for Prince Philip, later King Philip II of Spain.",
    "trivia": "It has about 7,600 islands, but over 90% of the land is on 11 of them.",
    "why": "US treaty ally with EDCA sites from Luzon to Palawan, on the front line of South China Sea disputes."
   },
@@ -1662,7 +1662,7 @@
   },
   "sibutu-passage": {
    "say": "see-BOO-too",
-   "origin": "Named for Sibutu Island, on its east side.",
+   "origin": "Named for Sibutu Island, on its west side.",
    "trivia": "The 1898 treaty line missed Sibutu; the US paid Spain $100,000 for it and Cagayan de Sulu in 1900."
   },
   "sibuyan-sea": {
@@ -1679,7 +1679,7 @@
   },
   "simushir": {
    "say": "see-moo-SHEER",
-   "trivia": "Its Broutona Bay is a flooded volcanic crater whose narrow mouth hid Soviet submarines.",
+   "trivia": "Its Brouton Bay is a flooded volcanic crater with a narrow mouth, where the Soviet Navy began building a base.",
    "why": "The old Kraternaya submarine base shows why the central Kurils matter: they guard the Bussol Strait."
   },
   "singapore": {
@@ -1749,7 +1749,7 @@
    "say": "nev-el-SKOY",
    "origin": "Named for Russian admiral Gennady Nevelskoy, who showed in 1849 that Sakhalin is an island.",
    "trivia": "Stalin began a rail tunnel to Sakhalin under it in 1950; work stopped after his death in 1953.",
-   "tip": "Nevelskoy is the narrow neck of the Tatar Strait, near its south end."
+   "tip": "Nevelskoy is the narrow neck of the Tatar Strait, near its north end."
   },
   "su-ao-naval-base": {
    "say": "soo-OW",
@@ -1910,12 +1910,12 @@
   "tokara-strait": {
    "say": "toh-KAH-rah",
    "origin": "Named for the Tokara Islands, a chain of small volcanic islands south of Yakushima.",
-   "trivia": "The Watase Line, a wildlife boundary between temperate and tropical Asia, runs through it."
+   "trivia": "The Watase Line, a wildlife boundary between temperate and tropical Asia, crosses the Tokara Islands just south of it."
   },
   "tokyo": {
    "say": "TOH-kee-oh",
    "origin": "Japanese, 'eastern capital'. It was called Edo until 1868.",
-   "trivia": "Greater Tokyo is the most populous metropolitan area in the world.",
+   "trivia": "Greater Tokyo is one of the most populous metropolitan areas in the world.",
    "why": "Seat of Japan's government and the US Forces Japan headquarters at Yokota."
   },
   "tokyo-bay": {
@@ -2082,7 +2082,7 @@
    "say": "YEL-oh",
    "origin": "Named for the yellow silt carried in by the Yellow River and other Chinese rivers. Korea calls it the West Sea.",
    "trivia": "Its tides at Incheon reach about 9 m, which made the 1950 Inchon landing so risky.",
-   "why": "Shallow sea between China and Korea; home to China's North Sea Fleet at Qingdao and contested with North Korea along the Northern Limit Line."
+   "why": "Shallow sea between China and Korea; home to China's Northern Theater Navy (the old North Sea Fleet) at Qingdao and contested with North Korea along the Northern Limit Line."
   },
   "yeonpyeong-island": {
    "say": "YUN-pyung",

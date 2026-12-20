@@ -51,4 +51,4 @@ All 382 places have Say it and Why it matters; 377 have Did you know; 272 have N
 
 ## Sources
 
-Written from public sources (mainly Wikipedia and the sources listed on each bank item). Name meanings are checked, because folk etymologies are common. Report errors with the in-app "Report a problem" link (type "Wrong info").
+Written from public sources (mainly Wikipedia and the sources listed on each bank item). Name meanings are checked, because folk etymologies are common. A fact check in v1.49.0 reviewed every place's fact, significance and notes plus base roles, ICAO codes and point positions; see the [changelog](../app/changelog.json). Report errors with the in-app "Report a problem" link (type "Wrong info").
