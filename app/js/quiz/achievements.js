@@ -15,19 +15,20 @@ import { isMastered as masteredPlace, journeyPoints, JOURNEY_POINTS } from './le
  * Each place earns journey points for the steps it has cleared (quiz/learningPath.js STEP_WEIGHTS,
  * 83 when mastered), times its Level (1-5), so harder places and long-term steps count most.
  * Score = sum of those / the most possible. Fleet Admiral needs every place mastered.
- * Thresholds were set from a model of about 20 answers a day: SA in 2-3 days, PO3 about 2 weeks,
- * CPO about 2 months, MCPO 3-4 months, ENS about 4 months. Rank follows the score both ways.
+ * Thresholds (Stephen 12-20: spread out, E-8 at 5% was too fast) climb steadily: enlisted up to 15%,
+ * officers from 20%. At about 20 answers a day: SA in a week, PO3 about 6 weeks, CPO 3-4 months,
+ * MCPO about 6 months, ENS 8-9 months. Rank follows the score both ways.
  * Warrant officers are left out to keep one straight ladder.
  */
 export const RANKS = Object.freeze([
-  [0, 'Seaman Recruit', 'SR', 'E-1'], [0.05, 'Seaman Apprentice', 'SA', 'E-2'], [0.2, 'Seaman', 'SN', 'E-3'],
-  [0.45, 'Petty Officer 3rd Class', 'PO3', 'E-4'], [0.75, 'Petty Officer 2nd Class', 'PO2', 'E-5'],
-  [1.25, 'Petty Officer 1st Class', 'PO1', 'E-6'], [3.5, 'Chief Petty Officer', 'CPO', 'E-7'],
-  [5, 'Senior Chief Petty Officer', 'SCPO', 'E-8'], [7.5, 'Master Chief Petty Officer', 'MCPO', 'E-9'],
-  [10, 'Ensign', 'ENS', 'O-1'], [13, 'Lieutenant Junior Grade', 'LTJG', 'O-2'], [17, 'Lieutenant', 'LT', 'O-3'],
-  [21, 'Lieutenant Commander', 'LCDR', 'O-4'], [25, 'Commander', 'CDR', 'O-5'], [32, 'Captain', 'CAPT', 'O-6'],
-  [40, 'Rear Admiral (lower half)', 'RDML', 'O-7'], [50, 'Rear Admiral', 'RADM', 'O-8'],
-  [62, 'Vice Admiral', 'VADM', 'O-9'], [80, 'Admiral', 'ADM', 'O-10'], [100, 'Fleet Admiral', 'FADM', 'O-11'],
+  [0, 'Seaman Recruit', 'SR', 'E-1'], [0.15, 'Seaman Apprentice', 'SA', 'E-2'], [1, 'Seaman', 'SN', 'E-3'],
+  [2, 'Petty Officer 3rd Class', 'PO3', 'E-4'], [3.5, 'Petty Officer 2nd Class', 'PO2', 'E-5'],
+  [5.5, 'Petty Officer 1st Class', 'PO1', 'E-6'], [8, 'Chief Petty Officer', 'CPO', 'E-7'],
+  [11, 'Senior Chief Petty Officer', 'SCPO', 'E-8'], [15, 'Master Chief Petty Officer', 'MCPO', 'E-9'],
+  [20, 'Ensign', 'ENS', 'O-1'], [25, 'Lieutenant Junior Grade', 'LTJG', 'O-2'], [30, 'Lieutenant', 'LT', 'O-3'],
+  [36, 'Lieutenant Commander', 'LCDR', 'O-4'], [42, 'Commander', 'CDR', 'O-5'], [50, 'Captain', 'CAPT', 'O-6'],
+  [58, 'Rear Admiral (lower half)', 'RDML', 'O-7'], [66, 'Rear Admiral', 'RADM', 'O-8'],
+  [75, 'Vice Admiral', 'VADM', 'O-9'], [87, 'Admiral', 'ADM', 'O-10'], [100, 'Fleet Admiral', 'FADM', 'O-11'],
 ].map(([pct, name, abbr, grade]) => Object.freeze({ pct, name, abbr, grade })));
 
 /** The 12-rank ladder before v1.26.0, by index, so a saved highest rank can be carried over. */

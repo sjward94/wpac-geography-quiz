@@ -121,7 +121,8 @@ describe('standings text', () => {
 describe('rank rules shared with the server', () => {
   it('the SQL rank ladder and points per place match RANKS and JOURNEY_POINTS', () => {
     const sql = readFileSync(resolve(process.cwd(), 'supabase/rank_score.sql'), 'utf8');
-    const ladder = sql.match(/unnest\(array\[([\d.,\s]+)\]::numeric\[\]\)/)[1].split(',').map(Number);
+    const latest = readFileSync(resolve(process.cwd(), 'supabase/rank_ladder_spread.sql'), 'utf8');
+    const ladder = latest.match(/unnest\(array\[([\d.,\s]+)\]::numeric\[\]\)/)[1].split(',').map(Number);
     expect(ladder).toEqual(RANKS.map((r) => r.pct));
     expect(Number(sql.match(/standings_journey_points\(\) returns int[\s\S]*?select (\d+)/)[1])).toBe(JOURNEY_POINTS);
   });
@@ -139,8 +140,8 @@ describe('rank rules shared with the server', () => {
     expect(MEDALS.length).toBeLessThanOrEqual(MEDAL_TIER_MAX);
   });
 
-  it('regression: a score of exactly 40% is RDML, not CAPT (float rounding)', () => {
-    expect(rankFor({ journey: 40, journeyMax: 100 }).name).toBe('Rear Admiral (lower half)');
+  it('regression: a score of exactly 58% is RDML, not CAPT (float rounding)', () => {
+    expect(rankFor({ journey: 58, journeyMax: 100 }).name).toBe('Rear Admiral (lower half)');
   });
 
   it('counts held medals by tier', () => {

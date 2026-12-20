@@ -119,25 +119,26 @@ flowchart LR
 
 ### Thresholds
 
-Set from a model (`/tmp` script, not kept): about 20 answers a day, 85% right, Smart review first, new places
-easiest first. "About" is for that pace; 40 a day is roughly twice as fast.
+Spread out in v1.45.0 (Stephen, 12-20: "already being at E-8 after 5% is too fast"): enlisted ranks run to 15%,
+officers start at 20%, and each step up is a bit bigger than the last. Times come from a model (not kept): Smart
+review first, new places easiest first, 85% right. On the database: `supabase/rank_ladder_spread.sql`.
 
-| Grade | Rank | Score | About |  | Grade | Rank | Score |
-|---|---|---|---|---|---|---|---|
-| E-1 | SR Seaman Recruit | 0 | start | | O-1 | ENS Ensign | 10% |
-| E-2 | SA Seaman Apprentice | 0.05% | 2 days | | O-2 | LTJG Lieutenant Junior Grade | 13% |
-| E-3 | SN Seaman | 0.2% | 1 week | | O-3 | LT Lieutenant | 17% |
-| E-4 | PO3 Petty Officer 3rd Class | 0.45% | 2 weeks | | O-4 | LCDR Lieutenant Commander | 21% |
-| E-5 | PO2 Petty Officer 2nd Class | 0.75% | 3 weeks | | O-5 | CDR Commander | 25% |
-| E-6 | PO1 Petty Officer 1st Class | 1.25% | 1 month | | O-6 | CAPT Captain | 32% |
-| E-7 | CPO Chief Petty Officer | 3.5% | 2 months | | O-7 | RDML Rear Admiral (lower half) | 40% |
-| E-8 | SCPO Senior Chief Petty Officer | 5% | 2.5 months | | O-8 | RADM Rear Admiral | 50% |
-| E-9 | MCPO Master Chief Petty Officer | 7.5% | 3.5 months | | O-9 | VADM Vice Admiral | 62% |
-| | | | | | O-10 | ADM Admiral | 80% |
-| | | | | | O-11 | FADM Fleet Admiral | 100% |
+| Grade | Rank | Score | 20 a day | 40 a day |  | Grade | Rank | Score |
+|---|---|---|---|---|---|---|---|---|
+| E-1 | SR Seaman Recruit | 0 | start | start | | O-1 | ENS Ensign | 20% |
+| E-2 | SA Seaman Apprentice | 0.15% | 1 week | 4 days | | O-2 | LTJG Lieutenant Junior Grade | 25% |
+| E-3 | SN Seaman | 1% | 4 weeks | 2 weeks | | O-3 | LT Lieutenant | 30% |
+| E-4 | PO3 Petty Officer 3rd Class | 2% | 6 weeks | 3 weeks | | O-4 | LCDR Lieutenant Commander | 36% |
+| E-5 | PO2 Petty Officer 2nd Class | 3.5% | 2 months | 5 weeks | | O-5 | CDR Commander | 42% |
+| E-6 | PO1 Petty Officer 1st Class | 5.5% | 3 months | 6 weeks | | O-6 | CAPT Captain | 50% |
+| E-7 | CPO Chief Petty Officer | 8% | 3.5 months | 2 months | | O-7 | RDML Rear Admiral (lower half) | 58% |
+| E-8 | SCPO Senior Chief Petty Officer | 11% | 4.5 months | 2.3 months | | O-8 | RADM Rear Admiral | 66% |
+| E-9 | MCPO Master Chief Petty Officer | 15% | 6 months | 2.7 months | | O-9 | VADM Vice Admiral | 75% |
+| | | | | | | O-10 | ADM Admiral | 87% |
+| | | | | | | O-11 | FADM Fleet Admiral | 100% |
 
-At 20 answers a day the model reaches ENS in about 4 months and LCDR in about a year; the top ranks take
-much longer, since mastering all 382 places needs about 5,000 right answers plus rechecks.
+At 40 answers a day the model reaches ENS in about 3 months, CAPT in about 5 and ADM in about a year.
+At 20 a day ENS takes 8-9 months.
 
 `rankFor` returns `next`: its `pct`, the journey points still `need`ed, and `progress` (0-1) from this rank's
 threshold, for the Progress card's bar. `nextRankLine` reads "Mastery score 0.62% · Petty Officer 2nd Class

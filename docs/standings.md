@@ -32,8 +32,8 @@ sequenceDiagram
 - Stored per phone: random device id, nickname, mastered, journey points and the most possible, total, rank, medal counts, times. No names, emails or accounts.
 - A player on two phones under one nickname shows once, at their best.
 
-## Rules (server-side, in `supabase/standings.sql` + `supabase/standings_medal_cap.sql` + `supabase/rank_score.sql`)
-- The **server works out the rank** from the mastery score (`journey / journey_max`) with the same thresholds as `RANKS` in `quiz/achievements.js` (a test keeps the ladder and the 83 points per place in step). A phone can't just claim a rank. Rank goes down as well as up; only rises add a promotion to Recent.
+## Rules (server-side, in `supabase/standings.sql` + `supabase/standings_medal_cap.sql` + `supabase/rank_score.sql` + `supabase/rank_ladder_spread.sql`)
+- The **server works out the rank** from the mastery score (`journey / journey_max`) with the same thresholds as `RANKS` in `quiz/achievements.js` (latest ladder in `rank_ladder_spread.sql`; a test keeps the ladder and the 83 points per place in step). A phone can't just claim a rank. Rank goes down as well as up; only rises add a promotion to Recent.
 - `journey_max` must be 83 to 415 points per place (Levels 1-5), and `journey` between mastered x 83 and `journey_max`.
 - Apps from before v1.44.0 send no score (v1.43.0 sent path steps, older apps nothing): the server keeps the last score it had, or estimates it from places mastered at Level 3.
 - `rank_score.sql` re-ranked every existing row once from that estimate (Stephen: apply to current ranks); each phone sends its real score after its next round (the sent fingerprint starts with a version, `s2`, so every phone posts once). `rank_steps.sql` (v1.43.0, two tracks) is superseded but its columns stay.

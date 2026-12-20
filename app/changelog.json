@@ -3,6 +3,14 @@
     "version": "1.45.0",
     "date": "2026-12-20",
     "notes": [
+      "Ranks are spread out further: enlisted ranks now run up to a 15% mastery score and officer ranks start at 20%, so each promotion means more",
+      "Everyone has been re-ranked on the new ladder. Progress shows the score the next rank needs"
+    ]
+  },
+  {
+    "version": "1.45.0",
+    "date": "2026-12-20",
+    "notes": [
       "New Reset places screen (Progress, then Reset places): pick places and send them back to an earlier point on the learning path: New, Cards, Name it, or a Find it and Type it step",
       "Places mastered under the old rules, before the learning path, are marked Old rules and can be picked all at once",
       "Reset places are due right away. Places only move back, never up, and your rank and standings follow your new progress"
