@@ -16,6 +16,7 @@ import { RouteStore } from '../../app/js/storage/RouteStore.js';
 import { dailyPick } from '../../app/js/quiz/daily.js';
 import { pointsFor } from '../../app/js/quiz/scoring.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
+import { isMastered, migrateBox, stageOf } from '../../app/js/quiz/learningPath.js';
 import { fakeMapView, seededRng } from '../helpers.js';
 
 const readFile = (...parts) => JSON.parse(readFileSync(resolve(process.cwd(), ...parts), 'utf8'));
@@ -553,6 +554,32 @@ describe('App with real data and views', () => {
       full.progressView.confirm = () => true;
       click('button', 'Reset progress');
       expect(progress.summary(repo.locations.map((l) => l.id)).seen).toBe(0);
+    });
+    it('sends chosen old-rule mastered places back to a chosen level after confirming', () => {
+      const [a, b] = repo.locations;
+      progress.items[a.id] = { seen: 4, right: 4, k: migrateBox({ box: 4, due: 0 }) };
+      progress.items[b.id] = { seen: 4, right: 4, k: migrateBox({ box: 4, due: 0 }) };
+      click('button.tile', 'Progress');
+      click('button', 'Reset places');
+      expect(panel.querySelector('h2').textContent).toBe('Reset places');
+      expect(panel.querySelectorAll('.reset-list li')).toHaveLength(2);
+      expect(panel.querySelector('.reset-list').textContent).toContain('Old rules');
+      const apply = [...panel.querySelectorAll('.actions button')].find((x) => x.textContent.startsWith('Reset'));
+      expect(apply.disabled).toBe(true);
+      click('button', 'Select old-rule places (2)');
+      panel.querySelector(`.reset-list input[value="${b.id}"]`).click(); // untick one
+      panel.querySelector('select[name=reset-level]').value = 'name-it';
+      full.resetPlacesView.confirm = () => false;
+      click('button', 'Reset 1 place');
+      expect(isMastered(progress.get(a.id))).toBe(true);
+      full.resetPlacesView.confirm = () => true;
+      click('button', 'Reset 1 place');
+      expect(isMastered(progress.get(a.id))).toBe(false);
+      expect(stageOf(progress.get(a.id))).toBe('multiple-choice');
+      expect(isMastered(progress.get(b.id))).toBe(true);
+      expect(panel.querySelector('[role=status]').textContent).toContain('1 place sent back to Name it');
+      click('button', 'Back');
+      expect(panel.querySelector('h2').textContent).toBe('Your progress');
     });
   });
 

@@ -1,5 +1,5 @@
 import { dayKey, previousDay } from '../time/day.js';
-import { applyAnswer, applyGotIt, isMastered, migrateBox, readiness } from '../quiz/learningPath.js';
+import { applyAnswer, applyGotIt, isMastered, migrateBox, readiness, resetTo } from '../quiz/learningPath.js';
 
 const KEY = 'wpac-quiz:progress';
 const DAYS_KEY = 'wpac-quiz:active-days';
@@ -136,6 +136,27 @@ export class ProgressStore {
       }
     }
     return { seen, due, mastered, fresh };
+  }
+
+  /**
+   * Sends places back to a reset level (learningPath.RESET_LEVELS), never up. Answer counts are kept.
+   * @param {string[]} ids
+   * @param {string} levelId
+   * @returns {number} how many places moved
+   */
+  resetPlaces(ids, levelId) {
+    const now = this.now();
+    let moved = 0;
+    for (const id of ids) {
+      const p = this.items[id];
+      if (!p) continue;
+      const { k, moved: dropped } = resetTo(p, levelId, now);
+      if (!dropped) continue;
+      this.items[id] = { ...p, k };
+      moved += 1;
+    }
+    if (moved) this.save();
+    return moved;
   }
 
   /** Clears learning history (every ladder). The streak's days are kept. */

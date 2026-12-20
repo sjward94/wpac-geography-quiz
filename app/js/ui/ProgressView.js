@@ -20,10 +20,11 @@ export class ProgressView {
    * @param {() => void} deps.onBack
    * @param {(locs: object[]) => void} deps.onPractice start a round on these places
    * @param {() => void} [deps.onRanks] open the Ranks & mastery screen
+   * @param {() => void} [deps.onResetPlaces] open the Reset places screen
    * @param {(msg: string) => boolean} [deps.confirm]
    */
-  constructor(root, { repo, progress, onBack, onPractice, achievements = null, onRanks = null, onPathHelp = null, confirm = (m) => globalThis.confirm?.(m) }) {
-    Object.assign(this, { root, repo, progress, onBack, onPractice, achievements, onRanks, onPathHelp, confirm });
+  constructor(root, { repo, progress, onBack, onPractice, achievements = null, onRanks = null, onPathHelp = null, onResetPlaces = null, confirm = (m) => globalThis.confirm?.(m) }) {
+    Object.assign(this, { root, repo, progress, onBack, onPractice, achievements, onRanks, onPathHelp, onResetPlaces, confirm });
   }
 
   render() {
@@ -58,6 +59,7 @@ export class ProgressView {
           el('span', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }), pathPips(m.p, { now: this.progress.now() })))),
         el('button', { class: 'primary', text: 'Practice these', onClick: () => this.onPractice(missed.map((m) => m.loc)) })) : null,
       el('div', { class: 'actions' },
+        seen && this.onResetPlaces ? el('button', { class: 'ghost small', text: 'Reset places', onClick: () => this.onResetPlaces() }) : null,
         seen ? el('button', { class: 'ghost small danger', text: 'Reset progress', onClick: () => this.reset() }) : null,
         el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
   }

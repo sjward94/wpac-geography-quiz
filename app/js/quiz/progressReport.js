@@ -1,5 +1,5 @@
 import { CATEGORIES } from '../data/categories.js';
-import { isMastered, pathPosition, stageOf, LEARNING_PATH } from './learningPath.js';
+import { isMastered, isCarriedOver, pathPosition, stageOf, LEARNING_PATH } from './learningPath.js';
 import { MODES } from './QuestionGenerator.js';
 
 /**
@@ -51,4 +51,18 @@ export function pathStages(locations, progress) {
   const byId = new Map(stages.map((s) => [s.id, s]));
   for (const loc of locations) byId.get(stageOf(progress.get(loc.id)) ?? 'new').count += 1;
   return stages;
+}
+
+/**
+ * Places that can be reset (any started place), for the Reset places screen: mastered under the
+ * old rules first, then other mastered places, then the rest furthest along first.
+ * @returns {{loc: object, p: object, mastered: boolean, carriedOver: boolean}[]}
+ */
+export function resetCandidates(locations, progress) {
+  const group = (r) => (r.carriedOver ? 0 : r.mastered ? 1 : 2);
+  return locations
+    .map((loc) => ({ loc, p: progress.get(loc.id) }))
+    .filter(({ p }) => p && pathPosition(p) > 0)
+    .map(({ loc, p }) => ({ loc, p, mastered: isMastered(p), carriedOver: isCarriedOver(p), pos: pathPosition(p) }))
+    .sort((a, b) => group(a) - group(b) || b.pos - a.pos || a.loc.name.localeCompare(b.loc.name));
 }

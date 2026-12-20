@@ -264,6 +264,55 @@ export function migrateBox(old) {
 }
 
 /**
+ * Levels a place can be reset to (Stephen, 12-20), lowest first. `k` gives the steps cleared per mode
+ * at that level: everything before it done, nothing from it on. Find & Type steps 2-5 keep the
+ * earlier Find it and Type it steps.
+ */
+export const RESET_LEVELS = Object.freeze([
+  resetLevel('new', 'New: start over at Study', { }),
+  resetLevel('cards', 'Cards', { [STUDY]: 1 }),
+  resetLevel('name-it', 'Name it', { [STUDY]: 1, [CARDS]: 1 }),
+  ...['first answer', '1-day check', '3-day check', '7-day check', '21-day check'].map((what, i) => resetLevel(
+    `find-type-${i + 1}`, `Find & Type step ${i + 1} (${what})`,
+    { [STUDY]: 1, [CARDS]: 1, [MODES.MULTIPLE_CHOICE]: 3, [MODES.MAP_CLICK]: i, [MODES.TYPE_NAME]: i },
+  )),
+]);
+
+function resetLevel(id, label, steps) {
+  return Object.freeze({ id, label, steps: Object.freeze(steps) });
+}
+
+/**
+ * Sends a place back to a reset level. It never moves a place up: each mode keeps the lower of
+ * its steps and the level's. A mode that drops comes due now with its misses cleared; a mode
+ * that doesn't keep its state.
+ * @returns {{k: object, moved: boolean}} the new `k`, and whether any mode dropped
+ */
+export function resetTo(p, levelId, now) {
+  const level = RESET_LEVELS.find((l) => l.id === levelId);
+  if (!level) throw new Error(`Unknown reset level: ${levelId}`);
+  const k = {};
+  let moved = false;
+  for (const m of LEARNING_PATH) {
+    const s = modeState(p, m.id);
+    const target = level.steps[m.id] ?? 0;
+    if (s.cleared > target) { k[m.id] = [target, now, 0]; moved = true; } else if (p?.k?.[m.id]) k[m.id] = [s.cleared, s.due, s.misses];
+  }
+  return { k, moved };
+}
+
+/** Right answers a place needs in each of Find it and Type it to be mastered on the current path. */
+const PATH_RIGHTS = 5;
+
+/**
+ * Mastered under the rules before v1.35.0: kept as mastered when the path came in, but with fewer
+ * right answers in Find it or Type it than the path needs (counts per mode began in v1.34.0).
+ */
+export function isCarriedOver(p) {
+  return isMastered(p) && MASTERY_MODES.some((id) => (p.m?.[id]?.[1] ?? 0) < PATH_RIGHTS);
+}
+
+/**
  * How weak a place is in one mode, 0-1: misses in that mode, smoothed so a place never
  * tried in this mode (0.5) comes before one you got right here (0.25 after one right).
  * @param {{m?: Object<string, [number, number]>}|null} p
