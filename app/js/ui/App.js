@@ -291,7 +291,10 @@ export class App {
       if (!pool.length) return this.showCaughtUp(cfg);
     }
     // Smart review in Study mode walks through the places you need most.
-    if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length, Math.random, STUDY) : pool);
+    if (cfg.mode === STUDY) {
+      const smart = !!(cfg.smart && this.progress);
+      this.startStudy(smart ? smartPick(pool, this.progress, cfg.count || pool.length, Math.random, STUDY) : pool, { openFirst: smart });
+    }
     else if (cfg.mode === CARDS) this.cardsMode.start(pool);
     else this.startRound(pool);
   }
@@ -382,12 +385,14 @@ export class App {
     return this.repo.inCategories([...cats]);
   }
 
-  startStudy(pool) {
+  /** `openFirst` (Smart review, Start here): open on the first place, with Got it! ready, instead of the overview. */
+  startStudy(pool, { openFirst = false } = {}) {
     this.studyList = studyOrder(pool);
     this.studyIndex = -1;
     this.study.render();
     this.study.setPosition(-1, this.studyList.length);
     this.showStudyMap();
+    if (openFirst && this.studyList.length) this.studyStep(1);
   }
 
   showStudyMap() {

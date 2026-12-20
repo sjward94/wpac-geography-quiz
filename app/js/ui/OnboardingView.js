@@ -5,7 +5,7 @@ import { el, replace } from './dom.js';
 /** Three short cards on first launch (and from Settings & help → How to use). The last one starts the learning path with 5 easy places in Study. */
 export const TIPS = Object.freeze([
   { title: 'Welcome aboard', text: 'Learn the straits, seas, islands, ports and bases of the Western Pacific. Everything here is unclassified and from public sources.' },
-  { title: 'How to answer', text: 'Tap near a shape on the map and it snaps to the closest one. Hold your finger down for a magnifier, and pinch to zoom. Stuck? Tap Hint, or I give up to see the answer.' },
+  { title: 'How to answer', text: 'Tap near a shape on the map and it snaps to the closest one. Hold your finger down for a magnifier, and pinch to zoom. Stuck? Tap Hint, or Give up to see the answer.' },
   { title: 'Your first round', text: 'Every place follows a path: Study it, check it on Cards, pick its name, then find it on the map and type it. Start by studying 5 easy places and tapping Got it! on each.' },
 ]);
 

@@ -66,8 +66,8 @@ export class ResultsView {
   }
 
   /**
-   * How places moved along the learning path this round: a line per mode, a line per topic,
-   * and each place in a fold-out list.
+   * How places moved along the learning path this round: a line per mode, then a fold with a
+   * line per topic and each place.
    * @param {ReturnType<import('../quiz/stepReport.js').StepTracker['report']>} steps
    */
   stepSummary(steps) {
@@ -84,11 +84,13 @@ export class ResultsView {
       modes.map((m) => el('p', { class: 'steps-headline' },
         el('span', { class: 'mode-chip', style: { '--mode': pathStep(m.mode)?.color ?? 'var(--muted)' }, text: m.label }),
         ` ${changeText(m) || 'no step changes'}`)),
-      el('ul', { class: 'step-topics' }, topics.map((t) => el('li', {},
-        el('strong', { text: t.label }), `: ${changeText(t) || 'no change'}`,
-        el('span', { class: 'fine', text: ` · now ${t.masteredNow} of ${t.total} mastered` })))),
+      // Per topic and per place in one fold: the headline above is what most people need.
       el('details', { class: 'custom step-places' },
-        el('summary', { text: `Each place (${places.length})` }),
+        el('summary', { text: 'By topic and place' }),
+        el('ul', { class: 'step-topics' }, topics.map((t) => el('li', {},
+          el('strong', { text: t.label }), `: ${changeText(t) || 'no change'}`,
+          el('span', { class: 'fine', text: ` · now ${t.masteredNow} of ${t.total} mastered` })))),
+        el('h4', { class: 'fine', text: `Each place (${places.length})` }),
         el('ul', {}, [...places].sort((a, b) => ORDER[a.change] - ORDER[b.change] || a.loc.name.localeCompare(b.loc.name)).map((p) => el('li', { class: `step ${p.change}` },
           p.loc.name, `, ${pathStep(p.mode)?.label ?? p.mode}: `, where(p), NOTE[p.change] ?? '')))));
   }
@@ -108,7 +110,7 @@ export class ResultsView {
       el('h2', { text: title ?? `${score} / ${total} pts (${pct}%)` }),
       el('p', { text: subtitle ?? `${timedOut ? "Time's up. " : ''}${right}Time ${formatDuration(elapsedMs)}${hints}${weighting}` }),
       celebrate ? this.celebration(celebrate) : null,
-      isBest ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
+      isBest && score > 0 ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
       share ? this.shareBlock(share) : null,
       extra,
       missedNames.length
@@ -117,7 +119,6 @@ export class ResultsView {
         : el('p', { text: 'Perfect round.' }),
       steps ? this.stepSummary(steps) : null,
       el('div', { class: 'actions' },
-        el('button', { class: 'ghost', text: 'Menu', onClick: this.handlers.onMenu }),
         extraAction ? el('button', { text: extraAction.text, onClick: extraAction.onClick }) : null,
         missedNames.length ? el('button', { text: 'Retry missed', onClick: this.handlers.onRetryMissed }) : null,
         el('button', { class: share ? '' : 'primary', text: againText, onClick: this.handlers.onAgain })));

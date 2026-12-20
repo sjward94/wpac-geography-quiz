@@ -37,7 +37,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - **Study**: tap any shape to see its name, other names, and a short fact. Search by name, other name or ICAO code (small typos are fine); if a place isn't in the app, a pre-filled "Request it be added" feedback link appears.
 - Points weighted by difficulty: 10 per level (Basic 10 up to Expert 50), half points after a hint or for a map tap close to the right place. See [docs/scoring.md](docs/scoring.md).
 - Learning path (v1.35.0): every place goes Study → Cards → Name it → Find it + Type it, with its own spaced steps in each mode; mastered = the 21-day step in both Find it and Type it. Path dots after every answer, Continue learning button, and a one-screen explainer ([mastery](docs/ranks-and-mastery.md#mastered), [smart review](docs/smart-review.md)). Points by mode: Name it ×1, Find it ×1.5, Type it ×2 ([scoring](docs/scoring.md#points-by-mode-v1310)).
-- Hint and "I give up" buttons on every question.
+- Hint and "Give up" buttons on every question; Skip only in timed rounds and the blitz. The Menu button above the panel ends a round.
 - **My lists**: save places to named lists (Study mode, after an answer, or all missed items) and study or quiz on one list or several. Rename and delete under My lists…. Saved on the device.
 - Sea-floor depth shading (unlabeled) so trenches, ridges and shelves are visible.
 - **Seabed features** category: trenches, basins, rises and seamount groups drawn as shapes traced from the same public depth contours (dashed sky-blue outline), ridges and seamount chains as lines.

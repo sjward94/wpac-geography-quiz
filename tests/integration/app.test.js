@@ -120,7 +120,7 @@ describe('App with real data and views', () => {
     click('button.start-here');
     expect(fresh.config).toMatchObject({ preset: 'Start here', mode: 'study' });
     expect(fresh.studyList).toHaveLength(5);
-    fresh.studyStep(1);
+    expect(panel.querySelector('.place-name').textContent).toBe(fresh.studyList[0].name); // opens on the first place
     click('button.got-it');
     expect(fresh.progress.get(fresh.studyList[0].id).k.study[0]).toBe(1);
     expect(panel.querySelector('.place-name').textContent).toBe(fresh.studyList[1].name); // moved on to the next place
@@ -473,7 +473,7 @@ describe('App with real data and views', () => {
       click('button', 'Copy score');
       await Promise.resolve();
       expect(clipboard).toHaveBeenCalledWith(expect.stringContaining(result));
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       expect(panel.querySelector('button.preset.daily').textContent).toContain(`Done: ${result}`);
       playDaily(() => true); // a replay doesn't change the day's result
       expect(panel.textContent).toContain(`first try today (${result})`);
@@ -498,7 +498,7 @@ describe('App with real data and views', () => {
       const total = dailyPick(repo.locations, DAY).reduce((s, l) => s + pointsFor(l.difficulty), 0);
       expect(leaderboard.post).toHaveBeenCalledWith(expect.objectContaining({ day: DAY, nickname: 'Sub Hunter', score: total, total, device: settings.deviceId }));
       expect(daily.get(DAY).posted).toBe(true);
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       await vi.waitFor(() => expect(panel.querySelector('.board-strip').textContent).toContain("You're #2 of 2 this week"));
       click('button.board-strip');
       await vi.waitFor(() => expect(panel.querySelector('tbody')).toBeTruthy());
@@ -521,7 +521,7 @@ describe('App with real data and views', () => {
       await Promise.resolve();
       expect(standings.share).not.toHaveBeenCalled(); // opt-in only
 
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       click('button.board-strip');
       pick('board-tab', 'ranks');
       const form = await vi.waitFor(() => panel.querySelector('.post-score') ?? Promise.reject(new Error('no form')));
@@ -546,7 +546,7 @@ describe('App with real data and views', () => {
     it('shows progress by category and practices the places missed most', () => {
       const missedId = dailyPick(repo.locations, DAY)[0].id;
       playDaily((id) => id !== missedId);
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       click('button.tile', 'Progress');
       expect(panel.querySelector('h2').textContent).toBe('Your progress');
       expect(panel.querySelector('.stats').textContent).toContain('1day streak');
@@ -558,7 +558,7 @@ describe('App with real data and views', () => {
 
     it('resets progress only after confirming', () => {
       playDaily(() => false);
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       click('button.tile', 'Progress');
       full.progressView.confirm = () => false;
       click('button', 'Reset progress');
@@ -624,7 +624,7 @@ describe('App with real data and views', () => {
       vi.advanceTimersByTime(60_000);
       expect(panel.querySelector('h2').textContent).toBe('3 right in 60 seconds');
       expect(blitz.best).toBe(3);
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       expect(panel.textContent).toContain('Best: 3 right');
     });
 
@@ -678,7 +678,7 @@ describe('App with real data and views', () => {
       const earned = full.round.session.score;
       expect(earned).toBeGreaterThan(0);
       expect(points.total).toBe(earned);
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       click('button.preset.challenge', '60-second blitzName as many as you can');
       const target = full.round.session.current.target.id;
       panel.querySelector(`.choices button[data-id="${target}"]`).click();
@@ -720,6 +720,7 @@ describe('App with real data and views', () => {
       answerAll();
       expect(panel.querySelector('.steps-headline').textContent).toBe('Name it 3 up a step');
       expect(panel.querySelector('.step-topics').textContent).toBe('Straits: 3 up a step · now 0 of 3 mastered');
+      expect(panel.querySelector('.step-topics').closest('details').open).toBe(false); // folded: the headline is enough at a glance
       click('button', 'New round');
       answerAll();
       expect(panel.querySelector('.steps-headline').textContent).toBe('Name it 3 right but not due yet');
@@ -850,6 +851,16 @@ describe('App with real data and views', () => {
     expect(new ScoreStore(localStorage).best('multiple-choice', ['base_cn', 'base_ru', 'level<=3'])).toMatchObject({ score: total, total });
   });
 
+  it('does not cheer a "new best" for a round with no points', () => {
+    startWith({ mode: 'multiple-choice', categories: ['base_cn', 'base_ru'] });
+    while (!app.round.finished) {
+      click('button', 'Give up');
+      click('button.primary');
+    }
+    expect(panel.querySelector('h2').textContent).toMatch(/^0 \//);
+    expect(panel.textContent).not.toContain('New best');
+  });
+
   it('offers a retry of only the missed items after a map-click round', () => {
     startWith({ mode: 'map-click', categories: ['strait'] });
     const firstTarget = app.round.session.current.target.id;
@@ -875,11 +886,21 @@ describe('App with real data and views', () => {
     expect(out.map((b) => b.dataset.id)).not.toContain(app.round.session.current.target.id);
   });
 
+  it('offers Hint and Give up in untimed rounds, with Skip only when a timer runs', () => {
+    startWith({ mode: 'multiple-choice', categories: ['strait'] });
+    const visible = () => [...panel.querySelectorAll('.actions button')].filter((b) => !b.hidden).map((b) => b.textContent);
+    expect(visible()).toEqual(['Hint', 'Give up']); // no Quit: the Menu button above the panel ends a round
+    click('button', 'Give up');
+    expect(visible()).toEqual(['Next']);
+    app.start({ ...app.config, timerMin: 2 });
+    expect(visible()).toEqual(['Hint', 'Give up', 'Skip']);
+  });
+
   it('lets a player ask for a hint and then give up', () => {
     startWith({ mode: 'multiple-choice', categories: ['base_cn', 'base_ru'] });
     click('button', 'Hint');
     expect(panel.querySelectorAll('button.choice:disabled')).toHaveLength(2);
-    click('button', 'I give up');
+    click('button', 'Give up');
     const target = app.round.session.current.target;
     expect(panel.querySelector('.feedback').textContent).toBe(`Answer: ${target.name}`);
     expect(panel.querySelector('button.choice.ok').dataset.id).toBe(target.id);
@@ -928,7 +949,7 @@ describe('App with real data and views', () => {
     mapView.onSelect('malacca-strait');
     click('button.star');
     typeAndCreate('Chokepoints');
-    click('button', 'Menu');
+    app.showMenu(); // the Menu button above the panel (HomeButton)
 
     expect(panel.textContent).toContain('★ Week 1 (1)');
     expect(panel.textContent).toContain('★ Chokepoints (1)');
