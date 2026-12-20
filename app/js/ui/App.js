@@ -33,6 +33,7 @@ import { buildStats, rankFor } from '../quiz/achievements.js';
 import { allMedalIds, describeMedal, medalRows, medalTierCounts, MEDAL_TIER_MAX } from '../quiz/medals.js';
 import { estimateLifetimePoints } from '../quiz/lifetimePoints.js';
 import { RanksView } from './RanksView.js';
+import { ResetPlacesView } from './ResetPlacesView.js';
 import { StepTracker } from '../quiz/stepReport.js';
 import { LEARNING_PATH, cleared, pathStep } from '../quiz/learningPath.js';
 import { stepBlock } from './pathPips.js';
@@ -122,6 +123,12 @@ export class App {
       achievements: badges ? () => this.achievements() : null,
       onRanks: badges ? () => this.ranksView.render(() => this.progressView.render()) : null,
       onPathHelp: () => this.pathHelp.render(() => this.progressView.render()),
+      onResetPlaces: () => this.resetPlacesView.render(() => this.progressView.render()),
+    }) : null;
+    this.resetPlacesView = progress ? new ResetPlacesView(panel, {
+      repo, progress,
+      // Rank follows progress, so tell the standings straight away (best effort, retried after the next round).
+      onReset: (moved) => { if (moved) this.standingsSync?.sync().catch(() => {}); },
     }) : null;
     this.ranksView = progress && badges ? new RanksView(panel, {
       achievements: () => this.achievements(),

@@ -67,6 +67,22 @@ zero: Study and Cards done; Name it at `min(box, 3)`; Find it and Type it at `bo
 Box 4 (mastered) becomes the 21-day step in both, so **places mastered before stay mastered** and get their
 21-day recheck on the old date. Ranks and the standings board are unchanged by the move.
 
+### Resetting places (v1.45.0)
+
+Stephen (12-20) wanted a way to send places, mostly ones mastered under the old box rule, back to a chosen point.
+**Progress → Reset places** (`ui/ResetPlacesView.js`) lists every started place: old-rule mastered first, then
+other mastered places, then the rest furthest along (`resetCandidates` in `quiz/progressReport.js`).
+
+- **Old rules** tag (`isCarriedOver`): mastered, but fewer than 5 right answers (no hint) in Find it or Type it.
+  The path needs at least 5 in each, so such a place skipped steps. Per-mode counts began in v1.34.0, so a place
+  mastered before then always shows the tag. "Select old-rule places" ticks them all.
+- **Levels** (`RESET_LEVELS`): New (start over at Study), Cards, Name it, or Find it & Type it step 1-5
+  (first right answer, then the 1-, 3-, 7- and 21-day checks). Everything before the level stays done.
+- **Only down** (`resetTo`): each mode keeps the lower of its steps and the level's. A mode that drops is due now
+  with its misses cleared; other modes keep their state. Answer counts (`seen`, `right`, `m`) are kept.
+- **Rank** follows the new score at once; the app posts to the standings board straight away (if opted in).
+  No server change. There is no undo, so the screen asks to confirm.
+
 Points by mode are unchanged: see [scoring.md](scoring.md#points-by-mode-v1310).
 
 ## Ranks
