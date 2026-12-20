@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.49.0",
+    "date": "2026-12-20",
+    "notes": [
+      "Fact check of place facts and notes against public sources. Fixed: Jinhae (the ROK Navy's fleet headquarters is now in Busan), Kaneohe Bay (P-8A squadrons visit on rotation; the home squadrons moved to Whidbey Island), Simushir (Brouton Bay held a Soviet naval base project; Kraternaya is on another island) and Cam Ranh Bay (Soviet, then Russian, use until 2002)",
+      "Camp Melchor Dela Cruz moved about 14 km north to its real spot at Gamu, Isabela",
+      "Ream Naval Base moved from Chinese bases to Other bases: it is a Cambodian base that Chinese warships use",
+      "Smaller fixes: Tianjin, Karimata Strait, Balabac Strait, Huludao, Sibutu Passage, Fourth Kuril Strait, Tokara Strait, Strait of Nevelskoy, Kanmon Strait tip, Lal-lo airport, Tokyo, the Philippines' name and the Yellow Sea"
+    ]
+  },
+  {
     "version": "1.48.0",
     "date": "2026-12-20",
     "notes": [

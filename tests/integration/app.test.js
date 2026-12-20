@@ -1031,6 +1031,25 @@ describe('bundled data', () => {
     expect(warnings).toEqual([]);
   });
 
+  // Regression (v1.49.0): Camp Melchor Dela Cruz sat about 14 km from the camp. Point places keep
+  // their lat/lon fields and drawn point together, and the corrected camp stays at Gamu, Isabela.
+  it('keeps point places where their lat/lon say', () => {
+    const points = read('locations.geojson').features.filter((f) => f.geometry?.type === 'Point');
+    const drift = points.filter((f) => {
+      const [lon, lat] = f.geometry.coordinates;
+      return Math.abs(lat - f.properties.lat) > 0.001 || Math.abs(lon - f.properties.lon) > 0.001;
+    }).map((f) => f.properties.id);
+    expect(drift).toEqual([]);
+    const camp = points.find((f) => f.properties.id === 'camp-melchor-dela-cruz');
+    expect(camp.geometry.coordinates).toEqual([121.865, 17.072]);
+  });
+
+  // Stephen 12-20: Ream is a Cambodian base, so it sits with Other bases, not Chinese bases.
+  it('lists Ream Naval Base under other bases', () => {
+    const ream = read('locations.geojson').features.find((f) => f.properties.id === 'ream-naval-base');
+    expect(ream.properties.operator).toBe('other');
+  });
+
   it('loads every feature without warnings', () => {
     const warnings = [];
     LocationRepository.fromGeoJSON(read('locations.geojson'), read('basemap.geojson'), (w) => warnings.push(w));
