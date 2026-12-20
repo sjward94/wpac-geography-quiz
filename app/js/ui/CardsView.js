@@ -25,9 +25,7 @@ export class CardsView {
         onKeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.handlers.onFlip(); } } },
       el('h2', { text: 'What is the highlighted place?' }),
       el('p', { class: 'fine', text: 'Say it to yourself, then tap to flip.' })),
-      el('div', { class: 'actions' },
-        el('button', { class: 'ghost', text: 'Quit', onClick: () => this.handlers.onQuit() }),
-        el('button', { class: 'primary', text: 'Flip', onClick: () => this.handlers.onFlip() })));
+      el('div', { class: 'actions' }, el('button', { class: 'primary', text: 'Flip', onClick: () => this.handlers.onFlip() })));
   }
 
   /** @param {{position: string, loc: object, path?: {p: object|null, now: number}|null}} opts */
@@ -38,7 +36,6 @@ export class CardsView {
       path ? pathPips(path.p, { current: 'cards', now: path.now }) : null,
       el('p', { class: 'fine', text: 'Did you know it? Got it! opens it in Name it.' }),
       el('div', { class: 'actions' },
-        el('button', { class: 'ghost', text: 'Quit', onClick: () => this.handlers.onQuit() }),
         el('button', { class: 'bad-btn', text: '↺ Again', onClick: () => this.handlers.onGrade(false) }),
         el('button', { class: 'primary', text: '✓ Got it!', onClick: () => this.handlers.onGrade(true) })));
   }

@@ -15,12 +15,13 @@ export class QuizView {
     this.handlers = handlers;
   }
 
-  renderQuestion({ prompt, choices, progress, score, right = 0, typing = false, compact = false }) {
+  renderQuestion({ prompt, choices, progress, score, right = 0, typing = false, compact = false, canSkip = compact }) {
     this.feedback = el('p', { class: 'feedback', 'aria-live': 'polite' });
     this.timer = el('span', { class: 'timer' });
-    this.nextBtn = el('button', { class: 'primary', text: 'Skip', onClick: () => this.handlers.onNext() });
+    // Skip only where the clock is running (timed rounds, blitz); otherwise Give up shows the answer, which teaches more.
+    this.nextBtn = el('button', { class: 'primary', text: 'Skip', hidden: !canSkip, onClick: () => this.handlers.onNext() });
     this.hintBtn = el('button', { text: 'Hint', onClick: () => this.handlers.onHint() });
-    this.giveUpBtn = el('button', { text: 'I give up', onClick: () => this.handlers.onGiveUp() });
+    this.giveUpBtn = el('button', { text: 'Give up', onClick: () => this.handlers.onGiveUp() });
     this.choiceButtons = (choices ?? []).map((c) =>
       el('button', { class: 'choice', 'data-id': c.id, text: c.name, onClick: () => this.handlers.onChoose(c.id) }));
     this.typeForm = typing ? this.typingForm() : null;
@@ -30,9 +31,8 @@ export class QuizView {
       this.choiceButtons.length ? el('div', { class: 'choices' }, this.choiceButtons) : null,
       this.typeForm,
       this.feedback,
-      el('div', { class: 'actions' },
-        el('button', { class: 'ghost', text: 'Quit', onClick: () => this.handlers.onQuit() }),
-        compact ? null : this.hintBtn, compact ? null : this.giveUpBtn, this.nextBtn));
+      // No Quit here: the Menu button above the panel ends the round.
+      el('div', { class: 'actions' }, compact ? null : this.hintBtn, compact ? null : this.giveUpBtn, this.nextBtn));
   }
 
   /** Text box for type-the-name; no autocorrect, so the phone doesn't "fix" place names. */
@@ -95,7 +95,10 @@ export class QuizView {
       else if (b.dataset.id === chosenId) b.classList.add('bad');
     }
     this.nextBtn.textContent = isLast ? 'See results' : 'Next';
-    this.nextBtn.focus();
+    this.nextBtn.hidden = false;
+    // Focus Next without jumping to it: the right/wrong line must stay in view, above the place notes.
+    this.nextBtn.focus({ preventScroll: true });
+    this.feedback.scrollIntoView?.({ block: 'nearest' });
   }
 
   setTimer(remainingMs) {

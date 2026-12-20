@@ -33,7 +33,7 @@ export class RoundController {
    */
   /**
    * Extra options: `regionBounds` keeps a drilled map view; `autoAdvanceMs` ({right, wrong})
-   * moves on by itself after an answer (the 60-second blitz) and hides Hint and I give up.
+   * moves on by itself after an answer (the 60-second blitz) and hides Hint and Give up.
    * Questions may carry `prompt` (instead of "Tap: name"), `accept` (other ids that count,
    * e.g. a channel inside a strait) and `marks` ({id: state} kept on the map, e.g. the
    * route so far in the transit challenge). `countOnly` shows right answers instead of points
@@ -110,6 +110,7 @@ export class RoundController {
     this.quizView.renderQuestion({
       prompt: q.prompt ?? (isMapClick ? `Tap: ${q.target.name}` : typing ? 'Type the name of the highlighted place' : 'What is the highlighted place?'),
       compact: !!this.autoAdvanceMs,
+      canSkip: !!this.autoAdvanceMs || this.session.timeLimitMs != null,
       choices: isMapClick || typing ? null : q.choices,
       typing,
       progress: `${index + 1}/${questions.length}`,

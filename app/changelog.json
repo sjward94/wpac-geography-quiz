@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.48.0",
+    "date": "2026-12-20",
+    "notes": [
+      "One way out: rounds, Study, Cards and results no longer have their own Quit or Menu button. Use the Menu button at the top of the panel",
+      "Questions show Hint and Give up. Skip only appears when a clock is running (timed rounds and the blitz)",
+      "After a Name it answer, the right-or-wrong line stays in view instead of scrolling down to the place notes",
+      "The Your pick label no longer gets cut off at the edge of the map",
+      "Start here and Smart review in Study now open on the first place, with Got it! ready",
+      "Results are shorter: the learning-path details by topic and place are folded away, and New best only shows when you scored points"
+    ]
+  },
+  {
     "version": "1.47.0",
     "date": "2026-12-20",
     "notes": [

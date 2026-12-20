@@ -16,7 +16,7 @@ Code: `app/js/quiz/scoring.js` (levels and points), `app/js/quiz/modeRules.js` (
 | 4 | Advanced | 40 | 84 |
 | 5 | Expert | 50 | 91 |
 
-- Right answer: the place's full points (Type it: see the sliding scale below). Right after a hint: half (5 to 25). Wrong, skipped or "I give up": 0.
+- Right answer: the place's full points (Type it: see the sliding scale below). Right after a hint: half (5 to 25). Wrong, skipped or "Give up": 0.
 - **Close (Find it on the map only):** a wrong tap within the place's close margin earns half points, a quarter if a
   hint was used too. The margin is 50 km, growing to a quarter of the place's size (bounding-box diagonal) for big
   places, at most 150 km (`closeMarginKm`). Distance is measured on the ground from the tap to the place's nearest

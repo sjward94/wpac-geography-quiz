@@ -28,8 +28,7 @@ export class StudyView {
         el('button', { text: '◀ Prev', onClick: () => this.onPrev?.() }),
         this.position,
         el('button', { class: 'primary', text: 'Next ▶', onClick: () => this.onNext?.() })),
-      this.info,
-      el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+      this.info);
   }
 
   /** Search by name, other name or ICAO code; offers a pre-filled request when nothing matches. */

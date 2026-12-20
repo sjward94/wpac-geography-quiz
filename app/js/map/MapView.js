@@ -42,6 +42,8 @@ export const DATA_BOUNDS = [[-45, 60], [75, 240]];
 
 /** Zoom levels added when a tap is too crowded to judge (each level doubles the scale). */
 const ZOOM_STEP_CROWDED = 2;
+/** About half the width of a long place label, in px: fitAll keeps this much room at each side. */
+const LABEL_HALF_WIDTH = 110;
 
 /**
  * Wraps Leaflet. Draws the unlabeled basemap and the quiz shapes, reports taps,
@@ -333,7 +335,11 @@ export class MapView {
     this.labels = [];
   }
 
-  /** Pans and zooms so all the given shapes are in view together, with a little margin. */
+  /**
+   * Pans and zooms so all the given shapes are in view together. The margin is in screen pixels,
+   * wide enough for a centred name label (up to ~LABEL_HALF_WIDTH px each side), so labels such as
+   * "Your pick: ..." aren't cut off at the map's edge on a narrow phone.
+   */
   fitAll(ids, { maxZoom = 6 } = {}) {
     let bounds = null;
     for (const id of ids) {
@@ -342,7 +348,10 @@ export class MapView {
       const b = layer.getLatLng ? this.L.latLngBounds(layer.getLatLng(), layer.getLatLng()) : layer.getBounds();
       bounds = bounds ? bounds.extend(b) : this.L.latLngBounds(b.getSouthWest(), b.getNorthEast());
     }
-    if (bounds) this.map.flyToBounds(bounds.pad(0.3), { maxZoom, duration: 0.6 });
+    if (!bounds) return;
+    const { x: width } = this.map.getSize();
+    const side = Math.min(LABEL_HALF_WIDTH, Math.round(width * 0.3));
+    this.map.flyToBounds(bounds.pad(0.1), { maxZoom, duration: 0.6, paddingTopLeft: [side, 40], paddingBottomRight: [side, 40] });
   }
 
   /** What's on screen now: [west, south, east, north] in the map's longitudes. */
