@@ -23,6 +23,10 @@ Base markers use a **shape per operator** (US triangle, China square, Russia dia
 - Onboarding cards are labelled "Step N of 3"; medals and rank insignia carry text labels ("Strait master: Bronze earned...", "Seaman Recruit: no insignia").
 - Known gap: **Find it** (map) questions need a tap on the map. Screen-reader users should use **Name it**, **Type it** or **Cards**, which work fully from the panel.
 
+## Phone layout (v1.47.0)
+- Screens that don't use the map (menu, progress, results, settings, lists, leaderboard...) take the whole screen on phones; the map comes back for rounds, Study, Cards, the first-run tips and picking an area (`ui/MapScreen.js`). While hidden, the map is `inert` and `aria-hidden`, so keyboard and screen-reader users can't land on it.
+- Modes not open yet show a padlock icon; the mode's accessible name says "practice only for now".
+
 ## Tap targets and text size
 - Buttons are at least 44 px tall (small secondary buttons 36 px); inputs 44 px; selects 40 px; map zoom buttons 40 px; inline links get a taller invisible tap area.
 - **Larger text** (Settings & help) scales the whole panel; the map credit stays 10 px so it never covers the Legend. Checked at 360 px wide with no sideways scrolling.

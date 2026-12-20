@@ -42,6 +42,7 @@ import { LeaderboardView, postForm, boardButton } from './LeaderboardView.js';
 import { StandingsView } from './StandingsView.js';
 import { StandingsSync } from '../leaderboard/StandingsSync.js';
 import { SettingsView } from './SettingsView.js';
+import { AreaPickView } from './AreaPickView.js';
 import { searchPlaces } from '../quiz/placeSearch.js';
 import { SessionMode } from '../modes/SessionMode.js';
 
@@ -162,6 +163,7 @@ export class App {
       onPathHelp: () => this.pathHelp.render(() => this.settingsView.render()),
     });
     this.pathHelp = new PathHelpView(panel);
+    this.areaPick = new AreaPickView(panel, { onStart: () => {} });
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
     this.caughtUp = new CaughtUpView(panel, { onLevel: (level) => this.moveUpTo(level), onMode: (mode) => this.switchModeTo(mode), onBack: () => this.showMenu() });
@@ -271,14 +273,15 @@ export class App {
   }
 
   start(cfg) {
-    // "What the map shows now": remember the view so New round drills the same area.
-    if (cfg.region === 'view' && !cfg.view) cfg = { ...cfg, view: this.mapView.viewBounds() };
+    // "This map view": show the map to pick an area first; New round then drills the same area.
+    if (cfg.region === 'view' && !cfg.view) return this.pickArea(cfg);
     this.config = cfg;
     this.again = null;
     let pool = this.poolFor(cfg.categories);
     if (!pool.length) {
+      if (cfg.region === 'view' && this.areaPick.showing) return this.areaPick.showError('No places in this view. Zoom out a little, or go to the Menu and pick other topics.');
       return this.menu.showError(cfg.region === 'view'
-        ? 'No places in this map view. Zoom out a little or pick other categories.'
+        ? 'No places in that map area. Pick a bigger area or other topics.'
         : 'Nothing to show yet. Star some places first.');
     }
     // Smart review asks only about the places this mode serves now (due, or new where the
@@ -291,6 +294,13 @@ export class App {
     if (cfg.mode === STUDY) this.startStudy(cfg.smart && this.progress ? smartPick(pool, this.progress, cfg.count || pool.length, Math.random, STUDY) : pool);
     else if (cfg.mode === CARDS) this.cardsMode.start(pool);
     else this.startRound(pool);
+  }
+
+  /** Shows the map so the user can zoom to the area a "This map view" round should drill. */
+  pickArea(cfg) {
+    this.stopTimer();
+    this.areaPick.onStart = () => this.start({ ...cfg, view: this.mapView.viewBounds() });
+    this.areaPick.render();
   }
 
   /** "All caught up": another mode or the next level with places ready, and when more come due. */

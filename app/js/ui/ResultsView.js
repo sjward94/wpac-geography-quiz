@@ -75,6 +75,10 @@ export class ResultsView {
     const ORDER = Object.fromEntries(CHANGES.map((k, i) => [k, i]));
     const NOTE = { early: ' (not due yet, so no step)', hinted: ' (hint used, no step)', close: ' (close answer: step held)', locked: ' (practice only: an earlier mode comes first)', done: ' (finished in this mode)', sentBack: ' (two misses in a row)' };
     const where = (p) => (p.before === p.after ? stepLabel(p.after, p.mode) : `${stepLabel(p.before, p.mode)} → ${stepLabel(p.after, p.mode)}`);
+    // A round of places not open in this mode yet changes nothing: say so once, not once per topic.
+    if (places.length && places.every((p) => p.change === 'locked')) {
+      return el('section', { class: 'steps' }, el('h3', { text: 'Learning path' }), el('p', { class: 'steps-headline', text: practiceOnlyText(modes) }));
+    }
     return el('section', { class: 'steps' },
       el('h3', { text: 'Learning path' }),
       modes.map((m) => el('p', { class: 'steps-headline' },
@@ -124,8 +128,16 @@ const CHANGE_TEXT = {
   mastered: (n) => `${n} mastered`, up: (n) => `${n} up a step`, renewed: (n) => `${n} still known`,
   back: (n) => `${n} back a step`, sentBack: (n) => `${n} sent back a mode`, miss: (n) => `${n} missed`, close: (n) => `${n} close, step held`,
   early: (n) => `${n} right but not due yet`, hinted: (n) => `${n} right with a hint`,
-  locked: (n) => `${n} practice only (locked)`, done: (n) => `${n} already done here`,
+  locked: (n) => `${n} practice only`, done: (n) => `${n} already done here`,
 };
+
+/** One line for a round that was all practice: "Practice only: these places open in Find it after Name it, ..." */
+export function practiceOnlyText(modes) {
+  const step = modes.length === 1 ? pathStep(modes[0].mode) : null;
+  const prev = step?.prev ? pathStep(step.prev)?.label : null;
+  const where = step && prev ? ` open in ${step.label} after ${prev}` : ' open in each mode after the one before it';
+  return `Practice only: these places${where}, so this round didn't move them along the learning path.`;
+}
 
 /** "2 up a step · 1 back a step" from a row of change counts. */
 export function changeText(row) {

@@ -82,6 +82,16 @@ describe('RoundController', () => {
     expect(round.session.hasAnsweredCurrent).toBe(false);
   });
 
+  it('zooms in around a crowded tap, not toward the target, and lets the user tap again', () => {
+    const { mapView, quizView, round } = setup();
+    quizView.showNotice = vi.fn();
+    mapView.onSelect('b', ['b', 'a'], { hits: [hit('b', { rank: -3 }), hit('a', { rank: -1 })], at: [140.2, 35.1], canZoomIn: true });
+    expect(mapView.calls.filter((c) => c[0] === 'zoomAt')).toEqual([['zoomAt', [140.2, 35.1]]]);
+    expect(mapView.calls.some((c) => c[0] === 'focus' || c[0] === 'focusArea')).toBe(false);
+    expect(quizView.showNotice).toHaveBeenCalledWith(expect.stringMatching(/zoomed in where you tapped/));
+    expect(round.session.hasAnsweredCurrent).toBe(false);
+  });
+
   it('map-click hint zooms toward the target, once per question', () => {
     const { round, mapView, quizView } = setup();
     round.hint();
