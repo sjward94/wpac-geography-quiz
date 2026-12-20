@@ -712,26 +712,27 @@ describe('App with real data and views', () => {
       expect(progress.get(one.id).k['multiple-choice'][0]).toBe(2);
     });
 
-    it('promotes on path steps before anything is mastered, shows progress to the next rank, and tells a lost rank', () => {
-      // Study + Cards on every place = 2 of 15 steps each (13%): Master Chief, with Ensign next.
-      repo.locations.forEach((l) => { progress.gotIt(l.id, 'study'); progress.gotIt(l.id, 'cards'); });
+    it('ranks by the weighted mastery score, shows progress to the next rank, and tells a lost rank', () => {
+      // Study, Cards and all of Name it on every place = 9 of 83 journey points each (10.84%): Ensign.
+      const named = (n) => ({ seen: 3, right: 3, k: { study: [1, 0, 0], cards: [1, 0, 0], 'multiple-choice': [n, 0, 0] } });
+      repo.locations.forEach((l) => { progress.items[l.id] = named(3); });
       click('button.tile', 'Progress');
       const card = panel.querySelector('.rank-card');
-      expect(card.textContent).toContain('MCPO · Master Chief Petty Officer');
-      expect(card.textContent).toMatch(/Master \d+ more places? for Ensign/);
-      expect(card.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('0');
+      expect(card.textContent).toContain('ENS · Ensign');
+      expect(card.textContent).toContain('Mastery score 10.84% · Lieutenant Junior Grade at 13%');
+      expect(card.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('28');
       click('button.rank-card');
-      expect(panel.querySelector('.rank-row.current').textContent).toContain('MCPO');
-      expect(panel.textContent).toContain(`You have cleared ${(repo.locations.length * 2).toLocaleString('en-US')} of ${(repo.locations.length * 15).toLocaleString('en-US')} path steps`);
+      expect(panel.querySelector('.rank-row.current').textContent).toContain('ENS');
+      expect(panel.querySelector('.rank-ladder').textContent).toContain('All mastered');
       click('button', 'Back');
 
-      // Lose the Cards step everywhere (6.7%: PO1), then finish a round: the results say so.
-      repo.locations.forEach((l) => { progress.items[l.id].k.cards = [0, 0, 0]; });
+      // Lose Name it's last step everywhere (5 of 83 = 6.02%: Senior Chief), then finish a round: the results say so.
+      repo.locations.forEach((l) => { progress.items[l.id] = named(2); });
       const one = repo.locations[0];
       full.practice([one]);
       full.round.giveUp();
       click('button', 'See results');
-      expect(panel.querySelector('.celebrate .rank-down').textContent).toContain('Now Petty Officer 1st Class');
+      expect(panel.querySelector('.celebrate .rank-down').textContent).toContain('Now Senior Chief Petty Officer');
     });
 
     it('opens the rank ladder and mastery rules from Progress and from Settings & help', () => {

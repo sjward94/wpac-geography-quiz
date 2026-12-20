@@ -81,7 +81,7 @@ export class ProgressView {
 
   /** Current rank and the next one; tapping it opens the full ladder and the mastery rules. */
   rankCard() {
-    const { rank } = this.achievements();
+    const { rank, journey, journeyMax } = this.achievements();
     const r = RANKS[rank.index];
     return el(this.onRanks ? 'button' : 'div', { type: this.onRanks ? 'button' : null, class: 'rank-card', onClick: this.onRanks },
       insigniaSvg(r, 56),
@@ -91,7 +91,7 @@ export class ProgressView {
         rank.next ? el('span', { class: 'rank-progress', role: 'progressbar', 'aria-label': `Progress to ${rank.next.name}`,
           'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': String(Math.round(rank.next.progress * 100)) },
         el('i', { style: { width: `${rank.next.progress * 100}%` } })) : null,
-        el('span', { class: 'fine', text: nextRankLine(rank.next) }),
+        el('span', { class: 'fine', text: nextRankLine(rank.next, { journey, journeyMax }) }),
         this.onRanks ? el('span', { class: 'rank-more', text: 'All ranks and what mastered means ›' }) : null));
   }
 
