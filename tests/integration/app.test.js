@@ -740,26 +740,30 @@ describe('App with real data and views', () => {
     });
 
     it('ranks by the weighted mastery score, shows progress to the next rank, and tells a lost rank', () => {
-      // Study, Cards and all of Name it on every place = 9 of 83 journey points each (10.84%): Chief.
-      const named = (n) => ({ seen: 3, right: 3, k: { study: [1, 0, 0], cards: [1, 0, 0], 'multiple-choice': [n, 0, 0] } });
-      repo.locations.forEach((l) => { progress.items[l.id] = named(3); });
+      // The fixture's places are all Level 2, so Level 1 counts as done (nothing to master) and the gate is Level 2.
+      // Study, Cards, Name it and 3 steps each of Find it and Type it = 23 of 83 points (27.71%), enough for LTJG,
+      // but nothing is mastered, so the Level 2 gate holds it at Master Chief.
+      const named = (n, later = 0) => ({ seen: 3, right: 3, k: { study: [1, 0, 0], cards: [1, 0, 0], 'multiple-choice': [n, 0, 0], 'map-click': [later, 0, 0], 'type-name': [later, 0, 0] } });
+      repo.locations.forEach((l) => { progress.items[l.id] = named(3, 3); });
       click('button.tile', 'Progress');
       const card = panel.querySelector('.rank-card');
-      expect(card.textContent).toContain('CPO · Chief Petty Officer');
-      expect(card.textContent).toContain('Mastery score 10.84% · Senior Chief Petty Officer at 11%');
-      expect(card.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('94');
+      expect(card.textContent).toContain('MCPO · Master Chief Petty Officer');
+      expect(card.textContent).toContain(`Mastery score 27.71% · Master all Level 2 places for Ensign (0 of ${repo.locations.length})`);
+      expect(card.querySelector('[role="progressbar"]').getAttribute('aria-valuenow')).toBe('0');
       click('button.rank-card');
-      expect(panel.querySelector('.rank-row.current').textContent).toContain('CPO');
+      expect(panel.querySelector('.rank-row.current').textContent).toContain('MCPO');
+      expect(panel.querySelector('.rank-ladder').textContent).toContain('8% + Level 1');
+      expect(panel.querySelector('.rank-ladder').textContent).toContain('20% + Levels 1-2');
       expect(panel.querySelector('.rank-ladder').textContent).toContain('All mastered');
       click('button', 'Back');
 
-      // Lose Name it's last step everywhere (5 of 83 = 6.02%: PO1), then finish a round: the results say so.
-      repo.locations.forEach((l) => { progress.items[l.id] = named(2); });
+      // Drop to Name it step 1 everywhere (3 of 83 = 3.61%: PO2), then finish a round: the results say so.
+      repo.locations.forEach((l) => { progress.items[l.id] = named(1); });
       const one = repo.locations[0];
       full.practice([one]);
       full.round.giveUp();
       click('button', 'See results');
-      expect(panel.querySelector('.celebrate .rank-down').textContent).toContain('Now Petty Officer 1st Class');
+      expect(panel.querySelector('.celebrate .rank-down').textContent).toContain('Now Petty Officer 2nd Class');
     });
 
     it('opens the rank ladder and mastery rules from Progress and from Settings & help', () => {

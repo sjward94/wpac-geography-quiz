@@ -117,28 +117,49 @@ flowchart LR
   T --> P["Score = sum / most possible"] --> R["Rank"]
 ```
 
-### Thresholds
+### Thresholds and Level gates
 
-Spread out in v1.46.0 (Stephen, 12-20: "already being at E-8 after 5% is too fast"): enlisted ranks run to 15%,
-officers start at 20%, and each step up is a bit bigger than the last. Times come from a model (not kept): Smart
-review first, new places easiest first, 85% right. On the database: `supabase/rank_ladder_spread.sql`.
+v1.46.0 (Stephen, 12-20): "already being at E-8 after 5% is too fast", and an E-9 is respected more than a
+new O-1, so the step from enlisted to officer must be a clear shift. Two parts:
+
+1. **A spread-out score ladder:** enlisted ranks run to 15%, officers start at 20%, each step a bit bigger.
+2. **Level gates** (`GATE_CAPS`, `levelGate`): each band is held until the Levels below it are fully mastered,
+   counting up from Level 1. Rank = the score's rank, capped by the gate. A Level with no places counts as done.
+
+| Band | Ranks | Held until | Gate |
+|---|---|---|---|
+| Junior enlisted | E-1 to E-6 | every Level 1 place mastered | 0 |
+| Senior enlisted | E-7 to E-9 | Levels 1-2 mastered | 1 |
+| Junior officers | O-1 to O-4 | Levels 1-3 mastered | 2 |
+| Senior officers | O-5 to O-6 | Levels 1-4 mastered | 3 |
+| Flag officers | O-7 to O-10 | every place mastered (Fleet Admiral) | 4 |
+
+On the 382-place bank Level 1 is 72 places (6% of the score), Levels 1-2 are 20%, 1-3 are 33% and 1-4 are 61%,
+so the gates line up with the score where each band starts: the gates do most of the holding.
+
+Score thresholds, with model times (not kept: Smart review first, new places easiest first, 85% right). The
+times ignore the gates, which add the time to master each Level (at least 32 days per place).
 
 | Grade | Rank | Score | 20 a day | 40 a day |  | Grade | Rank | Score |
 |---|---|---|---|---|---|---|---|---|
-| E-1 | SR Seaman Recruit | 0 | start | start | | O-1 | ENS Ensign | 20% |
+| E-1 | SR Seaman Recruit | 0 | start | start | | O-1 | ENS Ensign | 20% + Levels 1-2 |
 | E-2 | SA Seaman Apprentice | 0.15% | 1 week | 4 days | | O-2 | LTJG Lieutenant Junior Grade | 25% |
 | E-3 | SN Seaman | 1% | 4 weeks | 2 weeks | | O-3 | LT Lieutenant | 30% |
 | E-4 | PO3 Petty Officer 3rd Class | 2% | 6 weeks | 3 weeks | | O-4 | LCDR Lieutenant Commander | 36% |
-| E-5 | PO2 Petty Officer 2nd Class | 3.5% | 2 months | 5 weeks | | O-5 | CDR Commander | 42% |
+| E-5 | PO2 Petty Officer 2nd Class | 3.5% | 2 months | 5 weeks | | O-5 | CDR Commander | 42% + Levels 1-3 |
 | E-6 | PO1 Petty Officer 1st Class | 5.5% | 3 months | 6 weeks | | O-6 | CAPT Captain | 50% |
-| E-7 | CPO Chief Petty Officer | 8% | 3.5 months | 2 months | | O-7 | RDML Rear Admiral (lower half) | 58% |
+| E-7 | CPO Chief Petty Officer | 8% + Level 1 | 3.5 months | 2 months | | O-7 | RDML Rear Admiral (lower half) | 58% + Levels 1-4 |
 | E-8 | SCPO Senior Chief Petty Officer | 11% | 4.5 months | 2.3 months | | O-8 | RADM Rear Admiral | 66% |
 | E-9 | MCPO Master Chief Petty Officer | 15% | 6 months | 2.7 months | | O-9 | VADM Vice Admiral | 75% |
 | | | | | | | O-10 | ADM Admiral | 87% |
-| | | | | | | O-11 | FADM Fleet Admiral | 100% |
+| | | | | | | O-11 | FADM Fleet Admiral | 100% (all 5 Levels) |
 
-At 40 answers a day the model reaches ENS in about 3 months, CAPT in about 5 and ADM in about a year.
-At 20 a day ENS takes 8-9 months.
+When a gate holds the rank, `rankFor().next.gate` names the Level (with places mastered of total), the bar
+fills toward mastering it, and the card reads "Master all Level 1 places for Chief Petty Officer (52 of 72)"
+(adding "and reach 8%" if the score is short too). The Ranks & mastery ladder marks the first rank of each
+band ("8% + Level 1").
+
+On the database: `supabase/rank_ladder_gates.sql` (`standings_gate_cap`, `level_gate` column).
 
 `rankFor` returns `next`: its `pct`, the journey points still `need`ed, and `progress` (0-1) from this rank's
 threshold, for the Progress card's bar. `nextRankLine` reads "Mastery score 0.62% · Petty Officer 2nd Class

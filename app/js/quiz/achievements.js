@@ -7,7 +7,8 @@ import { isMastered as masteredPlace, journeyPoints, JOURNEY_POINTS } from './le
  * Stats: { total, mastered, seen, right, byCategory: {[cat]: {total, mastered}},
  *          expert: {total, mastered}, comebacks, streak, activeDays,
  *          dailyPlayed, dailyPerfect, blitzBest, routesTotal, routesCleared, lifetimePoints,
- *          journey (weighted journey points), journeyMax }
+ *          journey (weighted journey points), journeyMax,
+ *          levels: {[1-5]: {total, mastered}}, levelGate (Levels fully mastered from 1, 0-5) }
  */
 
 /**
@@ -73,35 +74,75 @@ export const MASTERY_RULES = Object.freeze([
 ]);
 
 /**
- * Rank now, from the mastery score. `next` says what the next rank takes: `need` more journey
- * points, its `pct`, and `progress` (0-1) from this rank toward it, for a progress bar.
- * @param {{journey?: number, journeyMax?: number}} stats
- * @returns {{index: number, name: string, next: {name: string, abbr: string, pct: number, need: number, progress: number}|null}}
+ * Level gates (Stephen, 12-20): the score alone can't carry you across a band. The highest rank
+ * index allowed by how many Levels are fully mastered, counting up from Level 1:
+ * none: up to PO1 (E-6) · Level 1: up to MCPO (E-9) · Levels 1-2: up to LCDR (O-4) ·
+ * Levels 1-3: up to CAPT (O-6) · Levels 1-4: up to ADM (O-10) · all 5: Fleet Admiral.
+ * So the step from enlisted to officer is a clear shift, not just a few more points.
  */
-export function rankFor({ journey = 0, journeyMax = 0 }) {
-  let index = 0;
-  RANKS.forEach((r, i) => { if (journeyMax && journey >= pointsFor(r, journeyMax)) index = i; });
+export const GATE_CAPS = Object.freeze([5, 8, 12, 14, 18, 19]);
+
+/** How many Levels are fully mastered, counting up from Level 1 (0-5). A Level with no places counts as done. */
+export function levelGate(levels = {}) {
+  let gate = 0;
+  for (let lv = 1; lv <= 5; lv++) {
+    const row = levels[lv] ?? { total: 0, mastered: 0 };
+    if (row.mastered < row.total) break;
+    gate = lv;
+  }
+  return gate;
+}
+
+/**
+ * Rank now: the highest rank the mastery score reaches, held at the cap of the Levels mastered
+ * (GATE_CAPS). `next` says what the next rank takes: its score `pct`, the journey points still
+ * `need`ed (0 if the score is already there), and, when a Level gate holds it, `gate`:
+ * the Level to master with its places mastered and total. `progress` (0-1) fills a bar: toward
+ * the gate while one holds, else toward the next score.
+ * @param {{journey?: number, journeyMax?: number, levels?: Object<number, {total: number, mastered: number}>}} stats
+ */
+export function rankFor({ journey = 0, journeyMax = 0, levels = {} }) {
+  let byScore = 0;
+  RANKS.forEach((r, i) => { if (journeyMax && journey >= pointsFor(r, journeyMax)) byScore = i; });
+  const gate = levelGate(levels);
+  const index = Math.min(byScore, GATE_CAPS[gate]);
   const rank = RANKS[index];
   const nextRank = RANKS[index + 1];
   if (!nextRank) return { index, name: rank.name, next: null };
   const from = pointsFor(rank, journeyMax);
   const target = pointsFor(nextRank, journeyMax);
-  const progress = target > from ? Math.min(1, Math.max(0, (journey - from) / (target - from))) : 0;
-  return { index, name: rank.name, next: { name: nextRank.name, abbr: nextRank.abbr, pct: nextRank.pct, need: Math.max(1, target - journey), progress } };
+  const need = Math.max(0, target - journey);
+  const next = { name: nextRank.name, abbr: nextRank.abbr, pct: nextRank.pct, need, gate: null,
+    progress: target > from ? Math.min(1, Math.max(0, (journey - from) / (target - from))) : 0 };
+  if (index >= GATE_CAPS[gate]) {
+    const level = gate + 1;
+    const row = levels[level] ?? { total: 0, mastered: 0 };
+    next.gate = { level, mastered: row.mastered, total: row.total };
+    next.progress = row.total ? row.mastered / row.total : 0;
+  }
+  return { index, name: rank.name, next };
 }
 
-/** "Mastery score 0.62% · Petty Officer 2nd Class at 0.75%" */
+/**
+ * "Mastery score 0.62% · Petty Officer 2nd Class at 0.75%", or when a Level gate holds:
+ * "Mastery score 9.1% · Master all Level 1 places for Chief Petty Officer (52 of 72)".
+ */
 export function nextRankLine(next, stats) {
   const score = `Mastery score ${formatPct(scorePct(stats))}`;
-  return next ? `${score} · ${next.name} at ${formatPct(next.pct)}` : `${score} · top rank: every place mastered`;
+  if (!next) return `${score} · top rank: every place mastered`;
+  if (!next.gate) return `${score} · ${next.name} at ${formatPct(next.pct)}`;
+  const { level, mastered, total } = next.gate;
+  const also = next.need > 0 ? ` and reach ${formatPct(next.pct)}` : '';
+  return `${score} · Master all Level ${level} places${also} for ${next.name} (${mastered} of ${total})`;
 }
 
-/** How ranks are earned, for the Ranks screen. Keep in step with RANKS, rankFor and STEP_WEIGHTS. */
+/** How ranks are earned, for the Ranks screen. Keep in step with RANKS, GATE_CAPS, rankFor and STEP_WEIGHTS. */
 export const RANK_RULES = Object.freeze([
   'Your rank comes from your mastery score: how far every place is along its path to mastered, as a share of all places.',
   'Later steps count more, because they prove you remember. Study 1 point, Cards 1, Name it 1, 2 and 4, Find it and Type it 1, 2, 4, 8 and 22 each. A mastered place has 83.',
   'Harder places count more: each place\'s points are multiplied by its Level, 1 to 5.',
-  'Fleet Admiral needs every place mastered. Your rank follows your score both ways: a miss that sends a place back a step can cost a rank, and reviewing earns it back.',
+  'Each band also needs a Level mastered. Junior enlisted (E-1 to E-6) stay there until every Level 1 place is mastered. Senior enlisted (E-7 to E-9) need Level 1. Junior officers (O-1 to O-4) need Levels 1 and 2. O-5 and O-6 need Levels 1 to 3. Flag officers (O-7 and up) need Levels 1 to 4, and Fleet Admiral needs every place mastered.',
+  'Your rank follows where you stand both ways: a miss that sends a place back a step can cost a rank, and reviewing earns it back.',
 ]);
 
 /**
@@ -111,6 +152,7 @@ export const RANK_RULES = Object.freeze([
 export function buildStats({ locations, progress, daily = null, blitz = null, routes = [], routeStore = null, points = null }) {
   const byCategory = {};
   const expert = { total: 0, mastered: 0 };
+  const levels = { 1: { total: 0, mastered: 0 }, 2: { total: 0, mastered: 0 }, 3: { total: 0, mastered: 0 }, 4: { total: 0, mastered: 0 }, 5: { total: 0, mastered: 0 } };
   let mastered = 0;
   let journey = 0;
   let journeyMax = 0;
@@ -124,6 +166,9 @@ export function buildStats({ locations, progress, daily = null, blitz = null, ro
     row.total += 1;
     if (loc.difficulty === 5) expert.total += 1;
     journeyMax += placeWeight(loc) * JOURNEY_POINTS;
+    const level = levels[placeWeight(loc)];
+    level.total += 1;
+    if (isMastered) level.mastered += 1;
     if (p) { seen += 1; right += p.right ?? 0; journey += placeWeight(loc) * journeyPoints(p); }
     if (!isMastered) continue;
     row.mastered += 1;
@@ -132,7 +177,7 @@ export function buildStats({ locations, progress, daily = null, blitz = null, ro
     if ((p.seen ?? 0) - (p.right ?? 0) >= 3) comebacks += 1;
   }
   return {
-    total: locations.length, mastered, journey, journeyMax, seen, right, byCategory, expert, comebacks,
+    total: locations.length, mastered, journey, journeyMax, levels, levelGate: levelGate(levels), seen, right, byCategory, expert, comebacks,
     streak: progress.streak(), activeDays: progress.activeDayCount(),
     dailyPlayed: daily?.playedCount() ?? 0, dailyPerfect: daily?.perfectCount() ?? 0, blitzBest: blitz?.best ?? 0,
     routesTotal: routes.length, routesCleared: routeStore?.clearedCount(routes) ?? 0,

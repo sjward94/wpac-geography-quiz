@@ -1,5 +1,5 @@
 import { el, replace } from './dom.js';
-import { MASTERY_RULES, RANK_RULES, RANKS, formatPct, nextRankLine } from '../quiz/achievements.js';
+import { GATE_CAPS, MASTERY_RULES, RANK_RULES, RANKS, formatPct, nextRankLine } from '../quiz/achievements.js';
 import { insigniaSvg } from './insignia.js';
 
 /** "Ranks & mastery": what mastered means and the whole rank ladder, with yours marked. */
@@ -38,9 +38,16 @@ export class RanksView {
   }
 }
 
+/** " + Level 1" on the first rank of each band that needs a Level mastered. */
+function gateNote(i) {
+  const gate = GATE_CAPS.findIndex((cap) => cap >= i);
+  if (!gate || GATE_CAPS[gate - 1] !== i - 1) return '';
+  return gate === 1 ? ' + Level 1' : ` + Levels 1-${gate}`;
+}
+
 function rankRow(r, i, current) {
   const state = i < current ? 'reached' : i === current ? 'current' : 'ahead';
-  const need = !r.pct ? 'Start' : r.pct === 100 ? 'All mastered' : formatPct(r.pct);
+  const need = !r.pct ? 'Start' : r.pct === 100 ? 'All mastered' : `${formatPct(r.pct)}${gateNote(i)}`;
   return el('li', { class: `rank-row ${state}`, 'aria-current': i === current ? 'step' : null },
     insigniaSvg(r, 32),
     el('span', { class: 'rank-grade', text: r.grade }),
