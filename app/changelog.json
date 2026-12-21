@@ -1,5 +1,12 @@
 [
   {
+    "version": "1.50.0",
+    "date": "2026-12-21",
+    "notes": [
+      "New More training section on the menu links to the CTF-74 Watchfloor Trainer, a separate training game for TUSWWO and TUSWWA watchstanders. It opens in a new tab"
+    ]
+  },
+  {
     "version": "1.49.0",
     "date": "2026-12-20",
     "notes": [

@@ -24,6 +24,13 @@ const REGION_OPTIONS = [['both', 'Whole area'], ['nwpac', 'NW Pacific'], ['wpac'
 const ALL = CATEGORIES.map((c) => c.id);
 const BASES = ALL.filter((id) => id.startsWith('base_'));
 
+/** The companion watch-floor game, linked from the menu. A separate app and repository. */
+export const WATCHFLOOR_LINK = Object.freeze({
+  url: 'https://ctf74-watchfloor.sjward94.workers.dev/',
+  label: 'CTF-74 Watchfloor Trainer',
+  hint: 'Stand a TUSWWO or TUSWWA watch in a training game',
+});
+
 /** One-tap rounds at the top of the menu, so a new user can start without reading options. */
 export const PRESETS = Object.freeze([
   { label: 'Smart review', smart: true, hint: 'Places due for review, then new ones',
@@ -78,6 +85,7 @@ export class MenuView {
           el('strong', { text: 'Join a session' }), el('span', { text: 'Enter the code your leader gives you' })),
         el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onRunSession() },
           el('strong', { text: 'Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
+      section('More training', watchfloorLink()),
     ];
     replace(this.root,
       el('h2', { class: 'app-title', text: 'Western Pacific Geography', [NO_HOME_ATTR]: true }),
@@ -378,6 +386,12 @@ export class MenuView {
     }
     this.onStart(cfg);
   }
+}
+
+/** Opens the watch-floor game in a new tab, without giving it a handle on this window. */
+function watchfloorLink() {
+  return el('a', { class: 'preset companion', href: WATCHFLOOR_LINK.url, target: '_blank', rel: 'noopener noreferrer' },
+    el('strong', { text: WATCHFLOOR_LINK.label }), el('span', { text: WATCHFLOOR_LINK.hint }));
 }
 
 /** A labelled group of menu items; the heading is small so the buttons stay the focus. */

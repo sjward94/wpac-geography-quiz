@@ -262,6 +262,8 @@ i.key { display: inline-block; width: 12px; height: 8px; border-radius: 3px; mar
   background: var(--button); border-color: var(--accent); padding: 10px 12px; }
 .preset strong { color: var(--accent); font-size: 1.05rem; }
 .preset span { color: var(--muted); font-size: 0.85rem; }
+/* A link to another app, drawn like the preset buttons. */
+a.preset.companion { border: 1px solid var(--accent); border-radius: 8px; color: var(--text); text-decoration: none; min-height: 44px; margin: 0 0 8px; }
 details.custom { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; margin-bottom: 8px; }
 details.custom > summary { cursor: pointer; font-weight: 600; padding: 6px 0; min-height: 32px; }
 details.custom[open] > summary { margin-bottom: 6px; }
