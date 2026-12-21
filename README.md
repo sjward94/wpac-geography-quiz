@@ -5,6 +5,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 > All content comes from public sources. Do not add anything from work systems or anything that is not already public.
 
 ## Features
+- More training on the menu links to the companion [CTF-74 Watchfloor Trainer](https://ctf74-watchfloor.sjward94.workers.dev/), a separate app for TUSWWO and TUSWWA watch practice. The link is `WATCHFLOOR_LINK` in `app/js/ui/MenuView.js`.
 - Resizable panel on phones: drag or tap the bar under the map to give the questions more room. The size is remembered.
 - Group sessions for training: a leader starts a timed quiz with a join code, everyone takes it on their phone, and the leader sees live results and the group's weak areas, then reviews missed places on the map ([how it works](docs/group-sessions.md)).
 - Unit leaderboard for the daily challenge: weekly totals, nicknames only, stored in a free Supabase project ([setup](docs/leaderboard.md)).
