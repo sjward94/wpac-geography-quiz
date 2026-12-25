@@ -484,3 +484,12 @@ ul.missed li .path-pips { margin: 2px 0 6px; }
 /* One-time "keep it on your home screen" tip after the first round (ui/InstallTip.js). */
 .install-tip { border: 1px solid var(--accent); border-radius: 10px; padding: 10px 12px; margin: 12px 0; background: var(--surface); }
 .install-tip h3 { margin-top: 0; }
+/* Session leader: join QR (black on white in every theme, so phones can scan it) and topic bars by strength. */
+.join-qr { padding: 0; border: 0; background: #fff; border-radius: 6px; width: 168px; min-height: 0; line-height: 0; cursor: zoom-in; }
+.join-qr svg { width: 100%; height: auto; display: block; }
+.join-qr.big { width: min(100%, 420px); cursor: zoom-out; }
+.bar i.strong { background: var(--ok); }
+.bar i.shaky { background: var(--gold); }
+.bar i.weak { background: var(--bad); }
+.topic-weak > span:first-child, .topic-shaky > span:first-child { font-weight: 600; }
+.needs-work { display: block; font-size: 0.75rem; font-weight: 400; color: var(--muted); }

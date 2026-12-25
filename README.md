@@ -76,6 +76,7 @@ app/                     # the deployable static site
   js/storage/            # best scores in localStorage
   js/ui/                 # menu, quiz, results, study views and App controller
   vendor/leaflet/        # vendored Leaflet 1.9.4 (BSD-2-Clause)
+  vendor/qrcode-generator/ # vendored QR encoder 2.0.4 (MIT), for session join codes
 scripts/                 # basemap build, data check, Leaflet vendoring
 tests/unit, tests/integration
 docs/                    # architecture, data format, deployment
@@ -93,4 +94,5 @@ docs/                    # architecture, data format, deployment
 ## Data and licences
 - Basemap: [Natural Earth](https://www.naturalearthdata.com/) 1:50m admin-0 countries and 1:10m bathymetry, public domain.
 - Map library: [Leaflet](https://leafletjs.com/), BSD-2-Clause (see `app/vendor/leaflet/LICENSE`).
+- Session QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, MIT (see `app/vendor/qrcode-generator/LICENSE`). QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 - Quiz items: compiled from public sources listed per item in `sources`.
