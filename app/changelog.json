@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.51.0",
+    "date": "2026-12-25",
+    "notes": [
+      "Every screen now has just one Menu button, at the top. The extra Menu and Done buttons at the bottom of Progress, Settings, the leaderboard, group sessions, the transit list and My lists are gone",
+      "Once you've started, the menu leads with Continue learning (it now says which Level it uses). The mode and level switches, presets and Custom round are under Pick your own practice",
+      "Progress is about half as long: Missed most comes first, then your medals and the 3 closest to earning. Every medal is still under All medals",
+      "Reset progress has moved off the Progress screen. It's now Reset everything, at the bottom of Reset places"
+    ]
+  },
+  {
     "version": "1.50.0",
     "date": "2026-12-21",
     "notes": [

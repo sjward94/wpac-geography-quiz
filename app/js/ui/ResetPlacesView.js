@@ -47,8 +47,26 @@ export class ResetPlacesView {
       ] : el('p', { text: 'No places started yet, so there is nothing to reset.' }),
       el('div', { class: 'actions' },
         this.rows.length ? this.applyButton : null,
-        el('button', { class: 'ghost', text: 'Back', onClick: () => this.onBack() })));
+        el('button', { class: 'ghost', text: 'Back', onClick: () => this.onBack() })),
+      this.anySeen() ? el('section', { class: 'start-over' },
+        el('h3', { text: 'Start over' }),
+        el('p', { class: 'fine', text: 'Send every place back to New. Best scores, medals and lists are kept.' }),
+        el('button', { type: 'button', class: 'ghost small danger', text: 'Reset everything', onClick: () => this.resetAll() })) : null);
     this.update();
+  }
+
+  /** True once any place has history (seen, even if not yet a step along the path). */
+  anySeen() {
+    return this.repo.locations.some((l) => this.progress.get(l.id));
+  }
+
+  /** Every place back to New, after a confirm. Rank follows, so the standings are told (onReset). */
+  resetAll() {
+    if (!this.confirm('Reset all your progress? Every place goes back to New and Smart review starts over. Best scores, medals and lists are kept.')) return;
+    const count = this.repo.locations.filter((l) => this.progress.get(l.id)).length;
+    this.progress.reset();
+    this.onReset?.(count);
+    this.render(this.onBack, 'All progress reset. Every place is back to New.');
   }
 
   row(r) {

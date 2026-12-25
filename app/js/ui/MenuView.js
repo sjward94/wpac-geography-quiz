@@ -71,14 +71,7 @@ export class MenuView {
     const rest = [
       // A new user who came for a group session still sees it straight away.
       isNew ? null : today,
-      section('Practice',
-        this.continueButton(),
-        this.quickModeSwitch(),
-        this.levelSwitch(),
-        el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
-          type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, maxDifficulty: this.level, mode: this.quickMode, preset: p.label }),
-        }, el('strong', { text: p.label }), p.smart ? (this.smartHint = el('span', { text: this.reviewHint() })) : el('span', { text: p.hint })))),
-        custom),
+      this.practiceSection(custom),
       challenges ? section('Challenges', challenges) : null,
       this.onJoinSession ? section('Group training', el('div', { class: 'challenges' },
         el('button', { type: 'button', class: 'preset challenge', onClick: () => this.onJoinSession() },
@@ -107,6 +100,27 @@ export class MenuView {
     this.paintOffline();
   }
 
+  /**
+   * Practice: Continue learning, then the mode and level switches, presets and Custom round.
+   * Once Continue shows (a returning user), everything after it folds under "Pick your own
+   * practice": Continue does the everyday job. The fold stays as the user left it between renders.
+   */
+  practiceSection(custom) {
+    const cont = this.continueButton();
+    const choices = [
+      this.quickModeSwitch(),
+      this.levelSwitch(),
+      el('div', { class: 'presets' }, PRESETS.filter((p) => !p.smart || this.reviewStatus).map((p) => el('button', {
+        type: 'button', class: `preset${p.smart ? ' smart' : ''}`, onClick: () => this.onStart({ ...p.config, maxDifficulty: this.level, mode: this.quickMode, preset: p.label }),
+      }, el('strong', { text: p.label }), p.smart ? (this.smartHint = el('span', { text: this.reviewHint() })) : el('span', { text: p.hint })))),
+      custom,
+    ];
+    if (!cont) return section('Practice', ...choices);
+    const fold = el('details', { class: 'custom pick-own', open: !!this.pickOpen, onToggle: () => { this.pickOpen = fold.open; } },
+      el('summary', { text: 'Pick your own practice' }), choices);
+    return section('Practice', cont, fold);
+  }
+
   /** Shown until the first answer: one obvious way in for a new user. */
   startHereCard() {
     if (!this.onStartHere || !this.isNew?.()) return null;
@@ -132,8 +146,9 @@ export class MenuView {
     if (!this.continueHint) return;
     const rows = LEARNING_PATH.map((m) => ({ id: m.id, label: m.label, ...this.reviewStatus(this.level, m.id) }));
     const next = continueMode(rows);
-    this.continueHint.textContent = !next ? 'All caught up at this level'
-      : next.ready > next.fresh ? `${next.ready - next.fresh} to review in ${next.label}` : `${next.fresh} new places to study`;
+    // The level lives in the "Pick your own practice" fold, so say which one Continue uses.
+    this.continueHint.textContent = !next ? `All caught up at Level ${this.level}`
+      : next.ready > next.fresh ? `${next.ready - next.fresh} to review in ${next.label} · Level ${this.level}` : `${next.fresh} new places to study · Level ${this.level}`;
   }
 
   /** Per mode at the chosen level: "5" places ready, "locked" when nothing is open there yet, else none. */

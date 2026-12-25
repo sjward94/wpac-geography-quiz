@@ -25,8 +25,7 @@ export class LeaderboardView {
     replace(this.root,
       el('h2', { text: 'Unit leaderboard' }),
       this.standings ? segmented({ name: 'board-tab', label: 'Leaderboard', options: TABS, current: tab, onChange: (t) => this.render(t) }) : null,
-      body,
-      el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+      body);
     if (tab === 'ranks' && this.standings) return this.standings(body).render();
     this.table = el('div', { class: 'board', 'aria-live': 'polite' }, el('p', { class: 'fine', text: 'Loading this week…' }));
     body.append(

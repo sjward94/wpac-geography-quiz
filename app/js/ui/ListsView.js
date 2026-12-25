@@ -17,8 +17,7 @@ export class ListsView {
       el('p', { class: 'fine', text: 'Save places with ☆ in Study mode or after an answer. Lists stay on this device.' }),
       this.lists.all().length ? this.lists.all().map((l) => this.row(l)) : el('p', { text: 'No lists yet.' }),
       el('div', { class: 'new-list' }, input,
-        el('button', { type: 'button', class: 'small', text: '+ New list', onClick: () => { this.lists.create(input.value); this.render(); } })),
-      el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+        el('button', { type: 'button', class: 'small', text: '+ New list', onClick: () => { this.lists.create(input.value); this.render(); } })));
   }
 
   row(list) {

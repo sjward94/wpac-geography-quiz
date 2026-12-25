@@ -28,8 +28,7 @@ export class SessionJoinView {
         el('label', { class: 'field' }, el('span', { class: 'setting-label', text: 'Join code' }), this.codeInput),
         this.nameField,
         el('div', { class: 'actions start' }, el('button', { type: 'submit', class: 'primary', text: 'Find session' }))),
-      this.found,
-      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: this.onBack })));
+      this.found);
     if (code) this.lookUp();
   }
 

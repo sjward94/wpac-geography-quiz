@@ -23,8 +23,7 @@ export class CaughtUpView {
     const buttons = [
       nextMode ? el('button', { type: 'button', text: `Switch to ${nextMode.label}`, onClick: () => this.onMode(nextMode.mode) }) : null,
       bumpTo ? el('button', { type: 'button', text: `Move up to Level ${bumpTo.level}`, onClick: () => this.onLevel(bumpTo.level) }) : null,
-      el('button', { type: 'button', text: 'Menu', onClick: () => this.onBack() }),
-    ].filter(Boolean);
+    ].filter(Boolean); // the Menu button above the panel is the way back
     buttons.forEach((b, i) => { b.className = i ? 'ghost' : 'primary'; });
     replace(this.root,
       el('h2', { text: `All caught up${where} at Level ${level}` }),
