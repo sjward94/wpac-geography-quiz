@@ -3,6 +3,7 @@ import { LocationRepository } from './data/LocationRepository.js';
 import { MapView } from './map/MapView.js';
 import { ScoreStore } from './storage/ScoreStore.js';
 import { ListsStore } from './storage/ListsStore.js';
+import { ProgressBackup } from './storage/ProgressBackup.js';
 import { Settings } from './storage/Settings.js';
 import { ProgressStore } from './storage/ProgressStore.js';
 import { DailyStore } from './storage/DailyStore.js';
@@ -66,6 +67,7 @@ async function main() {
       panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage), effects: new Effects(settings),
       badges: new BadgeStore(window.localStorage), points: new PointsStore(window.localStorage), blitz: new BlitzStore(window.localStorage),
       routes: loadRoutes(routeData, repo, (msg) => console.warn(msg)), routeStore: new RouteStore(window.localStorage), installer,
+      backup: new ProgressBackup(window.localStorage), reloadRestored,
       leaderboard: LEADERBOARD.url && LEADERBOARD.key ? new LeaderboardClient(LEADERBOARD) : null,
       standings: LEADERBOARD.url && LEADERBOARD.key ? new StandingsClient(LEADERBOARD) : null,
       sessions: LEADERBOARD.url && LEADERBOARD.key ? new SessionClient(LEADERBOARD) : null, sessionStore: new SessionStore(window.localStorage),
@@ -73,17 +75,27 @@ async function main() {
     });
     new HomeButton({ button: document.getElementById('home-btn'), bar: document.getElementById('panel-top'), panel, onHome: () => app.showMenu() });
     new MapScreen({ layout: document.querySelector('.layout'), panel, map: document.getElementById('map'), onShow: () => mapView.refreshSize() });
-    // A shared session link (#join=CODE) opens the join screen; the hash is then cleared so a reload shows the menu.
+    // A shared session link (#join=CODE) opens the join screen, #restored the backup screen; the hash is then cleared so a reload shows the menu.
     const openLink = () => { if (app.openLink(location.hash)) { history.replaceState(null, '', location.pathname + location.search); return true; } return false; };
     if (!openLink()) app.showStart();
     window.addEventListener('hashchange', openLink);
-    new OfflineWatcher((status) => app.menu.setOffline(status)).poll();
+    const offline = new OfflineWatcher((status) => app.menu.setOffline(status));
+    offline.poll();
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') offline.retry(); });
+    // Installed apps can ask the browser not to clear their progress when space runs low.
+    if (installer.installed()) navigator.storage?.persist?.().catch(() => {});
     showWhatsNewOnce(app, changelog);
     window.addEventListener('resize', () => mapView.refreshSize());
   } catch (err) {
     panel.textContent = `Failed to start: ${err.message}`;
     throw err;
   }
+}
+
+/** Starts again on the restored progress: every store read the old one at launch. */
+function reloadRestored() {
+  history.replaceState(null, '', '#restored');
+  location.reload();
 }
 
 /** Lets phone users drag or tap the bar under the map to give the panel more room. */

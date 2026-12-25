@@ -40,8 +40,9 @@ export class SessionSetupView {
     this.button = el('button', { type: 'submit', class: 'primary', text: 'Start session' });
     this.form = el('form', { class: 'session-setup', onSubmit: (e) => this.submit(e) },
       field('Session title', el('input', { type: 'text', name: 'title', maxlength: '60', value: 'Geography drill', required: true })),
-      field('Your Rank/Rate and last name', el('input', { type: 'text', name: 'leader', maxlength: '30', value: d.name, placeholder: 'e.g. LCDR Ward', autocomplete: 'off', required: true })),
-      field('Group', el('input', { type: 'text', name: 'group', maxlength: '30', value: d.group, placeholder: 'e.g. SUBGRU 7', autocomplete: 'off', required: true }),
+      field('Your Rank/Rate and last name', el('input', { type: 'text', name: 'leader', maxlength: '30', value: d.name, placeholder: 'e.g. LCDR Ward', autocomplete: 'off', required: true }),
+        'Only the app owner sees this.'),
+      field('Group', el('input', { type: 'text', name: 'group', maxlength: '30', value: d.group, placeholder: 'e.g. Section 2', autocomplete: 'off', required: true }),
         'People who join get a "Session open" alert for this group next time.'),
       el('fieldset', {}, el('legend', { text: 'Topics' }),
         cats.map((c) => el('label', { class: 'chip' }, el('input', { type: 'checkbox', name: 'category', value: c.id, checked: true }), c.label)),
@@ -54,8 +55,8 @@ export class SessionSetupView {
       choice('Level', segmented({ name: 'level', label: 'Level', options: LEVEL_OPTIONS, current: String(d.level), onChange: () => {} })),
       choice('Questions', segmented({ name: 'count', label: 'Questions', options: COUNTS.map((n) => ({ id: String(n), label: String(n) })), current: '15', onChange: () => {} })),
       choice('Time limit (minutes)', segmented({ name: 'minutes', label: 'Time limit in minutes', options: MINUTES.map((n) => ({ id: String(n), label: String(n), ariaLabel: `${n} minutes` })), current: '10', onChange: () => {} })),
-      el('label', { class: 'row' }, el('input', { type: 'checkbox', name: 'anonymous' }),
-        el('span', {}, el('strong', { text: 'Anonymous' }), ": don't ask for names. You see group totals and weak areas only.")),
+      el('label', { class: 'row' }, el('input', { type: 'checkbox', name: 'anonymous', checked: true }),
+        el('span', {}, el('strong', { text: 'Anonymous' }), ": don't ask for names. You see group totals and weak areas only. Turn off to see each person's score.")),
       this.error,
       el('div', { class: 'actions' }, this.button));
     const led = this.led();

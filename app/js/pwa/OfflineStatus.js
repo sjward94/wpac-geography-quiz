@@ -22,7 +22,7 @@ export async function offlineStatus({ sw = globalThis.navigator?.serviceWorker, 
 
 /**
  * Checks now and then every few seconds until ready (the first visit downloads ~3 MB),
- * reporting each change.
+ * reporting each change. Reports `failed` when it gives up; retry() starts over.
  */
 export class OfflineWatcher {
   /**
@@ -35,11 +35,20 @@ export class OfflineWatcher {
     this.tries = 0;
   }
 
+  /** Starts checking again after giving up, e.g. when the app comes back to the front. */
+  retry() {
+    if (this.status !== 'failed') return;
+    this.tries = 0;
+    this.poll();
+  }
+
   async poll() {
     this.tries += 1;
     const status = await this.check();
     if (status !== this.status) { this.status = status; this.onChange(status); }
-    if (status === 'saving' && this.tries < this.maxTries) this.timers.setTimeout(() => this.poll(), this.intervalMs);
-    return status;
+    if (status !== 'saving') return status;
+    if (this.tries < this.maxTries) this.timers.setTimeout(() => this.poll(), this.intervalMs);
+    else { this.status = 'failed'; this.onChange('failed'); }
+    return this.status;
   }
 }

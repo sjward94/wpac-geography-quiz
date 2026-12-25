@@ -6,7 +6,7 @@ export const SESSION_ERROR_TEXT = Object.freeze({
   closed: 'That session has closed.',
   'already-posted': 'Your results for this session were already sent from this phone.',
   'bad-name': 'Enter your Rank/Rate and last name, e.g. STS2 Smith (letters, numbers, spaces, . \' / -).',
-  'bad-group': 'Enter a group name of 2 to 30 letters or numbers, e.g. SUBGRU 7.',
+  'bad-group': 'Enter a group name of 2 to 30 letters or numbers, e.g. Section 2.',
   'bad-title': 'Give the session a title of up to 60 characters.',
   'bad-questions': 'Pick topics with at least 5 places at this level.',
   'not-leader': 'Only the leader who started this session can see its results.',

@@ -19,14 +19,29 @@ export class UpdateManager {
     if (this.registration.waiting && this.sw.controller) this.onUpdateAvailable();
     this.registration.addEventListener('updatefound', () => this.watch(this.registration.installing));
     // Reload once the new worker is in control (after the user tapped Update).
+    // The first worker ever taking control isn't an update: reloading would interrupt a new user.
     let reloaded = false;
+    let controlled = !!this.sw.controller;
     this.sw.addEventListener('controllerchange', () => {
+      if (!controlled) { controlled = true; return; }
       if (!reloaded) { reloaded = true; this.reload(); }
     });
     // Phones keep PWAs open for days: check for updates whenever the app comes back to the front.
     this.doc.addEventListener('visibilitychange', () => {
-      if (this.doc.visibilityState === 'visible') this.registration.update().catch(() => {});
+      if (this.doc.visibilityState === 'visible') this.check(url);
     });
+  }
+
+  /** Looks for an update, or tries the offline copy again if it never finished downloading. */
+  async check(url) {
+    try {
+      const { active, installing, waiting } = this.registration;
+      if (active || installing || waiting) await this.registration.update();
+      else {
+        this.registration = await this.sw.register(url); // a failed first install drops the registration
+        this.registration.addEventListener('updatefound', () => this.watch(this.registration.installing));
+      }
+    } catch { /* no signal: tried again next time */ }
   }
 
   watch(worker) {

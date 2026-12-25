@@ -45,6 +45,7 @@ import { SettingsView } from './SettingsView.js';
 import { AreaPickView } from './AreaPickView.js';
 import { StudyDoneView } from './StudyDoneView.js';
 import { InstallTip } from './InstallTip.js';
+import { BackupView } from './BackupView.js';
 import { searchPlaces } from '../quiz/placeSearch.js';
 import { SessionMode } from '../modes/SessionMode.js';
 
@@ -97,7 +98,7 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, installer = null, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, installer = null, backup = null, reloadRestored = () => {}, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
     Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, points, blitz, routes, routeStore, installer, leaderboard, standings, sessions, sessionStore, today, generator, release, shareUrl });
     if (points && progress) points.seed(() => estimateLifetimePoints(repo.locations, progress));
     this.config = null;
@@ -163,6 +164,7 @@ export class App {
       onFlip: () => this.cardsMode.flip(), onGrade: (knew) => this.cardsMode.grade(knew), onQuit: () => this.showMenu(),
     }));
     this.onboarding = new OnboardingView(panel, {
+      installer,
       onDone: () => { settings?.markOnboarded(); this.showMenu(); },
       onStartHere: () => { settings?.markOnboarded(); this.startHere(); },
     });
@@ -170,11 +172,13 @@ export class App {
     this.sessionMode = sessions && sessionStore ? new SessionMode(this, { client: sessions, store: sessionStore, shareUrl }) : null;
     this.settingsView = new SettingsView(panel, {
       settings, onAdmin: this.sessionMode ? () => this.sessionMode.showAdmin() : null, versionText: release.label, onBack: () => this.showMenu(),
+      onBackup: backup ? () => this.backupView.render() : null,
       onHowTo: () => this.onboarding.render(), onShare: () => this.share.render(),
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
       onRanks: progress && badges ? () => this.ranksView.render(() => this.settingsView.render()) : null,
       onPathHelp: () => this.pathHelp.render(() => this.settingsView.render()),
     });
+    this.backupView = backup ? new BackupView(panel, { backup, onBack: () => this.settingsView.render(), onRestored: reloadRestored }) : null;
     this.pathHelp = new PathHelpView(panel);
     this.areaPick = new AreaPickView(panel, { onStart: () => {} });
     this.studyDone = new StudyDoneView(panel, { onCards: () => this.cardsNext() });
@@ -271,8 +275,13 @@ export class App {
     this.startStudy(locs);
   }
 
-  /** Handles links like ...#join=ABCDE; returns true when it opened something. */
+  /** Handles links like ...#join=ABCDE, and #restored after a restore; returns true when it opened something. */
   openLink(hash) {
+    if (hash === '#restored' && this.backupView) {
+      this.settings?.markOnboarded();
+      this.backupView.render('Progress restored on this device.');
+      return true;
+    }
     const code = /^#join=([A-Za-z2-9]{5})$/.exec(hash ?? '')?.[1];
     if (!code || !this.sessionMode) return false;
     this.sessionMode.showJoin(code.toUpperCase());

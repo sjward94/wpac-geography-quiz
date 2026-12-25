@@ -27,7 +27,7 @@ export class InstallTip {
         status.textContent = (await this.installer.prompt()) ? 'Installed. Look for WestPac Geo on your home screen.' : '';
       } })
       : el('p', { text: this.installer.isIos()
-        ? 'In Safari, tap the Share button, then "Add to Home Screen".'
+        ? 'In Safari, tap the Share button, then "Add to Home Screen". The new app starts empty: to bring this progress along, copy your code in Settings & help, Back up or move progress, and paste it there.'
         : 'In your browser menu, tap "Install app" or "Add to Home screen".' });
     return el('section', { class: 'install-tip', role: 'note' },
       el('h3', { text: 'Keep it on your home screen' }),

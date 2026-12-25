@@ -113,17 +113,17 @@ export class SessionMode {
   finish(summary) {
     const { session, name } = this.current;
     const payload = { code: session.code, name, device: this.app.settings?.deviceId ?? 'device-unknown', answers: sessionAnswers(this.app.round.session.answers), elapsedMs: summary.elapsedMs };
-    const status = el('p', { class: 'fine', 'aria-live': 'polite', text: `Sending to ${session.leader}…` });
+    const status = el('p', { class: 'fine', 'aria-live': 'polite', text: 'Sending to your leader…' });
     const retry = el('button', { type: 'button', class: 'small', text: 'Try again', hidden: true, onClick: () => send() });
     const send = async () => {
       retry.hidden = true;
-      status.textContent = `Sending to ${session.leader}…`;
+      status.textContent = 'Sending to your leader…';
       const res = await this.client.submit(payload);
       if (res.ok || res.error === 'already-posted') {
         this.store.markDone(session.code, { score: summary.score, total: summary.total });
         status.className = 'fine ok';
         status.textContent = res.ok
-          ? `✓ Sent to ${session.leader}. Group so far: ${res.group.count} done, average ${res.group.avgPct}%.`
+          ? `✓ Sent to your leader. Group so far: ${res.group.count} done, average ${res.group.avgPct}%.`
           : sessionErrorText('already-posted');
       } else {
         status.className = 'fine error';

@@ -185,7 +185,7 @@ export class MenuView {
       el('strong', { text: 'Session open' }), el('span', { class: 'board-detail' }), el('i', { text: '›', 'aria-hidden': 'true' }));
     this.openSession().then((s) => {
       if (!s) return;
-      strip.querySelector('.board-detail').textContent = `${s.title} · ${s.leader} · tap to start`;
+      strip.querySelector('.board-detail').textContent = `${s.title} · ${s.group} · tap to start`;
       strip.addEventListener('click', () => this.onOpenSession?.(s.code));
       strip.hidden = false;
       onOpen?.();
@@ -212,7 +212,8 @@ export class MenuView {
   paintOffline() {
     const badge = this.offlineBadge;
     if (!badge) return;
-    const text = { ready: '✓ Ready offline: works with no signal', saving: 'Saving for offline use…' }[this.offlineStatus] ?? '';
+    const text = { ready: '✓ Ready offline: works with no signal', saving: 'Saving for offline use…',
+      failed: 'Not saved for offline use yet. Reopen the app with a good signal.' }[this.offlineStatus] ?? '';
     badge.textContent = text;
     badge.className = `offline-badge ${this.offlineStatus ?? ''}`;
     badge.hidden = !text;
