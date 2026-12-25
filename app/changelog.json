@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.54.0",
+    "date": "2026-12-25",
+    "notes": [
+      "Running a group session now shows a QR code for the join link. People can scan it from your phone, and a tap makes it big enough to scan across a room",
+      "On the session results, weak topics stand out: under 70% is marked Needs work with a gold bar, and under 50% is red. Strong topics are green"
+    ]
+  },
+  {
     "version": "1.53.0",
     "date": "2026-12-25",
     "notes": [

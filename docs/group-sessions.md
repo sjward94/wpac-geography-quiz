@@ -23,10 +23,11 @@ sequenceDiagram
 ```
 
 ## Using it
-- **Leader:** Menu → Group training → **Run a session**. Enter a title, your Rank/Rate and last name, a group (e.g. SUBGRU 7), topics, level, mode (Find it, Name it or Type it), number of questions and time limit. **Start session** shows a large join code and a link to share.
+- **Leader:** Menu → Group training → **Run a session**. Enter a title, your Rank/Rate and last name, a group (e.g. SUBGRU 7), topics, level, mode (Find it, Name it or Type it), number of questions and time limit. **Start session** shows a large join code, a QR code of the join link (tap it to enlarge it for a room) and a link to share. The QR is drawn on the phone (`ui/qrSvg.js`, vendored qrcode-generator), so it works offline.
 - **Members:** Menu → **Join a session**, enter the code (or open the link), enter Rank/Rate and last name, tap **Start**. Results are sent when the round ends; if the signal drops there is a **Try again** button.
 - **Session open banner:** a phone that has joined (or led) a group sees "👥 Session open" at the top of the menu while a session for that group is open (up to 3 hours after it starts).
 - **Debrief:** the leader's screen shows finished count, average, % right by category (worst first), the 10 places missed most, and everyone's score and time. **Review these on the map** opens the missed places in Study mode for walking through on a projector.
+- **Weak areas:** topics are listed worst first. Under 70% right is marked **Needs work** (gold bar, red under 50%); 70% and up is green (`topicLevel` in `ui/SessionHostView.js`).
 - **Anonymous sessions:** tick **Anonymous** at setup and members aren't asked for a name. The server stores every result as "Anonymous" whatever a phone sends, and the leader's screen shows only the totals and weak areas, with no roster. Other members never see anyone's score in any session, only their own score and the group average.
 - **Close session** stops new results. Sessions also stop taking results 12 hours after they start.
 - **Recent sessions** you led are listed under Run a session, so you can reopen the results later on the same phone.

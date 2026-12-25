@@ -5,7 +5,7 @@ const CACHE = 'wpac-quiz-__BUILD__';
 const ASSETS = [
   './', 'index.html', 'css/styles.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/qr.svg',
   'changelog.json', 'build.json',
-  'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet-src.esm.js',
+  'vendor/leaflet/leaflet.css', 'vendor/leaflet/leaflet-src.esm.js', 'vendor/qrcode-generator/qrcode.js', 'js/ui/qrSvg.js',
   'data/basemap.geojson', 'data/locations.geojson', 'data/bathymetry.geojson', 'data/routes.json', 'data/place-notes.json',
   'js/main.js', 'js/feedback.js', 'js/data/categories.js', 'js/data/Location.js', 'js/data/validateFeature.js',
   'js/data/LocationRepository.js', 'js/data/placeNotes.js', 'js/geo/bounds.js', 'js/geo/hitTest.js', 'js/geo/distance.js', 'js/geo/dateline.js', 'js/map/styles.js', 'js/map/MapView.js',

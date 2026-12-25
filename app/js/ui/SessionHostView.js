@@ -1,8 +1,18 @@
 import { el, replace, formatDuration } from './dom.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
+import { qrSvg } from './qrSvg.js';
 
 export const POLL_MS = 5000;
 const TOP_MISSED = 10;
+/** Topic scores below this stand out as weak; below WEAK_PCT they are the weakest. */
+export const STRONG_PCT = 70;
+export const WEAK_PCT = 50;
+
+/** Bar style for a topic score: weak (red), shaky (gold) or strong (green). */
+export function topicLevel(pct) {
+  if (pct >= STRONG_PCT) return 'strong';
+  return pct < WEAK_PCT ? 'weak' : 'shaky';
+}
 
 /**
  * Leader's live screen: join code and link, who has finished, average, and the weak areas
@@ -32,7 +42,8 @@ export class SessionHostView {
       el('div', { class: 'join-card' },
         el('span', { class: 'fine', text: 'Join code' }),
         el('strong', { class: 'join-code', text: session.code }),
-        el('span', { class: 'fine', text: 'Menu → Join a session, or open the link:' }),
+        el('span', { class: 'fine', text: 'Scan to join, or Menu → Join a session, or open the link:' }),
+        this.qr(url),
         el('a', { href: url, class: 'url', text: url }),
         el('button', { type: 'button', class: 'small', text: this.nav?.share ? 'Share link' : 'Copy link', onClick: () => this.share(url) })),
       this.status,
@@ -63,10 +74,14 @@ export class SessionHostView {
         stat(String(report.count), 'finished'), stat(`${report.avgPct}%`, 'average'),
         stat(String(report.mostMissed.length), 'places missed')),
       el('h3', { class: 'section', text: 'Weak areas' }),
-      report.byCategory.map((c) => el('div', { class: 'cat-row' },
-        el('span', { text: c.label }),
-        el('span', { class: 'bar' }, el('i', { class: c.pct >= 70 ? 'mastered' : 'seen', style: { width: `${c.pct}%` } })),
-        el('span', { class: 'cat-pct', text: `${c.pct}%` }))),
+      el('p', { class: 'fine', text: `Worst first. Topics under ${STRONG_PCT}% are marked "Needs work".` }),
+      report.byCategory.map((c) => {
+        const level = topicLevel(c.pct);
+        return el('div', { class: `cat-row topic-${level}` },
+          el('span', {}, c.label, level === 'strong' ? null : el('span', { class: 'needs-work', text: 'Needs work' })),
+          el('span', { class: 'bar' }, el('i', { class: level, style: { width: `${c.pct}%` } })),
+          el('span', { class: 'cat-pct', text: `${c.pct}%` }));
+      }),
       report.mostMissed.length ? el('h3', { class: 'section', text: 'Missed most' }) : null,
       report.mostMissed.length ? el('ol', { class: 'missed' }, report.mostMissed.slice(0, TOP_MISSED).map((p) =>
         el('li', { text: `${p.loc.name} (missed by ${p.missed} of ${report.count})` }))) : null,
@@ -77,6 +92,14 @@ export class SessionHostView {
         el('thead', {}, el('tr', {}, ['Name', 'Score', 'Time'].map((h) => el('th', { text: h })))),
         el('tbody', {}, results.map((r) => el('tr', {},
           el('td', { text: r.name }), el('td', { text: `${r.score}/${r.total} pts` }), el('td', { text: formatDuration(r.elapsedMs) })))))));
+  }
+
+  /** The join link as a QR code; tap it to make it big enough to scan across a room. */
+  qr(url) {
+    const box = el('button', { type: 'button', class: 'join-qr', 'aria-pressed': 'false', title: 'Tap to enlarge',
+      onClick: () => box.setAttribute('aria-pressed', String(box.classList.toggle('big'))) });
+    box.append(qrSvg(url, `QR code to join session ${this.session.code}`));
+    return box;
   }
 
   async close() {
