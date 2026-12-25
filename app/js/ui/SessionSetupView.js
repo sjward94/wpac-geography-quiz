@@ -3,13 +3,21 @@ import { CATEGORIES } from '../data/categories.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
 import { LEVELS as SCALE, MAX_LEVEL } from '../quiz/scoring.js';
+import { segmented } from './segmented.js';
 
 export const SESSION_MODES = Object.freeze([
   [MODES.MAP_CLICK, 'Find it on the map'],
   [MODES.MULTIPLE_CHOICE, 'Name the highlighted place'],
   [MODES.TYPE_NAME, 'Type the name'],
 ]);
-const LEVELS = SCALE.map((l) => [l.level, `${l.level} ${l.label}${l.level === MAX_LEVEL ? ' (everything)' : ''}`]);
+/** Same switches as the menu: short labels, full names for screen readers. */
+const MODE_OPTIONS = Object.freeze([
+  { id: MODES.MULTIPLE_CHOICE, label: 'Name it', ariaLabel: 'Name it: name the highlighted place' },
+  { id: MODES.MAP_CLICK, label: 'Find it', ariaLabel: 'Find it on the map' },
+  { id: MODES.TYPE_NAME, label: 'Type it', ariaLabel: 'Type it: type the name' },
+]);
+const LEVEL_OPTIONS = SCALE.map((l) => ({ id: String(l.level), label: String(l.level),
+  ariaLabel: `Level ${l.level}, ${l.label}${l.level === MAX_LEVEL ? ' (everything)' : ''}` }));
 const COUNTS = [10, 15, 20, 25, 30];
 const MINUTES = [5, 10, 15, 20, 30];
 
@@ -17,7 +25,7 @@ const MINUTES = [5, 10, 15, 20, 30];
 export class SessionSetupView {
   /**
    * @param {HTMLElement} root
-   * @param {{available: Set<string>, defaults: () => {name: string, group: string, level: number},
+   * @param {{available: Set<string>, defaults: () => {name: string, group: string, level: number, mode?: string},
    *   led: () => {code: string, title: string, createdAt: string}[],
    *   onCreate: (form: object) => Promise<{ok: boolean, error?: string}>, onOpenLed: (code: string) => void, onBack: () => void}} deps
    */
@@ -40,12 +48,12 @@ export class SessionSetupView {
         el('div', { class: 'quick' },
           el('button', { type: 'button', class: 'ghost small', text: 'All', onClick: () => this.setAll(true) }),
           el('button', { type: 'button', class: 'ghost small', text: 'None', onClick: () => this.setAll(false) }))),
-      el('div', { class: 'inline' },
-        el('label', {}, 'Level ', select('level', LEVELS, d.level)),
-        el('label', {}, 'Mode ', select('mode', SESSION_MODES, MODES.MAP_CLICK))),
-      el('div', { class: 'inline' },
-        el('label', {}, 'Questions ', select('count', COUNTS.map((n) => [n, String(n)]), 15)),
-        el('label', {}, 'Time limit ', select('minutes', MINUTES.map((n) => [n, `${n} min`]), 10))),
+      // Switches like the menu's, starting from the leader's own menu picks (SessionMode defaults).
+      choice('Mode', segmented({ name: 'mode', label: 'Mode', options: MODE_OPTIONS,
+        current: MODE_OPTIONS.some((m) => m.id === d.mode) ? d.mode : MODES.MAP_CLICK, onChange: () => {} })),
+      choice('Level', segmented({ name: 'level', label: 'Level', options: LEVEL_OPTIONS, current: String(d.level), onChange: () => {} })),
+      choice('Questions', segmented({ name: 'count', label: 'Questions', options: COUNTS.map((n) => ({ id: String(n), label: String(n) })), current: '15', onChange: () => {} })),
+      choice('Time limit (minutes)', segmented({ name: 'minutes', label: 'Time limit in minutes', options: MINUTES.map((n) => ({ id: String(n), label: String(n), ariaLabel: `${n} minutes` })), current: '10', onChange: () => {} })),
       el('label', { class: 'row' }, el('input', { type: 'checkbox', name: 'anonymous' }),
         el('span', {}, el('strong', { text: 'Anonymous' }), ": don't ask for names. You see group totals and weak areas only.")),
       this.error,
@@ -91,6 +99,7 @@ function field(label, input, hint = null) {
   return el('label', { class: 'field' }, el('span', { class: 'setting-label', text: label }), input, hint ? el('span', { class: 'fine', text: hint }) : null);
 }
 
-function select(name, options, current) {
-  return el('select', { name }, options.map(([v, label]) => el('option', { value: v, selected: v === current, text: label })));
+/** A labelled switch row, like the menu's Mode and Level. */
+function choice(label, control) {
+  return el('div', { class: 'level' }, el('div', { class: 'level-head' }, el('span', { class: 'setting-label', text: label })), control);
 }

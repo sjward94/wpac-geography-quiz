@@ -72,8 +72,8 @@ describe('Group sessions', () => {
     click('button.preset', 'Run a session');
     panel.querySelector('input[name=leader]').value = 'LCDR Ward';
     panel.querySelector('input[name=group]').value = 'SUBGRU 7';
-    panel.querySelector('select[name=count]').value = '10';
-    panel.querySelector('select[name=level]').value = '3';
+    panel.querySelector('input[name=count][value="10"]').checked = true;
+    panel.querySelector('input[name=level][value="3"]').checked = true;
     panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.querySelector('.join-code')?.textContent).toBe('ABCDE'));
     const created = server.create.mock.calls[0][0];
@@ -157,14 +157,17 @@ describe('Group sessions', () => {
 
   it('runs an anonymous session: no name asked, no roster for the leader', async () => {
     const leader = makeApp(localStorage);
+    leader.menu.setQuickMode('type-name'); // the form starts from the leader's own menu picks
     click('button.preset', 'Run a session');
+    expect(panel.querySelector('input[name=mode]:checked').value).toBe('type-name');
+    panel.querySelector('input[name=mode][value="map-click"]').checked = true; // this drill is on the map
     panel.querySelector('input[name=leader]').value = 'XO Smith';
     panel.querySelector('input[name=group]').value = 'Wardroom';
-    panel.querySelector('select[name=level]').value = '3';
+    panel.querySelector('input[name=level][value="3"]').checked = true;
     panel.querySelector('input[name=anonymous]').checked = true;
     panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.querySelector('.join-code')).toBeTruthy());
-    expect(server.create.mock.calls[0][0].anonymous).toBe(true);
+    expect(server.create.mock.calls[0][0]).toMatchObject({ anonymous: true, mode: 'map-click' });
     expect(panel.textContent).toContain('Anonymous');
 
     const mem = new Map();

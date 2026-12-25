@@ -44,7 +44,10 @@ export class LeaderboardView {
   async load() {
     const res = await this.client.week();
     if (!res.ok) {
-      replace(this.table, el('p', { class: 'error', text: errorText(res.error) }));
+      replace(this.table, retryError(errorText(res.error), () => {
+        replace(this.table, el('p', { class: 'fine', text: 'Loading this week…' }));
+        return this.load();
+      }));
       return;
     }
     const mine = (this.settings.nickname ?? '').toLowerCase();
@@ -79,6 +82,17 @@ export function postForm(settings, onPost, onView = null) {
     if (res.ok && onView) form.append(boardButton(onView));
   } }, el('div', { class: 'type-answer' }, input, button), status);
   return form;
+}
+
+/**
+ * A board that didn't load: the reason and a Try again button, so poor signal isn't a dead end.
+ * @param {string} text what went wrong
+ * @param {() => unknown} onRetry loads again
+ */
+export function retryError(text, onRetry) {
+  return el('div', { class: 'load-error' },
+    el('p', { class: 'error', text }),
+    el('button', { type: 'button', text: 'Try again', onClick: () => onRetry() }));
 }
 
 /** "See this week's standings" link-style button. */

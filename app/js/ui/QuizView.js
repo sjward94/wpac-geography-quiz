@@ -15,7 +15,7 @@ export class QuizView {
     this.handlers = handlers;
   }
 
-  renderQuestion({ prompt, choices, progress, score, right = 0, typing = false, compact = false, canSkip = compact }) {
+  renderQuestion({ prompt, choices, progress, score, right = 0, typing = false, compact = false, canSkip = compact, label = null }) {
     this.feedback = el('p', { class: 'feedback', 'aria-live': 'polite' });
     this.timer = el('span', { class: 'timer' });
     // Skip only where the clock is running (timed rounds, blitz); otherwise Give up shows the answer, which teaches more.
@@ -26,9 +26,11 @@ export class QuizView {
       el('button', { class: 'choice', 'data-id': c.id, text: c.name, onClick: () => this.handlers.onChoose(c.id) }));
     this.typeForm = typing ? this.typingForm() : null;
     replace(this.root,
-      el('div', { class: 'status', [MAP_ATTR]: true }, el('span', { text: `${progress} · ${score == null ? `${right} right` : `${score} pts`}` }), this.timer),
+      el('div', { class: 'status', [MAP_ATTR]: true }, el('span', { text: `${label ? `${label} · ` : ''}${progress} · ${score == null ? `${right} right` : `${score} pts`}` }), this.timer),
       el('h2', { class: 'prompt', text: prompt }),
       this.choiceButtons.length ? el('div', { class: 'choices' }, this.choiceButtons) : null,
+      // Shown only with a mouse or trackpad (CSS .keys-hint): phones never see it.
+      this.choiceButtons.length && !compact ? el('p', { class: 'fine keys-hint', text: `Keys: 1 to ${this.choiceButtons.length} to answer, H for a hint, Enter for next` }) : null,
       this.typeForm,
       this.feedback,
       // No Quit here: the Menu button above the panel ends the round.
@@ -45,6 +47,23 @@ export class QuizView {
       this.typeInput, el('button', { type: 'submit', class: 'primary', text: 'Check' }));
     queueMicrotask(() => this.typeInput?.focus({ preventScroll: true }));
     return form;
+  }
+
+  /**
+   * Keyboard shortcuts on a computer: 1-4 pick that answer, H asks for a hint, Enter goes to
+   * the next question once answered. Only buttons that are showing and enabled respond.
+   * @param {string} key KeyboardEvent.key
+   * @param {EventTarget|null} target where the key was pressed: Enter on a focused button is the button's own
+   * @returns {boolean} true when the key did something
+   */
+  handleKey(key, target = null) {
+    const usable = (b) => b?.isConnected && !b.hidden && !b.disabled;
+    const choice = /^[1-9]$/.test(key) ? this.choiceButtons?.[Number(key) - 1] : null;
+    if (usable(choice)) { choice.click(); return true; }
+    if ((key === 'h' || key === 'H') && usable(this.hintBtn)) { this.hintBtn.click(); return true; }
+    const onButton = target?.closest?.('button');
+    if (key === 'Enter' && !onButton && usable(this.nextBtn) && this.nextBtn.textContent !== 'Skip') { this.nextBtn.click(); return true; }
+    return false;
   }
 
   /** A passing message that doesn't answer the question, e.g. "zoom in". */

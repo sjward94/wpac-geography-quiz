@@ -3,6 +3,7 @@ import { matchAnswer, normalize, typingHint } from './answerMatch.js';
 import { judgeTap } from './tapJudge.js';
 import { closeMarginKm, SPELLING_MIN } from './scoring.js';
 import { distanceKm, extentKm } from '../geo/distance.js';
+import { pathStep } from './learningPath.js';
 
 /** Stands in for the chosen id when typed text doesn't match. */
 const TYPED_WRONG = '(typed)';
@@ -39,9 +40,9 @@ export class RoundController {
    * route so far in the transit challenge). `countOnly` shows right answers instead of points
    * while playing (blitz and transit count, they don't weigh).
    */
-  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null, autoAdvanceMs = null, countOnly = false, timers = globalThis, names = null }) {
+  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null, autoAdvanceMs = null, countOnly = false, timers = globalThis, names = null, title = null, showMode = true }) {
     // `names` (answerMatch.buildNameIndex over every place) lets Type it refuse another place's name.
-    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds, autoAdvanceMs, countOnly, timers, names });
+    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds, autoAdvanceMs, countOnly, timers, names, title, showMode });
     this.finished = false;
   }
 
@@ -72,6 +73,12 @@ export class RoundController {
   nearness(target, at) {
     const missKm = Math.round(distanceKm(at, target.geometry));
     return { missKm, close: missKm <= closeMarginKm(extentKm(target.geometry)) };
+  }
+
+  /** "Daily · Name it": the round's title and this question's mode (each question's own in the daily). */
+  label() {
+    const mode = this.showMode ? pathStep(this.qMode)?.label : null;
+    return [this.title, mode].filter(Boolean).join(' · ') || null;
   }
 
   /** The current question's mode: its own in a mixed round (the daily), else the round's. */
@@ -114,6 +121,7 @@ export class RoundController {
       choices: isMapClick || typing ? null : q.choices,
       typing,
       progress: `${index + 1}/${questions.length}`,
+      label: this.label(),
       score: this.countOnly ? null : score,
       right: this.session.correctCount,
     });
