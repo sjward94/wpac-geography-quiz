@@ -2,6 +2,7 @@ import { isLevel, fromLegacyLevel } from '../quiz/scoring.js';
 
 const LARGE_TEXT = 'wpac-quiz:large-text';
 const ONBOARDED = 'wpac-quiz:onboarded';
+const INSTALL_TIP = 'wpac-quiz:install-tip';
 const MAP_SHARE = 'wpac-quiz:map-share';
 const QUICK_MODE = 'wpac-quiz:quick-mode';
 const EFFECTS = 'wpac-quiz:effects';
@@ -134,4 +135,9 @@ export class Settings {
   get onboarded() { return this.read(ONBOARDED) === '1'; }
 
   markOnboarded() { this.write(ONBOARDED, '1'); }
+
+  /** The one-time "add to your home screen" tip has been shown (ui/InstallTip.js). */
+  get installTipSeen() { return this.read(INSTALL_TIP) === '1'; }
+
+  markInstallTipSeen() { this.write(INSTALL_TIP, '1'); }
 }

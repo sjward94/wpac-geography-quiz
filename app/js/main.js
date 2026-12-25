@@ -20,6 +20,7 @@ import { App } from './ui/App.js';
 import { PanelSplitter } from './ui/PanelSplitter.js';
 import { HomeButton } from './ui/HomeButton.js';
 import { MapScreen } from './ui/MapScreen.js';
+import { InstallPrompt } from './pwa/InstallPrompt.js';
 import { Effects } from './ui/Effects.js';
 import { OfflineWatcher } from './pwa/OfflineStatus.js';
 import { Banner } from './ui/Banner.js';
@@ -42,6 +43,9 @@ function startUpdates() {
   updates.start().catch(() => {}); // offline support is optional
 }
 
+// Catch the browser's install offer early: it can fire before the app has loaded its data.
+const installer = new InstallPrompt();
+
 async function main() {
   const panel = document.getElementById('panel');
   try {
@@ -61,7 +65,7 @@ async function main() {
     const app = new App({
       panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage), effects: new Effects(settings),
       badges: new BadgeStore(window.localStorage), points: new PointsStore(window.localStorage), blitz: new BlitzStore(window.localStorage),
-      routes: loadRoutes(routeData, repo, (msg) => console.warn(msg)), routeStore: new RouteStore(window.localStorage),
+      routes: loadRoutes(routeData, repo, (msg) => console.warn(msg)), routeStore: new RouteStore(window.localStorage), installer,
       leaderboard: LEADERBOARD.url && LEADERBOARD.key ? new LeaderboardClient(LEADERBOARD) : null,
       standings: LEADERBOARD.url && LEADERBOARD.key ? new StandingsClient(LEADERBOARD) : null,
       sessions: LEADERBOARD.url && LEADERBOARD.key ? new SessionClient(LEADERBOARD) : null, sessionStore: new SessionStore(window.localStorage),

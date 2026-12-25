@@ -132,7 +132,7 @@ export class MapView {
     legend.onAdd = () => {
       const div = this.L.DomUtil.create('div', 'depth-legend');
       // Starts collapsed on small screens; tap to open or close.
-      if (window.matchMedia?.('(max-width: 600px)').matches) div.classList.add('collapsed');
+      if (window.matchMedia?.('(max-width: 600px), (max-height: 500px)').matches) div.classList.add('collapsed');
       this.L.DomEvent.disableClickPropagation(div);
       div.addEventListener('click', () => div.classList.toggle('collapsed'));
       const rows = [['0', SHELF_COLOR], ...DEPTH_BANDS.filter(([d]) => d % 2000 === 0 || d === 200).map(([d, c]) => [d.toLocaleString('en-US'), c])];
