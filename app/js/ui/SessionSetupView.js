@@ -40,7 +40,7 @@ export class SessionSetupView {
     this.button = el('button', { type: 'submit', class: 'primary', text: 'Start session' });
     this.form = el('form', { class: 'session-setup', onSubmit: (e) => this.submit(e) },
       field('Session title', el('input', { type: 'text', name: 'title', maxlength: '60', value: 'Geography drill', required: true })),
-      field('Your Rank/Rate and last name', el('input', { type: 'text', name: 'leader', maxlength: '30', value: d.name, placeholder: 'e.g. LCDR Ward', autocomplete: 'off', required: true }),
+      field('Your Rank/Rate and last name', el('input', { type: 'text', name: 'leader', maxlength: '30', value: d.name, placeholder: 'e.g. LCDR Smith', autocomplete: 'off', required: true }),
         'Only the app owner sees this.'),
       field('Group', el('input', { type: 'text', name: 'group', maxlength: '30', value: d.group, placeholder: 'e.g. Section 2', autocomplete: 'off', required: true }),
         'People who join get a "Session open" alert for this group next time.'),

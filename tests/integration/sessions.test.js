@@ -70,15 +70,15 @@ describe('Group sessions', () => {
     const leader = makeApp(localStorage);
     expect([...panel.querySelectorAll('h3.section')].map((h) => h.textContent)).toContain('Group training');
     click('button.preset', 'Run a session');
-    panel.querySelector('input[name=leader]').value = 'LCDR Ward';
+    panel.querySelector('input[name=leader]').value = 'LCDR Jones';
     panel.querySelector('input[name=anonymous]').checked = false; // this leader wants names
-    panel.querySelector('input[name=group]').value = 'SUBGRU 7';
+    panel.querySelector('input[name=group]').value = 'Section 2';
     panel.querySelector('input[name=count][value="10"]').checked = true;
     panel.querySelector('input[name=level][value="3"]').checked = true;
     panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.querySelector('.join-code')?.textContent).toBe('ABCDE'));
     const created = server.create.mock.calls[0][0];
-    expect(created).toMatchObject({ leader: 'LCDR Ward', group: 'SUBGRU 7', mode: 'map-click', minutes: 10, level: 3 });
+    expect(created).toMatchObject({ leader: 'LCDR Jones', group: 'Section 2', mode: 'map-click', minutes: 10, level: 3 });
     expect(created.ids).toHaveLength(Math.min(10, repo.locations.length));
     expect(panel.querySelector('.join-card a').href).toBe('https://example.test/quiz/#join=ABCDE');
 
@@ -87,8 +87,8 @@ describe('Group sessions', () => {
     const storage = { getItem: (k) => memberStorage.get(k) ?? null, setItem: (k, v) => memberStorage.set(k, v), removeItem: (k) => memberStorage.delete(k) };
     const member = makeApp(storage);
     expect(member.openLink('#join=abcde')).toBe(true);
-    await vi.waitFor(() => expect(panel.textContent).toContain('SUBGRU 7'));
-    expect(panel.textContent).not.toContain('LCDR Ward');
+    await vi.waitFor(() => expect(panel.textContent).toContain('Section 2'));
+    expect(panel.textContent).not.toContain('LCDR Jones');
     panel.querySelector('input[name=name]').value = 'STS2 Smith';
     click('button', 'Start');
     expect(member.round.session.questions.map((q) => q.target.id)).toEqual(created.ids);
@@ -120,21 +120,21 @@ describe('Group sessions', () => {
 
   it('shows "Session open" on the menu for groups this phone has joined', async () => {
     const app = makeApp(localStorage);
-    await server.create({ title: 'Straits drill', leader: 'LCDR Ward', group: 'SUBGRU 7', mode: 'map-click', minutes: 5, level: 2, ids: ['a', 'b', 'c', 'd', 'e'] });
+    await server.create({ title: 'Straits drill', leader: 'LCDR Jones', group: 'Section 2', mode: 'map-click', minutes: 5, level: 2, ids: ['a', 'b', 'c', 'd', 'e'] });
     app.showMenu();
     await Promise.resolve();
     expect(panel.querySelector('.session-open').hidden).toBe(true); // not in that group yet
-    app.sessionMode.store.addGroup('SUBGRU 7');
+    app.sessionMode.store.addGroup('Section 2');
     app.showMenu();
     await vi.waitFor(() => expect(panel.querySelector('.session-open').hidden).toBe(false));
-    expect(panel.querySelector('.session-open').textContent).toContain('Straits drill · SUBGRU 7');
+    expect(panel.querySelector('.session-open').textContent).toContain('Straits drill · Section 2');
     panel.querySelector('.session-open').click();
     await vi.waitFor(() => expect(panel.querySelector('input[name=code]').value).toBe('ABCDE'));
   });
 
   it('checks the Rank/Rate Lastname before starting', async () => {
     const app = makeApp(localStorage);
-    await server.create({ title: 'Drill', leader: 'LCDR Ward', group: 'G1', mode: 'map-click', minutes: 5, level: 2, ids: repo.locations.slice(0, 5).map((l) => l.id) });
+    await server.create({ title: 'Drill', leader: 'LCDR Jones', group: 'G1', mode: 'map-click', minutes: 5, level: 2, ids: repo.locations.slice(0, 5).map((l) => l.id) });
     app.openLink('#join=ABCDE');
     await vi.waitFor(() => expect(panel.textContent).toContain('Start'));
     panel.querySelector('input[name=name]').value = '=HYPERLINK()';
@@ -145,7 +145,7 @@ describe('Group sessions', () => {
 
   it('lets the app owner see every session with the admin key', async () => {
     const app = makeApp(localStorage);
-    await server.create({ title: 'Drill', leader: 'LCDR Ward', group: 'G1', mode: 'map-click', minutes: 5, level: 2, ids: ['a', 'b', 'c', 'd', 'e'] });
+    await server.create({ title: 'Drill', leader: 'LCDR Jones', group: 'G1', mode: 'map-click', minutes: 5, level: 2, ids: ['a', 'b', 'c', 'd', 'e'] });
     click('button.tile', 'Settings & help');
     click('button.link-row', 'Admin');
     panel.querySelector('input[name=admin-key]').value = 'wrong';
@@ -153,7 +153,7 @@ describe('Group sessions', () => {
     await vi.waitFor(() => expect(panel.textContent).toContain("That admin key isn't right."));
     panel.querySelector('input[name=admin-key]').value = 'admin';
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
-    await vi.waitFor(() => expect(panel.textContent).toContain('LCDR Ward · G1'));
+    await vi.waitFor(() => expect(panel.textContent).toContain('LCDR Jones · G1'));
     expect(app.sessionMode.store.adminKey).toBe('admin');
   });
 

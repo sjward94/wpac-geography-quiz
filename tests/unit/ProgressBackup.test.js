@@ -40,11 +40,11 @@ describe('ProgressBackup', () => {
   it('never puts names, leader tokens, the admin key or the phone id in a code', async () => {
     playedPhone();
     const sessions = new SessionStore(localStorage);
-    sessions.setName('LCDR Ward');
+    sessions.setName('LCDR Jones');
     sessions.setAdminKey('admin-secret');
     localStorage.setItem('wpac-quiz:device', 'phone-id-1234');
     const { data } = await backup.readCode(await backup.createCode());
-    expect(JSON.stringify(data)).not.toMatch(/Ward|admin-secret|phone-id/);
+    expect(JSON.stringify(data)).not.toMatch(/Jones|admin-secret|phone-id/);
   });
 
   it('works on browsers without compression', async () => {
