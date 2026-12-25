@@ -15,12 +15,12 @@ describe('SessionStore', () => {
 
   it('remembers led sessions with their tokens, and results already sent', () => {
     const s = new SessionStore(localStorage);
-    s.addLed({ code: 'ABCDE', token: 'secret', title: 'Drill', group: 'SUBGRU 7' });
+    s.addLed({ code: 'ABCDE', token: 'secret', title: 'Drill', group: 'Section 2' });
     s.markDone('FGHJK', { score: 8, total: 10 });
     const again = new SessionStore(localStorage);
     expect(again.tokenFor('ABCDE')).toBe('secret');
     expect(again.tokenFor('ZZZZZ')).toBeNull();
-    expect(again.groups).toEqual(['SUBGRU 7']);
+    expect(again.groups).toEqual(['Section 2']);
     expect(again.doneFor('FGHJK')).toEqual({ score: 8, total: 10 });
   });
 

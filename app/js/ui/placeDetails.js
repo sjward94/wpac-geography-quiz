@@ -28,7 +28,7 @@ function moreAbout(loc, open) {
  * The extra facts about a place, shown in Study mode, on card backs and after
  * every quiz answer so the answer comes with context: category, other names,
  * ICAO code, how to say it, a short fact, a memory tip, and (folded) what the
- * name means, a "did you know" and why it matters to CTF-74.
+ * name means, a "did you know" and why it matters.
  * @param {import('../data/Location.js').Location} loc
  * @param {{ icao?: boolean, open?: boolean }} [opts] icao: false when the code is already in
  *   the headline; open: show the folded section expanded

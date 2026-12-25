@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { SessionHostView, topicLevel } from '../../app/js/ui/SessionHostView.js';
 
-const session = { code: 'ABCDE', title: 'Drill', leader: 'LCDR Ward', group: 'G1', ids: ['a'], minutes: 5 };
+const session = { code: 'ABCDE', title: 'Drill', leader: 'LCDR Jones', group: 'G1', ids: ['a'], minutes: 5 };
 
 function make(load, analyze = () => ({ count: 0, avgPct: 0, byCategory: [], mostMissed: [] })) {
   document.body.innerHTML = '<section id="p"></section>';

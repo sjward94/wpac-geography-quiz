@@ -3,7 +3,7 @@
  * rebuild never wipes them. File shape (app/data/place-notes.json):
  *   { "notes": { "<location id>": { "say", "origin", "trivia", "why", "tip" } } }
  * say: English respelling, origin: what the name means, trivia: one extra fact,
- * why: why it matters to CTF-74 (fills `significance` where the bank has none),
+ * why: why it matters (fills `significance` where the bank has none),
  * tip: memory tip (fills `mnemonic` where the bank has none).
  */
 export const NOTE_FIELDS = Object.freeze(['say', 'origin', 'trivia', 'why', 'tip']);

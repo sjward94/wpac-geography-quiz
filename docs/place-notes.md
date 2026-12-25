@@ -1,6 +1,6 @@
 # Place notes (memory aids)
 
-Extra context per place to help people remember it: how to say it, what the name means, one "did you know" fact, why it matters to CTF-74, and a memory tip.
+Extra context per place to help people remember it: how to say it, what the name means, one "did you know" fact, why it matters, and a memory tip.
 
 ## Where they show
 
@@ -22,7 +22,7 @@ The fold keeps the answer screen short during a round.
 | `say` | Say it | Simple English respelling, stressed syllable in capitals: `lah pay-ROOZ`. No IPA. |
 | `origin` | Name means | Where the name comes from. Leave out when no reliable source explains it; mark folk etymologies with "said to". |
 | `trivia` | Did you know | One memorable fact, 25 words or fewer, not a repeat of the bank's `fact`. |
-| `why` | Why it matters | Why CTF-74 should care. Public, unclassified, general. Used only when the bank has no `significance`. |
+| `why` | Why it matters | Why the place matters to naval operations. Public, unclassified, general. Used only when the bank has no `significance`. |
 | `tip` | Memory tip | Used only when the bank has no `mnemonic`. |
 
 Every field is optional. Keys other than `notes` (such as `_about`) are ignored.

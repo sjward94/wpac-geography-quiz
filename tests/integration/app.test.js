@@ -279,18 +279,10 @@ describe('App with real data and views', () => {
   it('groups the menu into Today, Practice and Challenges, with tiles instead of loose buttons', () => {
     const settings = new Settings(localStorage, null);
     new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings, progress: new ProgressStore(localStorage), daily: new DailyStore(localStorage), lists: new ListsStore(localStorage) }).showMenu();
-    expect([...panel.querySelectorAll('h3.section')].map((h) => h.textContent)).toEqual(['Today', 'Practice', 'More training']);
+    expect([...panel.querySelectorAll('h3.section')].map((h) => h.textContent)).toEqual(['Today', 'Practice']);
     expect([...panel.querySelectorAll('.tiles .tile')].map((t) => t.textContent)).toEqual(['Progress', 'My lists', 'Settings & help']);
     expect(panel.textContent).not.toContain('Theme');
     expect(panel.textContent).not.toContain('Share & install');
-  });
-
-  it('links to the CTF-74 Watchfloor Trainer in a new tab under More training', () => {
-    new App({ panel, repo, mapView, scores: new ScoreStore(localStorage) }).showMenu();
-    const link = [...panel.querySelectorAll('a.companion')].find((a) => a.textContent.includes('CTF-74 Watchfloor Trainer'));
-    expect(link.getAttribute('href')).toBe('https://ctf74-watchfloor.sjward94.workers.dev/');
-    expect(link.getAttribute('target')).toBe('_blank');
-    expect(link.getAttribute('rel')).toContain('noopener');
   });
 
   it('changes theme, text size and sound on the Settings & help screen', () => {
