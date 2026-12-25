@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.55.0",
+    "date": "2026-12-25",
+    "notes": [
+      "New Back up or move progress in Settings & help. Copy one code to keep as a backup, or paste it on another phone to carry on where you left off",
+      "On iPhone, the first screen now asks you to add the app to your home screen before you start, because Safari and the home screen app keep separate progress",
+      "Ready offline now means every file is saved. Before, one failed download could leave the app unable to open with no signal",
+      "The app no longer restarts itself partway through your first visit",
+      "Group sessions are Anonymous unless the leader turns that off, and the leader's name is no longer shown to people joining"
+    ]
+  },
+  {
     "version": "1.54.0",
     "date": "2026-12-25",
     "notes": [

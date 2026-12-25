@@ -377,6 +377,7 @@ h3.section { margin: 14px 0 6px; font-size: 0.78rem; font-weight: 700; letter-sp
 .join-card { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; background: var(--surface); border: 1px solid var(--border);
   border-radius: 12px; padding: 12px 14px; margin: 8px 0; }
 .join-code { font-size: 2.4rem; letter-spacing: 0.18em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--gold); line-height: 1.1; }
+.field textarea { font: 0.95rem ui-monospace, SFMono-Regular, Menlo, monospace; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text); width: 100%; box-sizing: border-box; }
 .code-input { text-transform: uppercase; letter-spacing: 0.2em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1.3rem !important; max-width: 9em; }
 .session-sent { margin: 8px 0; }
 

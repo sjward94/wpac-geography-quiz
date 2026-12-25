@@ -71,6 +71,7 @@ describe('Group sessions', () => {
     expect([...panel.querySelectorAll('h3.section')].map((h) => h.textContent)).toContain('Group training');
     click('button.preset', 'Run a session');
     panel.querySelector('input[name=leader]').value = 'LCDR Ward';
+    panel.querySelector('input[name=anonymous]').checked = false; // this leader wants names
     panel.querySelector('input[name=group]').value = 'SUBGRU 7';
     panel.querySelector('input[name=count][value="10"]').checked = true;
     panel.querySelector('input[name=level][value="3"]').checked = true;
@@ -86,7 +87,8 @@ describe('Group sessions', () => {
     const storage = { getItem: (k) => memberStorage.get(k) ?? null, setItem: (k, v) => memberStorage.set(k, v), removeItem: (k) => memberStorage.delete(k) };
     const member = makeApp(storage);
     expect(member.openLink('#join=abcde')).toBe(true);
-    await vi.waitFor(() => expect(panel.textContent).toContain('LCDR Ward · SUBGRU 7'));
+    await vi.waitFor(() => expect(panel.textContent).toContain('SUBGRU 7'));
+    expect(panel.textContent).not.toContain('LCDR Ward');
     panel.querySelector('input[name=name]').value = 'STS2 Smith';
     click('button', 'Start');
     expect(member.round.session.questions.map((q) => q.target.id)).toEqual(created.ids);
@@ -99,7 +101,7 @@ describe('Group sessions', () => {
       mapView.onSelect(target === missedId ? created.ids[1] : target);
       click('button', member.round.isLast() ? 'See results' : 'Next');
     }
-    await vi.waitFor(() => expect(panel.textContent).toContain('✓ Sent to LCDR Ward. Group so far: 1 done'));
+    await vi.waitFor(() => expect(panel.textContent).toContain('✓ Sent to your leader. Group so far: 1 done'));
     expect(server.submit.mock.calls[0][0]).toMatchObject({ code: 'ABCDE', name: 'STS2 Smith' });
     expect(server.submit.mock.calls[0][0].answers.find((a) => a.id === missedId).ok).toBe(false);
 
@@ -125,7 +127,7 @@ describe('Group sessions', () => {
     app.sessionMode.store.addGroup('SUBGRU 7');
     app.showMenu();
     await vi.waitFor(() => expect(panel.querySelector('.session-open').hidden).toBe(false));
-    expect(panel.querySelector('.session-open').textContent).toContain('Straits drill · LCDR Ward');
+    expect(panel.querySelector('.session-open').textContent).toContain('Straits drill · SUBGRU 7');
     panel.querySelector('.session-open').click();
     await vi.waitFor(() => expect(panel.querySelector('input[name=code]').value).toBe('ABCDE'));
   });
@@ -164,7 +166,7 @@ describe('Group sessions', () => {
     panel.querySelector('input[name=leader]').value = 'XO Smith';
     panel.querySelector('input[name=group]').value = 'Wardroom';
     panel.querySelector('input[name=level][value="3"]').checked = true;
-    panel.querySelector('input[name=anonymous]').checked = true;
+    expect(panel.querySelector('input[name=anonymous]').checked).toBe(true); // the default
     panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.querySelector('.join-code')).toBeTruthy());
     expect(server.create.mock.calls[0][0]).toMatchObject({ anonymous: true, mode: 'map-click' });

@@ -6,6 +6,7 @@ function fakeSW({ waiting = null, controller = {} } = {}) {
   const registration = {
     waiting,
     installing: null,
+    active: controller,
     update: vi.fn(() => Promise.resolve()),
     addEventListener: (t, fn) => { listeners[`reg:${t}`] = fn; },
   };
@@ -71,5 +72,24 @@ describe('UpdateManager', () => {
     await new UpdateManager(sw, { onUpdateAvailable: () => {}, doc: document }).start();
     document.dispatchEvent(new Event('visibilitychange'));
     expect(sw.registration.update).toHaveBeenCalled();
+  });
+
+  it('does not reload when the first offline copy takes over, only for later updates', async () => {
+    const sw = fakeSW({ controller: null });
+    const reload = vi.fn();
+    await new UpdateManager(sw, { onUpdateAvailable: vi.fn(), reload, doc: document }).start();
+    sw.listeners.controllerchange();
+    expect(reload).not.toHaveBeenCalled();
+    sw.listeners.controllerchange();
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it('registers again when the first offline copy failed to download', async () => {
+    const sw = fakeSW({ controller: null });
+    const m = new UpdateManager(sw, { onUpdateAvailable: vi.fn(), doc: document });
+    await m.start();
+    await m.check('sw.js');
+    expect(sw.register).toHaveBeenCalledTimes(2);
+    expect(sw.registration.update).not.toHaveBeenCalled();
   });
 });

@@ -48,7 +48,8 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Share & install screen with a QR code and Add to Home Screen steps (in ⚙️ Settings & help).
 - Menu in labelled groups: Today (daily challenge and your leaderboard rank), Practice, Challenges, then Progress, My lists and Settings & help tiles.
 - Optional 2 or 5 minute timer, "retry missed" after each round, best score saved on the device.
-- Installable to a phone home screen (PWA). A one-time tip after the first round offers it (Install button on Android, Share steps on iPhone).
+- Back up or move progress with one code ([details](docs/progress-backup.md)).
+- Installable to a phone home screen (PWA). In an iPhone browser, the first screen asks for this before anything else. A one-time tip after the first round offers it (Install button on Android, Share steps on iPhone).
 - Works on phones held sideways: the map moves beside the questions.
 - Link previews (Open Graph tags and `icons/share-card.jpg`) when the app's link is shared. No map tiles or trackers; everything is served from the site itself.
 

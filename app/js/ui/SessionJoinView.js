@@ -43,7 +43,7 @@ export class SessionJoinView {
     replace(this.found,
       el('div', { class: 'join-card' },
         el('strong', { text: s.title }),
-        el('span', { text: `${s.leader} · ${s.group}` }),
+        el('span', { text: s.group }),
         el('span', { class: 'fine', text: `${s.ids.length} questions · ${s.minutes} min · ${MODE_LABEL.get(s.mode) ?? s.mode}` }),
         s.anonymous ? el('span', { class: 'ok', text: 'Anonymous: no names are collected. Your leader sees only group totals.' }) : null,
         done ? el('p', { class: 'ok', text: `You already sent your results: ${done.score}/${done.total} pts.` })

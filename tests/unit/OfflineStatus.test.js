@@ -30,11 +30,16 @@ describe('OfflineWatcher', () => {
     expect(pending).toHaveLength(0);
   });
 
-  it('gives up after the last try', async () => {
+  it('says so when it gives up, and can start over', async () => {
     const pending = [];
-    const w = new OfflineWatcher(vi.fn(), { check: async () => 'saving', maxTries: 2, timers: { setTimeout: (fn) => pending.push(fn) } });
+    const onChange = vi.fn();
+    const w = new OfflineWatcher(onChange, { check: async () => 'saving', maxTries: 2, timers: { setTimeout: (fn) => pending.push(fn) } });
     await w.poll();
     await pending.shift()();
     expect(pending).toHaveLength(0);
+    expect(onChange).toHaveBeenLastCalledWith('failed');
+    w.retry();
+    await Promise.resolve();
+    expect(onChange).toHaveBeenLastCalledWith('saving');
   });
 });
