@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.53.0",
+    "date": "2026-12-25",
+    "notes": [
+      "Start here now ends with a short wrap-up that says what you studied and takes you straight to Cards to test yourself on those places",
+      "After your first round, a one-time tip shows how to keep the app on your home screen. On Android it's an Install button; on iPhone it's the Share, then Add to Home Screen steps",
+      "Holding your phone sideways now puts the map beside the questions instead of a thin strip above them",
+      "Links to the app sent by text, email or chat now show a preview card with the app's name and a picture"
+    ]
+  },
+  {
     "version": "1.52.0",
     "date": "2026-12-25",
     "notes": [

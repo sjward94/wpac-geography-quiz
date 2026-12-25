@@ -28,7 +28,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Mode switch in learning order (Study / Cards / Name it / Find it / Type it), each with a badge for places ready or 🔒 and Level switch (1 Basic to 5 Expert, each includes the easier ones) above the quick-start buttons, both remembered per device.
 - Every answer, right or wrong, shows the place's category, other names and a short fact.
 - Smart review: a 10-question round at your chosen Level and mode with only the places that mode can help with now: due for review (the ones you miss most in that mode first, spaced out over days as you get them right) and, except in Type it, places you have never seen (easiest first). When nothing is left it says you are caught up, offers the next mode or Level with places ready and says when the next places will be ready. Progress stays on the device. See [docs/smart-review.md](docs/smart-review.md).
-- First run: 3 short cards ending in **Start here** (5 easy questions); the menu keeps a "New here? Start here" card until the first answer. After that it leads with **Continue learning**, with modes, levels, presets and Custom round under **Pick your own practice**.
+- First run: 3 short cards ending in **Start here** (5 easy places to study, ending with a wrap-up that leads into Cards); the menu keeps a "New here? Start here" card until the first answer. After that it leads with **Continue learning**, with modes, levels, presets and Custom round under **Pick your own practice**.
 - Quick-start presets plus a Custom round that adds topics, area, length and timer to the Mode and Level switches.
 - Memory aids for each place: how to say it, what the name means, a "did you know" fact and why it matters to CTF-74, shown with every answer and in Study ([details](docs/place-notes.md)).
 - Colourblind-safe answer colours with dashed/solid/dotted outlines, screen-reader headings and labels, large tap targets ([details](docs/accessibility.md)).
@@ -48,7 +48,9 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Share & install screen with a QR code and Add to Home Screen steps (in ⚙️ Settings & help).
 - Menu in labelled groups: Today (daily challenge and your leaderboard rank), Practice, Challenges, then Progress, My lists and Settings & help tiles.
 - Optional 2 or 5 minute timer, "retry missed" after each round, best score saved on the device.
-- Installable to a phone home screen (PWA). No map tiles or trackers; everything is served from the site itself.
+- Installable to a phone home screen (PWA). A one-time tip after the first round offers it (Install button on Android, Share steps on iPhone).
+- Works on phones held sideways: the map moves beside the questions.
+- Link previews (Open Graph tags and `icons/share-card.jpg`) when the app's link is shared. No map tiles or trackers; everything is served from the site itself.
 
 ## Quick start
 ```bash

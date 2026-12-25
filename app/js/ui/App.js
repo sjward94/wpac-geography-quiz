@@ -43,6 +43,8 @@ import { StandingsView } from './StandingsView.js';
 import { StandingsSync } from '../leaderboard/StandingsSync.js';
 import { SettingsView } from './SettingsView.js';
 import { AreaPickView } from './AreaPickView.js';
+import { StudyDoneView } from './StudyDoneView.js';
+import { InstallTip } from './InstallTip.js';
 import { searchPlaces } from '../quiz/placeSearch.js';
 import { SessionMode } from '../modes/SessionMode.js';
 
@@ -95,8 +97,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, points, blitz, routes, routeStore, leaderboard, standings, sessions, sessionStore, today, generator, release, shareUrl });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, installer = null, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, points, blitz, routes, routeStore, installer, leaderboard, standings, sessions, sessionStore, today, generator, release, shareUrl });
     if (points && progress) points.seed(() => estimateLifetimePoints(repo.locations, progress));
     this.config = null;
     this.round = null;
@@ -175,6 +177,8 @@ export class App {
     });
     this.pathHelp = new PathHelpView(panel);
     this.areaPick = new AreaPickView(panel, { onStart: () => {} });
+    this.studyDone = new StudyDoneView(panel, { onCards: () => this.cardsNext() });
+    this.installTip = new InstallTip({ settings, installer });
     this.share = new ShareView(panel, { url: shareUrl, onBack: () => this.showMenu() });
     this.whatsNew = new WhatsNewView(panel, { onBack: () => this.showMenu() });
     this.caughtUp = new CaughtUpView(panel, { onLevel: (level) => this.moveUpTo(level), onMode: (mode) => this.switchModeTo(mode), onBack: () => this.showMenu() });
@@ -447,8 +451,27 @@ export class App {
    */
   studyGotIt(id) {
     this.gotIt(id, STUDY);
-    if (this.config?.smart && this.studyList.length > 1) this.studyStep(1);
-    else this.studySelect(id);
+    if (!this.config?.smart) return this.studySelect(id);
+    // Smart review: on to the next place not yet studied; once all are, a finish with the next step.
+    const studied = (l) => cleared(this.progress.get(l.id), STUDY) > 0;
+    const n = this.studyList.length;
+    const next = [...Array(n).keys()].map((k) => (this.studyIndex + 1 + k) % n).find((i) => !studied(this.studyList[i]));
+    if (next == null) return this.finishStudy();
+    return this.studySelect(this.studyList[next].id, undefined, { zoom: true });
+  }
+
+  /** Every place in this Smart Study round is studied: say so and offer Cards. */
+  finishStudy() {
+    const count = this.studyList.length;
+    this.resetMap();
+    this.studyDone.render({ count });
+    this.installTip.offerIn(this.panel);
+  }
+
+  /** Cards on the places now ready there (the ones just studied, plus any others due). */
+  cardsNext() {
+    this.menu.setQuickMode(CARDS);
+    this.start({ ...this.config, mode: CARDS, count: 10, smart: true, dueOnly: true, preset: 'Continue' });
   }
 
   /** Moves to the next or previous item in Study mode, wrapping around, and zooms to it. */
@@ -538,6 +561,7 @@ export class App {
     this.lastMissed = summary.missed.map((id) => this.repo.get(id));
     const steps = this.progress && this.steps.size ? this.steps.report((id) => this.repo.get(id), this.progress, this.repo.locations) : null;
     this.results.render({ ...summary, missedNames: this.lastMissed.map((l) => l.name), celebrate: this.checkAchievements(), steps });
+    this.installTip.offerIn(this.panel); // once, after the first finished round
     this.standingsSync?.sync().catch(() => {}); // best effort: retried after the next round
   }
 

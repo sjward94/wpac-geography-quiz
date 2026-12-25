@@ -28,6 +28,10 @@ The menu shows `v<version> · Updated <deploy date>` with a link to all release 
 ## Sharing
 The **Share & install** screen (⚙️ Settings & help) shows a QR code (`app/icons/qr.svg`), a Share/Copy link button, and Add to Home Screen steps for iPhone and Android. Regenerate the QR with `npm run qr -- <url> qr.png` if the address changes.
 
+### Link previews
+
+`app/index.html` has Open Graph and Twitter card tags, so a link sent by text, email or chat shows a card with the app's name, a one-line description and `app/icons/share-card.jpg` (1200 x 630). These tags need absolute URLs: if the site moves, update `og:url` and `og:image`. Chat apps cache previews, so a change can take a while to show on links already shared.
+
 ## Before publishing
 - Confirm every item is from a public source.
 - Run `npm run check:data` and `npm test`.

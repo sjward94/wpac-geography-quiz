@@ -6,8 +6,8 @@ export function needsMap(panel) {
   return panel.childElementCount === 0 || !!panel.querySelector(`:scope > [${MAP_ATTR}]`);
 }
 
-/** Same breakpoint as the side-by-side layout in styles.css. */
-export const WIDE_QUERY = '(min-width: 900px)';
+/** Same breakpoints as the side-by-side layout in styles.css: wide screens, and phones held sideways. */
+export const WIDE_QUERY = '(min-width: 900px), (orientation: landscape) and (max-height: 500px)';
 const phoneWidth = () => !globalThis.matchMedia?.(WIDE_QUERY).matches;
 
 /**

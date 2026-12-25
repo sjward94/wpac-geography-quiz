@@ -108,6 +108,21 @@ describe('App with real data and views', () => {
     expect(button.hidden).toBe(true);
   });
 
+  it('ends Start here with a finish screen that leads to Cards', () => {
+    const progress = new ProgressStore(localStorage);
+    const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });
+    fresh.showMenu();
+    click('button.start-here');
+    const studied = fresh.studyList.map((l) => l.id);
+    for (let i = 0; i < 4; i++) click('button.got-it');
+    expect(panel.querySelector('.place-name').textContent).toBe(repo.get(studied[4]).name);
+    click('button.got-it'); // the last one: no wrapping back to the first place
+    expect(panel.querySelector('h2').textContent).toBe('5 places studied');
+    click('button', 'Try them on Cards');
+    expect(fresh.config).toMatchObject({ mode: 'cards' });
+    expect(fresh.cardsMode.queue.map((l) => l.id).sort()).toEqual([...studied].sort());
+  });
+
   it('offers "Start here" on the menu until the first answer', () => {
     const progress = new ProgressStore(localStorage);
     const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });

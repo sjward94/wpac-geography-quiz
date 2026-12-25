@@ -32,6 +32,7 @@ Base markers use a **shape per operator** (US triangle, China square, Russia dia
 
 ## Tap targets and text size
 - Buttons are at least 44 px tall (small secondary buttons 36 px); inputs 44 px; selects 40 px; map zoom buttons 40 px; inline links get a taller invisible tap area.
+- Works in both orientations (WCAG 1.3.4). Phones held sideways get the side-by-side layout, so the map is not squeezed to a strip, and the map legend starts folded on short screens so it does not cover the zoom buttons.
 - **Larger text** (Settings & help) scales the whole panel; the map credit stays 10 px so it never covers the Legend. Checked at 360 px wide with no sideways scrolling.
 - Light-theme accent and dark-theme error colours meet 4.5:1 contrast.
 
