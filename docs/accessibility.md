@@ -27,6 +27,9 @@ Base markers use a **shape per operator** (US triangle, China square, Russia dia
 - Screens that don't use the map (menu, progress, results, settings, lists, leaderboard...) take the whole screen on phones; the map comes back for rounds, Study, Cards, the first-run tips and picking an area (`ui/MapScreen.js`). While hidden, the map is `inert` and `aria-hidden`, so keyboard and screen-reader users can't land on it.
 - Modes not open yet show a padlock icon; the mode's accessible name says "practice only for now".
 
+## Keyboard (v1.52.0)
+- In rounds, 1 to 4 pick that answer, H asks for a hint and Enter goes to the next question once answered (never skips an unanswered one). Keys are ignored while typing in a text box (`QuizView.handleKey`, wired in `App`). A one-line key hint shows only with a mouse or trackpad (`.keys-hint`, `(hover: hover) and (pointer: fine)`). Study keeps its arrow keys.
+
 ## Tap targets and text size
 - Buttons are at least 44 px tall (small secondary buttons 36 px); inputs 44 px; selects 40 px; map zoom buttons 40 px; inline links get a taller invisible tap area.
 - **Larger text** (Settings & help) scales the whole panel; the map credit stays 10 px so it never covers the Legend. Checked at 360 px wide with no sideways scrolling.

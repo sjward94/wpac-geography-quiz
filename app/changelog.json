@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.52.0",
+    "date": "2026-12-25",
+    "notes": [
+      "The line above each question now says which round and mode you're in, for example Daily · Name it · 1/10",
+      "On a computer, answer with the keyboard: 1 to 4 picks an answer, H asks for a hint and Enter goes to the next question",
+      "If the leaderboard or the rank standings can't connect, a Try again button reloads them",
+      "Run a session uses the same Mode and Level switches as the menu, and starts from your own menu picks. Questions and time limit are switches too"
+    ]
+  },
+  {
     "version": "1.51.0",
     "date": "2026-12-25",
     "notes": [

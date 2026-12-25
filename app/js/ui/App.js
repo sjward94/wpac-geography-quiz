@@ -71,6 +71,17 @@ export function studyOrder(locations) {
     (CATEGORY_RANK.get(a.category) - CATEGORY_RANK.get(b.category)) || a.name.localeCompare(b.name));
 }
 
+/**
+ * What a round is called on its status line ("Daily · Name it · 1/10"), so a player can tell
+ * the daily, Continue and Smart review apart mid-round.
+ */
+export function roundTitle(config) {
+  if (!config) return null;
+  if (config.daily) return 'Daily';
+  if (config.session) return 'Group session';
+  return config.preset ?? 'Custom round';
+}
+
 /** Top-level controller: switches screens and starts rounds. */
 export class App {
   /**
@@ -178,7 +189,7 @@ export class App {
       stepBlock: (id) => (this.lastStep?.id === id ? stepBlock(this.lastStep) : null),
     });
     this.results = new ResultsView(panel, {
-      onRetryMissed: () => { this.config = { ...this.config, daily: null }; this.startRound(this.lastMissed); },
+      onRetryMissed: () => { this.config = { ...this.config, daily: null, preset: 'Retry missed' }; this.startRound(this.lastMissed); },
       lists,
       missedIds: () => this.lastMissed.map((l) => l.id),
       onAgain: () => (this.again ? this.again() : this.start(this.config)),
@@ -197,9 +208,11 @@ export class App {
     this.steps = new StepTracker();
     this.studyList = [];
     this.studyIndex = -1;
-    // Arrow keys step through Study mode on a computer.
+    // On a computer: arrow keys step through Study; in a round, 1-4 pick, H hints, Enter goes on.
     globalThis.addEventListener?.('keydown', (e) => {
-      if (!this.studyList.length || e.target?.closest?.('input, select, textarea')) return;
+      if (e.target?.closest?.('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (this.round && !this.round.finished && this.quizView.handleKey(e.key, e.target)) { e.preventDefault(); return; }
+      if (!this.studyList.length) return;
       if (e.key === 'ArrowRight') this.studyStep(1);
       if (e.key === 'ArrowLeft') this.studyStep(-1);
     });
@@ -347,7 +360,7 @@ export class App {
 
   /** A map-click round on chosen places (e.g. "Missed most" on the Progress screen). */
   practice(locs) {
-    this.config = { ...WHOLE_MAP, count: 0 };
+    this.config = { ...WHOLE_MAP, count: 0, preset: 'Missed most' };
     this.again = () => this.practice(locs);
     this.startRound(locs);
   }
@@ -499,7 +512,7 @@ export class App {
    * `weighted`: points use the mode's weight (practice rounds). The daily and group sessions
    * pass false: everyone plays them the same way, so they score by level only.
    */
-  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null, countOnly = false, weighted = true }) {
+  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null, countOnly = false, weighted = true, title = roundTitle(this.config), showMode = true }) {
     this.studyList = [];
     this.resetSteps();
     const session = new QuizSession(questions, { timeLimitMs, pointsMode: weighted && !countOnly ? mode : null });
@@ -513,7 +526,7 @@ export class App {
         if (!countOnly) this.points?.add(r.points); // blitz and transit count answers, not points
         this.effects?.answer(r);
       },
-      regionBounds, autoAdvanceMs, countOnly,
+      regionBounds, autoAdvanceMs, countOnly, title, showMode,
       names: (this.nameIndex ??= buildNameIndex(this.repo.locations)),
     });
     this.round.start();

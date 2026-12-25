@@ -21,7 +21,7 @@ export class SessionMode {
     const back = () => app.showMenu();
     this.setupView = new SessionSetupView(app.panel, {
       available: app.repo.availableCategories(),
-      defaults: () => ({ name: store.name, group: store.groups[0] ?? '', level: app.settings?.level ?? 3 }),
+      defaults: () => ({ name: store.name, group: store.groups[0] ?? '', level: app.settings?.level ?? 3, mode: app.menu?.quickMode }),
       led: () => store.led.slice(0, 5),
       onCreate: (form) => this.create(form),
       onOpenLed: (code) => this.openHost(code, store.tokenFor(code)),

@@ -451,6 +451,7 @@ describe('App with real data and views', () => {
     });
     const playDaily = (answerRight) => {
       click('button.preset.daily');
+      expect(panel.querySelector('.status').textContent).toMatch(/^Daily · Name it · 1\/10/); // the daily opens with Name it
       while (full.round && !full.round.finished) {
         const { target, mode } = full.round.session.current;
         const right = answerRight(target.id);
@@ -903,6 +904,35 @@ describe('App with real data and views', () => {
     expect(out).toHaveLength(2);
     expect(out.every((b) => b.disabled && b.getAttribute('aria-label').endsWith('(ruled out)'))).toBe(true);
     expect(out.map((b) => b.dataset.id)).not.toContain(app.round.session.current.target.id);
+  });
+
+  it('names the round and the mode on the status line', () => {
+    click('button.preset', 'Quick 10A mix of everything');
+    expect(panel.querySelector('.status').textContent).toBe('Quick 10 · Find it · 1/10 · 0 pts');
+    app.showMenu();
+    startWith({ mode: 'type-name', categories: ['strait'] });
+    expect(panel.querySelector('.status').textContent).toMatch(/^Custom round · Type it · 1\/\d+ · 0 pts$/);
+  });
+
+  it('answers from the keyboard: 1-4 pick, H hints, Enter goes on only once answered', () => {
+    startWith({ mode: 'multiple-choice', categories: ['base_cn', 'base_ru'] });
+    const press = (key, target = document.body) => target.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+    press('Enter');
+    expect(app.round.session.index).toBe(0); // Enter never skips an unanswered question
+    press('h');
+    expect(panel.querySelectorAll('button.choice:disabled')).toHaveLength(2); // the hint ruled two out
+    const open = [...panel.querySelectorAll('button.choice')].findIndex((b) => !b.disabled);
+    press(String(open + 1));
+    expect(app.round.session.hasAnsweredCurrent).toBe(true);
+    press('Enter');
+    expect(app.round.session.index).toBe(1);
+  });
+
+  it('ignores round shortcuts while typing an answer', () => {
+    startWith({ mode: 'type-name', categories: ['strait'] });
+    const input = panel.querySelector('.type-answer input');
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'h', bubbles: true }));
+    expect(panel.querySelector('.feedback').className).not.toContain('hint');
   });
 
   it('offers Hint and Give up in untimed rounds, with Skip only when a timer runs', () => {

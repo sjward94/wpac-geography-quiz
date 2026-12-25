@@ -22,7 +22,7 @@ export class BlitzMode {
     const questions = app.generator.buildRound({ targets: all, pool: all, mode: MODES.MULTIPLE_CHOICE, count: QUESTION_SUPPLY });
     app.runRound({
       questions, mode: MODES.MULTIPLE_CHOICE, pool: all, timeLimitMs: BLITZ_SECONDS * 1000,
-      autoAdvanceMs: BLITZ_PAUSE, countOnly: true, onFinish: (s) => this.finish(s),
+      autoAdvanceMs: BLITZ_PAUSE, countOnly: true, title: 'Blitz', showMode: false, onFinish: (s) => this.finish(s),
     });
   }
 

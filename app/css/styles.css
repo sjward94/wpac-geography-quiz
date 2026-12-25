@@ -467,3 +467,7 @@ ul.missed li .path-pips { margin: 2px 0 6px; }
 .reset-tag { font-size: 0.75rem; padding: 1px 6px; border-radius: 8px; border: 1px solid var(--gold); color: var(--muted); white-space: nowrap; }
 .reset-tag.ok { border-color: var(--ok); }
 .reset-list .path-pips { margin: 2px 0 2px 28px; }
+
+/* Keyboard shortcut line in rounds: only where there's a mouse or trackpad (QuizView.handleKey). */
+.keys-hint { display: none; margin: 2px 0 0; }
+@media (hover: hover) and (pointer: fine) { .keys-hint { display: block; } }

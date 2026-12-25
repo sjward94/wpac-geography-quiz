@@ -11,8 +11,10 @@ permissions:
   pages: write
   id-token: write
 
+# Deploys share one group so only the newest main deploys. Pull request runs (test only) get a
+# group of their own: sharing "pages" let a PR opened right after a merge cancel that merge's deploy.
 concurrency:
-  group: pages
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
   cancel-in-progress: true
 
 jobs:

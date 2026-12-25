@@ -1,5 +1,6 @@
 import { el, replace } from './dom.js';
 import { insigniaSvg } from './insignia.js';
+import { retryError } from './LeaderboardView.js';
 import { errorText } from '../leaderboard/LeaderboardClient.js';
 import { STANDINGS_ERROR_TEXT } from '../leaderboard/StandingsClient.js';
 import { feedLine, masteryPercent, rankAt, timeAgo } from '../leaderboard/standingsText.js';
@@ -68,7 +69,10 @@ export class StandingsView {
     const [board, feed] = await Promise.all([this.client.board(), this.client.feed()]);
     this.paintFeed(feed);
     if (!board.ok) {
-      replace(this.table, el('p', { class: 'error', text: words(board.error) }));
+      replace(this.table, retryError(words(board.error), () => {
+        replace(this.table, el('p', { class: 'fine', text: 'Loading…' }));
+        return this.load();
+      }));
       return;
     }
     const mine = this.sync.shared ? (this.settings.nickname ?? '').toLowerCase() : '';
