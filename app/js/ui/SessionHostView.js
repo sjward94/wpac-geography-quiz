@@ -37,7 +37,7 @@ export class SessionHostView {
         el('button', { type: 'button', class: 'small', text: this.nav?.share ? 'Share link' : 'Copy link', onClick: () => this.share(url) })),
       this.status,
       this.live,
-      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: this.onBack }), this.closeBtn));
+      el('div', { class: 'actions' }, this.closeBtn));
     this.refresh();
   }
 

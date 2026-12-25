@@ -20,8 +20,7 @@ export class AdminView {
       el('h2', { text: 'Admin: all sessions' }),
       this.body,
       el('div', { class: 'actions' },
-        el('button', { type: 'button', class: 'ghost', text: 'Sign out', onClick: () => { this.setKey(''); this.onBack(); } }),
-        el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: this.onBack })));
+        el('button', { type: 'button', class: 'ghost', text: 'Sign out', onClick: () => { this.setKey(''); this.onBack(); } })));
     const res = await this.list(key);
     if (!res.ok) {
       if (res.error === 'not-admin') { this.setKey(''); this.signIn(sessionErrorText('not-admin')); return; }
@@ -43,7 +42,6 @@ export class AdminView {
       el('p', { class: 'fine', text: 'For the app owner: enter the admin key to see every group session and its results.' }),
       el('form', { onSubmit: (e) => { e.preventDefault(); this.setKey(input.value.trim()); this.render(); } },
         el('div', { class: 'type-answer' }, input, el('button', { type: 'submit', class: 'primary', text: 'Sign in' }))),
-        el('p', { class: 'error', role: 'alert', text: message }),
-      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: this.onBack })));
+        el('p', { class: 'error', role: 'alert', text: message }));
   }
 }

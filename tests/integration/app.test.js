@@ -127,7 +127,15 @@ describe('App with real data and views', () => {
     fresh.showMenu();
     expect(panel.querySelector('button.start-here')).toBeNull();
     expect(panel.querySelector('details.more-ways')).toBeNull();
-    expect(panel.querySelector('button.continue').textContent).toMatch(/Continue learning1 to review in Cards/);
+    expect(panel.querySelector('button.continue').textContent).toMatch(/Continue learning1 to review in Cards · Level \d/);
+    // A returning user: Continue does the everyday job, the rest of Practice folds away.
+    const own = panel.querySelector('details.pick-own');
+    expect(own.open).toBe(false);
+    expect(own.querySelector('.presets')).toBeTruthy();
+    own.open = true;
+    own.dispatchEvent(new Event('toggle'));
+    fresh.showMenu();
+    expect(panel.querySelector('details.pick-own').open).toBe(true); // stays as the user left it
   });
 
   it('quick-start rounds follow the Level switch, which shows how many places it covers', () => {
@@ -282,7 +290,7 @@ describe('App with real data and views', () => {
     pick('sound', 'off');
     expect(settings.effects).toBe(false);
     expect(panel.textContent).toContain('Share & install');
-    click('button', 'Done');
+    app.showMenu(); // the Menu button above the panel (HomeButton)
     expect(panel.querySelector('.app-title').textContent).toBe('Western Pacific Geography');
     delete document.documentElement.dataset.theme;
     document.documentElement.classList.remove('large-text');
@@ -325,7 +333,7 @@ describe('App with real data and views', () => {
     click('button.tile', 'Settings & help');
     panel.querySelector('input[name=sound][value=off]').dispatchEvent(new Event('change', { bubbles: true }));
     expect(settings.effects).toBe(false);
-    click('button', 'Done');
+    withFx.showMenu(); // the Menu button above the panel (HomeButton)
     click('button.preset');
     mapView.onSelect(withFx.round.session.current.target.id);
     expect(effects.answer).toHaveBeenCalledWith(expect.objectContaining({ correct: true }));
@@ -427,7 +435,7 @@ describe('App with real data and views', () => {
       expect(smartButton().textContent).toContain('Practice only for now: places open here after Name it');
       smartButton().click();
       expect(panel.textContent).toMatch(/\d+ places open here once you clear them in Name it\./);
-      click('button', 'Menu');
+      smart.showMenu(); // the Menu button above the panel (HomeButton)
       click('button.continue'); // the studied place is ready in Cards: reviews before new places
       expect(smart.config.mode).toBe('cards');
       expect(settings.quickMode).toBe('cards');
@@ -541,7 +549,7 @@ describe('App with real data and views', () => {
       await vi.waitFor(() => expect(panel.querySelector('tr.me').textContent).toContain('LT'));
       expect(panel.querySelector('.standings-feed').textContent).toContain('Sub Hunter made LT');
 
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       playDaily(() => true); // nothing changed: no new post
       await Promise.resolve();
       expect(standings.share).toHaveBeenCalledTimes(1);
@@ -568,12 +576,15 @@ describe('App with real data and views', () => {
       playDaily(() => false);
       full.showMenu(); // the Menu button above the panel (HomeButton)
       click('button.tile', 'Progress');
-      full.progressView.confirm = () => false;
-      click('button', 'Reset progress');
+      expect(panel.textContent).not.toContain('Reset progress'); // moved off Progress, away from everyday buttons
+      click('button', 'Reset places');
+      full.resetPlacesView.confirm = () => false;
+      click('button', 'Reset everything');
       expect(progress.summary(repo.locations.map((l) => l.id)).seen).toBe(10);
-      full.progressView.confirm = () => true;
-      click('button', 'Reset progress');
+      full.resetPlacesView.confirm = () => true;
+      click('button', 'Reset everything');
       expect(progress.summary(repo.locations.map((l) => l.id)).seen).toBe(0);
+      expect(panel.querySelector('[role=status]').textContent).toBe('All progress reset. Every place is back to New.');
     });
     it('sends chosen old-rule mastered places back to a chosen level after confirming', () => {
       const [a, b] = repo.locations;
@@ -798,7 +809,7 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('.rank-ladder').textContent).toContain('FADM Fleet Admiral');
       click('button', 'Back');
       expect(panel.querySelector('h2').textContent).toBe('Your progress');
-      click('button', 'Menu');
+      full.showMenu(); // the Menu button above the panel (HomeButton)
       click('button.tile', 'Settings & help');
       click('button.link-row', 'Ranks & masteryWhat mastered means, every rank›');
       expect(panel.querySelector('h2').textContent).toBe('Ranks & mastery');

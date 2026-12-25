@@ -23,8 +23,7 @@ export class ShareView {
       el('h3', { text: 'Add to your home screen' }),
       el('p', {}, el('strong', { text: 'iPhone: ' }), 'open the link in Safari, tap Share, then "Add to Home Screen".'),
       el('p', {}, el('strong', { text: 'Android: ' }), 'open the link in Chrome, tap ⋮, then "Install app" or "Add to Home screen".'),
-      el('p', { class: 'fine', text: 'Once installed it opens like an app and works offline. When there is an update, a banner asks you to tap Update.' }),
-      el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+      el('p', { class: 'fine', text: 'Once installed it opens like an app and works offline. When there is an update, a banner asks you to tap Update.' }));
   }
 
   async share() {

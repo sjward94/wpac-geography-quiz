@@ -120,7 +120,7 @@ export class App {
       versionText: release.label,
     });
     this.progressView = progress ? new ProgressView(panel, {
-      repo, progress, onBack: () => this.showMenu(), onPractice: (locs) => this.practice(locs),
+      repo, progress, onPractice: (locs) => this.practice(locs),
       achievements: badges ? () => this.achievements() : null,
       onRanks: badges ? () => this.ranksView.render(() => this.progressView.render()) : null,
       onPathHelp: () => this.pathHelp.render(() => this.progressView.render()),

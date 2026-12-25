@@ -35,8 +35,7 @@ export class SettingsView {
         linkRow("What's new", this.versionText || 'Release notes', this.onWhatsNew),
         this.onAdmin ? linkRow('Admin', 'App owner: all group sessions', this.onAdmin) : null),
       el('p', { class: 'fine' }, 'Found a mistake or have an idea? ',
-        feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })),
-      el('div', { class: 'actions' }, el('button', { class: 'primary', text: 'Done', onClick: this.onBack })));
+        feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })));
   }
 }
 

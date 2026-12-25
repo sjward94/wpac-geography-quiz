@@ -17,14 +17,13 @@ export class ProgressView {
    * @param {object} deps
    * @param {object} deps.repo LocationRepository
    * @param {import('../storage/ProgressStore.js').ProgressStore} deps.progress
-   * @param {() => void} deps.onBack
    * @param {(locs: object[]) => void} deps.onPractice start a round on these places
    * @param {() => void} [deps.onRanks] open the Ranks & mastery screen
    * @param {() => void} [deps.onResetPlaces] open the Reset places screen
    * @param {(msg: string) => boolean} [deps.confirm]
    */
-  constructor(root, { repo, progress, onBack, onPractice, achievements = null, onRanks = null, onPathHelp = null, onResetPlaces = null, confirm = (m) => globalThis.confirm?.(m) }) {
-    Object.assign(this, { root, repo, progress, onBack, onPractice, achievements, onRanks, onPathHelp, onResetPlaces, confirm });
+  constructor(root, { repo, progress, onPractice, achievements = null, onRanks = null, onPathHelp = null, onResetPlaces = null }) {
+    Object.assign(this, { root, repo, progress, onPractice, achievements, onRanks, onPathHelp, onResetPlaces });
   }
 
   render() {
@@ -44,6 +43,12 @@ export class ProgressView {
         stat(`${seen}/${total}`, 'places seen')),
       seen ? null : el('p', { class: 'fine', text: 'Start with Study and your progress shows up here. A place is mastered once you can find it on the map and type its name after a 21-day gap.' }),
       this.pathBar(locs),
+      // What to do next comes before the long reference lists (categories, medals).
+      missed.length ? el('div', {},
+        el('h3', { text: 'Missed most' }),
+        el('ul', { class: 'missed' }, missed.map((m) => el('li', {},
+          el('span', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }), pathPips(m.p, { now: this.progress.now() })))),
+        el('button', { class: 'primary', text: 'Practice these', onClick: () => this.onPractice(missed.map((m) => m.loc)) })) : null,
       el('h3', { text: 'By category' }),
       el('div', { class: 'cat-progress' }, rows.map((r) => el('div', { class: 'cat-row' },
         el('span', { class: 'cat-name', text: r.label }),
@@ -53,15 +58,9 @@ export class ProgressView {
         el('span', { class: 'cat-pct', text: `${pct(r.mastered, r.total)}%` })))),
       el('p', { class: 'fine legend-line' }, el('i', { class: 'key mastered' }), ' mastered  ', el('i', { class: 'key seen' }), ' seen'),
       this.achievements ? this.medalGrid() : null,
-      missed.length ? el('div', {},
-        el('h3', { text: 'Missed most' }),
-        el('ul', { class: 'missed' }, missed.map((m) => el('li', {},
-          el('span', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }), pathPips(m.p, { now: this.progress.now() })))),
-        el('button', { class: 'primary', text: 'Practice these', onClick: () => this.onPractice(missed.map((m) => m.loc)) })) : null,
-      el('div', { class: 'actions' },
-        seen && this.onResetPlaces ? el('button', { class: 'ghost small', text: 'Reset places', onClick: () => this.onResetPlaces() }) : null,
-        seen ? el('button', { class: 'ghost small danger', text: 'Reset progress', onClick: () => this.reset() }) : null,
-        el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+      // Starting over lives inside Reset places, away from everyday buttons.
+      seen && this.onResetPlaces ? el('div', { class: 'actions' },
+        el('button', { class: 'ghost small', text: 'Reset places', onClick: () => this.onResetPlaces() })) : null);
   }
 
   /**
@@ -97,24 +96,44 @@ export class ProgressView {
         this.onRanks ? el('span', { class: 'rank-more', text: 'All ranks and what mastered means ›' }) : null));
   }
 
-  /** Medals by group: each family shows its best tier so far and the next goal. */
+  /**
+   * Medals you have, plus the few closest to earning (medalHighlights), with every family by
+   * group in one fold: the full list is long and mostly goals far off.
+   */
   medalGrid() {
     const { medals, medalCount } = this.achievements();
+    const { earned, closest } = medalHighlights(medals);
     return el('div', {},
       el('h3', { text: `Medals (${medalCount.earned} of ${medalCount.total})` }),
-      GROUPS.map((g) => {
-        const rows = medals.filter((m) => m.group === g.id);
-        return rows.length ? el('div', { class: 'medal-group' },
-          el('h4', { text: g.label }),
-          el('div', { class: 'medals' }, rows.map((m) => medalCard(m)))) : null;
-      }));
+      earned.length ? el('div', { class: 'medals medals-earned' }, earned.map((m) => medalCard(m))) : null,
+      closest.length ? [el('h4', { text: 'Closest to earning' }), el('div', { class: 'medals medals-next' }, closest.map((m) => medalCard(m)))] : null,
+      el('details', { class: 'custom all-medals' },
+        el('summary', { text: 'All medals' }),
+        GROUPS.map((g) => {
+          const rows = medals.filter((m) => m.group === g.id);
+          return rows.length ? el('div', { class: 'medal-group' },
+            el('h4', { text: g.label }),
+            el('div', { class: 'medals' }, rows.map((m) => medalCard(m)))) : null;
+        })));
   }
+}
 
-  reset() {
-    if (!this.confirm('Reset your progress? Smart review starts over. Best scores and lists are kept.')) return;
-    this.progress.reset();
-    this.render();
-  }
+/** How many unearned medal families "Closest to earning" shows. */
+export const CLOSEST_MEDALS = 3;
+
+/**
+ * Splits medal rows (medals.medalRows) into families with a tier earned, and the
+ * CLOSEST_MEDALS families with none yet that are furthest towards their first tier.
+ */
+export function medalHighlights(rows, count = CLOSEST_MEDALS) {
+  const earned = rows.filter((m) => m.best);
+  const share = (m) => (m.next?.target ? Math.min(1, m.value / m.next.target) : 0);
+  const closest = rows.filter((m) => !m.best && m.next)
+    .map((m, i) => ({ m, i, s: share(m) }))
+    .sort((a, b) => b.s - a.s || a.i - b.i) // ties keep the medal list's order
+    .slice(0, count)
+    .map(({ m }) => m);
+  return { earned, closest };
 }
 
 function stat(value, label) {

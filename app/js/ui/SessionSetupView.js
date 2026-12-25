@@ -49,7 +49,7 @@ export class SessionSetupView {
       el('label', { class: 'row' }, el('input', { type: 'checkbox', name: 'anonymous' }),
         el('span', {}, el('strong', { text: 'Anonymous' }), ": don't ask for names. You see group totals and weak areas only.")),
       this.error,
-      el('div', { class: 'actions' }, el('button', { type: 'button', class: 'ghost', text: 'Menu', onClick: this.onBack }), this.button));
+      el('div', { class: 'actions' }, this.button));
     const led = this.led();
     replace(this.root,
       el('h2', { text: 'Run a group session' }),

@@ -16,7 +16,6 @@ export class RoutesView {
         const status = best ? `${best.score >= best.total ? '✓ ' : ''}Best ${best.score}/${best.total}` : `${r.steps.length} steps`;
         return el('button', { type: 'button', class: `preset route${best && best.score >= best.total ? ' cleared' : ''}`, onClick: () => this.onPick(r) },
           el('strong', { text: r.name }), el('span', { text: status }));
-      })),
-      el('div', { class: 'actions' }, el('button', { class: 'ghost', text: 'Menu', onClick: this.onBack })));
+      })));
   }
 }
