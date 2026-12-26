@@ -113,6 +113,7 @@ describe('App with real data and views', () => {
     const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });
     fresh.showMenu();
     click('button.start-here');
+    expect(panel.querySelector('input[name=place-search]')).toBeNull(); // no search on the 5-place intro
     const studied = fresh.studyList.map((l) => l.id);
     for (let i = 0; i < 4; i++) click('button.got-it');
     expect(panel.querySelector('.place-name').textContent).toBe(repo.get(studied[4]).name);
@@ -581,6 +582,20 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('.missed').textContent).toContain(repo.get(missedId).name);
       click('button', 'Practice these');
       expect(full.round.session.questions.map((q) => q.target.id)).toEqual([missedId]);
+    });
+
+    it('tells a newcomer with a low daily score that low scores are normal, and points to Continue learning', () => {
+      playDaily(() => false);
+      const note = panel.querySelector('.newcomer-note');
+      expect(note.textContent).toContain('same 10 for everyone');
+      click('button', 'Continue learning');
+      expect(full.config.daily).toBeFalsy();
+    });
+
+    it('leaves the daily results plain once a player has studied a fair number of places', () => {
+      repo.locations.slice(0, 20).forEach((l) => progress.gotIt(l.id, 'study')); // 20, or every place in a small bank
+      playDaily(() => false);
+      expect(panel.querySelector('.newcomer-note')).toBeNull();
     });
 
     it('resets progress only after confirming', () => {

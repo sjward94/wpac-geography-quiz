@@ -21,6 +21,7 @@ import { ProgressView } from './ProgressView.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { dailyPick, dailyModes, dailySeed, answerMarks, dailyShareText, formatScore, isLegacyResult } from '../quiz/daily.js';
 import { seededRandom } from '../quiz/random.js';
+import { el } from './dom.js';
 import { LEVELS, MAX_LEVEL } from '../quiz/scoring.js';
 import { dayKey, dayLabel } from '../time/day.js';
 import { locationsInView } from '../geo/inView.js';
@@ -53,6 +54,8 @@ const TICK_MS = 250;
 const DAILY_SIZE = 10;
 const STANDING_TTL_MS = 60_000;
 const START_HERE_COUNT = 5;
+/** Below this many places studied, a low daily score gets a word of context (newcomerDailyNote). */
+export const NEWCOMER_STUDIED = 20;
 /** Every category, all levels, whole area, find on map. */
 const WHOLE_MAP = Object.freeze({ categories: CATEGORIES.map((c) => c.id), mode: MODES.MAP_CLICK, timerMin: 0, maxDifficulty: MAX_LEVEL, region: 'both' });
 const CATEGORY_RANK = new Map(CATEGORIES.map((c, i) => [c.id, i]));
@@ -422,7 +425,7 @@ export class App {
   startStudy(pool, { openFirst = false } = {}) {
     this.studyList = studyOrder(pool);
     this.studyIndex = -1;
-    this.study.render();
+    this.study.render({ search: this.config?.preset !== 'Start here' }); // no search box on the 5-place intro
     this.study.setPosition(-1, this.studyList.length);
     this.showStudyMap();
     if (openFirst && this.studyList.length) this.studyStep(1);
@@ -631,8 +634,22 @@ export class App {
         text: dailyShareText({ day, ...shown }, this.shareUrl),
         note: first ? null : `This was a replay. Your first try today (${formatScore(shown.score, shown.total)}) is the one that counts.`,
       },
+      notice: this.newcomerDailyNote(summary),
       extra: this.leaderboardExtra(),
     });
+  }
+
+  /**
+   * The daily is the same 10 for everyone, across all 5 levels, so a newcomer's first scores are
+   * low. Below half marks and with few places studied, say so and point to Continue learning.
+   */
+  newcomerDailyNote({ score, total }) {
+    if (!this.progress || !total || score / total >= 0.5) return null;
+    const studied = this.repo.locations.filter((l) => cleared(this.progress.get(l.id), STUDY) > 0).length;
+    if (studied >= Math.min(NEWCOMER_STUDIED, this.repo.locations.length)) return null;
+    return el('div', { class: 'newcomer-note' },
+      el('p', { text: "The daily mixes every level, from Basic to Expert, so low scores are normal at first. It's the same 10 for everyone, and it gets easier as you learn." }),
+      el('button', { type: 'button', class: 'primary', text: 'Continue learning', onClick: () => this.continueLearning() }));
   }
 
   /** Under daily results: the post box until today's score is posted, then a link to the standings. */

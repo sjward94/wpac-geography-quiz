@@ -403,7 +403,7 @@ function section(title, ...children) {
 
 /** @param {{rank: number|null, players: number}} s */
 export function standingText({ rank, players }) {
-  if (!players) return 'No scores yet this week. Be first';
+  if (!players) return 'No scores yet. Be first';
   if (rank) return `You're #${rank} of ${players} this week`;
   return `${players} ${players === 1 ? 'player' : 'players'} this week · see who's on top`;
 }

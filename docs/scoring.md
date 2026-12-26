@@ -130,6 +130,9 @@ flowchart LR
 - The daily picks 4 Basic, 4 Intermediate-or-Proficient and 2 Advanced-or-Expert places (the old 1-3 bands, `legacyBand`),
   so the 5-level change did not alter any day's places (checked for 60 days against the old code and data).
 - Everyone gets the same 10 places, so everyone's total is the same and scores are directly comparable.
+- Stephen chose to keep one daily for everyone (12-26) rather than an easier starter daily. Instead, a newcomer (fewer than 20 places
+  studied) who scores under half sees a short note on the results that the daily mixes every level, with a Continue learning button
+  (`App.newcomerDailyNote`).
 - The leaderboard stores points out of the day's total (100-500). `post_daily_score` refuses the old count format
   (total 10), so a week's sum never mixes counts with points. A daily played before the update keeps its old
   "8/10" form on the device and isn't offered for posting.
