@@ -13,6 +13,17 @@ export class ResultsView {
     Object.assign(this, { lists, missedIds, nav });
   }
 
+  /**
+   * Points rounds open on a score card: the percentage as a ring beside the points. Modes with a
+   * title of their own (blitz, transit, cards) keep a plain heading.
+   */
+  headline({ title, pct, points, line }) {
+    if (title) return [el('h2', { text: title }), el('p', { text: line })];
+    return [el('div', { class: 'scorecard' },
+      el('div', { class: 'ring', role: 'img', 'aria-label': `${pct}% of the points`, style: { '--p': String(pct) } }, el('span', { text: `${pct}%`, 'aria-hidden': 'true' })),
+      el('div', {}, el('h2', { text: points }), el('p', { text: line })))];
+  }
+
   /** Daily challenge: share the score as text (share sheet on phones, clipboard elsewhere). */
   shareBlock({ text, note }) {
     const status = el('p', { class: 'fine', 'aria-live': 'polite' });
@@ -90,8 +101,8 @@ export class ResultsView {
     const weight = weightLabel(pointsMode);
     const weighting = weight ? ` · ${weight} points` : '';
     replace(this.root,
-      el('h2', { text: title ?? `${score} / ${total} pts (${pct}%)` }),
-      el('p', { text: subtitle ?? `${timedOut ? "Time's up. " : ''}${right}Time ${formatDuration(elapsedMs)}${hints}${weighting}` }),
+      ...this.headline({ title, pct, points: `${score} / ${total} pts`,
+        line: subtitle ?? `${timedOut ? "Time's up. " : ''}${right}Time ${formatDuration(elapsedMs)}${hints}${weighting}` }),
       celebrate ? celebration(celebrate) : null,
       isBest && score > 0 ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
       notice,

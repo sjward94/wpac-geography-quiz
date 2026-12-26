@@ -111,7 +111,11 @@ Shapes are not clickable on their own. A tap on the map is projected to pixels a
 - `storage/Settings` holds the larger-text setting (`html.large-text`) and the first-run tips flag.
 
 ## Visual design
-- **Type scale:** every text size is one of five CSS variables (`--fs-xs` 0.75, `--fs-sm` 0.875, `--fs-md` 1, `--fs-lg` 1.15, `--fs-xl` 1.3 rem), set on `:root` in `styles.css`. Use these rather than new sizes. The join code is the one exception.
+- **Type scale:** every text size is one of five CSS variables (`--fs-xs` 0.75, `--fs-sm` 0.875, `--fs-md` 1, `--fs-lg` 1.15, `--fs-xl` 1.3 rem), or one of three display sizes for the narrower display font (`--fd-sm` 1.25, `--fd-md` 1.5, `--fd-lg` 1.75 rem), set on `:root` in `styles.css`. Use these rather than new sizes. The join code is the one exception.
+- **Display font:** Barlow Condensed 600/700 (`--display`, SIL OFL, `app/fonts/`, cached by the service worker) for screen titles, questions, card names, the menu header and the score ring. Body text stays the system font.
+- **Cards:** menu cards, settings rows, answer choices and the rank card are filled (`--card`) with a soft shadow (`--shadow`) and no outline. A colored strip on the left edge marks Today (gold), Continue (blue) and Start here (green). Borders are transparent, so right/wrong answers can still color them.
+- **Menu header:** `MenuView.hero` shows the compass, the name and, once you've started, rank, streak and places seen (`App.heroStats`, read-only so medals are still announced where they're earned).
+- **Score ring:** points rounds open their results on `.scorecard`: a conic-gradient ring with the percentage beside the points (`ResultsView.headline`). Blitz, transit and cards keep their own headings.
 - **Headings:** `h2` is the screen title; every `h3` is a section label in small grey capitals (the menu's TODAY / PRACTICE style). Card headings that need normal text (the install tip) override it locally.
 - **Gold on the menu means Today:** only the daily challenge and leaderboard strip use `--gold`. Challenges and group training cards are neutral. Elsewhere gold marks hints, close answers, ranks and medals.
 - **Round bar:** QuizView's Hint / Give up / Next row (`.round-bar`) is `position: sticky` at the bottom of the panel, so it stays in the same place even when the place notes after an answer are long.

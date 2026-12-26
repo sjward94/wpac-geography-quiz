@@ -96,5 +96,6 @@ docs/                    # architecture, data format, deployment
 ## Data and licences
 - Basemap: [Natural Earth](https://www.naturalearthdata.com/) 1:50m admin-0 countries and 1:10m bathymetry, public domain.
 - Map library: [Leaflet](https://leafletjs.com/), BSD-2-Clause (see `app/vendor/leaflet/LICENSE`).
+- Display font: [Barlow Condensed](https://github.com/jpt/barlow), SIL Open Font License 1.1 (see `app/fonts/LICENSE-barlow-condensed.txt`).
 - Session QR codes: [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) by Kazuhiko Arase, MIT (see `app/vendor/qrcode-generator/LICENSE`). QR Code is a registered trademark of DENSO WAVE INCORPORATED.
 - Quiz items: compiled from public sources listed per item in `sources`.

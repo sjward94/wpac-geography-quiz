@@ -1,24 +1,34 @@
+/* Display font for titles, questions and card names: Barlow Condensed (SIL OFL 1.1, fonts/LICENSE-barlow-condensed.txt).
+   Served from the app and cached by the service worker, so it works offline; swap keeps text visible while it loads. */
+@font-face { font-family: "Barlow Condensed"; font-weight: 600; font-display: swap; src: url("../fonts/barlow-condensed-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow Condensed"; font-weight: 700; font-display: swap; src: url("../fonts/barlow-condensed-latin-700-normal.woff2") format("woff2"); }
 :root {
-  /* Type scale: every text size in the app is one of these five (plus the big join code). */
+  /* Type scale: every text size is one of these five, or one of the three display sizes below (plus the big join code). */
+  --display: "Barlow Condensed", system-ui, sans-serif;
   --fs-xs: 0.75rem; --fs-sm: 0.875rem; --fs-md: 1rem; --fs-lg: 1.15rem; --fs-xl: 1.3rem;
+  /* The display font is narrow, so it runs a step larger: card names, screen titles, the menu header and score ring. */
+  --fd-sm: 1.25rem; --fd-md: 1.5rem; --fd-lg: 1.75rem;
   --bg: #14213d; --panel: #1b2a4a; --text: #eef2f7; --muted: #a9b4c7;
   --accent: #4cc9f0; --ok: #06d6a0; --bad: #ff7a93; --ocean: #0d1b2a;
   --border: #34466e; --button: #24365e; --surface: #0f1a33; --on-accent: #0b132b; --gold: #ffd166;
+  --card: #22345a; --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   color-scheme: dark;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color: var(--text); background: var(--bg);
 }
 /* Light theme: chosen in the menu, or following the phone when set to Auto. The map keeps its sea colours. */
 html[data-theme="light"] {
-  --bg: #e9eef5; --panel: #ffffff; --text: #14213d; --muted: #55617a;
+  --bg: #e9eef5; --text: #14213d; --muted: #55617a;
   --accent: #005f8f; --ok: #08694a; --bad: #c9184a; --border: #c5cfdf; --button: #eef2f8;
   --surface: #f1f5fb; --on-accent: #ffffff; --gold: #9a6200; color-scheme: light;
+  --panel: #f4f7fb; --card: #ffffff; --shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(15, 30, 60, 0.10);
 }
 @media (prefers-color-scheme: light) {
   html:not([data-theme]) {
-    --bg: #e9eef5; --panel: #ffffff; --text: #14213d; --muted: #55617a;
+    --bg: #e9eef5; --text: #14213d; --muted: #55617a;
     --accent: #005f8f; --ok: #08694a; --bad: #c9184a; --border: #c5cfdf; --button: #eef2f8;
     --surface: #f1f5fb; --on-accent: #ffffff; --gold: #9a6200; color-scheme: light;
+  --panel: #f4f7fb; --card: #ffffff; --shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 4px 14px rgba(15, 30, 60, 0.10);
   }
 }
 * { box-sizing: border-box; }
@@ -388,7 +398,6 @@ h3.section { margin: 14px 0 6px; font-size: var(--fs-xs); font-weight: 700; lett
 
 /* Accessibility and tap targets (small phones) */
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-h2.app-title { font-size: var(--fs-xl); margin: 4px 0 8px; display: flex; align-items: center; gap: 10px; }
 .app-mark { flex: none; border-radius: 7px; }
 select { min-height: 40px; padding: 4px 8px; border-radius: 8px; }
 input[type=text], input[type=search], input[type=password], .field input { min-height: 44px; }
@@ -509,3 +518,42 @@ ul.missed li .path-pips { margin: 2px 0 6px; }
   border-top: 1px solid var(--border); }
 .round-bar:empty, .round-bar:not(:has(button:not([hidden]))) { display: none; }
 .panel:has(> .round-bar) { scroll-padding-bottom: 72px; }
+
+/* ---- Look (v1.62.0): display font, filled cards, menu header, score ring ---- */
+h2, .prompt, .preset strong, .tile span, .rank-card strong, .stat strong, .join-code, .link-row strong {
+  font-family: var(--display); letter-spacing: 0.01em; }
+h2 { font-size: var(--fd-md); font-weight: 700; }
+h2.prompt { font-size: var(--fd-md); }
+.preset strong, .link-row strong { font-size: var(--fd-sm); font-weight: 600; }
+.tile span { font-size: var(--fs-md); font-weight: 600; }
+/* Filled cards with a soft shadow instead of outlines. A transparent border keeps sizes and lets states (right/wrong) color it. */
+.preset, details.custom, .tile, .link-row, .board-strip, .choice, .rank-card, .scorecard {
+  background: var(--card); border: 1px solid transparent; border-radius: 14px; box-shadow: var(--shadow); }
+.choice { font-weight: 600; }
+.choice.eliminated { box-shadow: none; }
+/* Edge strips say what a card is: gold for Today, blue for Continue, green for Start here. */
+.preset.daily, .board-strip, .preset.continue, .preset.start-here { position: relative; padding-left: 18px; border-color: transparent; border-width: 1px; }
+.preset.daily::before, .board-strip::before, .preset.continue::before, .preset.start-here::before {
+  content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 5px; border-radius: 0 4px 4px 0; background: var(--gold); }
+.preset.continue::before { background: var(--accent); }
+.preset.start-here::before { background: var(--ok); }
+/* Menu header card: compass, name, and rank / streak / places seen (MenuView.hero). Same colors in both themes. */
+.hero { margin: 4px 0 10px; border-radius: 16px; padding: 16px 16px 14px; color: #fff; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #0d1b2a 0%, #14365c 55%, #1d6a8f 100%); }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 170px; height: 170px; border-radius: 50%;
+  border: 2px solid rgba(76, 201, 240, 0.35); pointer-events: none; }
+.hero-top { display: flex; align-items: center; gap: 12px; }
+.hero h2 { margin: 0; color: #fff; font-size: var(--fd-lg); line-height: 1; text-transform: uppercase; letter-spacing: 0.02em; }
+.hero-sub { font-size: var(--fs-xs); opacity: 0.8; letter-spacing: 0.08em; text-transform: uppercase; margin-top: 3px; }
+.hero-stats { display: flex; gap: 8px; margin-top: 14px; }
+.hero-stat { flex: 1; min-width: 0; background: rgba(255, 255, 255, 0.10); border-radius: 10px; padding: 6px 8px; }
+.hero-stat strong { display: block; font-family: var(--display); font-size: var(--fd-sm); color: #ffd166; line-height: 1.1; }
+.hero-stat span { font-size: var(--fs-xs); opacity: 0.85; }
+/* Results: the percentage as a ring beside the points (ResultsView). */
+.scorecard { display: flex; align-items: center; gap: 16px; padding: 14px; margin: 6px 0 10px; }
+.ring { width: 96px; height: 96px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: conic-gradient(var(--accent) calc(var(--p, 0) * 1%), var(--border) 0); }
+.ring span { width: 76px; height: 76px; border-radius: 50%; background: var(--card); display: grid; place-items: center;
+  font-family: var(--display); font-weight: 700; font-size: var(--fd-lg); }
+.scorecard h2 { margin: 0; }
+.scorecard p { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-sm); }

@@ -116,6 +116,18 @@ describe('App with real data and views', () => {
     expect([...bar.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Hint', 'Give up', 'Skip']);
   });
 
+  it('opens the menu on a header card with rank, streak and places seen once you have started', () => {
+    const progress = new ProgressStore(localStorage);
+    const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });
+    fresh.showMenu();
+    expect(panel.querySelector('.hero .app-title').textContent).toBe('Western Pacific Geography');
+    expect(panel.querySelector('.hero-stats')).toBeNull(); // a newcomer sees Start here, not empty stats
+    progress.gotIt(repo.locations[0].id, 'study');
+    fresh.showMenu();
+    const stats = [...panel.querySelectorAll('.hero-stat')].map((s) => s.textContent);
+    expect(stats).toEqual(['SRSeaman Recruit', '1 daystreak', `1/${repo.locations.length}places seen`]);
+  });
+
   it('ends Start here with a finish screen that leads to Cards', () => {
     const progress = new ProgressStore(localStorage);
     const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });
@@ -993,7 +1005,9 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('.feedback').textContent).toBe(`Correct: ${target.name} · +${pointsFor(target.difficulty)} pts`);
       click('button.primary');
     }
-    expect(panel.querySelector('h2').textContent).toBe(`${total} / ${total} pts (100%)`);
+    expect(panel.querySelector('h2').textContent).toBe(`${total} / ${total} pts`);
+    expect(panel.querySelector('.scorecard .ring').textContent).toBe('100%'); // the score ring
+    expect(panel.querySelector('.ring').style.getPropertyValue('--p')).toBe('100');
     expect(panel.textContent).toContain(`${n} of ${n} right`);
     expect(panel.textContent).toContain('New best on this device.');
     expect(new ScoreStore(localStorage).best('multiple-choice', ['base_cn', 'base_ru', 'level<=3'])).toMatchObject({ score: total, total });
