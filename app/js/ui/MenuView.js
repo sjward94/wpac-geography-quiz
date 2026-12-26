@@ -1,6 +1,7 @@
 import { NO_HOME_ATTR } from './HomeButton.js';
 import { el, replace } from './dom.js';
 import { segmented } from './segmented.js';
+import { icon, appMark } from './icons.js';
 import { CATEGORIES } from '../data/categories.js';
 import { MODES } from '../quiz/QuestionGenerator.js';
 import { feedbackLink, FEEDBACK_CONFIG } from '../feedback.js';
@@ -73,7 +74,7 @@ export class MenuView {
           el('strong', { text: 'Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
     ];
     replace(this.root,
-      el('h2', { class: 'app-title', text: 'Western Pacific Geography', [NO_HOME_ATTR]: true }),
+      el('h2', { class: 'app-title', [NO_HOME_ATTR]: true }, appMark(), el('span', { text: 'Western Pacific Geography' })),
       this.startHereCard(),
       isNew ? this.sessionOnly() : null,
       // Until the first answer, one clear way in: everything else waits behind one fold.
@@ -154,12 +155,12 @@ export class MenuView {
   /** Equal tiles for the screens about you and the app, instead of a pile of small buttons. */
   tiles() {
     const items = [
-      this.onProgress ? ['Progress', () => this.onProgress()] : null,
-      this.lists ? ['My lists', () => this.onManageLists?.()] : null,
-      this.onSettings ? ['Settings & help', () => this.onSettings()] : null,
+      this.onProgress ? ['Progress', 'progress', () => this.onProgress()] : null,
+      this.lists ? ['My lists', 'lists', () => this.onManageLists?.()] : null,
+      this.onSettings ? ['Settings & help', 'settings', () => this.onSettings()] : null,
     ].filter(Boolean);
-    return items.length ? el('nav', { class: 'tiles', 'aria-label': 'More' }, items.map(([label, onClick]) =>
-      el('button', { type: 'button', class: 'tile', onClick }, el('span', { text: label })))) : null;
+    return items.length ? el('nav', { class: 'tiles', 'aria-label': 'More' }, items.map(([label, name, onClick]) =>
+      el('button', { type: 'button', class: 'tile', onClick }, icon(name), el('span', { text: label })))) : null;
   }
 
   /** For a new user: an open group session goes above the fold, the rest of Today below it. */

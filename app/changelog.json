@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.61.0",
+    "date": "2026-12-26",
+    "notes": [
+      "Hint, Give up and Next now stay pinned at the bottom of the screen during a round, so Next is never cut off after an answer",
+      "On the menu, gold now marks only today's daily challenge and the leaderboard. Challenges and group training use plain cards",
+      "Tidier text: fewer text sizes, and section headings look the same on every screen",
+      "Progress, My lists and Settings & help have icons, and the app's compass mark sits beside its name"
+    ]
+  },
+  {
     "version": "1.59.0",
     "date": "2026-12-26",
     "notes": [

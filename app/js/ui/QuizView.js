@@ -34,7 +34,9 @@ export class QuizView {
       this.typeForm,
       this.feedback,
       // No Quit here: the Menu button above the panel ends the round.
-      el('div', { class: 'actions' }, compact ? null : this.hintBtn, compact ? null : this.giveUpBtn, this.nextBtn));
+      // Pinned to the bottom of the panel (CSS .round-bar), so Hint, Give up and Next stay in the same
+      // place under your thumb even when the place notes below the answer are long.
+      el('div', { class: 'actions round-bar' }, compact ? null : this.hintBtn, compact ? null : this.giveUpBtn, this.nextBtn));
   }
 
   /** Text box for type-the-name; no autocorrect, so the phone doesn't "fix" place names. */

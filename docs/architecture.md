@@ -108,6 +108,13 @@ Shapes are not clickable on their own. A tap on the map is projected to pixels a
 - Bases, capitals and ports are drawn as `divIcon` markers (`markerKind`): a CSS shape per base operator (`.base-marker.op-*`), a star for capitals and a dark dot for ports (`.place-marker.*`), plus state classes, so colour is not the only cue.
 - `storage/Settings` holds the larger-text setting (`html.large-text`) and the first-run tips flag.
 
+## Visual design
+- **Type scale:** every text size is one of five CSS variables (`--fs-xs` 0.75, `--fs-sm` 0.875, `--fs-md` 1, `--fs-lg` 1.15, `--fs-xl` 1.3 rem), set on `:root` in `styles.css`. Use these rather than new sizes. The join code is the one exception.
+- **Headings:** `h2` is the screen title; every `h3` is a section label in small grey capitals (the menu's TODAY / PRACTICE style). Card headings that need normal text (the install tip) override it locally.
+- **Gold on the menu means Today:** only the daily challenge and leaderboard strip use `--gold`. Challenges and group training cards are neutral. Elsewhere gold marks hints, close answers, ranks and medals.
+- **Round bar:** QuizView's Hint / Give up / Next row (`.round-bar`) is `position: sticky` at the bottom of the panel, so it stays in the same place even when the place notes after an answer are long.
+- **Icons:** `ui/icons.js` draws the menu tile icons (line art in `currentColor`, `aria-hidden`) and the compass mark beside the app title (same drawing as `icons/icon.svg`). No icon font, no emoji.
+
 ## Hints and giving up
 One hint per question. Map-click zooms toward the target's general area (offset so it is not dead centre). Multiple choice removes two wrong options. A right answer after a hint earns half points; the results screen shows how many hints were used. "Give up" reveals the answer and counts as missed, so it appears in "Retry missed". Skip (moves on without showing the answer) appears only when a clock runs: timed rounds and the blitz (`canSkip` in `QuizView.renderQuestion`).
 
