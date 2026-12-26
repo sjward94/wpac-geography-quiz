@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.62.0",
+    "date": "2026-12-26",
+    "notes": [
+      "A new look: the menu opens on a header card with your rank, streak and places seen",
+      "Titles, questions and card names use a tall, narrow display font. It's saved in the app, so it works offline",
+      "Cards are filled with a soft shadow instead of outlined. A colored edge marks Today, Continue learning and Start here",
+      "Results show your percentage as a score ring beside the points"
+    ]
+  },
+  {
     "version": "1.61.0",
     "date": "2026-12-26",
     "notes": [

@@ -30,7 +30,7 @@ import { TransitMode } from '../modes/TransitMode.js';
 import { CardsMode, CARDS } from '../modes/CardsMode.js';
 import { RoutesView } from './RoutesView.js';
 import { CardsView } from './CardsView.js';
-import { buildStats, rankFor } from '../quiz/achievements.js';
+import { buildStats, rankFor, RANKS } from '../quiz/achievements.js';
 import { allMedalIds, describeMedal, medalRows, medalTierCounts, MEDAL_TIER_MAX } from '../quiz/medals.js';
 import { estimateLifetimePoints } from '../quiz/lifetimePoints.js';
 import { RanksView } from './RanksView.js';
@@ -123,6 +123,7 @@ export class App {
     this.round = null;
     this.timerId = null;
     this.menu = new MenuView(panel, {
+      heroStats: progress ? () => this.heroStats() : null,
       available: repo.availableCategories(),
       bestFor: (cfg) => (cfg.region === 'view' ? null : scores.best(cfg.mode, scoreKey(cfg))),
       onStart: (cfg) => this.start(cfg),
@@ -670,6 +671,13 @@ export class App {
 
   stats() {
     return buildStats({ locations: this.repo.locations, progress: this.progress, daily: this.daily, blitz: this.blitz, routes: this.routes, routeStore: this.routeStore, points: this.points });
+  }
+
+  /** Rank, streak and places seen for the menu's header card. Reads only: medals are recorded where they're announced. */
+  heroStats() {
+    const stats = this.stats();
+    const rank = rankFor(stats);
+    return { abbr: RANKS[rank.index].abbr, rank: rank.name, streak: stats.streak, seen: stats.seen, total: stats.total };
   }
 
   /** Rank and every medal (earned or not) for the Progress and Ranks screens. */

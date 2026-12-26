@@ -45,8 +45,8 @@ export class MenuView {
    * @param {HTMLElement} root
    * @param {object} deps
    */
-  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null, onJoinSession = null, onRunSession = null, openSession = null, onOpenSession = null, onStartHere = null, isNew = null, onContinue = null, onPathHelp = null }) {
-    Object.assign(this, { onContinue, onPathHelp, root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing, onJoinSession, onRunSession, openSession, onOpenSession, onStartHere, isNew });
+  constructor(root, { levelCount = null, available, bestFor, onStart, onWhatsNew, versionText = '', lists = null, onManageLists, onSettings = null, settings = null, reviewStatus = null, daily = null, onDaily, onProgress, onBlitz = null, blitzBest = () => 0, onTransit = null, onLeaderboard = null, standing = null, onJoinSession = null, onRunSession = null, openSession = null, onOpenSession = null, onStartHere = null, isNew = null, onContinue = null, onPathHelp = null, heroStats = null }) {
+    Object.assign(this, { onContinue, onPathHelp, heroStats, root, levelCount, available, bestFor, onStart, onWhatsNew, versionText, lists, onManageLists, onSettings, settings, reviewStatus, daily, onDaily, onProgress, onBlitz, blitzBest, onTransit, onLeaderboard, standing, onJoinSession, onRunSession, openSession, onOpenSession, onStartHere, isNew });
   }
 
   /**
@@ -74,7 +74,7 @@ export class MenuView {
           el('strong', { text: 'Run a session' }), el('span', { text: 'Quiz a group, see weak areas live' })))) : null,
     ];
     replace(this.root,
-      el('h2', { class: 'app-title', [NO_HOME_ATTR]: true }, appMark(), el('span', { text: 'Western Pacific Geography' })),
+      this.hero(isNew),
       this.startHereCard(),
       isNew ? this.sessionOnly() : null,
       // Until the first answer, one clear way in: everything else waits behind one fold.
@@ -156,6 +156,22 @@ export class MenuView {
     const s = this.reviewStatus(this.level, id);
     if (s.ready) return s.ready > 99 ? '99+' : String(s.ready);
     return !s.waiting && !s.done && s.locked ? 'locked' : null;
+  }
+
+  /**
+   * The header card: compass, the app's name and, once you've started, your rank, streak and
+   * places seen, so the menu opens on where you stand.
+   */
+  hero(isNew) {
+    const s = !isNew && this.heroStats ? this.heroStats() : null;
+    const stat = (value, label) => el('div', { class: 'hero-stat' }, el('strong', { text: value }), el('span', { text: label }));
+    return el('header', { class: 'hero', [NO_HOME_ATTR]: true },
+      el('div', { class: 'hero-top' }, appMark(44),
+        el('div', {}, el('h2', { class: 'app-title', text: 'Western Pacific Geography' }), el('p', { class: 'hero-sub', text: 'Unclassified practice' }))),
+      s ? el('div', { class: 'hero-stats' },
+        stat(s.abbr, s.rank),
+        stat(`${s.streak} ${s.streak === 1 ? 'day' : 'days'}`, 'streak'),
+        stat(`${s.seen}/${s.total}`, 'places seen')) : null);
   }
 
   /** Equal tiles for the screens about you and the app, instead of a pile of small buttons. */
