@@ -2,6 +2,7 @@ import { pointsFor } from '../quiz/scoring.js';
 import { el } from '../ui/dom.js';
 import { pickSessionPlaces, sessionAnswers, weakAreas } from '../sessions/sessionReport.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
+import { SessionOutbox } from '../sessions/SessionOutbox.js';
 import { SessionSetupView } from '../ui/SessionSetupView.js';
 import { SessionHostView } from '../ui/SessionHostView.js';
 import { SessionJoinView } from '../ui/SessionJoinView.js';
@@ -14,10 +15,13 @@ import { AdminView } from '../ui/AdminView.js';
 export class SessionMode {
   /**
    * @param {import('../ui/App.js').App} app
-   * @param {{client: import('../sessions/SessionClient.js').SessionClient, store: import('../sessions/SessionStore.js').SessionStore, shareUrl: string}} deps
+   * @param {{client: import('../sessions/SessionClient.js').SessionClient, store: import('../sessions/SessionStore.js').SessionStore, shareUrl: string, notify?: (text: string) => void}} deps
+   *   notify: tells the player about results sent after they left the results screen
    */
-  constructor(app, { client, store, shareUrl }) {
+  constructor(app, { client, store, shareUrl, notify = () => {} }) {
     Object.assign(this, { app, client, store, shareUrl });
+    this.notify = notify;
+    this.outbox = new SessionOutbox({ client, store, onSettled: (entry, res) => this.reportSent(entry, res) });
     const back = () => app.showMenu();
     this.setupView = new SessionSetupView(app.panel, {
       available: app.repo.availableCategories(),
@@ -39,6 +43,7 @@ export class SessionMode {
       name: () => store.name,
       find: (code) => client.get(code),
       done: (code) => store.doneFor(code),
+      pending: (code) => store.pendingFor(code)?.result,
       onStart: (session, name) => this.start(session, name),
       onBack: back,
     });
@@ -63,9 +68,10 @@ export class SessionMode {
 
   /** Open sessions in groups this phone has joined, for the menu banner. */
   async openSession() {
+    this.sendPending();
     const res = await this.client.openIn(this.store.groups);
     if (!res.ok) return null;
-    return res.sessions.find((s) => !this.store.doneFor(s.code) && !this.store.tokenFor(s.code)) ?? null;
+    return res.sessions.find((s) => !this.store.doneFor(s.code) && !this.store.pendingFor(s.code) && !this.store.tokenFor(s.code)) ?? null;
   }
 
   async create(form) {
@@ -109,33 +115,47 @@ export class SessionMode {
     });
   }
 
-  /** Shows the score at once and sends the answers; offers a retry if the send fails. */
+  /** Sends any results that couldn't get out earlier. */
+  sendPending() {
+    return this.outbox.flush();
+  }
+
+  /** A result was delivered or refused: on the results screen if it's still open, else as a notice. */
+  reportSent({ payload, title }, res) {
+    if (this.sentLine?.code === payload.code && this.sentLine.status.isConnected) return this.sentLine.show(res);
+    const ok = res.ok || res.error === 'already-posted';
+    return this.notify(ok ? `Your results for ${title} were sent to your leader.` : `Your results for ${title} couldn't be sent. ${sessionErrorText(res.error)}`);
+  }
+
+  /** Shows the score at once and sends the answers; with no signal they stay saved and go later. */
   finish(summary) {
     const { session, name } = this.current;
-    const payload = { code: session.code, name, device: this.app.settings?.deviceId ?? 'device-unknown', answers: sessionAnswers(this.app.round.session.answers), elapsedMs: summary.elapsedMs };
-    const status = el('p', { class: 'fine', 'aria-live': 'polite', text: 'Sending to your leader…' });
-    const retry = el('button', { type: 'button', class: 'small', text: 'Try again', hidden: true, onClick: () => send() });
-    const send = async () => {
-      retry.hidden = true;
-      status.textContent = 'Sending to your leader…';
-      const res = await this.client.submit(payload);
-      if (res.ok || res.error === 'already-posted') {
-        this.store.markDone(session.code, { score: summary.score, total: summary.total });
-        status.className = 'fine ok';
-        status.textContent = res.ok
-          ? `✓ Sent to your leader. Group so far: ${res.group.count} done, average ${res.group.avgPct}%.`
-          : sessionErrorText('already-posted');
-      } else {
-        status.className = 'fine error';
-        status.textContent = sessionErrorText(res.error);
-        retry.hidden = res.error !== 'network';
-      }
+    const entry = {
+      title: session.title, result: { score: summary.score, total: summary.total },
+      payload: { code: session.code, name, device: this.app.settings?.deviceId ?? 'device-unknown', answers: sessionAnswers(this.app.round.session.answers), elapsedMs: summary.elapsedMs },
     };
+    const status = el('p', { class: 'fine', 'aria-live': 'polite' });
+    const retry = el('button', { type: 'button', class: 'small', text: 'Try again', hidden: true, onClick: () => send(() => this.outbox.send(entry)) });
+    const show = (res) => {
+      const ok = res.ok || res.error === 'already-posted';
+      status.className = ok ? 'fine ok' : 'fine error';
+      status.textContent = res.ok ? `✓ Sent to your leader. Group so far: ${res.group.count} done, average ${res.group.avgPct}%.`
+        : res.error === 'network' ? "No signal. Your results are saved on this phone and will send by themselves when you're back online."
+          : sessionErrorText(res.error);
+      retry.hidden = res.error !== 'network';
+    };
+    const send = async (attempt) => {
+      retry.hidden = true;
+      status.className = 'fine';
+      status.textContent = 'Sending to your leader…';
+      show(await attempt());
+    };
+    this.sentLine = { code: session.code, status, show };
     this.app.showResults({
       ...summary, isBest: false, againText: 'Practice these again',
       title: `${session.title}: ${summary.score} / ${summary.total} pts`,
       extra: el('div', { class: 'session-sent' }, status, retry),
     });
-    return send();
+    return send(() => this.outbox.add(entry));
   }
 }

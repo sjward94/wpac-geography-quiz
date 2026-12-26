@@ -5,7 +5,7 @@ const MAX_LED = 20;
 /**
  * What this phone remembers about group sessions: the name used, groups joined
  * (for the "Session open" banner), sessions it leads (with their private tokens),
- * sessions it already sent results for, and the app owner's admin key if entered.
+ * sessions it already sent results for, results still waiting to be sent, and the app owner's admin key if entered.
  */
 export class SessionStore {
   /** @param {Storage} storage */
@@ -17,9 +17,9 @@ export class SessionStore {
   load() {
     try {
       const d = JSON.parse(this.storage.getItem(KEY) ?? '{}');
-      return { name: '', groups: [], led: [], done: {}, adminKey: '', ...(d && typeof d === 'object' ? d : {}) };
+      return { name: '', groups: [], led: [], done: {}, pending: [], adminKey: '', ...(d && typeof d === 'object' ? d : {}) };
     } catch {
-      return { name: '', groups: [], led: [], done: {}, adminKey: '' };
+      return { name: '', groups: [], led: [], done: {}, pending: [], adminKey: '' };
     }
   }
 
@@ -54,6 +54,21 @@ export class SessionStore {
   doneFor(code) { return this.data.done[code]; }
 
   markDone(code, result) { this.data.done[code] = result; this.save(); }
+
+  /** Finished results not yet with the leader: { payload, title, result }, oldest first. */
+  get pending() { return this.data.pending; }
+
+  pendingFor(code) { return this.data.pending.find((e) => e.payload.code === code); }
+
+  addPending(entry) {
+    this.data.pending = [...this.data.pending.filter((e) => e.payload.code !== entry.payload.code), entry];
+    this.save();
+  }
+
+  removePending(code) {
+    this.data.pending = this.data.pending.filter((e) => e.payload.code !== code);
+    this.save();
+  }
 
   get adminKey() { return this.data.adminKey; }
 

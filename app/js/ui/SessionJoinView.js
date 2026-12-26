@@ -8,7 +8,7 @@ const MODE_LABEL = new Map(SESSION_MODES);
 export class SessionJoinView {
   /**
    * @param {HTMLElement} root
-   * @param {{name: () => string, find: (code: string) => Promise<object>, done: (code: string) => object|undefined,
+   * @param {{name: () => string, find: (code: string) => Promise<object>, done: (code: string) => object|undefined, pending?: (code: string) => object|undefined,
    *   onStart: (session: object, name: string) => void, onBack: () => void}} deps
    */
   constructor(root, deps) {
@@ -39,6 +39,7 @@ export class SessionJoinView {
     const s = await this.find(code);
     if (!s.ok) { replace(this.found, el('p', { class: 'error', text: sessionErrorText(s.error) })); return; }
     const done = this.done(s.code);
+    const waiting = this.pending?.(s.code);
     this.nameField.hidden = !!s.anonymous;
     replace(this.found,
       el('div', { class: 'join-card' },
@@ -47,6 +48,7 @@ export class SessionJoinView {
         el('span', { class: 'fine', text: `${s.ids.length} questions · ${s.minutes} min · ${MODE_LABEL.get(s.mode) ?? s.mode}` }),
         s.anonymous ? el('span', { class: 'ok', text: 'Anonymous: no names are collected. Your leader sees only group totals.' }) : null,
         done ? el('p', { class: 'ok', text: `You already sent your results: ${done.score}/${done.total} pts.` })
+          : waiting ? el('p', { class: 'ok', text: `Your results (${waiting.score}/${waiting.total} pts) are saved and will send when you have signal.` })
           : !s.open ? el('p', { class: 'error', text: sessionErrorText('closed') })
             : el('button', { type: 'button', class: 'primary', text: '▶ Start', onClick: () => this.start(s) })),
       this.error = el('p', { class: 'error', role: 'alert' }));

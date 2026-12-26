@@ -45,7 +45,7 @@ export class StepTracker {
 }
 
 /** What to call each change on the results screen, in the order they're listed. */
-export const CHANGES = Object.freeze(['mastered', 'up', 'renewed', 'back', 'sentBack', 'miss', 'close', 'early', 'hinted', 'locked', 'done']);
+export const CHANGES = Object.freeze(['mastered', 'up', 'renewed', 'relearned', 'back', 'sentBack', 'miss', 'close', 'early', 'hinted', 'locked', 'done']);
 
 function counts(rows) {
   return Object.fromEntries(CHANGES.map((k) => [k, rows.filter((r) => r.change === k).length]));

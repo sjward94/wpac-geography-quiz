@@ -12,8 +12,8 @@ const TABS = Object.freeze([{ id: 'week', label: 'This week' }, { id: 'ranks', l
 export class LeaderboardView {
   /**
    * @param {HTMLElement} root
-   * @param {{client: object, settings: object, pending: () => object|null, onPost: (nickname: string) => Promise<object>, onBack: () => void, standings?: (root: HTMLElement) => {render: () => Promise<void>}}} deps
-   *   pending: today's unposted daily result, if any; standings: makes the Ranks & medals tab
+   * @param {{client: object, settings: object, pending: () => object|null, onPost: (nickname: string, entry: object) => Promise<object>, onBack: () => void, standings?: (root: HTMLElement) => {render: () => Promise<void>}}} deps
+   *   pending: an unposted daily result, if any (App.unpostedDaily); standings: makes the Ranks & medals tab
    */
   constructor(root, { client, settings, pending, onPost, onBack, standings = null }) {
     Object.assign(this, { root, client, settings, pending, onPost, onBack, standings });
@@ -28,16 +28,18 @@ export class LeaderboardView {
       body);
     if (tab === 'ranks' && this.standings) return this.standings(body).render();
     this.table = el('div', { class: 'board', 'aria-live': 'polite' }, el('p', { class: 'fine', text: 'Loading this week…' }));
+    const entry = this.pending();
     body.append(
       el('p', { class: 'fine', text: 'This week, Monday to Sunday: the total of each day\'s first-try daily challenge score.' }),
-      ...(this.pending() ? [postForm(this.settings, (nick) => this.post(nick))] : []),
+      ...(entry ? [postForm(this.settings, entry, (nick) => this.post(nick, entry))] : []),
       this.table);
     return this.load();
   }
 
-  async post(nickname) {
-    const res = await this.onPost(nickname);
-    if (res.ok) await this.render();
+  async post(nickname, entry) {
+    const res = await this.onPost(nickname, entry);
+    // Last week's score isn't in the table below, so the form stays to say where it went.
+    if (res.ok && !entry.lastWeek) await this.render();
     return res;
   }
 
@@ -63,20 +65,21 @@ export class LeaderboardView {
 
 /**
  * Nickname box and Post button, shared by the leaderboard and the daily results.
+ * @param {{late?: boolean, lastWeek?: boolean}} entry the score to post (App.unpostedDaily)
  * @param {(nickname: string) => Promise<{ok: boolean, error?: string}>} onPost
  * @param {() => void} [onView] shows the standings; offered once the post succeeds
  */
-export function postForm(settings, onPost, onView = null) {
+export function postForm(settings, { late = false, lastWeek = false }, onPost, onView = null) {
   const input = el('input', { type: 'text', name: 'nickname', maxlength: '20', placeholder: 'Nickname (no real names needed)',
     value: settings.nickname ?? '', autocomplete: 'nickname', 'aria-label': 'Nickname' });
   const status = el('p', { class: 'fine', 'aria-live': 'polite' });
-  const button = el('button', { type: 'submit', class: 'primary', text: 'Post today\'s score' });
+  const button = el('button', { type: 'submit', class: 'primary', text: late ? 'Post yesterday\'s score' : 'Post today\'s score' });
   const form = el('form', { class: 'post-score', onSubmit: async (e) => {
     e.preventDefault();
     button.disabled = true;
     status.textContent = 'Posting…';
     const res = await onPost(input.value.trim());
-    status.textContent = res.ok ? 'Posted ✓' : errorText(res.error);
+    status.textContent = res.ok ? `Posted ✓${lastWeek ? ' to last week\'s board' : ''}` : errorText(res.error);
     status.className = res.ok ? 'fine ok' : 'fine error';
     button.disabled = res.ok;
     if (res.ok && onView) form.append(boardButton(onView));

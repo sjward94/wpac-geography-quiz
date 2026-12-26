@@ -213,8 +213,8 @@ export class MenuView {
 
   /** Today's challenge: same 10 places for everyone; shows today's result once played. */
   dailyButton() {
-    const { label, result } = this.daily();
-    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${marksText(result.marks)} · tap to play again` : 'Same 10 for everyone today · Name it, Find it, Type it';
+    const { label, result, answered = 0, count } = this.daily();
+    const hint = result ? `Done: ${formatScore(result.score, result.total)} ${marksText(result.marks)} · tap to play again` : answered ? `${answered} of ${count} done · tap to carry on` : 'Same 10 for everyone today · Name it, Find it, Type it';
     return el('button', { type: 'button', class: `preset daily${result ? ' done' : ''}`, onClick: () => this.onDaily?.() },
       el('strong', { text: `Daily challenge · ${label}` }), el('span', { text: hint }));
   }
@@ -402,7 +402,8 @@ function section(title, ...children) {
 }
 
 /** @param {{rank: number|null, players: number}} s */
-export function standingText({ rank, players }) {
+export function standingText({ rank, players, unposted = false }) {
+  if (unposted) return "Yesterday's score isn't posted yet";
   if (!players) return 'No scores yet. Be first';
   if (rank) return `You're #${rank} of ${players} this week`;
   return `${players} ${players === 1 ? 'player' : 'players'} this week · see who's on top`;

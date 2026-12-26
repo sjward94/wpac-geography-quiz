@@ -118,6 +118,34 @@ describe('Group sessions', () => {
     expect(leader.studyList.map((l) => l.id)).toEqual([missedId]);
   });
 
+  it('keeps results with no signal, blocks a second try, and sends them later', async () => {
+    // Regression: leaving the results screen after a failed send lost the answers.
+    await server.create({ title: 'Drill', leader: 'LCDR Jones', group: 'G1', mode: 'map-click', minutes: 5, level: 2, anonymous: true, ids: repo.locations.slice(0, 5).map((l) => l.id) });
+    const online = server.submit.getMockImplementation();
+    server.submit.mockImplementation(async () => ({ ok: false, error: 'network' }));
+    const app = makeApp(localStorage);
+    app.openLink('#join=ABCDE');
+    await vi.waitFor(() => expect(panel.textContent).toContain('no names are collected'));
+    click('button', 'Start');
+    while (!app.round.finished) {
+      mapView.onSelect(app.round.session.current.target.id);
+      click('button', app.round.isLast() ? 'See results' : 'Next');
+    }
+    await vi.waitFor(() => expect(panel.textContent).toContain('Your results are saved on this phone'));
+
+    const notify = vi.fn();
+    const later = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings: new Settings(localStorage, null), sessions: server, sessionStore: new SessionStore(localStorage), notify });
+    later.openLink('#join=ABCDE');
+    await vi.waitFor(() => expect(panel.textContent).toContain('are saved and will send when you have signal'));
+    server.submit.mockImplementation(online);
+    later.showMenu();
+    await vi.waitFor(() => expect(notify).toHaveBeenCalledWith('Your results for Drill were sent to your leader.'));
+    expect(server.submit.mock.calls.at(-1)[0].answers).toHaveLength(5);
+    const store = new SessionStore(localStorage);
+    expect(store.pending).toEqual([]);
+    expect(store.doneFor('ABCDE')).toBeTruthy();
+  });
+
   it('shows "Session open" on the menu for groups this phone has joined', async () => {
     const app = makeApp(localStorage);
     await server.create({ title: 'Straits drill', leader: 'LCDR Jones', group: 'Section 2', mode: 'map-click', minutes: 5, level: 2, ids: ['a', 'b', 'c', 'd', 'e'] });

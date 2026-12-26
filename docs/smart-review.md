@@ -56,5 +56,5 @@ finished in this mode.
 ## Stored data
 
 Each place's record: `{ seen, right, m, k }`. `m: { [mode]: [answers, rightWithoutHint] }` (v1.34.0).
-`k: { [mode]: [stepsCleared, dueMs, missesInARow] }` (v1.35.0). Older records are converted on load
+`k: { [mode]: [stepsCleared, dueMs, missesInARow, relearn?] }` (v1.35.0; `relearn` is 1 while a place missed at a long step waits for its next-day check, v1.59.0). Older records are converted on load
 (see [migration](ranks-and-mastery.md#migration-from-the-shared-ladder-before-v1350)). Nothing changes on the server.

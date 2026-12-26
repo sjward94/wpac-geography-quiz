@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.59.0",
+    "date": "2026-12-26",
+    "notes": [
+      "Leaving the daily challenge part way no longer starts it over: it picks up at the next question, so your first try is a real first try",
+      "The weekly leaderboard counts one score per nickname per day",
+      "Yesterday's daily score can still be posted, for example after playing with no signal or finishing past midnight",
+      "Group session results are saved on your phone and send by themselves when your signal comes back",
+      "Retry missed, Missed most and short Smart reviews no longer replace your best score",
+      "A place you miss comes back within a day instead of after up to 21 days. It still drops a step, and long steps keep their full wait"
+    ]
+  },
+  {
     "version": "1.58.0",
     "date": "2026-12-26",
     "notes": [

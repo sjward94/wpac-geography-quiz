@@ -113,11 +113,11 @@ describe('learning path', () => {
   });
 
   describe('misses', () => {
-    it('drops one step in that mode, due again after that step\'s gap (at least 10 minutes)', () => {
+    it('drops one step in that mode, due again within a day (10 minutes on a first step)', () => {
       const p = placeAt({ study: 1, cards: 1, [MC]: 3, [MAP]: 3 });
       const r = play(p, [[MAP, false]]);
       expect(r.outcome).toBe('back');
-      expect(r.p.k[MAP]).toEqual([2, NOW + 3 * DAY, 1]);
+      expect(r.p.k[MAP]).toEqual([2, NOW + DAY, 1, 1]);
       const first = play(placeAt({ study: 1, cards: 1 }), [[MC, false]]);
       expect(first.outcome).toBe('miss');
       expect(first.p.k[MC]).toEqual([0, NOW + RETRY_MS, 1]);
@@ -128,7 +128,31 @@ describe('learning path', () => {
       expect(isMastered(p)).toBe(true);
       const r = play(p, [[TYPE, false]]);
       expect(isMastered(r.p)).toBe(false);
-      expect(r.p.k[TYPE]).toEqual([4, NOW + 21 * DAY, 1]);
+      expect(r.p.k[TYPE]).toEqual([4, NOW + DAY, 1, 1]);
+    });
+
+    it('asks a missed place again the next day, then makes the long step wait its full time', () => {
+      const start = placeAt({ study: 1, cards: 1, [MC]: 3, [MAP]: 5, [TYPE]: 5 });
+      const next = NOW + DAY;
+      const back = play(start, [[TYPE, false], [TYPE, true, next]]);
+      expect(back.outcome).toBe('relearned');
+      expect(back.p.k[TYPE]).toEqual([4, next + 21 * DAY, 0]);
+      expect(isMastered(back.p)).toBe(false); // one right answer a day later doesn't win mastery back
+      expect(play(back.p, [[TYPE, true, next + 21 * DAY]]).outcome).toBe('mastered');
+    });
+
+    it('still needs that next-day check after an early, hinted or close answer', () => {
+      const missed = play(placeAt({ study: 1, cards: 1, [MC]: 3, [MAP]: 4 }), [[MAP, false]]).p;
+      for (const answer of [{ correct: true }, { correct: true, hinted: true }, { correct: false, close: true }]) {
+        const k = applyAnswer(missed, MAP, { ...answer, now: NOW + 1 }).k;
+        expect(applyAnswer({ k }, MAP, { correct: true, now: NOW + DAY }).outcome).toBe('relearned');
+      }
+    });
+
+    it('clears a step with a wait of a day or less at the check itself', () => {
+      const missed = play(placeAt({ study: 1, cards: 1, [MC]: 3, [MAP]: 2 }), [[MAP, false]]).p;
+      expect(missed.k[MAP]).toEqual([1, NOW + DAY, 1]);
+      expect(play(missed, [[MAP, true, NOW + DAY]]).outcome).toBe('up');
     });
 
     it('sends a place back one mode after two misses in a row there', () => {

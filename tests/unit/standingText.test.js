@@ -11,6 +11,10 @@ describe('standingText', () => {
     expect(standingText({ rank: null, players: 4 })).toBe("4 players this week · see who's on top");
   });
 
+  it("tells you yesterday's score is waiting", () => {
+    expect(standingText({ unposted: true })).toBe("Yesterday's score isn't posted yet");
+  });
+
   it('says so when the board is empty', () => {
     expect(standingText({ rank: null, players: 0 })).toBe('No scores yet. Be first');
   });

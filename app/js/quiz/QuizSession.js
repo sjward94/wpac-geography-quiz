@@ -23,6 +23,27 @@ export class QuizSession {
     this.hinted = new Set(); // question indexes where a hint was used
   }
 
+  /**
+   * Carries on a round that was left part way (the daily). Ignored unless every saved answer
+   * belongs to this round's questions in order.
+   * @param {{answers: object[], hinted?: number[], elapsedMs?: number}} saved from `snapshot`
+   * @returns {boolean} true when resumed
+   */
+  resume({ answers, hinted = [], elapsedMs = 0 }) {
+    if (answers.length >= this.questions.length) return false;
+    if (!answers.every((a, i) => a.correctId === this.questions[i].target.id)) return false;
+    this.answers = [...answers];
+    this.index = answers.length;
+    this.hinted = new Set(hinted);
+    this.startedAt = this.now() - elapsedMs;
+    return true;
+  }
+
+  /** What `resume` needs to carry on later. */
+  snapshot() {
+    return { answers: this.answers, hinted: [...this.hinted], elapsedMs: this.elapsedMs() };
+  }
+
   get current() {
     return this.isFinished ? null : this.questions[this.index];
   }

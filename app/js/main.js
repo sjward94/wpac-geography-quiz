@@ -63,6 +63,7 @@ async function main() {
     const mapView = new MapView(document.getElementById('map'), basemap, L, bathymetry);
     const settings = new Settings(window.localStorage);
     startSplitter(settings, mapView);
+    const notices = new Banner();
     const app = new App({
       panel, repo, mapView, scores: new ScoreStore(window.localStorage), lists: new ListsStore(window.localStorage), settings, progress: new ProgressStore(window.localStorage), daily: new DailyStore(window.localStorage), effects: new Effects(settings),
       badges: new BadgeStore(window.localStorage), points: new PointsStore(window.localStorage), blitz: new BlitzStore(window.localStorage),
@@ -71,7 +72,7 @@ async function main() {
       leaderboard: LEADERBOARD.url && LEADERBOARD.key ? new LeaderboardClient(LEADERBOARD) : null,
       standings: LEADERBOARD.url && LEADERBOARD.key ? new StandingsClient(LEADERBOARD) : null,
       sessions: LEADERBOARD.url && LEADERBOARD.key ? new SessionClient(LEADERBOARD) : null, sessionStore: new SessionStore(window.localStorage),
-      release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL,
+      release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL, notify: (text) => notices.show(text),
     });
     new HomeButton({ button: document.getElementById('home-btn'), bar: document.getElementById('panel-top'), panel, onHome: () => app.showMenu() });
     new MapScreen({ layout: document.querySelector('.layout'), panel, map: document.getElementById('map'), onShow: () => mapView.refreshSize() });
@@ -81,7 +82,8 @@ async function main() {
     window.addEventListener('hashchange', openLink);
     const offline = new OfflineWatcher((status) => app.menu.setOffline(status));
     offline.poll();
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') offline.retry(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { offline.retry(); app.sessionMode?.sendPending(); } });
+    window.addEventListener('online', () => app.sessionMode?.sendPending());
     // Installed apps can ask the browser not to clear their progress when space runs low.
     if (installer.installed()) navigator.storage?.persist?.().catch(() => {});
     showWhatsNewOnce(app, changelog);
