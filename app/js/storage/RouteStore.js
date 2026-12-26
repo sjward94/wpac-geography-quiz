@@ -1,26 +1,34 @@
+import { StoredJson } from './StoredJson.js';
+
 const KEY = 'wpac-quiz:routes';
 
 /** Best result per transit route on this device: { [routeId]: { score, total } }. */
 export class RouteStore {
   /** @param {Storage} storage */
   constructor(storage) {
-    this.storage = storage;
-    try {
-      const d = JSON.parse(storage.getItem(KEY));
-      this.best = d && typeof d === 'object' && !Array.isArray(d) ? d : {};
-    } catch {
-      this.best = {};
-    }
+    this.file = new StoredJson(storage, KEY);
+    this.best = this.load();
+  }
+
+  load() {
+    const d = this.file.read();
+    return d && typeof d === 'object' && !Array.isArray(d) ? d : {};
+  }
+
+  /** Picks up what another open tab has saved (StoredJson). */
+  refresh() {
+    if (this.file.changed()) this.best = this.load();
   }
 
   get(id) { return this.best[id] ?? null; }
 
   /** @returns {boolean} true when it's a new best */
   record(id, { score, total }) {
+    this.refresh();
     const prev = this.best[id];
     if (prev && prev.score >= score) return false;
     this.best[id] = { score, total };
-    try { this.storage.setItem(KEY, JSON.stringify(this.best)); } catch { /* storage blocked */ }
+    this.file.write(this.best);
     return true;
   }
 

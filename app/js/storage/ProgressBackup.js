@@ -22,7 +22,7 @@ export const BACKED_UP = Object.freeze([
  * formats the stores convert on load.
  */
 export const DEVICE_ONLY = Object.freeze([
-  'sessions', 'device', 'standing-sent', 'large-text', 'onboarded', 'install-tip', 'map-share',
+  'sessions', 'device', 'standing-sent', 'standing-leaving', 'large-text', 'onboarded', 'install-tip', 'map-share',
   'quick-mode', 'effects', 'theme', 'level', 'my-list', 'last-seen-version',
 ].map((k) => PREFIX + k));
 

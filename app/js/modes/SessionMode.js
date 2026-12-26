@@ -1,4 +1,6 @@
 import { pointsFor } from '../quiz/scoring.js';
+import { hashString, seededRandom } from '../quiz/random.js';
+import { QuestionGenerator } from '../quiz/QuestionGenerator.js';
 import { el } from '../ui/dom.js';
 import { pickSessionPlaces, sessionAnswers, weakAreas } from '../sessions/sessionReport.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
@@ -7,6 +9,8 @@ import { SessionSetupView } from '../ui/SessionSetupView.js';
 import { SessionHostView } from '../ui/SessionHostView.js';
 import { SessionJoinView } from '../ui/SessionJoinView.js';
 import { AdminView } from '../ui/AdminView.js';
+import { GroupProgressView } from '../ui/GroupProgressView.js';
+import { groupProgress, groupsToCompare } from '../sessions/groupProgress.js';
 
 /**
  * Group quiz sessions: a leader picks topics and a time limit and gets a join code;
@@ -29,7 +33,13 @@ export class SessionMode {
       led: () => store.led.slice(0, 5),
       onCreate: (form) => this.create(form),
       onOpenLed: (code) => this.openHost(code, store.tokenFor(code)),
+      groups: () => groupsToCompare(store.led),
+      onGroup: (group) => this.groupView.render(group),
       onBack: back,
+    });
+    this.groupView = new GroupProgressView(app.panel, {
+      load: (group) => this.loadGroup(group),
+      onBack: () => this.showSetup(),
     });
     this.hostView = new SessionHostView(app.panel, {
       load: (code) => client.results(code, this.hostToken),
@@ -44,6 +54,7 @@ export class SessionMode {
       find: (code) => client.get(code),
       done: (code) => store.doneFor(code),
       pending: (code) => store.pendingFor(code)?.result,
+      answered: (code) => store.attemptFor(code)?.answers.length ?? null,
       onStart: (session, name) => this.start(session, name),
       onBack: back,
     });
@@ -98,7 +109,23 @@ export class SessionMode {
     this.hostView.render(s);
   }
 
-  /** Runs the session's questions in order, with its time limit. */
+  /** Results of this phone's sessions for a group, compared over time. `missing`: sessions that didn't load. */
+  async loadGroup(group) {
+    const key = group.toLowerCase();
+    const led = this.store.led.filter((s) => s.group?.toLowerCase() === key);
+    const loaded = await Promise.all(led.map(async (s) => {
+      const [info, res] = await Promise.all([this.client.get(s.code), this.client.results(s.code, s.token)]);
+      return info.ok && res.ok ? { ...info, createdAt: s.createdAt, results: res.results } : { error: info.error ?? res.error };
+    }));
+    const missing = loaded.filter((s) => s.error === 'network').length; // others are past 30 days and deleted
+    return { ...groupProgress(loaded.filter((s) => !s.error), (id) => this.app.repo.get(id)), missing };
+  }
+
+  /**
+   * Runs the session's questions in order, with its time limit. A round left part way carries on
+   * at the next question, and its clock has kept running, so seeing the answers and starting over
+   * doesn't work. The wrong options come from the code, so they're the same after leaving too.
+   */
   start(session, name) {
     const { app } = this;
     if (name) this.store.setName(name);
@@ -108,9 +135,16 @@ export class SessionMode {
     app.again = () => app.practice(targets);
     this.current = { session, name };
     const pool = app.contextFor(targets);
+    const saved = this.store.attemptFor(session.code);
+    const startedAt = saved?.startedAt ?? Date.now();
+    const save = ({ answers = [], hinted = [] }) => this.store.saveAttempt(session.code, { startedAt, answers, hinted });
+    if (!saved) save({});
+    const generator = new QuestionGenerator(seededRandom(hashString(`wpac-session:${session.code}`)));
     app.runRound({
-      questions: app.generator.buildRound({ targets, pool, mode: session.mode, count: targets.length, picked: targets }),
+      questions: generator.buildRound({ targets, pool, mode: session.mode, count: targets.length, picked: targets }),
       mode: session.mode, pool, timeLimitMs: session.minutes * 60_000, weighted: false,
+      resume: saved ? { ...saved, elapsedMs: Date.now() - startedAt } : null,
+      onChange: (round) => save(round.snapshot()),
       onFinish: (summary) => this.finish(summary),
     });
   }
@@ -156,6 +190,8 @@ export class SessionMode {
       title: `${session.title}: ${summary.score} / ${summary.total} pts`,
       extra: el('div', { class: 'session-sent' }, status, retry),
     });
-    return send(() => this.outbox.add(entry));
+    const sent = send(() => this.outbox.add(entry));
+    this.store.clearAttempt(session.code); // saved in the outbox by now
+    return sent;
   }
 }

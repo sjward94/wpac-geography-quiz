@@ -82,8 +82,9 @@ async function main() {
     window.addEventListener('hashchange', openLink);
     const offline = new OfflineWatcher((status) => app.menu.setOffline(status));
     offline.poll();
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { offline.retry(); app.sessionMode?.sendPending(); } });
-    window.addEventListener('online', () => app.sessionMode?.sendPending());
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { offline.retry(); app.onReturn(); app.sendWaiting(); } });
+    window.addEventListener('online', () => app.sendWaiting());
+    app.sendWaiting();
     // Installed apps can ask the browser not to clear their progress when space runs low.
     if (installer.installed()) navigator.storage?.persist?.().catch(() => {});
     showWhatsNewOnce(app, changelog);

@@ -1,20 +1,31 @@
+import { StoredJson } from './StoredJson.js';
+
 const KEY = 'wpac-quiz:blitz-best';
 
 /** Personal best for the 60-second blitz (most right answers). */
 export class BlitzStore {
   /** @param {Storage} storage */
   constructor(storage) {
-    this.storage = storage;
-    let n = 0;
-    try { n = Number.parseInt(storage.getItem(KEY), 10); } catch { /* blocked */ }
-    this.best = Number.isFinite(n) && n > 0 ? n : 0;
+    this.file = new StoredJson(storage, KEY);
+    this.best = this.load();
+  }
+
+  load() {
+    const n = Math.floor(Number(this.file.read()));
+    return n > 0 ? n : 0;
+  }
+
+  /** Picks up what another open tab has saved (StoredJson). */
+  refresh() {
+    if (this.file.changed()) this.best = this.load();
   }
 
   /** @returns {boolean} true for a new best */
   record(score) {
+    this.refresh();
     if (score <= this.best) return false;
     this.best = score;
-    try { this.storage.setItem(KEY, String(score)); } catch { /* blocked */ }
+    this.file.write(score);
     return true;
   }
 }

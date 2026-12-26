@@ -1,3 +1,5 @@
+import { StoredJson } from './StoredJson.js';
+
 const KEY = 'wpac-quiz:lists';
 const LEGACY_KEY = 'wpac-quiz:my-list'; // v1.3 single list
 const SEQ_KEY = 'wpac-quiz:lists-seq'; // last list number handed out
@@ -15,11 +17,17 @@ export class ListsStore {
   /** @param {Storage} storage */
   constructor(storage) {
     this.storage = storage;
+    this.file = new StoredJson(storage, KEY);
     this.lists = this.load();
   }
 
+  /** Picks up what another open tab has saved (StoredJson). */
+  refresh() {
+    if (this.file.changed()) this.lists = this.load();
+  }
+
   load() {
-    const lists = this.read(KEY);
+    const lists = this.file.read();
     if (Array.isArray(lists)) return lists.filter(valid).map((l) => ({ ...l, ids: [...new Set(l.ids)] }));
     // Carry over the single v1.3 "My list".
     const legacy = this.read(LEGACY_KEY);
@@ -33,7 +41,7 @@ export class ListsStore {
   }
 
   write(lists) {
-    try { this.storage.setItem(KEY, JSON.stringify(lists)); } catch { /* storage blocked */ }
+    this.file.write(lists);
   }
 
   save() {
@@ -46,6 +54,7 @@ export class ListsStore {
 
   /** Creates a list; a blank name becomes "List N". Returns the new list. */
   create(name) {
+    this.refresh();
     // A stored counter means ids are never reused after a delete, so a new list can't inherit an old list's best score.
     const highest = this.lists.reduce((max, l) => Math.max(max, Number(l.id.slice(1)) || 0), 0);
     const n = Math.max(highest, Number(this.read(SEQ_KEY)) || 0) + 1;
@@ -57,11 +66,13 @@ export class ListsStore {
   }
 
   rename(listId, name) {
+    this.refresh();
     const list = this.get(listId);
     if (list && cleanName(name)) { list.name = cleanName(name); this.save(); }
   }
 
   remove(listId) {
+    this.refresh();
     this.lists = this.lists.filter((l) => l.id !== listId);
     this.save();
   }
@@ -73,6 +84,7 @@ export class ListsStore {
 
   /** @returns {boolean} true if the place is now in the list */
   toggle(listId, placeId) {
+    this.refresh();
     const list = this.get(listId);
     if (!list) return false;
     const i = list.ids.indexOf(placeId);
@@ -82,6 +94,7 @@ export class ListsStore {
   }
 
   addAll(listId, placeIds) {
+    this.refresh();
     const list = this.get(listId);
     if (!list) return;
     list.ids = [...new Set([...list.ids, ...placeIds])];

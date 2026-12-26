@@ -92,6 +92,12 @@ export class MenuView {
     this.paintOffline();
   }
 
+  /** True while the menu is the screen in the panel. */
+  get showing() { return !!this.form?.isConnected; }
+
+  /** True while the custom round form or a new user's fold is open. */
+  get busy() { return !!this.root.querySelector('details.custom[open]:not(.pick-own)'); }
+
   /**
    * Practice: Continue learning, then the mode and level switches, presets and Custom round.
    * Once Continue shows (a returning user), everything after it folds under "Pick your own

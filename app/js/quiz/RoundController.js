@@ -87,6 +87,7 @@ export class RoundController {
   }
 
   start() {
+    if (this.session.isFinished) { this.finish(); return; } // resumed with nothing left to ask, or no time
     this.showQuestion();
     // Resumed on a question whose hint was already used: show it again, it's paid for.
     if (this.session.hinted.has(this.session.index)) this.showHint();
@@ -259,6 +260,11 @@ export class RoundController {
     if (this.finished) return;
     this.quizView.setTimer(this.session.remainingMs());
     if (this.session.isTimedOut) this.finish();
+  }
+
+  /** Ends the round with no results: the player went somewhere else. */
+  stop() {
+    this.finished = true;
   }
 
   finish() {

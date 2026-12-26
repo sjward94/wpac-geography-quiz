@@ -9,6 +9,7 @@ export class SessionJoinView {
   /**
    * @param {HTMLElement} root
    * @param {{name: () => string, find: (code: string) => Promise<object>, done: (code: string) => object|undefined, pending?: (code: string) => object|undefined,
+   *   answered?: (code: string) => number|null (questions answered in a round left part way),
    *   onStart: (session: object, name: string) => void, onBack: () => void}} deps
    */
   constructor(root, deps) {
@@ -40,6 +41,7 @@ export class SessionJoinView {
     if (!s.ok) { replace(this.found, el('p', { class: 'error', text: sessionErrorText(s.error) })); return; }
     const done = this.done(s.code);
     const waiting = this.pending?.(s.code);
+    const answered = this.answered?.(s.code) ?? null;
     this.nameField.hidden = !!s.anonymous;
     replace(this.found,
       el('div', { class: 'join-card' },
@@ -50,7 +52,8 @@ export class SessionJoinView {
         done ? el('p', { class: 'ok', text: `You already sent your results: ${done.score}/${done.total} pts.` })
           : waiting ? el('p', { class: 'ok', text: `Your results (${waiting.score}/${waiting.total} pts) are saved and will send when you have signal.` })
           : !s.open ? el('p', { class: 'error', text: sessionErrorText('closed') })
-            : el('button', { type: 'button', class: 'primary', text: '▶ Start', onClick: () => this.start(s) })),
+            : [answered != null ? el('p', { class: 'fine', text: `You've done ${answered} of ${s.ids.length}. The clock has kept running.` }) : null,
+              el('button', { type: 'button', class: 'primary', text: answered != null ? '▶ Carry on' : '▶ Start', onClick: () => this.start(s) })]),
       this.error = el('p', { class: 'error', role: 'alert' }));
   }
 

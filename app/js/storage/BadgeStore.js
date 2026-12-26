@@ -1,3 +1,4 @@
+import { StoredJson } from './StoredJson.js';
 import { migrateOldRankIndex, rankFor } from '../quiz/achievements.js';
 import { earnedMedalIds, migrateBadges } from '../quiz/medals.js';
 
@@ -20,37 +21,56 @@ export class BadgeStore {
   constructor(storage, now = () => Date.now()) {
     this.storage = storage;
     this.now = now;
+    this.file = new StoredJson(storage, KEY);
     this.data = this.load();
   }
 
+  /** Picks up what another open tab has saved (StoredJson). */
+  refresh() {
+    if (this.file.changed()) this.data = this.load();
+  }
+
   load() {
-    try {
-      const d = JSON.parse(this.storage.getItem(KEY));
-      if (d && typeof d === 'object' && d.earned && typeof d.earned === 'object') {
-        const rank = Number(d.rank) || 0;
-        const earned = d.medals === MEDALS ? d.earned : migrateBadges(d.earned);
-        // A save under an older rank rule is re-ranked quietly (no "down" notice) once.
-        const quiet = d.ladder !== LADDER;
-        return { earned, rank: d.ladder >= 2 ? rank : migrateOldRankIndex(rank), ladder: LADDER, medals: MEDALS, quiet };
-      }
-    } catch { /* corrupt */ }
-    return { earned: {}, rank: 0, ladder: LADDER, medals: MEDALS };
+    const d = this.file.read();
+    if (d && typeof d === 'object' && d.earned && typeof d.earned === 'object') {
+      const rank = Number(d.rank) || 0;
+      const earned = d.medals === MEDALS ? d.earned : migrateBadges(d.earned);
+      // A save under an older rank rule is re-ranked quietly (no "down" notice) once.
+      const quiet = d.ladder !== LADDER;
+      const unseen = Array.isArray(d.unseen) ? d.unseen : [];
+      return { earned, rank: d.ladder >= 2 ? rank : migrateOldRankIndex(rank), ladder: LADDER, medals: MEDALS, unseen, quiet };
+    }
+    return { earned: {}, rank: 0, ladder: LADDER, medals: MEDALS, unseen: [] };
   }
 
   save() {
-    try { this.storage.setItem(KEY, JSON.stringify(this.data)); } catch { /* storage blocked */ }
+    this.file.write(this.data);
   }
 
   /** When a medal was earned (ms), or null. */
   earnedAt(id) { return this.data.earned[id] ?? null; }
 
   /**
-   * Records anything newly earned and the rank now.
+   * Records medals newly earned without announcing them: `update` still reports them later.
+   * For screens and posts that need the medals but have nowhere to say "new".
+   */
+  record(stats) {
+    this.refresh();
+    const fresh = earnedMedalIds(stats).filter((id) => !this.data.earned[id]);
+    if (!fresh.length) return;
+    for (const id of fresh) this.data.earned[id] = this.now();
+    this.data.unseen = [...this.data.unseen, ...fresh];
+    this.save();
+  }
+
+  /**
+   * Records anything newly earned and the rank now, for a screen that announces them.
    * @returns {{badges: string[], rankUp: string|null, rankDown: string|null}} new medal ids, and the new rank name if it went up or down
    */
   update(stats) {
-    const badges = earnedMedalIds(stats).filter((id) => !this.data.earned[id]);
-    for (const id of badges) this.data.earned[id] = this.now();
+    this.record(stats);
+    const badges = this.data.unseen;
+    this.data.unseen = [];
     const rank = rankFor(stats);
     const moved = rank.index !== this.data.rank;
     const rankUp = rank.index > this.data.rank ? rank.name : null;
