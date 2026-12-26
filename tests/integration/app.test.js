@@ -109,6 +109,13 @@ describe('App with real data and views', () => {
     expect(button.hidden).toBe(true);
   });
 
+  it('keeps the round buttons in the pinned bar at the bottom of the panel', () => {
+    app.start({ categories: ['strait'], mode: 'map-click', count: 2, timerMin: 0, maxDifficulty: 3, region: 'both' });
+    const bar = panel.querySelector('.round-bar');
+    expect(bar).toBe(panel.lastElementChild);
+    expect([...bar.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Hint', 'Give up', 'Skip']);
+  });
+
   it('ends Start here with a finish screen that leads to Cards', () => {
     const progress = new ProgressStore(localStorage);
     const fresh = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress });
