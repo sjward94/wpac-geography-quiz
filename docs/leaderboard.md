@@ -46,7 +46,7 @@ The same screen has a **Ranks & medals** tab, an opt-in board of ranks and medal
 
 ## App parts
 - `leaderboard/LeaderboardClient.js`: POSTs JSON to `/rest/v1/rpc/<function>` with the `apikey` header, with a 10-second timeout.
-- `ui/LeaderboardView.js`: the weekly table (your nickname is highlighted), the post form, and the "See this week's standings" button shown after posting and on later daily results.
+- `ui/LeaderboardView.js`: the weekly board as one card per player (`boardList`: place, nickname over days played, points on the right; your card is outlined), the post form, and the "See this week's standings" button shown after posting and on later daily results.
 - `MenuView.boardStrip`: the 🏅 strip under the daily challenge, the main way in. It shows your rank this week (`App.weeklyStanding`, cached for a minute).
 - `App.postDaily`: posts the unposted first try (today's, else yesterday's) and marks it posted in `DailyStore`.
 - The CSP `connect-src` allows `https://*.supabase.co`.

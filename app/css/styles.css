@@ -425,9 +425,6 @@ button.wide { width: 100%; min-height: 50px; font-size: var(--fs-lg); margin-top
 
 /* Rank & medal standings */
 .board-body > .board, .standings-feed { margin-top: 8px; }
-.standings .rank-cell { white-space: nowrap; }
-.standings .rank-cell .insignia { vertical-align: middle; }
-.standings .medal-cell { white-space: nowrap; }
 .standings-me { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .standings-me .ghost { margin-left: auto; }
 .standings-feed h3 { margin: 8px 0 4px; font-size: var(--fs-md); }
@@ -557,3 +554,22 @@ h2.prompt { font-size: var(--fd-md); }
   font-family: var(--display); font-weight: 700; font-size: var(--fd-lg); }
 .scorecard h2 { margin: 0; }
 .scorecard p { margin: 2px 0 0; color: var(--muted); font-size: var(--fs-sm); }
+/* Weekly board and rank & medal standings: one card per player, sized for a phone (LeaderboardView.boardList). */
+.board-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.board-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: var(--card); border-radius: 12px;
+  box-shadow: var(--shadow); border: 1px solid transparent; }
+.board-row.me { border-color: var(--accent); }
+.board-pos { flex: none; width: 1.6em; text-align: center; font-family: var(--display); font-weight: 700; font-size: var(--fd-sm); color: var(--muted); }
+.board-row.top .board-pos { color: var(--gold); }
+.board-row .insignia { flex: none; }
+.board-who { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.board-who strong { font-family: var(--display); font-weight: 600; font-size: var(--fd-sm); line-height: 1.15; overflow-wrap: anywhere; }
+.board-row.me .board-who strong { color: var(--accent); }
+.board-who span { color: var(--muted); font-size: var(--fs-sm); }
+.board-points { flex: none; text-align: right; display: flex; flex-direction: column; line-height: 1.1; }
+.board-points strong { font-family: var(--display); font-weight: 700; font-size: var(--fd-sm); }
+.board-points span { color: var(--muted); font-size: var(--fs-xs); }
+.board-medals { flex: none; display: flex; flex-direction: column; gap: 1px; font-size: var(--fs-sm); font-variant-numeric: tabular-nums; }
+.medal-count { display: flex; align-items: center; gap: 5px; justify-content: flex-end; }
+.medal-count i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.medal-count.gold i { background: #e0b23a; } .medal-count.silver i { background: #c9ced6; } .medal-count.bronze i { background: #c88445; }

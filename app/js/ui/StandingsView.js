@@ -1,6 +1,6 @@
 import { el, replace } from './dom.js';
 import { insigniaSvg } from './insignia.js';
-import { retryError } from './LeaderboardView.js';
+import { retryError, boardList } from './LeaderboardView.js';
 import { errorText } from '../leaderboard/LeaderboardClient.js';
 import { STANDINGS_ERROR_TEXT } from '../leaderboard/StandingsClient.js';
 import { feedLine, masteryPercent, rankAt, timeAgo } from '../leaderboard/standingsText.js';
@@ -26,8 +26,8 @@ export class StandingsView {
     replace(this.root,
       el('p', { class: 'fine', text: 'Everyone who shares, by rank, then mastery, then medals. Players who haven\'t played for 60 days drop off.' }),
       this.sync.shared ? this.memberBar() : this.joinForm(),
-      this.feedBox,
-      this.table);
+      this.table,
+      this.feedBox);
     await this.load();
   }
 
@@ -77,9 +77,7 @@ export class StandingsView {
     }
     const mine = this.sync.shared ? (this.settings.nickname ?? '').toLowerCase() : '';
     replace(this.table, board.rows.length
-      ? el('table', { class: 'standings' },
-        el('thead', {}, el('tr', {}, ['#', 'Rank', 'Nickname', 'Mastered', 'Medals'].map((h) => el('th', { text: h })))),
-        el('tbody', {}, board.rows.map((r, i) => row(r, i, r.nickname.toLowerCase() === mine))))
+      ? boardList(board.rows.map((r) => row(r, r.nickname.toLowerCase() === mine)), 'Ranks & medals')
       : el('p', { text: 'Nobody has shared yet. Be the first.' }));
   }
 
@@ -94,13 +92,16 @@ export class StandingsView {
   }
 }
 
-function row(r, i, me) {
+/** One player: insignia, nickname over "CAPT · 78% mastered", and medal counts as gold / silver / bronze discs. */
+function row(r, me) {
   const rank = rankAt(r.rank_index);
-  return el('tr', { class: me ? 'me' : null },
-    el('td', { text: String(i + 1) }),
-    el('td', { class: 'rank-cell' }, insigniaSvg(rank, 24), el('span', { text: ` ${rank.abbr}` })),
-    el('td', { text: r.nickname }),
-    el('td', { text: masteryPercent(r) }),
-    el('td', { class: 'medal-cell', 'aria-label': `${r.gold} gold, ${r.silver} silver, ${r.bronze} bronze` },
-      `${r.gold} gold · ${r.silver} silver · ${r.bronze} bronze`));
+  const medal = (tier, n) => el('span', { class: `medal-count ${tier}` }, el('i', { 'aria-hidden': 'true' }), String(n));
+  return {
+    me,
+    lead: insigniaSvg(rank, 34),
+    name: r.nickname,
+    sub: `${rank.abbr} · ${masteryPercent(r)} mastered`,
+    value: el('span', { class: 'board-medals', role: 'img', 'aria-label': `${r.gold} gold, ${r.silver} silver, ${r.bronze} bronze medals` },
+      medal('gold', r.gold), medal('silver', r.silver), medal('bronze', r.bronze)),
+  };
 }

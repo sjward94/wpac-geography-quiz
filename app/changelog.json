@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.63.0",
+    "date": "2026-12-26",
+    "notes": [
+      "The unit leaderboard fits a phone: each player is a card instead of a wide table, with no sideways scrolling",
+      "Ranks & medals shows each player's insignia, rank and mastery under the nickname, and medal counts as gold, silver and bronze dots. Recent news sits below the board"
+    ]
+  },
+  {
     "version": "1.62.0",
     "date": "2026-12-26",
     "notes": [
