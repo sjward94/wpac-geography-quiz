@@ -128,6 +128,17 @@ describe('BadgeStore', () => {
     expect(again.update(at(200)).rankUp).toBe('Petty Officer 3rd Class'); // earned back: announced again
   });
 
+  it('still announces a medal and promotion that were recorded quietly first', () => {
+    // Regression: opening Progress or posting standings swallowed the news.
+    const now = stats({ journey: 15, journeyMax: 10000, levels: {}, streak: 3 });
+    const store = new BadgeStore(localStorage);
+    store.record(now);
+    expect(store.earnedAt('streak:bronze')).not.toBeNull();
+    const again = new BadgeStore(localStorage);
+    expect(again.update(now)).toEqual({ badges: ['streak:bronze'], rankUp: 'Seaman Apprentice', rankDown: null });
+    expect(again.update(now).badges).toEqual([]);
+  });
+
   it('turns badges from before medals into the matching medals, lower tiers included', () => {
     localStorage.setItem('wpac-quiz:badges', JSON.stringify({ earned: { straits: 7, century: 8, streak30: 9 }, rank: 2, ladder: 2 }));
     const store = new BadgeStore(localStorage);

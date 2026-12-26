@@ -27,7 +27,8 @@ export class SessionSetupView {
    * @param {HTMLElement} root
    * @param {{available: Set<string>, defaults: () => {name: string, group: string, level: number, mode?: string},
    *   led: () => {code: string, title: string, createdAt: string}[],
-   *   onCreate: (form: object) => Promise<{ok: boolean, error?: string}>, onOpenLed: (code: string) => void, onBack: () => void}} deps
+   *   onCreate: (form: object) => Promise<{ok: boolean, error?: string}>, onOpenLed: (code: string) => void,
+   *   groups?: () => string[] (groups with sessions to compare), onGroup?: (group: string) => void, onBack: () => void}} deps
    */
   constructor(root, deps) {
     Object.assign(this, deps, { root });
@@ -60,13 +61,17 @@ export class SessionSetupView {
       this.error,
       el('div', { class: 'actions' }, this.button));
     const led = this.led();
+    const groups = this.groups?.() ?? [];
     replace(this.root,
       el('h2', { text: 'Run a group session' }),
       el('p', { class: 'fine', text: 'Everyone gets the same questions and time limit. You see results live, with the places the group missed most.' }),
       this.form,
       led.length ? el('h3', { class: 'section', text: 'Your recent sessions' }) : null,
       led.length ? el('div', { class: 'link-list' }, led.map((s) => el('button', { type: 'button', class: 'link-row', onClick: () => this.onOpenLed(s.code) },
-        el('strong', { text: s.title }), el('span', { text: `${s.code} · ${new Date(s.createdAt).toLocaleString()}` }), el('i', { text: '›', 'aria-hidden': 'true' })))) : null);
+        el('strong', { text: s.title }), el('span', { text: `${s.code} · ${new Date(s.createdAt).toLocaleString()}` }), el('i', { text: '›', 'aria-hidden': 'true' })))) : null,
+      groups.length ? el('h3', { class: 'section', text: 'Group progress' }) : null,
+      groups.length ? el('div', { class: 'link-list' }, groups.map((g) => el('button', { type: 'button', class: 'link-row', onClick: () => this.onGroup(g) },
+        el('strong', { text: g }), el('span', { text: 'Average and topics from one session to the next' }), el('i', { text: '›', 'aria-hidden': 'true' })))) : null);
   }
 
   setAll(on) {

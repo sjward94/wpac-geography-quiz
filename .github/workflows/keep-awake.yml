@@ -1,0 +1,23 @@
+name: Keep the leaderboard awake
+
+# Free Supabase projects pause after about a week of little use. One read a day prevents that.
+# GitHub turns off schedules in public repositories after 60 days without a commit; it emails the
+# owner first, and the Actions tab turns it back on.
+on:
+  schedule:
+    - cron: '23 14 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/ping-leaderboard.mjs

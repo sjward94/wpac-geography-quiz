@@ -38,7 +38,7 @@ Each row holds the time, the day, the ISO week, the nickname, the score, the tot
 - Anyone with the app could still post a fake score, as with any open leaderboard. Delete it in the Supabase dashboard: **Table Editor → leaderboard_scores**, select the row, **Delete**. The board updates right away.
 
 ## Upkeep
-- Free projects pause after about a week with no requests. Daily use keeps it awake. If it pauses, open the project in the Supabase dashboard and click **Restore**; the app shows "Couldn't reach the leaderboard" meanwhile.
+- Free projects pause after about a week of little use. A GitHub Action (`.github/workflows/keep-awake.yml`) reads the board once a day to prevent that. It runs `scripts/ping-leaderboard.mjs` and fails if there's no answer, so GitHub emails the owner. GitHub turns off schedules in public repositories after 60 days without a commit; turn it back on under **Actions → Keep the leaderboard awake**. If the project does pause, open the project in the Supabase dashboard and click **Restore**; the app shows "Couldn't reach the leaderboard" meanwhile.
 - The schema is in [`supabase/leaderboard.sql`](../supabase/leaderboard.sql), with points scoring from [`supabase/scoring_points.sql`](../supabase/scoring_points.sql) and the one-score-per-nickname rule from [`supabase/one_score_per_day.sql`](../supabase/one_score_per_day.sql). To rebuild in a new project, run it in the SQL editor, then put the new URL and publishable key in `config.js` and release.
 
 ## Rank & medal standings

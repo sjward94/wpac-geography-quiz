@@ -90,6 +90,26 @@ describe('StandingsSync', () => {
   });
 });
 
+describe('leaving the standings with no signal', () => {
+  it('tries again until the server has removed the entry', async () => {
+    // Regression: it opted out on the phone only, so the entry stayed on the board.
+    const settings = new Settings(memoryStorage(), null);
+    const client = { share: vi.fn(async () => ({ ok: true })), remove: vi.fn(async () => ({ ok: false, error: 'network' })) };
+    const sync = new StandingsSync({ client, settings, snapshot: () => ({ mastered: 1, total: 100, gold: 0, silver: 0, bronze: 0 }) });
+    await sync.join('N');
+    await sync.leave();
+    expect(settings.standingsShared).toBe(false);
+    expect(settings.standingLeaving).toBe(true);
+    client.remove.mockResolvedValue({ ok: true });
+    await sync.sync();
+    expect(client.remove).toHaveBeenCalledTimes(2);
+    expect(settings.standingLeaving).toBe(false);
+    await sync.sync();
+    expect(client.remove).toHaveBeenCalledTimes(2);
+    expect(client.share).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('standings text', () => {
   it('describes promotions, gold medals and joiners', () => {
     expect(feedLine({ nickname: 'Sub Hunter', kind: 'promotion', rank_index: 12, n: 1 })).toEqual({ text: 'Sub Hunter made LCDR (Lieutenant Commander)' });

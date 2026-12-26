@@ -1,3 +1,5 @@
+import { StoredJson } from './StoredJson.js';
+
 const KEY = 'wpac-quiz:lifetime-points';
 
 /**
@@ -10,19 +12,23 @@ export class PointsStore {
   /** @param {Storage} storage */
   constructor(storage) {
     this.storage = storage;
+    this.file = new StoredJson(storage, KEY);
     this.data = this.load();
   }
 
+  /** Picks up what another open tab has saved (StoredJson). */
+  refresh() {
+    if (this.file.changed()) this.data = this.load();
+  }
+
   load() {
-    try {
-      const d = JSON.parse(this.storage.getItem(KEY));
-      if (d && Number.isFinite(d.total) && d.total >= 0) return { total: Math.floor(d.total), seeded: d.seeded ?? null };
-    } catch { /* corrupt */ }
+    const d = this.file.read();
+    if (d && Number.isFinite(d.total) && d.total >= 0) return { total: Math.floor(d.total), seeded: d.seeded ?? null };
     return null;
   }
 
   save() {
-    try { this.storage.setItem(KEY, JSON.stringify(this.data)); } catch { /* storage blocked */ }
+    this.file.write(this.data);
   }
 
   /** Points earned so far (0 until started). */
@@ -47,6 +53,7 @@ export class PointsStore {
   add(points) {
     const n = Math.floor(Number(points));
     if (!(n > 0)) return;
+    this.refresh();
     this.data = { total: this.total + n, seeded: this.data?.seeded ?? 0 };
     this.save();
   }

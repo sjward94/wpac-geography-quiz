@@ -18,22 +18,27 @@ export class StandingsSync {
   async join(nickname) {
     this.settings.setNickname(nickname);
     const res = await this.post(this.snapshot(), nickname);
-    if (res.ok) this.settings.setStandingsShared(true);
+    if (res.ok) {
+      this.settings.setStandingLeaving(false);
+      this.settings.setStandingsShared(true);
+    }
     return res;
   }
 
   /** Posts if opted in and something changed. Resolves null when there was nothing to send. */
   async sync() {
+    if (this.settings.standingLeaving) return this.leave();
     if (!this.shared || !this.settings.nickname) return null;
     const snap = this.snapshot();
     if (signature(snap, this.settings.nickname) === this.settings.standingSent) return null;
     return this.post(snap, this.settings.nickname);
   }
 
-  /** Takes this phone off the board. Opts out locally even if the server can't be reached. */
+  /** Takes this phone off the board. With no signal it opts out here at once and `sync` tries the server again later. */
   async leave() {
     const res = await this.client.remove(this.settings.deviceId);
     this.settings.setStandingsShared(false);
+    this.settings.setStandingLeaving(!res.ok && res.error === 'network');
     return res;
   }
 

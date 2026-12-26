@@ -10,6 +10,20 @@
     ]
   },
   {
+    "version": "1.60.0",
+    "date": "2026-12-26",
+    "notes": [
+      "Having the app open in two tabs no longer loses answers: each tab picks up what the other saved",
+      "A group session left part way carries on at the next question with its clock still running, instead of starting over",
+      "The menu refreshes when you come back to the app, so yesterday's daily no longer shows as done",
+      "Opening a join link in the middle of a round ends the round, and a blitz question can't pop up after you leave",
+      "Leaders can see a group's average and topics from one session to the next: Run a session, then Group progress",
+      "Medals and promotions from Study or a round you left early are announced on Progress",
+      "Take me off the Ranks & medals board works with no signal: it goes through once you're back online",
+      "Retry missed after a group session is plain practice with no clock, and This map view no longer keeps a best score"
+    ]
+  },
+  {
     "version": "1.59.0",
     "date": "2026-12-26",
     "notes": [

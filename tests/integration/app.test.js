@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { BlitzMode } from '../../app/js/modes/BlitzMode.js';
 import { App, studyOrder, countsForBest, scoreKey } from '../../app/js/ui/App.js';
 import { HomeButton } from '../../app/js/ui/HomeButton.js';
 import { LocationRepository } from '../../app/js/data/LocationRepository.js';
@@ -542,6 +543,29 @@ describe('App with real data and views', () => {
       expect(panel.textContent).not.toContain('This was a replay');
     });
 
+    it('redraws the menu when the app comes back on a new day, but not over a form being filled in', () => {
+      // Regression: left open overnight, the menu still said yesterday's daily was done.
+      let today = DAY;
+      full = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, daily, today: () => today });
+      progress.gotIt('guam', 'study');
+      daily.record(DAY, { score: 100, total: 240, marks: '' });
+      full.showMenu();
+      const text = () => panel.querySelector('button.preset.daily').textContent;
+      expect(text()).toContain('Done: 100/240');
+      const form = [...panel.querySelectorAll('details.custom')].find((d) => d.querySelector('form'));
+      [...panel.querySelectorAll('details.custom')].filter((d) => d.querySelector('form')).forEach((d) => { d.open = true; });
+      full.onReturn();
+      expect(form.isConnected).toBe(true);
+      today = '2026-12-10';
+      full.onReturn();
+      expect(text()).toContain('10 Dec 2026');
+      expect(text()).not.toContain('Done');
+      click('button.preset.daily');
+      full.onReturn(); // mid-round: nothing changes
+      expect(full.round.finished).toBe(false);
+      expect(panel.querySelector('.choices')).toBeTruthy();
+    });
+
     it('keeps the daily score once the last answer is in, even if the results are never opened', () => {
       click('button.preset.daily');
       while (!full.round.isLast()) { answerOne(true); click('button', 'Next'); }
@@ -1021,11 +1045,25 @@ describe('App with real data and views', () => {
     expect(app.config.partial).toBeUndefined();
   });
 
+  it('stops a blitz when you leave, so its next question cannot appear over the menu', () => {
+    vi.useFakeTimers();
+    try {
+      app.blitz = new BlitzStore(localStorage);
+      new BlitzMode(app, app.blitz).start();
+      app.round.choose(app.round.session.current.target.id);
+      app.showMenu();
+      vi.advanceTimersByTime(5000);
+      expect(panel.querySelector('.app-title')).toBeTruthy();
+      expect(panel.querySelector('.choices')).toBeNull();
+    } finally { vi.useRealTimers(); }
+  });
+
   it('counts a Smart review for the best score only when it is as long as asked for', () => {
     expect(countsForBest({ dueOnly: true, count: 10 }, 1)).toBe(false);
     expect(countsForBest({ dueOnly: true, count: 10 }, 10)).toBe(true);
     expect(countsForBest({ count: 0 }, 3)).toBe(true);
     expect(countsForBest({ count: 0, partial: true }, 3)).toBe(false);
+    expect(countsForBest({ count: 10, region: 'view' }, 10)).toBe(false); // every area shared one best
   });
 
   it('opens the missed places in Study from the results', () => {
