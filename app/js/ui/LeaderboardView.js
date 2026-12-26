@@ -54,11 +54,12 @@ export class LeaderboardView {
     }
     const mine = (this.settings.nickname ?? '').toLowerCase();
     replace(this.table, res.rows.length
-      ? el('table', {},
-        el('thead', {}, el('tr', {}, ['#', 'Nickname', 'Points', 'Days'].map((h) => el('th', { text: h })))),
-        el('tbody', {}, res.rows.map((r, i) => el('tr', { class: r.nickname.toLowerCase() === mine ? 'me' : null },
-          el('td', { text: String(i + 1) }), el('td', { text: r.nickname }),
-          el('td', { text: String(r.points) }), el('td', { text: `${r.days}${r.perfect ? ` · ${r.perfect} perfect` : ''}` })))))
+      ? boardList(res.rows.map((r) => ({
+        me: r.nickname.toLowerCase() === mine,
+        name: r.nickname,
+        sub: `${r.days} ${r.days === 1 ? 'day' : 'days'}${r.perfect ? ` · ${r.perfect} perfect` : ''}`,
+        value: el('span', { class: 'board-points' }, el('strong', { text: String(r.points) }), el('span', { text: 'pts' })),
+      })), 'This week')
       : el('p', { text: 'No scores yet this week. Play the daily challenge and be first.' }));
   }
 }
@@ -85,6 +86,20 @@ export function postForm(settings, { late = false, lastWeek = false }, onPost, o
     if (res.ok && onView) form.append(boardButton(onView));
   } }, el('div', { class: 'type-answer' }, input, button), status);
   return form;
+}
+
+/**
+ * A ranked list that fits a phone: place number, optional badge, name with a detail line under
+ * it, and one value on the right. Shared by the weekly board and the rank & medal standings.
+ * @param {{me?: boolean, lead?: Node|null, name: string, sub: string, value: Node, label?: string}[]} rows in order
+ * @param {string} label what the list is, for screen readers
+ */
+export function boardList(rows, label) {
+  return el('ol', { class: 'board-list', 'aria-label': label }, rows.map((r, i) => el('li', { class: `board-row${r.me ? ' me' : ''}${i < 3 ? ' top' : ''}` },
+    el('span', { class: 'board-pos', text: String(i + 1) }),
+    r.lead ?? null,
+    el('span', { class: 'board-who' }, el('strong', { text: r.name }), el('span', { text: r.sub })),
+    r.value)));
 }
 
 /**

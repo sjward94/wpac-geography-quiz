@@ -52,7 +52,7 @@ Same as the weekly board: both tables have RLS on with **no policies** and no gr
 - `leaderboard/StandingsSync.js`: opt-in flag and last-sent fingerprint in `Settings`; posts only when nickname, rank, mastered, total or medal counts change (the score alone doesn't trigger a post; it rides along). `App.showResults` calls `sync()` after each round (best effort).
 - `leaderboard/standingsText.js`: feed lines, "3 h ago", mastery % (never shows 100% early).
 - **Take me off** with no signal opts out on the phone at once; `StandingsSync.sync` asks the server again later until the entry is gone (`Settings.standingLeaving`).
-- `ui/StandingsView.js`: join card or "You're on the board · Take me off", Recent strip, table.
+- `ui/StandingsView.js`: join card or "You're on the board · Take me off", the board, then the Recent strip. Each player is one card (`LeaderboardView.boardList`, shared with the weekly board so both fit a phone): place, insignia, nickname over "rank · mastered %", and gold / silver / bronze counts.
 - `ui/LeaderboardView.js`: the This week / Ranks & medals switch.
 
 ## Possible later

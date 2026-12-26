@@ -635,9 +635,9 @@ describe('App with real data and views', () => {
       full.showMenu(); // the Menu button above the panel (HomeButton)
       await vi.waitFor(() => expect(panel.querySelector('.board-strip').textContent).toContain("You're #2 of 2 this week"));
       click('button.board-strip');
-      await vi.waitFor(() => expect(panel.querySelector('tbody')).toBeTruthy());
+      await vi.waitFor(() => expect(panel.querySelector('.board-list')).toBeTruthy());
       expect(panel.querySelector('.post-score')).toBeNull(); // already posted today
-      expect(panel.querySelector('tr.me').textContent).toContain('Sub Hunter');
+      expect(panel.querySelector('.board-row.me').textContent).toContain('Sub Hunter');
     });
 
     it('shares rank and medals once opted in, and keeps them updated after rounds', async () => {
@@ -664,7 +664,10 @@ describe('App with real data and views', () => {
       await vi.waitFor(() => expect(panel.querySelector('.standings-me')).toBeTruthy());
       expect(standings.share).toHaveBeenCalledTimes(1);
       expect(standings.share.mock.calls[0][0]).toMatchObject({ nickname: 'Sub Hunter', device: settings.deviceId, total: repo.locations.length, mastered: 0 });
-      await vi.waitFor(() => expect(panel.querySelector('tr.me').textContent).toContain('LT'));
+      await vi.waitFor(() => expect(panel.querySelector('.board-row.me').textContent).toContain('LT'));
+      expect(panel.querySelector('.board-row.me .board-who span').textContent).toBe('LT · 30% mastered');
+      expect(panel.querySelector('.board-row.me .board-medals').getAttribute('aria-label')).toBe('1 gold, 2 silver, 3 bronze medals');
+      expect(panel.querySelector('.board-list').compareDocumentPosition(panel.querySelector('.standings-feed')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy(); // board first, Recent below
       expect(panel.querySelector('.standings-feed').textContent).toContain('Sub Hunter made LT');
 
       full.showMenu(); // the Menu button above the panel (HomeButton)

@@ -21,6 +21,22 @@ describe('LeaderboardView', () => {
     await flush();
     expect(week).toHaveBeenCalledTimes(2);
     expect(root.querySelector('.load-error')).toBeNull();
-    expect(root.querySelector('table').textContent).toContain('Bubblehead');
+    expect(root.querySelector('.board-list').textContent).toContain('Bubblehead');
+  });
+
+  it('shows one card per player that fits a phone: place, name over days, points, own card marked', async () => {
+    const rows = [
+      { nickname: 'Bubblehead', points: 2400, days: 6, perfect: 1 },
+      { nickname: 'SubHunter', points: 2150, days: 1, perfect: 0 },
+    ];
+    const view = new LeaderboardView(root, { client: { week: vi.fn(async () => ({ ok: true, rows })) }, settings: { nickname: 'subhunter' }, pending: () => null, onPost: vi.fn() });
+    await view.render();
+    const cards = [...root.querySelectorAll('.board-list > li.board-row')];
+    expect(root.querySelector('table')).toBeNull();
+    expect(cards.map((c) => c.querySelector('.board-pos').textContent)).toEqual(['1', '2']);
+    expect(cards[0].querySelector('.board-who').textContent).toBe('Bubblehead6 days · 1 perfect');
+    expect(cards[1].querySelector('.board-who span').textContent).toBe('1 day');
+    expect(cards[1].querySelector('.board-points').textContent).toBe('2150pts');
+    expect(cards.map((c) => c.classList.contains('me'))).toEqual([false, true]);
   });
 });
