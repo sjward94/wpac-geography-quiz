@@ -116,8 +116,9 @@ export class ProgressView {
     const { earned, closest } = medalHighlights(medals);
     return el('div', {},
       el('h3', { text: `Medals (${medalCount.earned} of ${medalCount.total})` }),
-      earned.length ? el('div', { class: 'medals medals-earned' }, earned.map((m) => medalCard(m))) : null,
-      closest.length ? [el('h4', { text: 'Closest to earning' }), el('div', { class: 'medals medals-next' }, closest.map((m) => medalCard(m)))] : null,
+      earned.length ? el('div', { class: 'medals medals-earned' }, earned.map((m) => medalCard(m)))
+        : el('p', { class: 'fine', text: `None yet. There are ${medalCount.total} to earn; the ${closest.length === 1 ? 'nearest one is' : 'nearest are'} below.` }),
+      closest.length ? [earned.length ? el('h4', { text: 'Closest to earning' }) : null, el('div', { class: 'medals medals-next' }, closest.map((m) => medalCard(m)))] : null,
       el('details', { class: 'custom all-medals' },
         el('summary', { text: 'All medals' }),
         GROUPS.map((g) => {

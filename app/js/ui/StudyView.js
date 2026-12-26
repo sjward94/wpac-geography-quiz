@@ -19,11 +19,12 @@ export class StudyView {
     Object.assign(this, { root, onBack, onPrev, onNext, lists, onSearch, onFind, onGotIt, pathOf });
   }
 
-  render() {
+  /** @param {{search?: boolean}} [opts] search: false hides the Find a place box (Start here) */
+  render({ search = true } = {}) {
     this.info = el('div', { class: 'info', 'aria-live': 'polite' }, el('p', { text: 'Search for a place, tap any outline or dot on the map, or use the arrows.' }));
     this.position = el('span', { class: 'position' });
     replace(this.root,
-      this.onSearch ? this.searchBox() : null,
+      this.onSearch && search ? this.searchBox() : null,
       el('div', { class: 'study-nav', [MAP_ATTR]: true },
         el('button', { text: '◀ Prev', onClick: () => this.onPrev?.() }),
         this.position,

@@ -12,6 +12,6 @@ describe('standingText', () => {
   });
 
   it('says so when the board is empty', () => {
-    expect(standingText({ rank: null, players: 0 })).toBe('No scores yet this week. Be first');
+    expect(standingText({ rank: null, players: 0 })).toBe('No scores yet. Be first');
   });
 });

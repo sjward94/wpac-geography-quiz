@@ -100,7 +100,7 @@ export class ResultsView {
    * Modes that count rather than weigh (blitz, transit, cards) pass a title of their own.
    * `pointsMode` (practice rounds) adds e.g. "Type it ×2 points" so the mode's weight is visible.
    */
-  render({ score, total, correct = null, close = 0, questions = null, elapsedMs, timedOut, hintsUsed = 0, pointsMode = null, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null, steps = null }) {
+  render({ score, total, correct = null, close = 0, questions = null, elapsedMs, timedOut, hintsUsed = 0, pointsMode = null, isBest, missedNames, share = null, againText = 'New round', title = null, subtitle = null, extraAction = null, celebrate = null, extra = null, notice = null, steps = null }) {
     const pct = total ? Math.round((score / total) * 100) : 0;
     const right = correct != null && questions ? `${correct} of ${questions} right${close ? `, ${close} close` : ''} · ` : '';
     const hints = hintsUsed ? ` · ${hintsUsed} hint${hintsUsed === 1 ? '' : 's'} (half points)` : '';
@@ -111,6 +111,7 @@ export class ResultsView {
       el('p', { text: subtitle ?? `${timedOut ? "Time's up. " : ''}${right}Time ${formatDuration(elapsedMs)}${hints}${weighting}` }),
       celebrate ? this.celebration(celebrate) : null,
       isBest && score > 0 ? el('p', { class: 'ok', text: 'New best on this device.' }) : null,
+      notice,
       share ? this.shareBlock(share) : null,
       extra,
       missedNames.length

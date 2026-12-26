@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.58.0",
+    "date": "2026-12-26",
+    "notes": [
+      "If you're new and score low on the daily, the results now explain that it mixes every level and is the same 10 for everyone, with a button back to Continue learning",
+      "Progress says None yet under Medals until you earn one, instead of leaving a gap",
+      "Start here no longer shows the Find a place search box",
+      "The menu's leaderboard line is shorter on an empty week, so it fits on one line"
+    ]
+  },
+  {
     "version": "1.57.0",
     "date": "2026-12-26",
     "notes": [
