@@ -146,6 +146,67 @@ describe('Group sessions', () => {
     expect(store.doneFor('ABCDE')).toBeTruthy();
   });
 
+  it('carries a session on where it was left, with the clock still running', async () => {
+    // Regression: quitting and rejoining gave the same questions again with a new timer.
+    const ids = repo.locations.slice(0, 5).map((l) => l.id);
+    await server.create({ title: 'Drill', leader: 'LCDR Jones', group: 'G1', mode: 'multiple-choice', minutes: 5, level: 2, anonymous: true, ids });
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1_800_000_000_000);
+    try {
+      let app = makeApp(localStorage);
+      const join = async (label) => { app.openLink('#join=ABCDE'); await vi.waitFor(() => click('button', label)); };
+      await join('Start');
+      const options = () => [...panel.querySelectorAll('.choices button')].map((b) => b.dataset.id);
+      app.round.giveUp();
+      click('button', 'Next');
+      const second = options();
+      now.mockReturnValue(1_800_000_060_000);
+
+      app = makeApp(localStorage); // closed and opened again
+      app.openLink('#join=ABCDE');
+      await vi.waitFor(() => expect(panel.textContent).toContain("You've done 1 of 5. The clock has kept running."));
+      click('button', 'Carry on');
+      expect(app.round.session.current.target.id).toBe(ids[1]);
+      expect(options()).toEqual(second); // new wrong options would point to the answer
+      expect(app.round.session.remainingMs()).toBe(4 * 60_000);
+
+      now.mockReturnValue(1_800_000_400_000); // back after the time ran out: what was answered goes in
+      await join('Carry on');
+      await vi.waitFor(() => expect(server.submit).toHaveBeenCalledTimes(1));
+      expect(server.submit.mock.calls[0][0].answers.map((a) => a.id)).toEqual([ids[0]]);
+      expect(new SessionStore(localStorage).attemptFor('ABCDE')).toBeNull();
+
+      click('button', 'Retry missed');
+      expect(panel.querySelector('.status').textContent).toContain('Retry missed');
+      expect(app.round.session.timeLimitMs).toBeNull();
+    } finally { now.mockRestore(); }
+  });
+
+  it('ends a round in progress when a join link opens', async () => {
+    await server.create({ title: 'Drill', leader: 'LCDR Jones', group: 'G1', mode: 'map-click', minutes: 5, level: 2, anonymous: true, ids: repo.locations.slice(0, 5).map((l) => l.id) });
+    const app = makeApp(localStorage);
+    app.start({ ...app.wholeMap(), count: 5, timerMin: 1 });
+    const old = app.round;
+    app.openLink('#join=ABCDE');
+    expect(old.finished).toBe(true);
+    expect(app.round).toBeNull();
+    await vi.waitFor(() => expect(panel.querySelector('.join-card')).toBeTruthy());
+  });
+
+  it("compares a group's sessions over time for its leader", async () => {
+    const app = makeApp(localStorage);
+    const ids = repo.locations.slice(0, 5).map((l) => l.id);
+    const right = { AAAAA: 1, BBBBB: 4 };
+    server.results = async (code) => ({ ok: true, open: false, results: [{ name: 'Anonymous', score: right[code] * 20, total: 100, elapsedMs: 1, answers: ids.map((id, i) => ({ id, ok: i < right[code] })) }] });
+    for (const code of Object.keys(right)) {
+      server.sessions.set(code, { ok: true, code, open: false, title: `Drill ${code}`, group: 'G1', mode: 'map-click', level: 2, ids });
+      app.sessionMode.store.addLed({ code, token: 'leader-token', title: `Drill ${code}`, group: 'G1' });
+    }
+    app.sessionMode.showSetup();
+    click('button.link-row', 'Average and topics');
+    await vi.waitFor(() => expect(panel.querySelector('table')).toBeTruthy());
+    expect(panel.querySelector('table').textContent).toMatch(/80% \((up|down) 60\)|20% \((up|down) 60\)/);
+  });
+
   it('shows "Session open" on the menu for groups this phone has joined', async () => {
     const app = makeApp(localStorage);
     await server.create({ title: 'Straits drill', leader: 'LCDR Jones', group: 'Section 2', mode: 'map-click', minutes: 5, level: 2, ids: ['a', 'b', 'c', 'd', 'e'] });

@@ -170,6 +170,7 @@ at 0.75%". The Ranks & mastery screen lists `RANK_RULES` and each rank's score.
 
 ### Saved rank
 
+New medals and rank changes are announced on the results screen, or on Progress for ones earned in Study or a round left early (`BadgeStore.record` saves them quietly, `update` announces them).
 `BadgeStore` saves the rank **now** (with `ladder: 4`), not the highest reached, so it can announce a
 promotion (`rankUp`) or a lost rank (`rankDown`). A save under an older rank rule (`ladder` 2 or 3) is
 re-ranked once, quietly: a higher rank is announced as a promotion, a lower one is not announced. Saves from before v1.26.0 (12-rank ladder) are still mapped by name first

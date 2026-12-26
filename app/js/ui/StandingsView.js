@@ -47,6 +47,7 @@ export class StandingsView {
       button.disabled = false;
       return null;
     } },
+    this.settings.standingLeaving ? el('p', { class: 'fine', text: "No signal, so you're still on the board. You'll be taken off by itself when you're back online." }) : null,
     el('p', { text: 'Shares your nickname, rank, mastery % and medal counts with the unit. It updates after each round. Take it off any time.' }),
     el('div', { class: 'type-answer' }, input, button), status);
   }
@@ -58,14 +59,13 @@ export class StandingsView {
       el('button', { type: 'button', class: 'ghost', text: 'Take me off', onClick: async () => {
         status.textContent = ' Removing…';
         const res = await this.sync.leave();
-        if (!res.ok) status.textContent = ` ${words(res.error)} You won't be updated from now on.`;
+        if (!res.ok && res.error !== 'network') status.textContent = ` ${words(res.error)}`;
         else await this.render();
       } }));
   }
 
   async load() {
-    const sent = this.sync.shared ? this.sync.sync() : null;
-    await sent;
+    await this.sync.sync(); // posts what changed, or finishes leaving
     const [board, feed] = await Promise.all([this.client.board(), this.client.feed()]);
     this.paintFeed(feed);
     if (!board.ok) {

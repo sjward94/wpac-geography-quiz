@@ -25,11 +25,13 @@ sequenceDiagram
 ## Using it
 - **Leader:** Menu → Group training → **Run a session**. Enter a title, your Rank/Rate and last name (only the app owner sees it), a group (e.g. Section 2), topics, level, mode (Find it, Name it or Type it), number of questions and time limit. **Start session** shows a large join code, a QR code of the join link (tap it to enlarge it for a room) and a link to share. The QR is drawn on the phone (`ui/qrSvg.js`, vendored qrcode-generator), so it works offline.
 - **Members:** Menu → **Join a session**, enter the code (or open the link), enter Rank/Rate and last name, tap **Start**. Results are sent when the round ends; with no signal they stay saved on the phone and send by themselves when the menu opens, the signal returns or the app comes back to the front. The server takes them until the leader closes the session, or for 12 hours; after that the app says they couldn't be sent.
+- **Leaving part way:** the round carries on at the next question (**Carry on** on the join screen). The clock starts at the first Start and keeps running, so it can't be used to look answers up and begin again. If time ran out meanwhile, what was answered is sent on return. The wrong options are seeded from the join code, so everyone gets the same ones and leaving doesn't change them.
 - **Session open banner:** a phone that has joined (or led) a group sees "👥 Session open" at the top of the menu while a session for that group is open (up to 3 hours after it starts).
 - **Debrief:** the leader's screen shows finished count, average, % right by category (worst first), the 10 places missed most, and everyone's score and time. **Review these on the map** opens the missed places in Study mode for walking through on a projector.
 - **Weak areas:** topics are listed worst first. Under 70% right is marked **Needs work** (gold bar, red under 50%); 70% and up is green (`topicLevel` in `ui/SessionHostView.js`).
 - **Anonymous sessions:** sessions are Anonymous unless the leader turns it off at setup (v1.55.0; Stephen's choice), and members aren't asked for a name. The server stores every result as "Anonymous" whatever a phone sends, and the leader's screen shows only the totals and weak areas, with no roster. Other members never see anyone's score in any session, only their own score and the group average.
 - **Close session** stops new results. Sessions also stop taking results 12 hours after they start.
+- **Group progress:** with two or more sessions led for the same group, **Run a session** lists the group under Group progress. It shows each session's average with the change since the one before, and each repeated topic's % right in the first and latest session. It covers sessions led from this phone in the last 30 days, because results are deleted after that. Sessions at different levels or modes aren't a like-for-like comparison, so both are shown.
 - **Recent sessions** you led are listed under Run a session, so you can reopen the results later on the same phone.
 
 ## Admin (app owner)
@@ -56,8 +58,9 @@ insert into public.session_admins (key_hash) values (encode(sha256(convert_to('N
 |---|---|
 | `supabase/SupabaseRpc` | Shared REST call with timeout; never throws. Also used by the leaderboard. |
 | `sessions/SessionClient` | One method per database function, plus plain-English error text. |
-| `sessions/SessionStore` | This phone's name, groups, led sessions and tokens, results sent, results waiting to be sent, admin key. |
+| `sessions/SessionStore` | This phone's name, groups, led sessions and tokens, results sent, results waiting to be sent, rounds left part way, admin key. |
 | `sessions/SessionOutbox` | Saves each finished result first, sends it, and keeps it until the server answers. Never sends the same result twice at once. |
 | `sessions/sessionReport` | Picks questions; turns answers into the server format; `weakAreas` for the leader. |
+| `sessions/groupProgress`, `ui/GroupProgressView` | Compares a group's sessions over time, from the existing results calls (no database change). |
 | `modes/SessionMode` | Ties the views to the App: create, host, join, run the round, send results, admin. |
 | `ui/SessionSetupView`, `SessionHostView`, `SessionJoinView`, `AdminView` | The four screens. The host view polls every 5 s and stops when you leave it or the session closes. |

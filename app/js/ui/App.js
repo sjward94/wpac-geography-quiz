@@ -69,10 +69,11 @@ export function scoreKey({ categories, maxDifficulty = MAX_LEVEL, region = 'both
 /**
  * Whether a finished round can set a best score. Bests compare percentages, so a short round (a
  * retry of what was missed, or a Smart review with fewer places ready than asked for) would beat
- * a full one with a single right answer.
+ * a full one with a single right answer. A "This map view" round covers whatever was on screen,
+ * so one area's best says nothing about another's.
  */
 export function countsForBest(config, questions) {
-  return !config.partial && !(config.dueOnly && questions < config.count);
+  return !config.partial && config.region !== 'view' && !(config.dueOnly && questions < config.count);
 }
 
 /** [west, south, east, north] -> Leaflet-style [[south, west], [north, east]]. */
@@ -123,7 +124,7 @@ export class App {
     this.timerId = null;
     this.menu = new MenuView(panel, {
       available: repo.availableCategories(),
-      bestFor: (cfg) => scores.best(cfg.mode, scoreKey(cfg)),
+      bestFor: (cfg) => (cfg.region === 'view' ? null : scores.best(cfg.mode, scoreKey(cfg))),
       onStart: (cfg) => this.start(cfg),
       lists,
       onManageLists: () => this.listsView.render(),
@@ -153,6 +154,7 @@ export class App {
     this.progressView = progress ? new ProgressView(panel, {
       repo, progress, onPractice: (locs) => this.practice(locs),
       achievements: badges ? () => this.achievements() : null,
+      news: () => this.checkAchievements(),
       onRanks: badges ? () => this.ranksView.render(() => this.progressView.render()) : null,
       onPathHelp: () => this.pathHelp.render(() => this.progressView.render()),
       onResetPlaces: () => this.resetPlacesView.render(() => this.progressView.render()),
@@ -160,7 +162,11 @@ export class App {
     this.resetPlacesView = progress ? new ResetPlacesView(panel, {
       repo, progress,
       // Rank follows progress, so tell the standings straight away (best effort, retried after the next round).
-      onReset: (moved) => { if (moved) this.standingsSync?.sync().catch(() => {}); },
+      onReset: (moved) => {
+        if (!moved) return;
+        this.checkAchievements(); // a rank given up on purpose isn't news for the Progress screen
+        this.standingsSync?.sync().catch(() => {});
+      },
     }) : null;
     this.ranksView = progress && badges ? new RanksView(panel, {
       achievements: () => this.achievements(),
@@ -247,7 +253,35 @@ export class App {
   }
 
   showMenu() {
+    this.refreshStores();
     this.resetMap();
+    this.renderMenu();
+  }
+
+  /** Picks up what another open tab has saved. Stores also check this before every change. */
+  refreshStores() {
+    for (const store of [this.progress, this.daily, this.badges, this.points, this.blitz, this.routeStore, this.lists, this.sessionStore]) store?.refresh?.();
+  }
+
+  /**
+   * The app came back to the front, maybe days later: the menu's daily, places ready and open
+   * session may be out of date, so draw it again. A form someone is filling in is left alone
+   * unless the day has changed.
+   */
+  onReturn() {
+    if (!this.menu.showing || (this.menu.busy && this.menuDay === this.today())) return;
+    this.refreshStores();
+    this.renderMenu();
+  }
+
+  /** Sends anything that couldn't go out earlier: session results, standings updates or a request to leave them. */
+  sendWaiting() {
+    this.sessionMode?.sendPending();
+    this.standingsSync?.sync().catch(() => {});
+  }
+
+  renderMenu() {
+    this.menuDay = this.today();
     this.menu.render(this.config ?? {});
   }
 
@@ -255,6 +289,7 @@ export class App {
   resetMap() {
     this.stopTimer();
     this.studyList = [];
+    this.round?.stop(); // a blitz question already on its way mustn't appear over the next screen
     this.round = null;
     this.mapView.showLocations([]);
     this.mapView.showRegion();
@@ -303,11 +338,13 @@ export class App {
       return true;
     }
     if (hash === '#admin' && this.sessionMode) {
+      this.resetMap();
       this.sessionMode.showAdmin();
       return true;
     }
     const code = /^#join=([A-Za-z2-9]{5})$/.exec(hash ?? '')?.[1];
     if (!code || !this.sessionMode) return false;
+    this.resetMap(); // ends a round in progress, or its results would replace the join screen
     this.sessionMode.showJoin(code.toUpperCase());
     return true;
   }
@@ -400,7 +437,8 @@ export class App {
   retryMissed() {
     const full = this.config;
     this.again ??= () => this.start(full);
-    this.config = { ...full, daily: null, preset: 'Retry missed', partial: true };
+    // After a group session it's plain practice: no session name or clock.
+    this.config = { ...full, daily: null, ...(full.session ? { session: null, timerMin: 0 } : {}), preset: 'Retry missed', partial: true };
     this.startRound(this.lastMissed);
   }
 
@@ -409,7 +447,7 @@ export class App {
     const { daily: day, firstTry } = this.config;
     if (!firstTry || !this.daily) return;
     if (session.answers.length < session.questions.length) this.daily.saveAttempt(day, session.snapshot());
-    else this.daily.record(day, dailyResult(session));
+    else this.config.firstTry = this.daily.record(day, dailyResult(session)); // false if another tab finished first
   }
 
   /** A map-click round on chosen places (e.g. "Missed most" on the Progress screen). */
@@ -593,6 +631,7 @@ export class App {
     this.resetSteps();
     const session = new QuizSession(questions, { timeLimitMs, pointsMode: weighted && !countOnly ? mode : null });
     if (resume) session.resume(resume);
+    this.round?.stop();
     this.round = new RoundController({
       session, mode, pool, mapView: this.mapView, quizView: this.quizView,
       lookup: (id) => this.repo.get(id),
@@ -608,8 +647,8 @@ export class App {
       regionBounds, autoAdvanceMs, countOnly, title, showMode,
       names: (this.nameIndex ??= buildNameIndex(this.repo.locations)),
     });
+    this.startTimer(); // first: a resumed round can already be over, which stops it
     this.round.start();
-    this.startTimer();
   }
 
   /** Results screen for any round, with any new badge or promotion. */
@@ -621,7 +660,7 @@ export class App {
     this.standingsSync?.sync().catch(() => {}); // best effort: retried after the next round
   }
 
-  /** New medals and promotions since last time, for the results screen. */
+  /** New medals and promotions since last time, for the results and Progress screens. */
   checkAchievements() {
     if (!this.badges || !this.progress) return null;
     const stats = this.stats();
@@ -636,7 +675,7 @@ export class App {
   /** Rank and every medal (earned or not) for the Progress and Ranks screens. */
   achievements() {
     const stats = this.stats();
-    this.badges.update(stats);
+    this.badges.record(stats);
     return {
       rank: rankFor(stats), total: stats.total, mastered: stats.mastered, journey: stats.journey, journeyMax: stats.journeyMax,
       medals: medalRows(stats, (id) => this.badges.earnedAt(id)),
@@ -647,7 +686,7 @@ export class App {
   /** What the rank & medal standings get: mastered of total, and medals held by tier. */
   standingSnapshot() {
     const stats = this.stats();
-    this.badges.update(stats);
+    this.badges.record(stats);
     const held = allMedalIds(stats).filter((id) => this.badges.earnedAt(id));
     return { mastered: stats.mastered, journey: stats.journey, journeyMax: stats.journeyMax, levelGate: stats.levelGate, total: stats.total, rank: rankFor(stats).index, ...medalTierCounts(held, MEDAL_TIER_MAX) };
   }

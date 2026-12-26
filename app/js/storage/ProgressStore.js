@@ -1,4 +1,5 @@
 import { dayKey, previousDay } from '../time/day.js';
+import { StoredJson } from './StoredJson.js';
 import { applyAnswer, applyGotIt, isMastered, migrateBox, readiness, resetTo } from '../quiz/learningPath.js';
 
 const KEY = 'wpac-quiz:progress';
@@ -17,17 +18,21 @@ export class ProgressStore {
   constructor(storage, now = () => Date.now()) {
     this.storage = storage;
     this.now = now;
+    this.file = new StoredJson(storage, KEY);
+    this.daysFile = new StoredJson(storage, DAYS_KEY);
     this.items = this.load();
     this.days = new Set(this.loadDays());
   }
 
+  /** Picks up what another open tab has saved (StoredJson). */
+  refresh() {
+    if (this.file.changed()) this.items = this.load();
+    if (this.daysFile.changed()) this.days = new Set(this.loadDays());
+  }
+
   loadDays() {
-    try {
-      const data = JSON.parse(this.storage.getItem(DAYS_KEY));
-      return Array.isArray(data) ? data.filter((d) => typeof d === 'string') : [];
-    } catch {
-      return [];
-    }
+    const data = this.daysFile.read();
+    return Array.isArray(data) ? data.filter((d) => typeof d === 'string') : [];
   }
 
   /** Marks today as a day with practice (for the streak). */
@@ -37,7 +42,7 @@ export class ProgressStore {
     this.days.add(today);
     const kept = [...this.days].sort().slice(-KEEP_DAYS);
     this.days = new Set(kept);
-    try { this.storage.setItem(DAYS_KEY, JSON.stringify(kept)); } catch { /* storage blocked */ }
+    this.daysFile.write(kept);
   }
 
   /**
@@ -56,12 +61,8 @@ export class ProgressStore {
   activeDayCount() { return this.days.size; }
 
   load() {
-    try {
-      const data = JSON.parse(this.storage.getItem(KEY));
-      return data && typeof data === 'object' && !Array.isArray(data) ? this.migrate(data) : {};
-    } catch {
-      return {};
-    }
+    const data = this.file.read();
+    return data && typeof data === 'object' && !Array.isArray(data) ? this.migrate(data) : {};
   }
 
   /** Gives records from before v1.35.0 a ladder per mode (learningPath.migrateBox) and saves once. */
@@ -73,12 +74,12 @@ export class ProgressStore {
       data[id] = { ...rest, k: migrateBox({ box, due }) };
       changed = true;
     }
-    if (changed) { try { this.storage.setItem(KEY, JSON.stringify(data)); } catch { /* storage blocked */ } }
+    if (changed) this.file.write(data);
     return data;
   }
 
   save() {
-    try { this.storage.setItem(KEY, JSON.stringify(this.items)); } catch { /* storage blocked */ }
+    this.file.write(this.items);
   }
 
   get(id) { return this.items[id] ?? null; }
@@ -93,6 +94,7 @@ export class ProgressStore {
    * @returns {string} what happened (`up`, `mastered`, `early`, `locked`, `back`, ... see applyAnswer)
    */
   record(id, { correct, hinted = false, close = false, mode = null }) {
+    this.refresh();
     const now = this.now();
     const prev = this.items[id] ?? null;
     const { k, outcome } = applyAnswer(prev, mode, { correct, hinted, close, now });
@@ -111,6 +113,7 @@ export class ProgressStore {
    * @returns {'up'|'locked'|'done'}
    */
   gotIt(id, mode) {
+    this.refresh();
     const prev = this.items[id] ?? null;
     const { k, outcome } = applyGotIt(prev, mode, this.now());
     if (outcome !== 'up') return outcome;
@@ -145,6 +148,7 @@ export class ProgressStore {
    * @returns {number} how many places moved
    */
   resetPlaces(ids, levelId) {
+    this.refresh();
     const now = this.now();
     let moved = 0;
     for (const id of ids) {

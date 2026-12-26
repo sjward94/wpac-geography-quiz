@@ -6,6 +6,7 @@ import { RANKS, nextRankLine } from '../quiz/achievements.js';
 import { GROUPS } from '../quiz/medals.js';
 import { insigniaSvg } from './insignia.js';
 import { medalSvg } from './medalArt.js';
+import { celebration } from './celebration.js';
 import { formatPoints } from '../quiz/lifetimePoints.js';
 
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
@@ -18,12 +19,13 @@ export class ProgressView {
    * @param {object} deps.repo LocationRepository
    * @param {import('../storage/ProgressStore.js').ProgressStore} deps.progress
    * @param {(locs: object[]) => void} deps.onPractice start a round on these places
+   * @param {() => object|null} [deps.news] promotions and medals not announced yet, e.g. from a round left early or Study
    * @param {() => void} [deps.onRanks] open the Ranks & mastery screen
    * @param {() => void} [deps.onResetPlaces] open the Reset places screen
    * @param {(msg: string) => boolean} [deps.confirm]
    */
-  constructor(root, { repo, progress, onPractice, achievements = null, onRanks = null, onPathHelp = null, onResetPlaces = null }) {
-    Object.assign(this, { root, repo, progress, onPractice, achievements, onRanks, onPathHelp, onResetPlaces });
+  constructor(root, { repo, progress, onPractice, achievements = null, news = () => null, onRanks = null, onPathHelp = null, onResetPlaces = null }) {
+    Object.assign(this, { root, repo, progress, onPractice, achievements, news, onRanks, onPathHelp, onResetPlaces });
   }
 
   render() {
@@ -34,8 +36,10 @@ export class ProgressView {
     const seen = rows.reduce((s, r) => s + r.seen, 0);
     const streak = this.progress.streak();
     const missed = mostMissed(locs, this.progress);
+    const news = this.news();
     replace(this.root,
       el('h2', { text: 'Your progress' }),
+      news ? celebration(news) : null,
       this.achievements ? this.rankCard() : null,
       el('div', { class: 'stats' },
         stat(String(streak), 'day streak'),

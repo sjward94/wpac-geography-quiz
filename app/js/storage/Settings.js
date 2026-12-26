@@ -16,6 +16,7 @@ const LEVEL = 'wpac-quiz:level5';
 const DEVICE = 'wpac-quiz:device';
 const STANDINGS = 'wpac-quiz:standings';
 const STANDING_SENT = 'wpac-quiz:standing-sent';
+const STANDING_LEAVING = 'wpac-quiz:standing-leaving';
 
 /** Auto follows the phone or computer's light/dark setting. */
 export const THEMES = Object.freeze(['auto', 'light', 'dark']);
@@ -131,6 +132,11 @@ export class Settings {
   setStandingSent(sig) {
     if (sig == null) { try { this.storage.removeItem(STANDING_SENT); } catch { /* storage blocked */ } } else this.write(STANDING_SENT, sig);
   }
+
+  /** The player asked to come off the standings with no signal; StandingsSync tries again until it works. */
+  get standingLeaving() { return this.read(STANDING_LEAVING) === '1'; }
+
+  setStandingLeaving(on) { this.write(STANDING_LEAVING, on ? '1' : '0'); }
 
   get onboarded() { return this.read(ONBOARDED) === '1'; }
 

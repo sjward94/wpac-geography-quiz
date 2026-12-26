@@ -1,3 +1,5 @@
+import { StoredJson } from './StoredJson.js';
+
 const KEY = 'wpac-quiz:daily';
 const ATTEMPT_KEY = 'wpac-quiz:daily-attempt';
 const KEEP_DAYS = 60;
@@ -10,16 +12,18 @@ export class DailyStore {
   /** @param {Storage} storage */
   constructor(storage) {
     this.storage = storage;
+    this.file = new StoredJson(storage, KEY);
     this.results = this.load();
   }
 
+  /** Picks up what another open tab has saved (StoredJson). */
+  refresh() {
+    if (this.file.changed()) this.results = this.load();
+  }
+
   load() {
-    try {
-      const data = JSON.parse(this.storage.getItem(KEY));
-      return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
-    } catch {
-      return {};
-    }
+    const data = this.file.read();
+    return data && typeof data === 'object' && !Array.isArray(data) ? data : {};
   }
 
   /** The unfinished first try of a day, or null. */
@@ -34,6 +38,7 @@ export class DailyStore {
 
   /** Saves the first try so far (QuizSession.snapshot). A new day's try replaces the last one. */
   saveAttempt(day, snapshot) {
+    this.refresh();
     if (this.get(day)) return;
     try { this.storage.setItem(ATTEMPT_KEY, JSON.stringify({ day, ...snapshot })); } catch { /* storage blocked */ }
   }
@@ -42,9 +47,10 @@ export class DailyStore {
 
   /** Marks a day's result as posted to the unit leaderboard. */
   markPosted(day) {
+    this.refresh();
     if (!this.results[day]) return;
     this.results[day].posted = true;
-    try { this.storage.setItem(KEY, JSON.stringify(this.results)); } catch { /* storage blocked */ }
+    this.file.write(this.results);
   }
 
   /** Any first try with every answer right. */
@@ -58,14 +64,12 @@ export class DailyStore {
 
   /** Keeps only the first try of a day, so replays can't change the result. Returns true if saved. */
   record(day, result) {
+    this.refresh();
     if (this.results[day]) return false;
     this.results[day] = result;
     const days = Object.keys(this.results).sort();
     for (const old of days.slice(0, Math.max(0, days.length - KEEP_DAYS))) delete this.results[old];
-    try {
-      this.storage.setItem(KEY, JSON.stringify(this.results));
-      this.storage.removeItem(ATTEMPT_KEY);
-    } catch { /* storage blocked */ }
+    if (this.file.write(this.results)) this.storage.removeItem(ATTEMPT_KEY);
     return true;
   }
 }
