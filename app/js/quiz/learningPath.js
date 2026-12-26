@@ -15,6 +15,9 @@ import { MODES } from './QuestionGenerator.js';
  *   checked again every 21 days.
  * - A miss shows the answer and drops the place one step in that mode. Two misses in a row
  *   in a mode also drop it one step in the mode before (Study is the floor).
+ * - A missed place comes back within a day (MISS_CHECK_MS), however long its step waits. When the
+ *   step's own wait is longer, that next-day check only brings the place back into play: right
+ *   starts the step's normal wait, so a long step still has to be earned over its full wait.
  *
  * Pure functions on a place's record, so the rules live in one place and are easy to test.
  * docs/ranks-and-mastery.md has the diagram; docs/smart-review.md how rounds are picked.
@@ -26,6 +29,8 @@ const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
 /** After a miss, the earliest the place comes back, so the answer you were just shown isn't the next question. */
 export const RETRY_MS = 10 * MINUTE;
+/** After a miss, the latest the place comes back. */
+export const MISS_CHECK_MS = DAY;
 /** A mastered place is checked again this long after its last check. */
 export const RECHECK_MS = 21 * DAY;
 
@@ -76,12 +81,24 @@ export function nextModes(id) {
 
 /**
  * A place's state in one mode: `cleared` steps (0..steps), when the next step is `due`
- * (ms), and `misses` in a row. A mode never answered in is 0 cleared, due now.
- * @param {{k?: Object<string, [number, number, number]>}|null} p
+ * (ms), and `misses` in a row. `relearn`: missed at a long step, so the next check brings it back
+ * into play without clearing the step. A mode never answered in is 0 cleared, due now.
+ * @param {{k?: Object<string, [number, number, number, 1?]>}|null} p
  */
 export function modeState(p, id) {
-  const [cleared = 0, due = 0, misses = 0] = p?.k?.[id] ?? [];
-  return { cleared, due, misses };
+  const [cleared = 0, due = 0, misses = 0, relearn = 0] = p?.k?.[id] ?? [];
+  return { cleared, due, misses, relearn: Boolean(relearn) };
+}
+
+/** The stored form of a mode's state; `relearn` is kept only when set. */
+function pack({ cleared, due, misses, relearn }) {
+  return relearn ? [cleared, due, misses, 1] : [cleared, due, misses];
+}
+
+/** A mode's state after a miss that leaves `cleared` steps: back within a day, or sooner if its wait is shorter. */
+function missed(m, cleared, misses, now) {
+  const gap = Math.max(m.gaps[Math.min(cleared, m.steps - 1)], RETRY_MS);
+  return pack({ cleared, due: now + Math.min(gap, MISS_CHECK_MS), misses, relearn: gap > MISS_CHECK_MS });
 }
 
 /** Steps cleared in a mode. */
@@ -192,6 +209,7 @@ export function stageOf(p) {
 /**
  * Applies one answer in `id` to a record's ladders and returns the new `k` and what happened:
  * - `up` (step cleared), `mastered` (that made it mastered), `renewed` (a mastered place's recheck),
+ * - `relearned` (right at the next-day check after a miss: the step's normal wait starts again),
  * - `early` (right, but not due), `hinted` (right after a hint: no step), `locked` (mode not open yet),
  *   `done` (mode finished: nothing left to clear here),
  * - `close` (a close miss: a map tap in partial-credit range or a 60%+ alike spelling; holds the step, its wait and the misses count),
@@ -208,25 +226,25 @@ export function applyAnswer(p, id, { correct, hinted = false, close = false, now
   if (status === 'locked') return { k, outcome: 'locked' };
   if (correct) {
     if (status === 'done') return { k, outcome: 'done' };
-    if (hinted) { k[id] = [s.cleared, s.due, 0]; return { k, outcome: 'hinted' }; }
-    if (s.due > now) { k[id] = [s.cleared, s.due, 0]; return { k, outcome: 'early' }; }
+    if (hinted) { k[id] = pack({ ...s, misses: 0 }); return { k, outcome: 'hinted' }; }
+    if (s.due > now) { k[id] = pack({ ...s, misses: 0 }); return { k, outcome: 'early' }; }
+    if (s.relearn) { k[id] = [s.cleared, now + m.gaps[s.cleared], 0]; return { k, outcome: 'relearned' }; }
     if (s.cleared >= m.steps) { k[id] = [m.steps, now + RECHECK_MS, 0]; return { k, outcome: 'renewed' }; }
     const next = Math.min(s.cleared + 1, m.steps);
     const due = next < m.steps ? now + m.gaps[next] : now + RECHECK_MS;
     k[id] = [next, due, 0];
     return { k, outcome: isMastered({ k }) ? 'mastered' : 'up' };
   }
-  if (close) { k[id] = [s.cleared, s.due, s.misses]; return { k, outcome: 'close' }; }
+  if (close) { k[id] = pack(s); return { k, outcome: 'close' }; }
   const down = Math.max(s.cleared - 1, 0);
   const misses = s.misses + 1;
-  const drop = (c) => now + Math.max(m.gaps[Math.min(c, m.steps - 1)], RETRY_MS);
   if (misses >= 2 && m.prev) {
     const before = modeState(p, m.prev);
     k[m.prev] = [Math.max(before.cleared - 1, 0), now, 0];
-    k[id] = [down, drop(down), 0];
+    k[id] = missed(m, down, 0, now);
     return { k, outcome: 'sentBack' };
   }
-  k[id] = [down, drop(down), misses];
+  k[id] = missed(m, down, misses, now);
   return { k, outcome: s.cleared ? 'back' : 'miss' };
 }
 
@@ -296,7 +314,7 @@ export function resetTo(p, levelId, now) {
   for (const m of LEARNING_PATH) {
     const s = modeState(p, m.id);
     const target = level.steps[m.id] ?? 0;
-    if (s.cleared > target) { k[m.id] = [target, now, 0]; moved = true; } else if (p?.k?.[m.id]) k[m.id] = [s.cleared, s.due, s.misses];
+    if (s.cleared > target) { k[m.id] = [target, now, 0]; moved = true; } else if (p?.k?.[m.id]) k[m.id] = pack(s);
   }
   return { k, moved };
 }

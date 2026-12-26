@@ -40,9 +40,9 @@ export class RoundController {
    * route so far in the transit challenge). `countOnly` shows right answers instead of points
    * while playing (blitz and transit count, they don't weigh).
    */
-  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, regionBounds = null, autoAdvanceMs = null, countOnly = false, timers = globalThis, names = null, title = null, showMode = true }) {
+  constructor({ session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer = () => {}, onHint = () => {}, regionBounds = null, autoAdvanceMs = null, countOnly = false, timers = globalThis, names = null, title = null, showMode = true }) {
     // `names` (answerMatch.buildNameIndex over every place) lets Type it refuse another place's name.
-    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, regionBounds, autoAdvanceMs, countOnly, timers, names, title, showMode });
+    Object.assign(this, { session, mode, pool, mapView, quizView, lookup, onFinish, onAnswer, onHint, regionBounds, autoAdvanceMs, countOnly, timers, names, title, showMode });
     this.finished = false;
   }
 
@@ -88,6 +88,8 @@ export class RoundController {
 
   start() {
     this.showQuestion();
+    // Resumed on a question whose hint was already used: show it again, it's paid for.
+    if (this.session.hinted.has(this.session.index)) this.showHint();
   }
 
   /** Draws every place in the pool for tapping. Overlaps: if the target is anywhere under the tap (e.g. a sea around a tapped strait), it counts. */
@@ -197,6 +199,11 @@ export class RoundController {
    */
   hint() {
     if (this.finished || !this.session.useHint()) return;
+    this.onHint();
+    this.showHint();
+  }
+
+  showHint() {
     const q = this.session.current;
     if (this.qMode === MODES.MAP_CLICK) {
       this.mapView.focusArea(q.target.id);

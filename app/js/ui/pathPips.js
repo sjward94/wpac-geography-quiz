@@ -54,6 +54,7 @@ export function stepFeedback({ mode, outcome, p, now }) {
   switch (outcome) {
     case 'mastered': return { tone: 'up', text: 'Mastered! Both Find it and Type it are done · checked again in 21 days' };
     case 'renewed': return { tone: 'up', text: `✓ Still known in ${m.label}${next}` };
+    case 'relearned': return { tone: 'up', text: `✓ Back on track in ${m.label}${next}` };
     case 'up': {
       if (n >= m.steps && !m.recheck) {
         const opens = m.id === 'multiple-choice' ? 'Find it and Type it' : LEARNING_PATH[m.step]?.label;

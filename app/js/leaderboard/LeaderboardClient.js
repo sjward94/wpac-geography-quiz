@@ -3,9 +3,10 @@ import { dayKey, isoWeek } from '../time/day.js';
 
 /** Turns server error codes into plain words. */
 export const ERROR_TEXT = Object.freeze({
-  'already-posted': "Today's score from this phone is already on the board.",
+  'already-posted': "This phone's score for that day is already on the board.",
+  'nickname-used': "That nickname already has a score for that day. If it wasn't you, use a different nickname.",
   'bad-nickname': 'Nicknames are 2 to 20 letters, numbers, spaces, dots or underscores, starting with a letter or number.',
-  'bad-day': "Only today's challenge can be posted.",
+  'bad-day': "Only today's and yesterday's challenges can be posted.",
   network: "Couldn't reach the leaderboard. Check your signal and try again.",
   full: 'The leaderboard is full for today. Try again tomorrow.',
 });

@@ -31,8 +31,11 @@ flowchart LR
 - **Lower modes stop asking.** Once a mode has cleared all its steps it no longer serves the place
   (Find it and Type it keep their 21-day rechecks).
 - **Misses.** A miss (wrong, give-up or skip) shows the answer and drops the place one step **in that mode**. It
-  comes back after that step's wait, at least 10 minutes. A miss on a mastered place drops it to the 21-day step,
-  so it isn't mastered until that step is cleared again.
+  comes back within a day (`MISS_CHECK_MS`; 10 minutes on a first step), however long that step's wait is
+  (Stephen, 12-26; before v1.59.0 it could take 7 or 21 days). If the step's own wait is longer than a day, that
+  check only puts the place **back on track**: a right answer starts the step's normal wait and clears nothing, so
+  a mastered place that is missed isn't mastered again until it passes the full 21-day step. A step with a wait of
+  a day or less clears at the check as usual.
 - **Close answers hold.** A wrong Find it tap close enough for partial points, or a wrong Type it spelling
   that is 60% or more alike (see [scoring.md](scoring.md)), doesn't drop a step: the place stays on its step
   with the same wait, and it doesn't count toward two misses in a row. It just doesn't move up (Stephen, 12-18).
@@ -42,7 +45,7 @@ flowchart LR
 - **Off the path:** blitz (multiple choice) counts as Name it; the daily, transit and group sessions as their
   question mode. Their answers follow the same rules, so places not yet open there are practice only.
 
-`ProgressStore.record` returns what happened (`up`, `mastered`, `renewed`, `early`, `hinted`, `locked`, `done`,
+`ProgressStore.record` returns what happened (`up`, `mastered`, `renewed`, `relearned`, `early`, `hinted`, `locked`, `done`,
 `back`, `sentBack`, `miss`, `close`). The answer screen shows it in a line plus the place's path dots
 (`ui/pathPips.js`); the results screen sums it per mode and per topic.
 

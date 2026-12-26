@@ -9,7 +9,7 @@ const KEEP_DAYS = 400;
  * Per-device learning history, one record per place: { seen, right, m, k }.
  * `m` (v1.34.0) counts answers per mode, `{ [mode]: [seen, right] }`, where right means right
  * without a hint. `k` (v1.35.0) holds the place's ladder in each mode of the learning path,
- * `{ [mode]: [cleared, due, missesInARow] }` (rules in quiz/learningPath.js). Records saved
+ * `{ [mode]: [cleared, due, missesInARow, relearn?] }` (rules in quiz/learningPath.js). Records saved
  * before v1.35.0 had one shared `box` and `due`; they are converted on load.
  */
 export class ProgressStore {

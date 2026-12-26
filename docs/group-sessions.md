@@ -24,7 +24,7 @@ sequenceDiagram
 
 ## Using it
 - **Leader:** Menu → Group training → **Run a session**. Enter a title, your Rank/Rate and last name (only the app owner sees it), a group (e.g. Section 2), topics, level, mode (Find it, Name it or Type it), number of questions and time limit. **Start session** shows a large join code, a QR code of the join link (tap it to enlarge it for a room) and a link to share. The QR is drawn on the phone (`ui/qrSvg.js`, vendored qrcode-generator), so it works offline.
-- **Members:** Menu → **Join a session**, enter the code (or open the link), enter Rank/Rate and last name, tap **Start**. Results are sent when the round ends; if the signal drops there is a **Try again** button.
+- **Members:** Menu → **Join a session**, enter the code (or open the link), enter Rank/Rate and last name, tap **Start**. Results are sent when the round ends; with no signal they stay saved on the phone and send by themselves when the menu opens, the signal returns or the app comes back to the front. The server takes them until the leader closes the session, or for 12 hours; after that the app says they couldn't be sent.
 - **Session open banner:** a phone that has joined (or led) a group sees "👥 Session open" at the top of the menu while a session for that group is open (up to 3 hours after it starts).
 - **Debrief:** the leader's screen shows finished count, average, % right by category (worst first), the 10 places missed most, and everyone's score and time. **Review these on the map** opens the missed places in Study mode for walking through on a projector.
 - **Weak areas:** topics are listed worst first. Under 70% right is marked **Needs work** (gold bar, red under 50%); 70% and up is green (`topicLevel` in `ui/SessionHostView.js`).
@@ -56,7 +56,8 @@ insert into public.session_admins (key_hash) values (encode(sha256(convert_to('N
 |---|---|
 | `supabase/SupabaseRpc` | Shared REST call with timeout; never throws. Also used by the leaderboard. |
 | `sessions/SessionClient` | One method per database function, plus plain-English error text. |
-| `sessions/SessionStore` | This phone's name, groups, led sessions and tokens, results sent, admin key. |
+| `sessions/SessionStore` | This phone's name, groups, led sessions and tokens, results sent, results waiting to be sent, admin key. |
+| `sessions/SessionOutbox` | Saves each finished result first, sends it, and keeps it until the server answers. Never sends the same result twice at once. |
 | `sessions/sessionReport` | Picks questions; turns answers into the server format; `weakAreas` for the leader. |
 | `modes/SessionMode` | Ties the views to the App: create, host, join, run the round, send results, admin. |
 | `ui/SessionSetupView`, `SessionHostView`, `SessionJoinView`, `AdminView` | The four screens. The host view polls every 5 s and stops when you leave it or the session closes. |

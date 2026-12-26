@@ -23,7 +23,7 @@ import { dailyPick, dailyModes, dailySeed, answerMarks, dailyShareText, formatSc
 import { seededRandom } from '../quiz/random.js';
 import { el } from './dom.js';
 import { LEVELS, MAX_LEVEL } from '../quiz/scoring.js';
-import { dayKey, dayLabel } from '../time/day.js';
+import { dayKey, dayLabel, isoWeek, previousDay } from '../time/day.js';
 import { locationsInView } from '../geo/inView.js';
 import { BlitzMode } from '../modes/BlitzMode.js';
 import { TransitMode } from '../modes/TransitMode.js';
@@ -66,6 +66,15 @@ export function scoreKey({ categories, maxDifficulty = MAX_LEVEL, region = 'both
   return [...categories, ...extra.filter(Boolean)];
 }
 
+/**
+ * Whether a finished round can set a best score. Bests compare percentages, so a short round (a
+ * retry of what was missed, or a Smart review with fewer places ready than asked for) would beat
+ * a full one with a single right answer.
+ */
+export function countsForBest(config, questions) {
+  return !config.partial && !(config.dueOnly && questions < config.count);
+}
+
 /** [west, south, east, north] -> Leaflet-style [[south, west], [north, east]]. */
 export function viewToLatLngBounds([w, s, e, n]) {
   return [[s, w], [n, e]];
@@ -88,6 +97,11 @@ export function roundTitle(config) {
   return config.preset ?? 'Custom round';
 }
 
+/** A daily round as DailyStore keeps it. */
+function dailyResult(session) {
+  return { score: session.score, total: session.maxScore, marks: answerMarks(session.answers) };
+}
+
 /** Top-level controller: switches screens and starts rounds. */
 export class App {
   /**
@@ -101,7 +115,7 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, installer = null, backup = null, reloadRestored = () => {}, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href }) {
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, installer = null, backup = null, reloadRestored = () => {}, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href, notify = () => {} }) {
     Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, points, blitz, routes, routeStore, installer, leaderboard, standings, sessions, sessionStore, today, generator, release, shareUrl });
     if (points && progress) points.seed(() => estimateLifetimePoints(repo.locations, progress));
     this.config = null;
@@ -121,7 +135,7 @@ export class App {
       levelCount: (level) => repo.locations.filter((l) => l.difficulty <= level).length,
       reviewStatus: progress ? (level, mode) => this.reviewStatus(level, mode) : null,
       settings,
-      daily: daily ? () => ({ label: dayLabel(this.today()), result: daily.get(this.today()) }) : null,
+      daily: daily ? () => ({ label: dayLabel(this.today()), result: daily.get(this.today()), answered: daily.attempt(this.today())?.answers.length ?? 0, count: DAILY_SIZE }) : null,
       onDaily: () => this.startDaily(),
       onProgress: progress ? () => this.progressView.render() : null,
       onBlitz: blitz ? () => this.blitzMode.start() : null,
@@ -160,7 +174,7 @@ export class App {
     this.standingsSync = standings && settings && progress && badges
       ? new StandingsSync({ client: standings, settings, snapshot: () => this.standingSnapshot() }) : null;
     this.leaderboardView = leaderboard && daily && settings ? new LeaderboardView(panel, {
-      client: leaderboard, settings, pending: () => this.unpostedDaily(), onPost: (nick) => this.postDaily(nick), onBack: () => this.showMenu(),
+      client: leaderboard, settings, pending: () => this.unpostedDaily(), onPost: (nick, entry) => this.postDaily(nick, entry), onBack: () => this.showMenu(),
       standings: this.standingsSync ? (root) => new StandingsView(root, { client: standings, sync: this.standingsSync, settings }) : null,
     }) : null;
     this.cardsMode = new CardsMode(this, new CardsView(panel, {
@@ -172,7 +186,7 @@ export class App {
       onStartHere: () => { settings?.markOnboarded(); this.startHere(); },
     });
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
-    this.sessionMode = sessions && sessionStore ? new SessionMode(this, { client: sessions, store: sessionStore, shareUrl }) : null;
+    this.sessionMode = sessions && sessionStore ? new SessionMode(this, { client: sessions, store: sessionStore, shareUrl, notify }) : null;
     this.settingsView = new SettingsView(panel, {
       settings, onAdmin: this.sessionMode ? () => this.sessionMode.showAdmin() : null,
       // Admin shows only where the owner's key is saved; a new phone opens it once with ...#admin.
@@ -202,7 +216,7 @@ export class App {
       stepBlock: (id) => (this.lastStep?.id === id ? stepBlock(this.lastStep) : null),
     });
     this.results = new ResultsView(panel, {
-      onRetryMissed: () => { this.config = { ...this.config, daily: null, preset: 'Retry missed' }; this.startRound(this.lastMissed); },
+      onRetryMissed: () => this.retryMissed(),
       lists,
       missedIds: () => this.lastMissed.map((l) => l.id),
       onStudyMissed: () => this.studyPlaces(this.lastMissed),
@@ -376,14 +390,31 @@ export class App {
   /** Today's challenge: the same 10 places, in the same order and modes, on every device. */
   startDaily() {
     const day = this.today();
-    this.config = { ...WHOLE_MAP, count: DAILY_SIZE, daily: day };
+    // Only the first try counts, so it's saved as it goes and picked up where it was left.
+    this.config = { ...WHOLE_MAP, count: DAILY_SIZE, daily: day, firstTry: !this.daily?.get(day) };
     this.again = () => this.startDaily();
     this.startRound(dailyPick(this.repo.locations, day, DAILY_SIZE));
   }
 
+  /** The places just missed, asked again. "New round" afterwards goes back to the full round. */
+  retryMissed() {
+    const full = this.config;
+    this.again ??= () => this.start(full);
+    this.config = { ...full, daily: null, preset: 'Retry missed', partial: true };
+    this.startRound(this.lastMissed);
+  }
+
+  /** Saves the daily's first try after each answer or hint; the last answer settles the day's score. */
+  saveDaily(session) {
+    const { daily: day, firstTry } = this.config;
+    if (!firstTry || !this.daily) return;
+    if (session.answers.length < session.questions.length) this.daily.saveAttempt(day, session.snapshot());
+    else this.daily.record(day, dailyResult(session));
+  }
+
   /** A map-click round on chosen places (e.g. "Missed most" on the Progress screen). */
   practice(locs) {
-    this.config = { ...WHOLE_MAP, count: 0, preset: 'Missed most' };
+    this.config = { ...WHOLE_MAP, count: 0, preset: 'Missed most', partial: true };
     this.again = () => this.practice(locs);
     this.startRound(locs);
   }
@@ -516,6 +547,8 @@ export class App {
     this.runRound({
       questions, mode, pool, timeLimitMs: timerMin ? timerMin * 60_000 : null, weighted: !this.config.daily,
       onFinish: (summary) => this.finishRound(summary),
+      resume: daily && this.config.firstTry ? this.daily?.attempt(daily) : null,
+      onChange: daily ? (session) => this.saveDaily(session) : undefined,
       regionBounds: this.config.view ? viewToLatLngBounds(this.config.view) : null,
     });
   }
@@ -553,11 +586,13 @@ export class App {
    * Starts a round of ready-made questions; every answer feeds Smart review and sound.
    * `weighted`: points use the mode's weight (practice rounds). The daily and group sessions
    * pass false: everyone plays them the same way, so they score by level only.
+   * `resume` (QuizSession.snapshot) carries on a round left part way; `onChange(session)` runs after each answer or hint.
    */
-  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null, countOnly = false, weighted = true, title = roundTitle(this.config), showMode = true }) {
+  runRound({ questions, mode, pool, timeLimitMs = null, onFinish, regionBounds = null, autoAdvanceMs = null, countOnly = false, weighted = true, title = roundTitle(this.config), showMode = true, resume = null, onChange = () => {} }) {
     this.studyList = [];
     this.resetSteps();
     const session = new QuizSession(questions, { timeLimitMs, pointsMode: weighted && !countOnly ? mode : null });
+    if (resume) session.resume(resume);
     this.round = new RoundController({
       session, mode, pool, mapView: this.mapView, quizView: this.quizView,
       lookup: (id) => this.repo.get(id),
@@ -567,7 +602,9 @@ export class App {
         this.recordAnswer(r.correctId, { correct: r.correct, hinted: r.hinted, close: Boolean(r.close), mode: r.mode ?? mode });
         if (!countOnly) this.points?.add(r.points); // blitz and transit count answers, not points
         this.effects?.answer(r);
+        onChange(session);
       },
+      onHint: () => onChange(session),
       regionBounds, autoAdvanceMs, countOnly, title, showMode,
       names: (this.nameIndex ??= buildNameIndex(this.repo.locations)),
     });
@@ -618,15 +655,15 @@ export class App {
   finishRound(summary) {
     this.stopTimer();
     if (this.config.daily) return this.finishDaily(summary);
-    const isBest = this.scores.record(this.config.mode, scoreKey(this.config), summary);
+    const isBest = countsForBest(this.config, summary.questions) && this.scores.record(this.config.mode, scoreKey(this.config), summary);
     this.showResults({ ...summary, isBest });
   }
 
   /** Saves the first try of the day and offers the score as share text. */
   finishDaily(summary) {
     const day = this.config.daily;
-    const result = { score: summary.score, total: summary.total, marks: answerMarks(this.round.session.answers) };
-    const first = this.daily?.record(day, result) ?? true;
+    const result = dailyResult(this.round.session);
+    const first = this.config.firstTry; // saveDaily has recorded it
     const shown = first ? result : this.daily.get(day);
     this.showResults({
       ...summary, isBest: false, againText: 'Play again',
@@ -652,11 +689,12 @@ export class App {
       el('button', { type: 'button', class: 'primary', text: 'Continue learning', onClick: () => this.continueLearning() }));
   }
 
-  /** Under daily results: the post box until today's score is posted, then a link to the standings. */
+  /** Under daily results: the post box while a score is unposted, then a link to the standings. */
   leaderboardExtra() {
     if (!this.leaderboardView) return null;
     const view = () => this.leaderboardView.render();
-    return this.unpostedDaily() ? postForm(this.settings, (nick) => this.postDaily(nick), view) : boardButton(view);
+    const entry = this.unpostedDaily();
+    return entry ? postForm(this.settings, entry, (nick) => this.postDaily(nick, entry), view) : boardButton(view);
   }
 
   /**
@@ -664,6 +702,8 @@ export class App {
    * doesn't call the server each time. Resolves null when the board can't be reached.
    */
   async weeklyStanding() {
+    // Someone who posts gets told about a score that missed its day (no signal, or finished after midnight).
+    if (this.settings.nickname && this.unpostedDaily()?.late) return { unposted: true };
     const fresh = this.standingCache && Date.now() - this.standingCache.at < STANDING_TTL_MS;
     if (!fresh) this.standingCache = { at: Date.now(), res: this.leaderboard.week() };
     const res = await this.standingCache.res;
@@ -673,20 +713,29 @@ export class App {
     return { rank: index >= 0 ? index + 1 : null, players: res.rows.length };
   }
 
-  /** Today's first-try daily result if it hasn't gone to the leaderboard yet. */
+  /**
+   * A first-try daily result that hasn't gone to the leaderboard yet: today's, else yesterday's
+   * (`late`), e.g. played with no signal or finished after midnight. `lastWeek`: it belongs on the
+   * board that ended on Sunday.
+   */
   unpostedDaily() {
-    const day = this.today();
-    const result = this.daily?.get(day);
-    // A result saved before points can't go on the points board.
-    return result && !result.posted && !isLegacyResult(result) ? { day, ...result } : null;
+    const today = this.today();
+    for (const day of [today, previousDay(today)]) {
+      const result = this.daily?.get(day);
+      // A result saved before points can't go on the points board.
+      if (result && !result.posted && !isLegacyResult(result)) {
+        return { day, ...result, late: day !== today, lastWeek: isoWeek(day) !== isoWeek(today) };
+      }
+    }
+    return null;
   }
 
-  /** Sends today's first-try score to the unit leaderboard under a nickname. */
-  async postDaily(nickname) {
-    const entry = this.unpostedDaily();
+  /** Sends a first-try score to the unit leaderboard under a nickname. */
+  async postDaily(nickname, entry = this.unpostedDaily()) {
     if (!entry) return { ok: false, error: 'already-posted' };
     this.settings.setNickname(nickname);
-    const res = await this.leaderboard.post({ ...entry, nickname, device: this.settings.deviceId });
+    const { day, score, total, marks } = entry;
+    const res = await this.leaderboard.post({ day, score, total, marks, nickname, device: this.settings.deviceId });
     if (res.ok || res.error === 'already-posted') this.daily.markPosted(entry.day);
     if (res.ok) this.standingCache = null;
     return res;

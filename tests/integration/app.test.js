@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { App, studyOrder } from '../../app/js/ui/App.js';
+import { App, studyOrder, countsForBest, scoreKey } from '../../app/js/ui/App.js';
 import { HomeButton } from '../../app/js/ui/HomeButton.js';
 import { LocationRepository } from '../../app/js/data/LocationRepository.js';
 import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
@@ -505,6 +505,72 @@ describe('App with real data and views', () => {
       expect(daily.get(DAY).score).toBe(score);
     });
 
+    /** Answers the current daily question. */
+    const answerOne = (right) => {
+      const { target, mode } = full.round.session.current;
+      if (mode === 'map-click') mapView.onSelect(right ? target.id : (target.id === 'guam' ? 'hainan' : 'guam'));
+      else if (mode === 'type-name') full.round.typeAnswer(right ? target.name : 'zzzz');
+      else [...panel.querySelectorAll('.choices button')].find((b) => (b.dataset.id === target.id) === right).click();
+    };
+
+    it('picks the daily up where it was left, so quitting cannot restart the first try', () => {
+      // Regression: nothing was saved until the end, so a quit and a replay scored a perfect "first try".
+      const expected = dailyPick(repo.locations, DAY).map((l) => l.id);
+      click('button.preset.daily');
+      for (let i = 0; i < 2; i += 1) { full.round.giveUp(); click('button', 'Next'); }
+      full.round.hint();
+      full.showMenu();
+      expect(panel.querySelector('button.preset.daily').textContent).toContain('2 of 10 done · tap to carry on');
+
+      daily = new DailyStore(localStorage); // the app was closed and opened again
+      full = make();
+      full.showMenu();
+      click('button.preset.daily');
+      expect(full.round.session.current.target.id).toBe(expected[2]);
+      expect(panel.querySelector('.feedback').textContent).toContain('half points'); // the hint is still used
+      while (!full.round.finished) { answerOne(true); click('button', full.round.isLast() ? 'See results' : 'Next'); }
+      const pts = (id) => pointsFor(repo.get(id).difficulty);
+      const total = expected.reduce((s, id) => s + pts(id), 0);
+      expect(daily.get(DAY)).toMatchObject({ total, score: total - pts(expected[0]) - pts(expected[1]) - pts(expected[2]) / 2 });
+      expect(panel.textContent).not.toContain('This was a replay');
+    });
+
+    it('keeps the daily score once the last answer is in, even if the results are never opened', () => {
+      click('button.preset.daily');
+      while (!full.round.isLast()) { answerOne(true); click('button', 'Next'); }
+      answerOne(true);
+      full.showMenu();
+      expect(daily.get(DAY).score).toBe(daily.get(DAY).total);
+      expect(daily.attempt(DAY)).toBeNull();
+    });
+
+    it("offers yesterday's score when it missed its day, and says which board it goes to", async () => {
+      // Regression: only today's result could be posted, so one played offline or past midnight was lost.
+      const leaderboard = { post: vi.fn(async () => ({ ok: true })), week: vi.fn(async () => ({ ok: true, rows: [] })) };
+      const settings = new Settings(localStorage, null);
+      settings.setNickname('Sub Hunter');
+      let today = '2026-12-13'; // a Sunday
+      full = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), progress, daily, settings, leaderboard, today: () => today });
+      daily.record('2026-12-12', { score: 100, total: 240, marks: '' });
+      full.showMenu();
+      await vi.waitFor(() => expect(panel.querySelector('.board-strip').textContent).toContain("Yesterday's score isn't posted yet"));
+      click('button.board-strip');
+      expect(panel.querySelector('.post-score button').textContent).toBe("Post yesterday's score");
+      panel.querySelector('.post-score').dispatchEvent(new Event('submit', { cancelable: true }));
+      await vi.waitFor(() => expect(leaderboard.post).toHaveBeenCalledWith({ day: '2026-12-12', nickname: 'Sub Hunter', score: 100, total: 240, marks: '', device: settings.deviceId }));
+      await vi.waitFor(() => expect(panel.querySelector('.post-score')).toBeNull());
+
+      daily.record('2026-12-13', { score: 90, total: 240, marks: '' });
+      today = '2026-12-14';
+      expect(full.unpostedDaily()).toMatchObject({ day: '2026-12-13', late: true, lastWeek: true });
+      full.leaderboardView.render();
+      panel.querySelector('.post-score').dispatchEvent(new Event('submit', { cancelable: true }));
+      await vi.waitFor(() => expect(panel.textContent).toContain("Posted ✓ to last week's board"));
+      today = '2026-12-16';
+      daily.results['2026-12-13'].posted = false;
+      expect(full.unpostedDaily()).toBeNull(); // too old
+    });
+
     it('posts the first daily score to the unit leaderboard under a nickname', async () => {
       const leaderboard = {
         post: vi.fn(async () => ({ ok: true })),
@@ -797,7 +863,7 @@ describe('App with real data and views', () => {
       progress.items[one.id] = at(3);
       full.practice([one, one]);
       full.round.giveUp();
-      expect(panel.querySelector('.step-note').textContent).toMatch(/^↓ Back one step in Find it · again in 3 days/);
+      expect(panel.querySelector('.step-note').textContent).toMatch(/^↓ Back one step in Find it · again in 24 h/);
       click('button', 'Next');
       full.round.giveUp();
       expect(panel.querySelector('.step-note').textContent).toBe('↓ Missed twice in a row: back one step in Find it and in Name it' + panel.querySelector('.step-note .path-pips').textContent);
@@ -925,6 +991,34 @@ describe('App with real data and views', () => {
 
     click('button', 'Retry missed');
     expect(app.round.session.questions).toHaveLength(3);
+  });
+
+  it('never saves a retry of missed places as the best score', () => {
+    // Regression: one retried place, right, beat a full round's 89%.
+    startWith({ mode: 'map-click', categories: ['strait'] });
+    const questions = app.round.session.questions.length;
+    app.round.giveUp();
+    click('button.primary');
+    while (!app.round.finished) { mapView.onSelect(app.round.session.current.target.id); click('button.primary'); }
+    const best = () => app.scores.best('map-click', scoreKey(app.config));
+    const full = best();
+    expect(full.score).toBeLessThan(full.total);
+    click('button', 'Retry missed');
+    expect(app.round.session.questions).toHaveLength(1);
+    mapView.onSelect(app.round.session.current.target.id);
+    click('button.primary');
+    expect(best()).toEqual(full);
+    expect(panel.textContent).not.toMatch(/New best/);
+    app.results.handlers.onAgain(); // back to the full round, which counts again
+    expect(app.round.session.questions).toHaveLength(questions);
+    expect(app.config.partial).toBeUndefined();
+  });
+
+  it('counts a Smart review for the best score only when it is as long as asked for', () => {
+    expect(countsForBest({ dueOnly: true, count: 10 }, 1)).toBe(false);
+    expect(countsForBest({ dueOnly: true, count: 10 }, 10)).toBe(true);
+    expect(countsForBest({ count: 0 }, 3)).toBe(true);
+    expect(countsForBest({ count: 0, partial: true }, 3)).toBe(false);
   });
 
   it('opens the missed places in Study from the results', () => {

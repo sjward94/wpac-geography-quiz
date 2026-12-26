@@ -68,7 +68,7 @@ export const MASTERY_RULES = Object.freeze([
   'Study and Cards: read it or flip it, then tap Got it!. Name it: right 3 times, the 2nd after 1 day and the 3rd after 3 more days.',
   'Find it and Type it: right 5 times each, after waits of 1, 3, 7 and 21 days. Clearing a step in one mode opens the same step in the next.',
   'Mastered = the 21-day step cleared in both Find it and Type it, so at least 32 days. Mastered places are checked again every 21 days.',
-  'Right answers before a place is due, or after a hint, score points but don\'t move it. A miss shows the answer and drops it one step in that mode; two misses in a row also drop it one step in the mode before.',
+  'Right answers before a place is due, or after a hint, score points but don\'t move it. A miss shows the answer and drops it one step in that mode, and it comes back within a day; two misses in a row also drop it one step in the mode before.',
   'Points: Name it ×1, Find it ×1.5, Type it ×2. Study and Cards earn no points.',
   'Type it points slide with your spelling: exact = full, 80% alike = about 80%, under 60% alike = none.',
 ]);

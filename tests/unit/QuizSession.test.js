@@ -52,6 +52,23 @@ describe('QuizSession', () => {
     expect(s.summary().hintsUsed).toBe(1);
   });
 
+  it('carries on from a snapshot, and ignores one for other questions', () => {
+    const c = clock();
+    const first = new QuizSession(questions, { now: c.now });
+    first.answer('a');
+    first.next();
+    first.useHint();
+    c.t = 5_000;
+    const saved = JSON.parse(JSON.stringify(first.snapshot()));
+    c.t = 99_000;
+    const s = new QuizSession(questions, { now: c.now });
+    expect(s.resume(saved)).toBe(true);
+    expect(s.current.target.id).toBe('b');
+    expect(s.elapsedMs()).toBe(5_000);
+    expect(s.answer('b')).toMatchObject({ correct: true, hinted: true });
+    expect(new QuizSession([...questions].reverse()).resume(saved)).toBe(false);
+  });
+
   it('has no remaining time without a limit', () => {
     expect(new QuizSession(questions).remainingMs()).toBeNull();
   });

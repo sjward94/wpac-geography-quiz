@@ -131,7 +131,7 @@ export class ResultsView {
 }
 
 const CHANGE_TEXT = {
-  mastered: (n) => `${n} mastered`, up: (n) => `${n} up a step`, renewed: (n) => `${n} still known`,
+  mastered: (n) => `${n} mastered`, up: (n) => `${n} up a step`, renewed: (n) => `${n} still known`, relearned: (n) => `${n} back on track`,
   back: (n) => `${n} back a step`, sentBack: (n) => `${n} sent back a mode`, miss: (n) => `${n} missed`, close: (n) => `${n} close, step held`,
   early: (n) => `${n} right but not due yet`, hinted: (n) => `${n} right with a hint`,
   locked: (n) => `${n} practice only`, done: (n) => `${n} already done here`,
