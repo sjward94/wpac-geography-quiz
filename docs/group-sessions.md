@@ -33,7 +33,7 @@ sequenceDiagram
 - **Recent sessions** you led are listed under Run a session, so you can reopen the results later on the same phone.
 
 ## Admin (app owner)
-Settings & help → **🔑 Admin**, then enter the admin key. It lists every session from the last 30 days with its leader, group, count and average; tap one for its full results.
+Open the app's address with `#admin` on the end (for example `https://sjward94.github.io/wpac-geography-quiz/#admin`), then enter the admin key. Once the key is saved on a phone, Settings & help → **Admin** opens it there; other phones never show the Admin row. The key is not in progress backups, so a new phone needs the `#admin` link once. It lists every session from the last 30 days with its leader, group, count and average; tap one for its full results.
 
 The key is only stored in the database as a SHA-256 hash (`session_admins`). To replace it, run in the Supabase SQL editor:
 

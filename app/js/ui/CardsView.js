@@ -32,11 +32,15 @@ export class CardsView {
   back({ position, loc, path = null }) {
     replace(this.root,
       el('div', { class: 'status', [MAP_ATTR]: true }, el('span', { text: `Card ${position}` })),
-      el('div', { class: 'card back' }, el('h2', { text: loc.displayName }), ...placeDetails(loc, { icao: false, open: true })),
-      path ? pathPips(path.p, { current: 'cards', now: path.now }) : null,
-      el('p', { class: 'fine', text: 'Did you know it? Got it! opens it in Name it.' }),
-      el('div', { class: 'actions' },
-        el('button', { class: 'bad-btn', text: '↺ Again', onClick: () => this.handlers.onGrade(false) }),
-        el('button', { class: 'primary', text: '✓ Got it!', onClick: () => this.handlers.onGrade(true) })));
+      // Grade buttons sit right under the name, so they're in view on a phone without scrolling;
+      // the longer facts stay folded under "More about this place".
+      el('div', { class: 'card back' },
+        el('h2', { text: loc.displayName }),
+        el('p', { class: 'fine', text: 'Did you know it? Got it! opens it in Name it.' }),
+        el('div', { class: 'actions grade' },
+          el('button', { class: 'bad-btn', text: '↺ Again', onClick: () => this.handlers.onGrade(false) }),
+          el('button', { class: 'primary', text: '✓ Got it!', onClick: () => this.handlers.onGrade(true) })),
+        ...placeDetails(loc, { icao: false })),
+      path ? pathPips(path.p, { current: 'cards', now: path.now }) : null);
   }
 }

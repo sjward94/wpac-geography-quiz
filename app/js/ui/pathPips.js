@@ -73,8 +73,13 @@ export function stepFeedback({ mode, outcome, p, now }) {
   }
 }
 
-/** The feedback line and the place's pips, for the answer screen. */
+/**
+ * The feedback line and the place's pips, for the answer screen. Nothing for a practice-only
+ * answer (place not open in this mode yet): that would show after nearly every question for a
+ * newcomer and read like an error, so the results screen says it once instead.
+ */
 export function stepBlock(step) {
+  if (step?.outcome === 'locked') return null;
   const fb = step && stepFeedback(step);
   if (!fb) return null;
   return el('div', { class: `step-note ${fb.tone}` },

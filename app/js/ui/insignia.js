@@ -119,7 +119,11 @@ function oakLeaf(m) {
 }
 
 const DRAW = {
-  SR: () => [svg('circle', { cx: 24, cy: 24, r: 17, fill: 'none', stroke: '#5c6470', 'stroke-width': 1, 'stroke-dasharray': '2 3' })], // E-1 wears no insignia
+  // E-1 wears no insignia: a dashed ring with the pay grade, so the badge reads as "none yet", not as a missing image.
+  SR: () => [
+    svg('circle', { cx: 24, cy: 24, r: 17, fill: 'none', stroke: '#8a94a3', 'stroke-width': 1.2, 'stroke-dasharray': '2 3' }),
+    svg('text', { x: 24, y: 28.5, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700, fill: '#c3cad4', 'font-family': 'system-ui, sans-serif', text: 'E-1' }),
+  ],
   SA: () => stripes(2), SN: () => stripes(3),
   PO3: () => [...eagle(24, 19, 0.85, PEWTER), ...chevrons(1, 32)],
   PO2: () => [...eagle(24, 17, 0.75, PEWTER), ...chevrons(2, 29)],

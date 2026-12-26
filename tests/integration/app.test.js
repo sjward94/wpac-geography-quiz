@@ -575,6 +575,9 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('h2').textContent).toBe('Your progress');
       expect(panel.querySelector('.stats').textContent).toContain('1day streak');
       expect(panel.querySelectorAll('.cat-row').length).toBeGreaterThan(3);
+      // Only topics already started get a bar; the rest are folded away.
+      const labels = [...panel.querySelectorAll('.cat-row .bar')].map((b) => b.getAttribute('aria-label'));
+      expect(labels.every((l) => !l.endsWith(', 0 seen'))).toBe(true);
       expect(panel.querySelector('.missed').textContent).toContain(repo.get(missedId).name);
       click('button', 'Practice these');
       expect(full.round.session.questions.map((q) => q.target.id)).toEqual([missedId]);
@@ -668,7 +671,7 @@ describe('App with real data and views', () => {
       expect(panel.querySelector('.celebrate').textContent).toContain('New medal: Navigator (Gold)');
       // No test-out: these places haven't been through Study, Cards and Name it yet.
       // One line instead of the same words for every topic.
-      expect(panel.querySelector('.steps-headline').textContent).toBe("Practice only: these places open in Find it after Name it, so this round didn't move them along the learning path.");
+      expect(panel.querySelector('.steps-headline').textContent).toBe("This round was practice. These places count in Find it once they're done in Name it. Continue learning takes them there step by step.");
       expect(panel.querySelector('.step-topics')).toBeNull();
       click('button', 'Other routes');
       expect(panel.querySelector('.preset.route').textContent).toContain('✓ Best 3/3');
@@ -681,6 +684,12 @@ describe('App with real data and views', () => {
       const first = full.cardsMode.current;
       click('button', 'Flip');
       expect(panel.querySelector('.card.back h2').textContent).toBe(first.name);
+      // Regression: the grade buttons sat below the open facts, a screen down on a phone.
+      const back = panel.querySelector('.card.back');
+      const grade = back.querySelector('.actions.grade');
+      expect(grade.textContent).toContain('Got it!');
+      expect([...back.children].indexOf(grade)).toBe(2); // name, prompt, then the buttons, before any facts
+      expect(back.querySelector('details[open]')).toBeNull();
       expect(panel.querySelector('.path-pips .pp-seg.current .pp-label').textContent).toBe('Cards');
       click('button', '↺ Again');
       click('button', 'Flip');
@@ -901,6 +910,21 @@ describe('App with real data and views', () => {
 
     click('button', 'Retry missed');
     expect(app.round.session.questions).toHaveLength(3);
+  });
+
+  it('opens the missed places in Study from the results', () => {
+    startWith({ mode: 'map-click', categories: ['strait'] });
+    const firstTarget = app.round.session.current.target.id;
+    const wrong = repo.inCategories(['strait']).find((l) => l.id !== firstTarget).id;
+    mapView.onSelect(wrong);
+    click('button.primary'); // Next
+    click('button.primary'); // Skip
+    click('button.primary'); // Skip -> results
+    const missed = app.lastMissed.map((l) => l.id);
+    expect(missed).toHaveLength(3);
+    click('button', 'Study them on the map');
+    expect(app.config.mode).toBe('study');
+    expect(app.studyList.map((l) => l.id).sort()).toEqual([...missed].sort());
   });
 
   // Stephen: in Name it, the two answers a hint removes were hard to tell apart.

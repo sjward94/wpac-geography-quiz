@@ -171,7 +171,9 @@ export class App {
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
     this.sessionMode = sessions && sessionStore ? new SessionMode(this, { client: sessions, store: sessionStore, shareUrl }) : null;
     this.settingsView = new SettingsView(panel, {
-      settings, onAdmin: this.sessionMode ? () => this.sessionMode.showAdmin() : null, versionText: release.label, onBack: () => this.showMenu(),
+      settings, onAdmin: this.sessionMode ? () => this.sessionMode.showAdmin() : null,
+      // Admin shows only where the owner's key is saved; a new phone opens it once with ...#admin.
+      adminVisible: () => !!sessionStore?.adminKey, versionText: release.label, onBack: () => this.showMenu(),
       onBackup: backup ? () => this.backupView.render() : null,
       onHowTo: () => this.onboarding.render(), onShare: () => this.share.render(),
       onWhatsNew: () => this.showWhatsNew(this.release.changelog, 'Release notes'),
@@ -200,6 +202,7 @@ export class App {
       onRetryMissed: () => { this.config = { ...this.config, daily: null, preset: 'Retry missed' }; this.startRound(this.lastMissed); },
       lists,
       missedIds: () => this.lastMissed.map((l) => l.id),
+      onStudyMissed: () => this.studyPlaces(this.lastMissed),
       onAgain: () => (this.again ? this.again() : this.start(this.config)),
       onMenu: () => this.showMenu(),
     });
@@ -275,11 +278,15 @@ export class App {
     this.startStudy(locs);
   }
 
-  /** Handles links like ...#join=ABCDE, and #restored after a restore; returns true when it opened something. */
+  /** Handles links like ...#join=ABCDE, #admin (app owner) and #restored after a restore; returns true when it opened something. */
   openLink(hash) {
     if (hash === '#restored' && this.backupView) {
       this.settings?.markOnboarded();
       this.backupView.render('Progress restored on this device.');
+      return true;
+    }
+    if (hash === '#admin' && this.sessionMode) {
+      this.sessionMode.showAdmin();
       return true;
     }
     const code = /^#join=([A-Za-z2-9]{5})$/.exec(hash ?? '')?.[1];

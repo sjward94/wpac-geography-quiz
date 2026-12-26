@@ -1,5 +1,16 @@
 [
   {
+    "version": "1.57.0",
+    "date": "2026-12-26",
+    "notes": [
+      "Cards: Again and Got it! now sit right under the place name, so you don't have to scroll to answer. The longer facts are folded under More about this place",
+      "No more Practice only box after each question for places you haven't unlocked yet. The results screen says it once, in plain words",
+      "After a round, Study them on the map opens the places you missed, with their facts",
+      "Progress shows only the topics you've started; the rest are folded under Not started yet. The Seaman Recruit badge now reads E-1 instead of looking empty",
+      "The Admin row in Settings shows only on the app owner's phone"
+    ]
+  },
+  {
     "version": "1.56.0",
     "date": "2026-12-25",
     "notes": [

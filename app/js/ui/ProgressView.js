@@ -49,14 +49,7 @@ export class ProgressView {
         el('ul', { class: 'missed' }, missed.map((m) => el('li', {},
           el('span', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }), pathPips(m.p, { now: this.progress.now() })))),
         el('button', { class: 'primary', text: 'Practice these', onClick: () => this.onPractice(missed.map((m) => m.loc)) })) : null,
-      el('h3', { text: 'By category' }),
-      el('div', { class: 'cat-progress' }, rows.map((r) => el('div', { class: 'cat-row' },
-        el('span', { class: 'cat-name', text: r.label }),
-        el('span', { class: 'bar', role: 'img', 'aria-label': `${r.mastered} of ${r.total} mastered, ${r.seen} seen` },
-          el('i', { class: 'seen', style: { width: `${pct(r.seen, r.total)}%` } }),
-          el('i', { class: 'mastered', style: { width: `${pct(r.mastered, r.total)}%` } })),
-        el('span', { class: 'cat-pct', text: `${pct(r.mastered, r.total)}%` })))),
-      el('p', { class: 'fine legend-line' }, el('i', { class: 'key mastered' }), ' mastered  ', el('i', { class: 'key seen' }), ' seen'),
+      ...this.categorySection(rows),
       this.achievements ? this.medalGrid() : null,
       // Starting over lives inside Reset places, away from everyday buttons.
       seen && this.onResetPlaces ? el('div', { class: 'actions' },
@@ -78,6 +71,24 @@ export class ProgressView {
       el('ul', { class: 'path-legend' }, stages.map((st) => el('li', {},
         el('i', { class: 'key', style: { background: color(st.id) } }), ` ${st.label} `, el('strong', { text: String(st.count) })))),
       this.onPathHelp ? el('button', { type: 'button', class: 'link-button', text: 'How the learning path works ›', onClick: () => this.onPathHelp() }) : null);
+  }
+
+  /**
+   * Topics you've started, with the rest folded under "Not started yet", so a newcomer isn't
+   * met by a dozen empty bars.
+   */
+  categorySection(rows) {
+    const started = rows.filter((r) => r.seen > 0);
+    const notStarted = rows.filter((r) => r.seen === 0);
+    const list = (rs) => el('div', { class: 'cat-progress' }, rs.map(catRow));
+    return [
+      el('h3', { text: 'By category' }),
+      started.length ? list(started) : null,
+      started.length ? el('p', { class: 'fine legend-line' }, el('i', { class: 'key mastered' }), ' mastered  ', el('i', { class: 'key seen' }), ' seen') : null,
+      notStarted.length ? el('details', { class: 'custom not-started' },
+        el('summary', { text: `Not started yet (${notStarted.length})` }),
+        el('p', { class: 'fine', text: notStarted.map((r) => r.label).join(', ') })) : null,
+    ];
   }
 
   /** Current rank and the next one; tapping it opens the full ladder and the mastery rules. */
@@ -151,4 +162,14 @@ function medalCard(m) {
       el('strong', { text: m.name }),
       el('span', { class: 'tier-pips', 'aria-hidden': 'true' }, m.tiers.map((t) => el('i', { class: `pip ${t.id}${t.earnedAt ? ' on' : ''}`, title: `${t.label}: ${t.how}` }))),
       el('span', { class: 'medal-goal', text: goal })));
+}
+
+/** One topic: name, seen and mastered bar, % mastered. */
+function catRow(r) {
+  return el('div', { class: 'cat-row' },
+    el('span', { class: 'cat-name', text: r.label }),
+    el('span', { class: 'bar', role: 'img', 'aria-label': `${r.mastered} of ${r.total} mastered, ${r.seen} seen` },
+      el('i', { class: 'seen', style: { width: `${pct(r.seen, r.total)}%` } }),
+      el('i', { class: 'mastered', style: { width: `${pct(r.mastered, r.total)}%` } })),
+    el('span', { class: 'cat-pct', text: `${pct(r.mastered, r.total)}%` }));
 }
