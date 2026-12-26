@@ -10,9 +10,9 @@ import { listPicker } from './ListPicker.js';
 
 /** End-of-round summary with retry options. */
 export class ResultsView {
-  constructor(root, { onRetryMissed, onAgain, onMenu, lists = null, missedIds = () => [], nav = globalThis.navigator }) {
+  constructor(root, { onRetryMissed, onAgain, onMenu, onStudyMissed = null, lists = null, missedIds = () => [], nav = globalThis.navigator }) {
     this.root = root;
-    this.handlers = { onRetryMissed, onAgain, onMenu };
+    this.handlers = { onRetryMissed, onAgain, onMenu, onStudyMissed };
     Object.assign(this, { lists, missedIds, nav });
   }
 
@@ -114,7 +114,11 @@ export class ResultsView {
       share ? this.shareBlock(share) : null,
       extra,
       missedNames.length
-        ? el('div', {}, el('h3', { text: 'Review these' }), el('ul', { class: 'missed' }, missedNames.map((n) => el('li', { text: n }))),
+        ? el('div', {}, el('h3', { text: 'Review these' }),
+          // Study is the learning move after misses: each place on the map with its facts.
+          this.handlers.onStudyMissed ? el('div', { class: 'actions start' },
+            el('button', { type: 'button', text: 'Study them on the map', onClick: this.handlers.onStudyMissed })) : null,
+          el('ul', { class: 'missed' }, missedNames.map((n) => el('li', { text: n }))),
           this.lists ? this.saveMissedButton() : null)
         : el('p', { text: 'Perfect round.' }),
       steps ? this.stepSummary(steps) : null,
@@ -132,12 +136,12 @@ const CHANGE_TEXT = {
   locked: (n) => `${n} practice only`, done: (n) => `${n} already done here`,
 };
 
-/** One line for a round that was all practice: "Practice only: these places open in Find it after Name it, ..." */
+/** One plain line for a round that was all practice: "This round was practice. These places count in Find it once ..." */
 export function practiceOnlyText(modes) {
   const step = modes.length === 1 ? pathStep(modes[0].mode) : null;
   const prev = step?.prev ? pathStep(step.prev)?.label : null;
-  const where = step && prev ? ` open in ${step.label} after ${prev}` : ' open in each mode after the one before it';
-  return `Practice only: these places${where}, so this round didn't move them along the learning path.`;
+  const when = step && prev ? `These places count in ${step.label} once they're done in ${prev}.` : 'Places count in each mode once the mode before it is done.';
+  return `This round was practice. ${when} Continue learning takes them there step by step.`;
 }
 
 /** "2 up a step · 1 back a step" from a row of change counts. */

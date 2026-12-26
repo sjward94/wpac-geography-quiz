@@ -11,7 +11,7 @@ function line(cls, label, text) {
 /**
  * The deeper memory aids: what the name means, an extra fact and why it matters.
  * Folded behind "More about this place" after quiz answers so the answer screen
- * stays short; open in Study and Cards.
+ * stays short; open in Study (folded on the back of Cards, so the grade buttons stay in view).
  */
 function moreAbout(loc, open) {
   const parts = [

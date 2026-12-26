@@ -147,7 +147,9 @@ describe('Group sessions', () => {
     const app = makeApp(localStorage);
     await server.create({ title: 'Drill', leader: 'LCDR Jones', group: 'G1', mode: 'map-click', minutes: 5, level: 2, ids: ['a', 'b', 'c', 'd', 'e'] });
     click('button.tile', 'Settings & help');
-    click('button.link-row', 'Admin');
+    // Hidden from everyone else: the owner opens it once on a phone with the #admin link.
+    expect([...panel.querySelectorAll('button.link-row')].map((b) => b.textContent).join()).not.toContain('Admin');
+    expect(app.openLink('#admin')).toBe(true);
     panel.querySelector('input[name=admin-key]').value = 'wrong';
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.textContent).toContain("That admin key isn't right."));
@@ -155,6 +157,10 @@ describe('Group sessions', () => {
     panel.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.textContent).toContain('LCDR Jones · G1'));
     expect(app.sessionMode.store.adminKey).toBe('admin');
+    app.showMenu();
+    click('button.tile', 'Settings & help');
+    click('button.link-row', 'Admin'); // now saved on this phone, so Settings shows it
+    await vi.waitFor(() => expect(panel.textContent).toContain('LCDR Jones · G1'));
   });
 
   it('runs an anonymous session: no name asked, no roster for the leader', async () => {

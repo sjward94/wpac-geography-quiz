@@ -12,8 +12,8 @@ export class SettingsView {
    * @param {HTMLElement} root
    * @param {{settings: object|null, onBack: () => void, onHowTo: () => void, onWhatsNew: () => void, onShare: () => void, onRanks?: () => void, versionText?: string}} deps
    */
-  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onRanks = null, onPathHelp = null, onAdmin = null, onBackup = null, versionText = '' }) {
-    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onRanks, onPathHelp, onAdmin, onBackup, versionText });
+  constructor(root, { settings, onBack, onHowTo, onWhatsNew, onShare, onRanks = null, onPathHelp = null, onAdmin = null, adminVisible = () => true, onBackup = null, versionText = '' }) {
+    Object.assign(this, { root, settings, onBack, onHowTo, onWhatsNew, onShare, onRanks, onPathHelp, onAdmin, adminVisible, onBackup, versionText });
   }
 
   render() {
@@ -34,7 +34,7 @@ export class SettingsView {
         this.onBackup ? linkRow('Back up or move progress', 'Keep a copy, or switch phones', this.onBackup) : null,
         linkRow('Share & install', 'QR code, link, add to home screen', this.onShare),
         linkRow("What's new", this.versionText || 'Release notes', this.onWhatsNew),
-        this.onAdmin ? linkRow('Admin', 'App owner: all group sessions', this.onAdmin) : null),
+        this.onAdmin && this.adminVisible() ? linkRow('Admin', 'App owner: all group sessions', this.onAdmin) : null),
       el('p', { class: 'fine' }, 'Found a mistake or have an idea? ',
         feedbackLink('Send feedback', { type: FEEDBACK_CONFIG.types.other })));
   }

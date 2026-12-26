@@ -52,7 +52,7 @@ flowchart LR
 |---|---|
 | Mode switch | One color per mode; a badge with places ready, or 🔒 when nothing is open there yet |
 | Menu | **Continue learning**: Smart review in the earliest mode with places ready. New users get **Start here** (Study, 5 easy places) |
-| After each answer | "✓ Find it step 2 of 5 · next check in 3 days", "↓ Back one step…", "🔒 Practice only…", then the place's dots |
+| After each answer | "✓ Find it step 2 of 5 · next check in 3 days", "↓ Back one step…", then the place's dots. Practice-only answers (place not open in this mode yet) show nothing here; the results screen says once that the round was practice |
 | Study, Cards | Got it! button and the place's dots |
 | Progress | A path bar (New, Study, Cards, Name it, Find & Type, Mastered) and dots beside each "Missed most" place |
 | Settings & help, menu, Progress | **How the learning path works**: one screen with the path diagram, sample dots and the rules (`ui/PathHelpView.js`) |
@@ -179,7 +179,7 @@ The standings board recomputes rank on the server with the same rules: see [stan
 `ui/insignia.js` draws each rank's collar device as SVG. Checked against Navy Uniform Regulations
 chapter 4 (articles 4103, 4104, 4212, 4227):
 
-- E-1 Seaman Recruit wears no insignia (drawn as an empty disc).
+- E-1 Seaman Recruit wears no insignia (drawn as a dashed ring marked "E-1", so it reads as "none yet" rather than a missing picture).
 - E-2 and E-3: two and three diagonal silver stripes.
 - E-4 to E-6: a pewter eagle perched over 1 to 3 chevrons (Navy chevrons point down).
 - CPO: gold fouled anchor with silver "USN" on the shank; SCPO and MCPO add 1 and 2 silver stars above it.
