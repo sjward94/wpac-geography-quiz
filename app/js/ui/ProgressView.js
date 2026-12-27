@@ -1,5 +1,5 @@
 import { el, replace } from './dom.js';
-import { progressByCategory, mostMissed, pathStages } from '../quiz/progressReport.js';
+import { progressByCategory, mostMissed, pathStages, MIN_ANSWERS } from '../quiz/progressReport.js';
 import { pathStep } from '../quiz/learningPath.js';
 import { pathPips } from './pathPips.js';
 import { RANKS, nextRankLine } from '../quiz/achievements.js';
@@ -35,7 +35,6 @@ export class ProgressView {
     const mastered = rows.reduce((s, r) => s + r.mastered, 0);
     const seen = rows.reduce((s, r) => s + r.seen, 0);
     const streak = this.progress.streak();
-    const missed = mostMissed(locs, this.progress);
     const news = this.news();
     replace(this.root,
       el('h2', { text: 'Your progress' }),
@@ -48,16 +47,35 @@ export class ProgressView {
       seen ? null : el('p', { class: 'fine', text: 'Start with Study and your progress shows up here. A place is mastered once you can find it on the map and type its name after a 21-day gap.' }),
       this.pathBar(locs),
       // What to do next comes before the long reference lists (categories, medals).
-      missed.length ? el('div', {},
-        el('h3', { text: 'Missed most' }),
-        el('ul', { class: 'missed' }, missed.map((m) => el('li', {},
-          el('span', { text: `${m.loc.name}: missed ${m.missed} of ${m.seen}` }), pathPips(m.p, { now: this.progress.now() })))),
-        el('button', { class: 'primary', text: 'Practice these', onClick: () => this.onPractice(missed.map((m) => m.loc)) })) : null,
+      this.missedSection(mostMissed(locs, this.progress)),
       ...this.categorySection(rows),
       this.achievements ? this.medalGrid() : null,
       // Starting over lives inside Reset places, away from everyday buttons.
       seen && this.onResetPlaces ? el('div', { class: 'actions' },
         el('button', { class: 'ghost small', text: 'Reset places', onClick: () => this.onResetPlaces() })) : null);
+  }
+
+  /**
+   * "Missed most": places by share of answers missed, then a "Too soon to tell" fold for places
+   * missed but answered only a few times. The fold starts open when it's all there is.
+   */
+  missedSection({ ranked, early }) {
+    if (!ranked.length && !early.length) return null;
+    const list = (rows, text) => el('ul', { class: 'missed' }, rows.map((m) => el('li', {},
+      el('span', { text: `${m.loc.name}: ${text(m)}` }), pathPips(m.p, { now: this.progress.now() }))));
+    const practice = (rows, cls) => el('button', { type: 'button', class: cls, text: 'Practice these', onClick: () => this.onPractice(rows.map((m) => m.loc)) });
+    return el('div', { class: 'missed-most' },
+      el('h3', { text: 'Missed most' }),
+      ranked.length ? [
+        el('p', { class: 'fine', text: `By share of answers missed, for places you've answered ${MIN_ANSWERS} or more times.` }),
+        list(ranked, (m) => `missed ${pct(m.missed, m.seen)}% (${m.missed} of ${m.seen})`),
+        practice(ranked, 'primary'),
+      ] : null,
+      early.length ? el('details', { class: 'custom too-soon', open: !ranked.length },
+        el('summary', { text: 'Too soon to tell' }),
+        el('p', { class: 'fine', text: `Missed, but answered fewer than ${MIN_ANSWERS} times. A few more tries will show if they're weak spots.` }),
+        list(early, (m) => `missed ${m.missed} of ${m.seen}`),
+        practice(early, ranked.length ? '' : 'primary')) : null);
   }
 
   /**

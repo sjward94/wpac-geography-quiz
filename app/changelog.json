@@ -1,5 +1,13 @@
 [
   {
+    "version": "1.64.0",
+    "date": "2026-12-27",
+    "notes": [
+      "Missed most on the Progress screen now goes by the share of answers you miss, not the count, so places you've simply seen more often no longer crowd the top",
+      "Places you've missed but answered fewer than 4 times sit under Too soon to tell, with their own Practice these"
+    ]
+  },
+  {
     "version": "1.63.0",
     "date": "2026-12-26",
     "notes": [

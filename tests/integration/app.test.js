@@ -691,9 +691,26 @@ describe('App with real data and views', () => {
       // Only topics already started get a bar; the rest are folded away.
       const labels = [...panel.querySelectorAll('.cat-row .bar')].map((b) => b.getAttribute('aria-label'));
       expect(labels.every((l) => !l.endsWith(', 0 seen'))).toBe(true);
-      expect(panel.querySelector('.missed').textContent).toContain(repo.get(missedId).name);
+      // One answer is too few to call it a weak spot, so it's all in the "Too soon to tell" fold, opened.
+      const fold = panel.querySelector('.too-soon');
+      expect(fold.open).toBe(true);
+      expect(fold.textContent).toContain(`${repo.get(missedId).name}: missed 1 of 1`);
       click('button', 'Practice these');
       expect(full.round.session.questions.map((q) => q.target.id)).toEqual([missedId]);
+    });
+
+    it('lists places by share missed, with barely answered ones folded below', () => {
+      const [weak, early] = repo.locations;
+      [false, false, false, true].forEach((correct) => progress.record(weak.id, { correct }));
+      progress.record(early.id, { correct: false });
+      click('button.tile', 'Progress');
+      const section = panel.querySelector('.missed-most');
+      expect(section.querySelector('.missed').textContent).toContain(`${weak.name}: missed 75% (3 of 4)`);
+      expect(section.querySelector('.missed').textContent).not.toContain(early.name);
+      expect(section.querySelector('.too-soon').open).toBe(false);
+      expect(section.querySelector('.too-soon').textContent).toContain(`${early.name}: missed 1 of 1`);
+      click('button', 'Practice these');
+      expect(full.round.session.questions.map((q) => q.target.id)).toEqual([weak.id]);
     });
 
     it('tells a newcomer with a low daily score that low scores are normal, and points to Continue learning', () => {
