@@ -48,6 +48,7 @@ import { StudyDoneView } from './StudyDoneView.js';
 import { InstallTip } from './InstallTip.js';
 import { BackupView } from './BackupView.js';
 import { searchPlaces } from '../quiz/placeSearch.js';
+import { hasQuizLink } from '../sessions/quizLink.js';
 import { SessionMode } from '../modes/SessionMode.js';
 
 const TICK_MS = 250;
@@ -116,8 +117,8 @@ export class App {
    * @param {string} [deps.shareUrl]
    * @param {import('../storage/ListsStore.js').ListsStore} [deps.lists]
    */
-  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, installer = null, backup = null, reloadRestored = () => {}, leaderboard = null, standings = null, sessions = null, sessionStore = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href, notify = () => {} }) {
-    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, points, blitz, routes, routeStore, installer, leaderboard, standings, sessions, sessionStore, today, generator, release, shareUrl });
+  constructor({ panel, repo, mapView, scores, lists = null, settings = null, progress = null, daily = null, effects = null, badges = null, points = null, blitz = null, routes = [], routeStore = null, installer = null, backup = null, reloadRestored = () => {}, leaderboard = null, standings = null, sessions = null, sessionStore = null, quizzes = null, today = () => dayKey(), generator = new QuestionGenerator(), release = { label: '', changelog: [] }, shareUrl = location.href, notify = () => {} }) {
+    Object.assign(this, { panel, repo, mapView, scores, lists, settings, progress, daily, effects, badges, points, blitz, routes, routeStore, installer, leaderboard, standings, sessions, sessionStore, quizzes, today, generator, release, shareUrl });
     if (points && progress) points.seed(() => estimateLifetimePoints(repo.locations, progress));
     this.config = null;
     this.round = null;
@@ -193,7 +194,7 @@ export class App {
       onStartHere: () => { settings?.markOnboarded(); this.startHere(); },
     });
     this.listsView = lists ? new ListsView(panel, { lists, repo, onBack: () => this.showMenu() }) : null;
-    this.sessionMode = sessions && sessionStore ? new SessionMode(this, { client: sessions, store: sessionStore, shareUrl, notify }) : null;
+    this.sessionMode = sessions && sessionStore ? new SessionMode(this, { client: sessions, store: sessionStore, quizzes, shareUrl, notify }) : null;
     this.settingsView = new SettingsView(panel, {
       settings, onAdmin: this.sessionMode ? () => this.sessionMode.showAdmin() : null,
       // Admin shows only where the owner's key is saved; a new phone opens it once with ...#admin.
@@ -261,7 +262,7 @@ export class App {
 
   /** Picks up what another open tab has saved. Stores also check this before every change. */
   refreshStores() {
-    for (const store of [this.progress, this.daily, this.badges, this.points, this.blitz, this.routeStore, this.lists, this.sessionStore]) store?.refresh?.();
+    for (const store of [this.progress, this.daily, this.badges, this.points, this.blitz, this.routeStore, this.lists, this.sessionStore, this.quizzes]) store?.refresh?.();
   }
 
   /**
@@ -331,7 +332,7 @@ export class App {
     this.startStudy(locs);
   }
 
-  /** Handles links like ...#join=ABCDE, #admin (app owner) and #restored after a restore; returns true when it opened something. */
+  /** Handles links like ...#join=ABCDE, #quiz=... (a shared quiz), #admin (app owner) and #restored after a restore; returns true when it opened something. */
   openLink(hash) {
     if (hash === '#restored' && this.backupView) {
       this.settings?.markOnboarded();
@@ -341,6 +342,11 @@ export class App {
     if (hash === '#admin' && this.sessionMode) {
       this.resetMap();
       this.sessionMode.showAdmin();
+      return true;
+    }
+    if (hasQuizLink(hash) && this.sessionMode) {
+      this.resetMap();
+      this.sessionMode.openQuizLink(hash);
       return true;
     }
     const code = /^#join=([A-Za-z2-9]{5})$/.exec(hash ?? '')?.[1];

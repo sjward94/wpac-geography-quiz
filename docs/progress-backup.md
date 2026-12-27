@@ -19,7 +19,7 @@ flowchart LR
 | In the code | Stays on the device |
 |---|---|
 | Learning progress, active days, medals, lifetime points | Group session details: real name, leader tokens, admin key |
-| Daily results, best scores, routes, lists | Leaderboard device id |
+| Daily results, best scores, routes, lists, saved session quizzes | Leaderboard device id |
 | Leaderboard nickname, sharing choice, level | Display settings and tips already seen |
 
 The lists are `BACKED_UP` and `DEVICE_ONLY` in `storage/ProgressBackup.js`. A test fails if the app saves a key that is in neither, so new stores need a decision.

@@ -1,16 +1,6 @@
 import { CATEGORIES } from '../data/categories.js';
-import { shuffle } from '../quiz/random.js';
 
 const CATEGORY_LABEL = new Map(CATEGORIES.map((c) => [c.id, c.label]));
-
-/**
- * Picks a session's questions: places in the chosen categories at or below the level, in random order.
- * @returns {object[]} locations (fewer than `count` if the topics are small)
- */
-export function pickSessionPlaces(repo, { categories, level, count }, rng = Math.random) {
-  const pool = repo.inCategories(categories).filter((l) => l.difficulty <= level);
-  return shuffle(pool, rng).slice(0, count);
-}
 
 /**
  * One answer per question for the server: unanswered questions (time ran out) are left out and count as missed.

@@ -1,5 +1,15 @@
 [
   {
+    "version": "1.65.0",
+    "date": "2026-12-27",
+    "notes": [
+      "Build your own quiz for a group session: pick topics, your own lists and exact levels, and set how many Name it, Find it and Type it questions to ask",
+      "See every question before you start. Shuffle one for a random replacement, choose its replacement, change how it's asked, remove it or add more",
+      "Save quizzes under My quizzes to use again, and share one as a link. Whoever opens it can save, change and run their own copy",
+      "Save questions as a quiz on a session's results screen keeps a drill you've already run"
+    ]
+  },
+  {
     "version": "1.64.0",
     "date": "2026-12-27",
     "notes": [

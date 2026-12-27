@@ -9,6 +9,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 ## Features
 - Resizable panel on phones: drag or tap the bar under the map to give the questions more room. The size is remembered.
 - Group sessions for training: a leader starts a timed quiz with a join code, everyone takes it on their phone, and the leader sees live results and the group's weak areas, then reviews missed places on the map ([how it works](docs/group-sessions.md)).
+- Custom session quizzes: draw random questions from topics, your lists and exact levels with a set number of each question type, then shuffle, replace or hand-pick any of them. Save them to reuse and share them as a link ([details](docs/session-quizzes.md)).
 - Unit leaderboard for the daily challenge: weekly totals, nicknames only, stored in a free Supabase project ([setup](docs/leaderboard.md)).
 - Opt-in rank & medal standings beside the weekly board: who holds which rank, mastery % and medal counts, plus recent promotions ([details](docs/standings.md)).
 - Every Navy rank from Seaman Recruit (E-1) to Admiral (O-10), then Fleet Admiral for mastering every place, with collar insignia, and 84 medals (bronze, silver, gold for every topic, streaks, dailies, blitz, transit, lifetime points up to 1,000,000 and more; was 12 badges: all straits, 7-day streak, perfect daily...), on the Progress screen. Tap your rank for the full ladder and what "mastered" means ([docs/ranks-and-mastery.md](docs/ranks-and-mastery.md)).
@@ -88,6 +89,7 @@ docs/                    # architecture, data format, deployment
 - [Unit leaderboard setup](docs/leaderboard.md)
 - [Rank & medal standings](docs/standings.md)
 - [Group sessions](docs/group-sessions.md)
+- [Quizzes for group sessions](docs/session-quizzes.md)
 - [Accessibility and small screens](docs/accessibility.md)
 - [Architecture](docs/architecture.md)
 - [Data format and updating questions](docs/data-format.md)

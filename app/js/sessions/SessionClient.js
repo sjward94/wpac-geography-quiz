@@ -8,7 +8,7 @@ export const SESSION_ERROR_TEXT = Object.freeze({
   'bad-name': 'Enter your Rank/Rate and last name, e.g. STS2 Smith (letters, numbers, spaces, . \' / -).',
   'bad-group': 'Enter a group name of 2 to 30 letters or numbers, e.g. Section 2.',
   'bad-title': 'Give the session a title of up to 60 characters.',
-  'bad-questions': 'Pick topics with at least 5 places at this level.',
+  'bad-questions': 'A session needs 5 to 50 questions, each about a different place.',
   'not-leader': 'Only the leader who started this session can see its results.',
   'not-admin': "That admin key isn't right.",
   full: 'Too many sessions right now. Try again in a few minutes.',
@@ -27,14 +27,18 @@ export class SessionClient {
   }
 
   /** @returns {Promise<{ok: boolean, code?: string, token?: string, error?: string}>} */
-  /** `points` (one per id) lets the server weigh each answer; see docs/scoring.md. */
-  create({ title, leader, group, mode, minutes, level, ids, points, anonymous = false }) {
+  /**
+   * `points` (one per id) lets the server weigh each answer; see docs/scoring.md.
+   * `modes` (one per id) only for a quiz that mixes question types.
+   */
+  create({ title, leader, group, mode, minutes, level, ids, modes, points, anonymous = false }) {
     return this.rpc.call('create_session', {
       p_title: title, p_leader: leader, p_group: group, p_mode: mode, p_minutes: minutes, p_level: level, p_ids: ids, p_anonymous: anonymous, p_points: points,
+      ...(modes ? { p_modes: modes } : {}),
     });
   }
 
-  /** @returns {Promise<{ok: boolean, code?: string, title?: string, leader?: string, group?: string, mode?: string, minutes?: number, ids?: string[], open?: boolean, error?: string}>} */
+  /** @returns {Promise<{ok: boolean, code?: string, title?: string, leader?: string, group?: string, mode?: string, minutes?: number, ids?: string[], modes?: string[]|null, open?: boolean, error?: string}>} */
   get(code) {
     return this.rpc.call('get_session', { p_code: code });
   }
