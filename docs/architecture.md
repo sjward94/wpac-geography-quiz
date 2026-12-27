@@ -72,6 +72,7 @@ flowchart LR
 | `storage/PointsStore` + `quiz/lifetimePoints` | Lifetime points for the points medals: added per answer in scored rounds (`App.runRound`), seeded once from past right answers. See [ranks-and-mastery.md](ranks-and-mastery.md#lifetime-points). |
 | `quiz/achievements` + `storage/BadgeStore` | Ranks (20 Navy ranks by one mastery score: journey points per place weighted by Level; Fleet Admiral = every place mastered) and medals, as pure rules over a stats snapshot (`buildStats`). `BadgeStore` keeps medals once earned (saved with `medals: 1`; old badge ids are converted) and the rank now (saved with `ladder: 4`; older saves are re-ranked once, quietly), so results can announce a promotion or a lost rank. |
 | `sessions/*`, `modes/SessionMode`, `ui/Session*View`, `ui/AdminView` | Group quiz sessions with join codes and live weak-area results. See [group-sessions.md](group-sessions.md). |
+| `modes/QuizBuilder`, `sessions/quizPlan`, `sessions/quizLink`, `storage/QuizStore` | Leaders' own quizzes: deal, edit, save, share. See [session-quizzes.md](session-quizzes.md). |
 | `leaderboard/*` + `ui/LeaderboardView` | Optional weekly unit leaderboard over Supabase RPC functions; hidden while the URL and key in `leaderboard/config.js` are empty. See [leaderboard.md](leaderboard.md). |
 | `leaderboard/Standings*` + `ui/StandingsView` | Opt-in rank & medal standings (the leaderboard's Ranks & medals tab), synced after each round. See [standings.md](standings.md). |
 | `ui/*` | DOM views. All text goes through `textContent`, never `innerHTML`. |

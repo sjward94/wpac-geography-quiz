@@ -1,8 +1,6 @@
 import { el, replace } from './dom.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
-import { SESSION_MODES } from './SessionSetupView.js';
-
-const MODE_LABEL = new Map(SESSION_MODES);
+import { typeSummary } from '../sessions/quizPlan.js';
 
 /** Enter a code (or arrive by link), check the session, then Start. */
 export class SessionJoinView {
@@ -47,7 +45,7 @@ export class SessionJoinView {
       el('div', { class: 'join-card' },
         el('strong', { text: s.title }),
         el('span', { text: s.group }),
-        el('span', { class: 'fine', text: `${s.ids.length} questions · ${s.minutes} min · ${MODE_LABEL.get(s.mode) ?? s.mode}` }),
+        el('span', { class: 'fine', text: `${s.ids.length} questions · ${s.minutes} min · ${typeSummary(s.modes ?? s.ids.map(() => s.mode))}` }),
         s.anonymous ? el('span', { class: 'ok', text: 'Anonymous: no names are collected. Your leader sees only group totals.' }) : null,
         done ? el('p', { class: 'ok', text: `You already sent your results: ${done.score}/${done.total} pts.` })
           : waiting ? el('p', { class: 'ok', text: `Your results (${waiting.score}/${waiting.total} pts) are saved and will send when you have signal.` })

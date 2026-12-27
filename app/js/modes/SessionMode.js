@@ -1,8 +1,8 @@
-import { pointsFor } from '../quiz/scoring.js';
 import { hashString, seededRandom } from '../quiz/random.js';
 import { QuestionGenerator } from '../quiz/QuestionGenerator.js';
 import { el } from '../ui/dom.js';
-import { pickSessionPlaces, sessionAnswers, weakAreas } from '../sessions/sessionReport.js';
+import { sessionAnswers, weakAreas } from '../sessions/sessionReport.js';
+import { sessionQuestions } from '../sessions/quizPlan.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
 import { SessionOutbox } from '../sessions/SessionOutbox.js';
 import { SessionSetupView } from '../ui/SessionSetupView.js';
@@ -10,32 +10,41 @@ import { SessionHostView } from '../ui/SessionHostView.js';
 import { SessionJoinView } from '../ui/SessionJoinView.js';
 import { AdminView } from '../ui/AdminView.js';
 import { GroupProgressView } from '../ui/GroupProgressView.js';
+import { QuizBuilder } from './QuizBuilder.js';
 import { groupProgress, groupsToCompare } from '../sessions/groupProgress.js';
 
 /**
- * Group quiz sessions: a leader picks topics and a time limit and gets a join code;
+ * Group quiz sessions: a leader puts together the questions (QuizBuilder) and a time limit and gets a join code;
  * everyone answers the same questions; results go to the leader's live screen.
  */
 export class SessionMode {
   /**
    * @param {import('../ui/App.js').App} app
-   * @param {{client: import('../sessions/SessionClient.js').SessionClient, store: import('../sessions/SessionStore.js').SessionStore, shareUrl: string, notify?: (text: string) => void}} deps
+   * @param {{client: import('../sessions/SessionClient.js').SessionClient, store: import('../sessions/SessionStore.js').SessionStore, shareUrl: string, quizzes: import('../storage/QuizStore.js').QuizStore, notify?: (text: string) => void}} deps
    *   notify: tells the player about results sent after they left the results screen
    */
-  constructor(app, { client, store, shareUrl, notify = () => {} }) {
+  constructor(app, { client, store, shareUrl, quizzes, notify = () => {} }) {
     Object.assign(this, { app, client, store, shareUrl });
     this.notify = notify;
     this.outbox = new SessionOutbox({ client, store, onSettled: (entry, res) => this.reportSent(entry, res) });
     const back = () => app.showMenu();
+    this.builder = new QuizBuilder({
+      panel: app.panel, repo: app.repo, lists: app.lists, store: quizzes, shareUrl, rng: () => app.generator.rng(), onSetup: () => this.showSetup(),
+    });
     this.setupView = new SessionSetupView(app.panel, {
       available: app.repo.availableCategories(),
       defaults: () => ({ name: store.name, group: store.groups[0] ?? '', level: app.settings?.level ?? 3, mode: app.menu?.quickMode }),
+      lists: () => app.lists?.all() ?? [],
+      quiz: () => this.builder.session,
+      fits: (source) => this.builder.fits(source),
+      onQuestions: (source, counts) => (this.builder.session ? this.builder.editSession() : this.builder.dealAndEdit(source, counts)),
+      onSavedQuizzes: () => this.builder.showList(),
+      onDropQuiz: () => this.builder.dropSession(),
       led: () => store.led.slice(0, 5),
       onCreate: (form) => this.create(form),
       onOpenLed: (code) => this.openHost(code, store.tokenFor(code)),
       groups: () => groupsToCompare(store.led),
       onGroup: (group) => this.groupView.render(group),
-      onBack: back,
     });
     this.groupView = new GroupProgressView(app.panel, {
       load: (group) => this.loadGroup(group),
@@ -46,6 +55,7 @@ export class SessionMode {
       analyze: (ids, results) => weakAreas(ids, results, (id) => app.repo.get(id)),
       onClose: (code) => client.close(code, this.hostToken),
       onReview: (locs) => app.studyPlaces(locs),
+      onSaveQuiz: (session) => this.builder.openPast(session),
       onBack: back,
       joinUrl: (code) => this.joinUrl(code),
     });
@@ -73,6 +83,11 @@ export class SessionMode {
 
   showSetup() { this.setupView.render(); }
 
+  /** A shared quiz link, opened to look over, save or run. */
+  openQuizLink(hash) {
+    if (!this.builder.openLink(hash)) this.builder.showList("That quiz link isn't complete. Ask for it again, or paste all of it below.");
+  }
+
   showJoin(code = '') { this.joinView.render(code); }
 
   showAdmin() { this.adminView.render(); }
@@ -86,13 +101,18 @@ export class SessionMode {
   }
 
   async create(form) {
-    const places = pickSessionPlaces(this.app.repo, form, this.app.generator.rng);
-    if (places.length < 5) return { ok: false, error: 'bad-questions' };
+    const quiz = this.builder.session;
+    const asked = sessionQuestions(quiz?.questions ?? this.builder.deal(form.source, form.counts), this.app.repo);
+    // A quiz is as hard as its hardest place; random questions keep the level that was picked.
+    const level = quiz ? asked.level : Math.max(...form.source.levels);
+    const { title, leader, group, minutes, anonymous } = form;
     // Each question's points go with it, so the server scores every phone the same way.
-    const res = await this.client.create({ ...form, ids: places.map((p) => p.id), points: places.map((p) => pointsFor(p.difficulty)) });
+    const res = await this.client.create({ title, leader, group, minutes, anonymous, ...asked, level });
     if (!res.ok) return res;
     this.store.setName(form.leader);
     this.store.addLed({ code: res.code, token: res.token, title: form.title, group: form.group });
+    this.setupView.reset();
+    this.builder.dropSession();
     await this.openHost(res.code, res.token);
     return res;
   }
@@ -115,7 +135,7 @@ export class SessionMode {
     const led = this.store.led.filter((s) => s.group?.toLowerCase() === key);
     const loaded = await Promise.all(led.map(async (s) => {
       const [info, res] = await Promise.all([this.client.get(s.code), this.client.results(s.code, s.token)]);
-      return info.ok && res.ok ? { ...info, createdAt: s.createdAt, results: res.results } : { error: info.error ?? res.error };
+      return info.ok && res.ok ? { ...info, mode: info.modes ? 'Mixed types' : info.mode, createdAt: s.createdAt, results: res.results } : { error: info.error ?? res.error };
     }));
     const missing = loaded.filter((s) => s.error === 'network').length; // others are past 30 days and deleted
     return { ...groupProgress(loaded.filter((s) => !s.error), (id) => this.app.repo.get(id)), missing };
@@ -130,7 +150,9 @@ export class SessionMode {
     const { app } = this;
     if (name) this.store.setName(name);
     this.store.addGroup(session.group);
-    const targets = session.ids.map((id) => app.repo.get(id)).filter(Boolean);
+    const asked = session.ids.map((id, i) => ({ target: app.repo.get(id), mode: session.modes?.[i] })).filter((q) => q.target);
+    const targets = asked.map((q) => q.target);
+    const modes = session.modes ? asked.map((q) => q.mode) : null; // each question's own type in a mixed quiz
     app.config = { ...app.wholeMap(), mode: session.mode, count: targets.length, timerMin: session.minutes, session: session.code };
     app.again = () => app.practice(targets);
     this.current = { session, name };
@@ -141,7 +163,7 @@ export class SessionMode {
     if (!saved) save({});
     const generator = new QuestionGenerator(seededRandom(hashString(`wpac-session:${session.code}`)));
     app.runRound({
-      questions: generator.buildRound({ targets, pool, mode: session.mode, count: targets.length, picked: targets }),
+      questions: generator.buildRound({ targets, pool, mode: session.mode, count: targets.length, picked: targets, modes }),
       mode: session.mode, pool, timeLimitMs: session.minutes * 60_000, weighted: false,
       resume: saved ? { ...saved, elapsedMs: Date.now() - startedAt } : null,
       onChange: (round) => save(round.snapshot()),

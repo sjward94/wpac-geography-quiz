@@ -5,6 +5,8 @@ import { App } from '../../app/js/ui/App.js';
 import { LocationRepository } from '../../app/js/data/LocationRepository.js';
 import { ScoreStore } from '../../app/js/storage/ScoreStore.js';
 import { Settings } from '../../app/js/storage/Settings.js';
+import { QuizStore } from '../../app/js/storage/QuizStore.js';
+import { ListsStore } from '../../app/js/storage/ListsStore.js';
 import { SessionStore } from '../../app/js/sessions/SessionStore.js';
 import { QuestionGenerator } from '../../app/js/quiz/QuestionGenerator.js';
 import { fakeMapView, seededRng } from '../helpers.js';
@@ -19,7 +21,7 @@ function fakeSessionServer() {
     sessions, results,
     create: vi.fn(async (s) => {
       const code = 'ABCDE';
-      sessions.set(code, { ok: true, code, open: true, title: s.title, leader: s.leader, group: s.group, mode: s.mode, minutes: s.minutes, level: s.level, ids: s.ids, anonymous: !!s.anonymous });
+      sessions.set(code, { ok: true, code, open: true, title: s.title, leader: s.leader, group: s.group, mode: s.mode, minutes: s.minutes, level: s.level, ids: s.ids, modes: s.modes ?? null, anonymous: !!s.anonymous });
       results.set(code, []);
       return { ok: true, code, token: 'leader-token' };
     }),
@@ -45,10 +47,32 @@ describe('Group sessions', () => {
     if (!btn) throw new Error(`No ${selector} "${text}"`);
     btn.click();
   };
+  /** Sets how many of each type to ask; the types left out get none. */
+  const setCounts = (counts) => {
+    for (const mode of ['multiple-choice', 'map-click', 'type-name']) {
+      const input = panel.querySelector(`input[name=count-${mode}]`);
+      input.value = String(counts[mode] ?? 0);
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+  };
+  const tick = (name, value, on = true) => {
+    const box = panel.querySelector(`input[name=${name}][value="${value}"]`);
+    if (box.checked !== on) box.click();
+  };
+  const fillLeader = () => {
+    panel.querySelector('input[name=leader]').value = 'LCDR Jones';
+    panel.querySelector('input[name=group]').value = 'Section 2';
+  };
+  const submit = () => panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
+  const memoryStorage = () => {
+    const mem = new Map();
+    return { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
+  };
+  const questionIds = () => [...panel.querySelectorAll('.quiz-questions li')].map((li) => li.dataset.id);
   const makeApp = (storage) => {
     const app = new App({
       panel, repo, mapView, scores: new ScoreStore(storage), settings: new Settings(storage, null),
-      sessions: server, sessionStore: new SessionStore(storage), generator: new QuestionGenerator(seededRng(5)),
+      sessions: server, sessionStore: new SessionStore(storage), quizzes: new QuizStore(storage), lists: new ListsStore(storage), generator: new QuestionGenerator(seededRng(5)),
       shareUrl: 'https://example.test/quiz/',
     });
     app.showMenu();
@@ -73,13 +97,13 @@ describe('Group sessions', () => {
     panel.querySelector('input[name=leader]').value = 'LCDR Jones';
     panel.querySelector('input[name=anonymous]').checked = false; // this leader wants names
     panel.querySelector('input[name=group]').value = 'Section 2';
-    panel.querySelector('input[name=count][value="10"]').checked = true;
-    panel.querySelector('input[name=level][value="3"]').checked = true;
+    setCounts({ 'map-click': 10 });
     panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.querySelector('.join-code')?.textContent).toBe('ABCDE'));
     const created = server.create.mock.calls[0][0];
     expect(created).toMatchObject({ leader: 'LCDR Jones', group: 'Section 2', mode: 'map-click', minutes: 10, level: 3 });
-    expect(created.ids).toHaveLength(Math.min(10, repo.locations.length));
+    expect(created.ids).toHaveLength(10);
+    expect(created.modes).toBeUndefined(); // one type: nothing extra for the server
     expect(panel.querySelector('.join-card a').href).toBe('https://example.test/quiz/#join=ABCDE');
 
     // Member on another phone opens the link
@@ -134,7 +158,7 @@ describe('Group sessions', () => {
     await vi.waitFor(() => expect(panel.textContent).toContain('Your results are saved on this phone'));
 
     const notify = vi.fn();
-    const later = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings: new Settings(localStorage, null), sessions: server, sessionStore: new SessionStore(localStorage), notify });
+    const later = new App({ panel, repo, mapView, scores: new ScoreStore(localStorage), settings: new Settings(localStorage, null), sessions: server, sessionStore: new SessionStore(localStorage), quizzes: new QuizStore(localStorage), notify });
     later.openLink('#join=ABCDE');
     await vi.waitFor(() => expect(panel.textContent).toContain('are saved and will send when you have signal'));
     server.submit.mockImplementation(online);
@@ -256,11 +280,10 @@ describe('Group sessions', () => {
     const leader = makeApp(localStorage);
     leader.menu.setQuickMode('type-name'); // the form starts from the leader's own menu picks
     click('button.preset', 'Run a session');
-    expect(panel.querySelector('input[name=mode]:checked').value).toBe('type-name');
-    panel.querySelector('input[name=mode][value="map-click"]').checked = true; // this drill is on the map
+    expect(panel.querySelector('input[name=count-type-name]').value).toBe('15');
+    setCounts({ 'map-click': 6 }); // this drill is on the map
     panel.querySelector('input[name=leader]').value = 'XO Smith';
     panel.querySelector('input[name=group]').value = 'Wardroom';
-    panel.querySelector('input[name=level][value="3"]').checked = true;
     expect(panel.querySelector('input[name=anonymous]').checked).toBe(true); // the default
     panel.querySelector('form.session-setup').dispatchEvent(new Event('submit', { cancelable: true }));
     await vi.waitFor(() => expect(panel.querySelector('.join-code')).toBeTruthy());
@@ -284,5 +307,158 @@ describe('Group sessions', () => {
     await vi.waitFor(() => expect(panel.textContent).toContain('1finished'));
     expect(panel.querySelector('tbody')).toBeNull();
     expect(panel.textContent).not.toContain('Everyone');
+  });
+
+  describe('putting together a quiz', () => {
+    it('mixes question types, and every phone asks each question its own way', async () => {
+      const leader = makeApp(localStorage);
+      leader.sessionMode.showSetup();
+      fillLeader();
+      setCounts({ 'multiple-choice': 2, 'map-click': 2, 'type-name': 1 });
+      submit();
+      await vi.waitFor(() => expect(panel.querySelector('.join-code')).toBeTruthy());
+      const modes = ['multiple-choice', 'multiple-choice', 'map-click', 'map-click', 'type-name'];
+      expect(server.create.mock.calls[0][0]).toMatchObject({ modes, mode: 'multiple-choice' });
+
+      const member = makeApp(memoryStorage());
+      member.openLink('#join=ABCDE');
+      await vi.waitFor(() => expect(panel.textContent).toContain('2 Name it, 2 Find it, 1 Type it'));
+      click('button', 'Start');
+      expect(member.round.session.questions.map((q) => q.mode)).toEqual(modes);
+      expect(panel.querySelectorAll('.choices button')).toHaveLength(4);
+      member.round.next(); member.round.next();
+      expect(panel.textContent).toContain('Tap: ');
+      member.round.next(); member.round.next();
+      expect(panel.querySelector('.type-answer input')).toBeTruthy();
+    });
+
+    it('draws only from the ticked list and levels, and says when too few places fit', () => {
+      const app = makeApp(localStorage);
+      const list = app.lists.create('Week 1');
+      app.lists.addAll(list.id, repo.locations.slice(0, 6).map((l) => l.id));
+      app.sessionMode.showSetup();
+      tick('list', list.id);
+      expect(panel.querySelectorAll('input[name=category]:checked')).toHaveLength(0); // every topic was on, so the list would add nothing
+      expect(panel.textContent).toContain('Only 6 places fit, and you want 15 questions');
+      click('button', 'See and edit questions');
+      expect(panel.querySelector('[role=alert]').textContent).toContain('Only 6 places fit');
+      setCounts({ 'map-click': 6 });
+      click('button', 'See and edit questions');
+      expect(questionIds().sort()).toEqual(app.lists.get(list.id).ids.toSorted());
+      click('button', 'Back');
+      click('button', 'Start over');
+      const { difficulty } = repo.locations[0]; // the sample places all share a level
+      tick('level', String(difficulty), false);
+      expect(panel.textContent).toContain('Only 0 places fit');
+    });
+
+    it('shuffles, replaces, retypes, removes and adds questions, then runs exactly those', async () => {
+      const app = makeApp(localStorage);
+      app.sessionMode.showSetup();
+      fillLeader();
+      setCounts({ 'map-click': 6 });
+      click('button', 'See and edit questions');
+      const before = questionIds();
+      click('.quiz-questions li:nth-child(2) button', 'Shuffle');
+      const shuffled = questionIds();
+      expect(shuffled[1]).not.toBe(before[1]);
+      expect(shuffled.filter((_, i) => i !== 1)).toEqual(before.filter((_, i) => i !== 1));
+      expect(new Set(shuffled).size).toBe(6);
+
+      click('.quiz-questions li:first-child button', 'Replace');
+      const from = panel.querySelector('select[name=pick-from]'); // opens on the same topic
+      from.value = '';
+      from.dispatchEvent(new Event('change'));
+      const unused = panel.querySelector('.pick-row:not([disabled])');
+      const chosen = unused.dataset.id;
+      unused.click();
+      expect(questionIds()).toEqual([chosen, ...shuffled.slice(1)]);
+
+      click('.quiz-questions li:last-child button', 'Remove');
+      const select = panel.querySelector('.quiz-questions li:first-child select');
+      select.value = 'type-name';
+      select.dispatchEvent(new Event('change'));
+      click('button', 'Add questions');
+      panel.querySelector('input[name=pick-type][value=multiple-choice]').click();
+      const box = panel.querySelector('.reset-list input:not(:disabled)');
+      box.click();
+      click('button.primary', 'Add 1 question');
+      const final = questionIds();
+      expect(final).toEqual([chosen, ...shuffled.slice(1, 5), box.value]);
+
+      click('button', 'Use quiz');
+      expect(panel.querySelector('input[name=leader]').value).toBe('LCDR Jones'); // kept while editing
+      submit();
+      await vi.waitFor(() => expect(server.create).toHaveBeenCalled());
+      expect(server.create.mock.calls[0][0]).toMatchObject({ ids: final, modes: ['type-name', 'map-click', 'map-click', 'map-click', 'map-click', 'multiple-choice'] });
+    });
+
+    it('saves a quiz, reuses it after a restart, and opens a shared link on another phone', async () => {
+      const app = makeApp(localStorage);
+      app.sessionMode.showSetup();
+      setCounts({ 'map-click': 5 });
+      click('button', 'See and edit questions');
+      const ids = questionIds();
+      const name = panel.querySelector('input[name=quiz-name]');
+      name.value = 'Straits & seas #1';
+      name.dispatchEvent(new Event('input'));
+      click('button', 'Save');
+      expect(panel.textContent).toContain('Saved "Straits & seas #1"');
+
+      const later = makeApp(localStorage);
+      later.sessionMode.showSetup();
+      click('button', 'My quizzes');
+      let shared;
+      later.sessionMode.builder.nav = { share: async ({ url }) => { shared = url; } };
+      click('.quiz-card button', 'Share');
+      await vi.waitFor(() => expect(shared).toContain('https://example.test/quiz/#quiz='));
+      click('.quiz-card button', 'Use');
+      expect(panel.querySelector('input[name=title]').value).toBe('Straits & seas #1');
+      fillLeader();
+      submit();
+      await vi.waitFor(() => expect(server.create.mock.calls[0]?.[0].ids).toEqual(ids));
+
+      const other = memoryStorage();
+      const friend = makeApp(other);
+      expect(friend.openLink(new URL(shared).hash)).toBe(true);
+      expect(questionIds()).toEqual(ids);
+      click('button', 'Save');
+      expect(new QuizStore(other).all()[0]).toMatchObject({ name: 'Straits & seas #1', questions: ids.map((id) => ({ id, mode: 'map-click' })) });
+    });
+
+    it('keeps an unsaved quiz when the leader leaves, and never swaps it out without asking', () => {
+      const app = makeApp(localStorage);
+      const { builder } = app.sessionMode;
+      builder.confirm = vi.fn(() => false);
+      app.sessionMode.showSetup();
+      click('button', 'My quizzes');
+      click('button', 'Build a quiz');
+      click('button', 'Add questions');
+      panel.querySelector('.reset-list input').click();
+      click('button.primary', 'Add 1 question');
+      app.showMenu();
+      app.openLink('#quiz=1.1.Other.fguam');
+      expect(builder.confirm).toHaveBeenCalled();
+      expect(panel.textContent).toContain('Not saved yet');
+      click('button', 'Keep editing');
+      expect(questionIds()).toHaveLength(1);
+    });
+
+    it('explains a link that was cut short', () => {
+      const app = makeApp(localStorage);
+      expect(app.openLink('#quiz=1.3.Drill.fguam')).toBe(true);
+      expect(panel.querySelector('[role=alert]').textContent).toContain("isn't complete");
+    });
+
+    it('turns a session already run into a quiz', async () => {
+      const app = makeApp(localStorage);
+      const ids = repo.locations.slice(0, 5).map((l) => l.id);
+      await server.create({ title: 'Drill', group: 'G1', mode: 'type-name', minutes: 5, level: 2, ids });
+      await app.sessionMode.openHost('ABCDE', 'leader-token');
+      click('button', 'Save questions as a quiz');
+      expect(questionIds()).toEqual(ids);
+      click('button', 'Save');
+      expect(new QuizStore(localStorage).all()[0]).toMatchObject({ name: 'Drill', questions: ids.map((id) => ({ id, mode: 'type-name' })) });
+    });
   });
 });

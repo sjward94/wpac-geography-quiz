@@ -16,6 +16,12 @@ describe('SessionClient', () => {
     expect(JSON.parse(init.body)).toEqual({ p_title: 'Drill', p_leader: 'LCDR Jones', p_group: 'Section 2', p_mode: 'map-click', p_minutes: 10, p_level: 2, p_ids: ['a'], p_anonymous: false });
   });
 
+  it('sends a type per question only for a mixed quiz', async () => {
+    const fetchFn = reply({ ok: true });
+    await new SessionClient(config, { fetchFn }).create({ ids: ['a', 'b'], mode: 'map-click', modes: ['map-click', 'type-name'] });
+    expect(JSON.parse(fetchFn.mock.calls[0][1].body).p_modes).toEqual(['map-click', 'type-name']);
+  });
+
   it('sends whole-millisecond times with results', async () => {
     const fetchFn = reply({ ok: true, score: 1, total: 5, group: { count: 1, avgPct: 20 } });
     await new SessionClient(config, { fetchFn }).submit({ code: 'ABCDE', name: 'STS2 Smith', device: 'dev-1234', answers: [{ id: 'a', ok: true }], elapsedMs: 1234.6 });

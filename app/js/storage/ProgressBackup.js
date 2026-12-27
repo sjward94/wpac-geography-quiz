@@ -12,7 +12,7 @@ const PROGRESS = `${PREFIX}progress`;
 /** What a backup carries. Keys ending in ":" are families (one entry per round type). */
 export const BACKED_UP = Object.freeze([
   'progress', 'active-days', 'badges', 'lifetime-points', 'daily', 'daily-attempt', 'blitz-best', 'routes', 'best2:',
-  'lists', 'lists-seq', 'nickname', 'standings', 'level5',
+  'lists', 'lists-seq', 'quizzes', 'nickname', 'standings', 'level5',
 ].map((k) => PREFIX + k));
 
 /**

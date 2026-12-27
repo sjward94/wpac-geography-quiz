@@ -1,5 +1,6 @@
 import { el, replace, formatDuration } from './dom.js';
 import { sessionErrorText } from '../sessions/SessionClient.js';
+import { typeSummary } from '../sessions/quizPlan.js';
 import { qrSvg } from './qrSvg.js';
 
 export const POLL_MS = 5000;
@@ -22,7 +23,7 @@ export class SessionHostView {
   /**
    * @param {HTMLElement} root
    * @param {{load: (code: string) => Promise<object>, analyze: (ids: string[], results: object[]) => object,
-   *   onClose: (code: string) => Promise<object>, onReview: (locs: object[]) => void, onBack: () => void,
+   *   onClose: (code: string) => Promise<object>, onReview: (locs: object[]) => void, onSaveQuiz: (session: object) => void, onBack: () => void,
    *   joinUrl: (code: string) => string, nav?: Navigator, setTimer?: typeof setTimeout}} deps
    */
   constructor(root, { nav = globalThis.navigator, setTimer = (...a) => setTimeout(...a), ...deps }) {
@@ -38,7 +39,7 @@ export class SessionHostView {
     const url = this.joinUrl(session.code);
     replace(this.root,
       el('h2', { text: session.title }),
-      el('p', { class: 'fine', text: `${session.group} · ${session.ids.length} questions · ${session.minutes} min${session.anonymous ? ' · Anonymous' : ''}` }),
+      el('p', { class: 'fine', text: `${session.group} · ${session.ids.length} questions (${typeSummary(session.modes ?? session.ids.map(() => session.mode))}) · ${session.minutes} min${session.anonymous ? ' · Anonymous' : ''}` }),
       el('div', { class: 'join-card' },
         el('span', { class: 'fine', text: 'Join code' }),
         el('strong', { class: 'join-code', text: session.code }),
@@ -48,7 +49,8 @@ export class SessionHostView {
         el('button', { type: 'button', class: 'small', text: this.nav?.share ? 'Share link' : 'Copy link', onClick: () => this.share(url) })),
       this.status,
       this.live,
-      el('div', { class: 'actions' }, this.closeBtn));
+      el('div', { class: 'actions' },
+        el('button', { type: 'button', class: 'ghost', text: 'Save questions as a quiz', onClick: () => this.onSaveQuiz(session) }), this.closeBtn));
     this.refresh();
   }
 

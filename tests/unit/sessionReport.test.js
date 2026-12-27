@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { weakAreas, sessionAnswers, pickSessionPlaces } from '../../app/js/sessions/sessionReport.js';
+import { weakAreas, sessionAnswers } from '../../app/js/sessions/sessionReport.js';
 
 const PLACES = {
   a: { id: 'a', name: 'Alpha Strait', category: 'strait', difficulty: 1 },
@@ -50,13 +50,5 @@ describe('sessionAnswers', () => {
       { correctId: 'b', correct: true, hinted: true, spelling: 0.9 },
       { correctId: 'c', correct: false, close: true, spelling: 0.7 },
     ])).toEqual([{ id: 'a', ok: true }, { id: 'b', ok: true, hint: true, spell: 0.9 }, { id: 'c', ok: false, spell: 0.7 }]);
-  });
-});
-
-describe('pickSessionPlaces', () => {
-  it('keeps to the chosen topics and level', () => {
-    const repo = { inCategories: (cats) => Object.values(PLACES).filter((p) => cats.includes(p.category)) };
-    const picked = pickSessionPlaces(repo, { categories: ['strait'], level: 1, count: 10 }, () => 0.5);
-    expect(picked.map((p) => p.id)).toEqual(['a']);
   });
 });

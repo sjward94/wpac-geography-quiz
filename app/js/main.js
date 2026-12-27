@@ -16,6 +16,7 @@ import { LEADERBOARD } from './leaderboard/config.js';
 import { LeaderboardClient } from './leaderboard/LeaderboardClient.js';
 import { StandingsClient } from './leaderboard/StandingsClient.js';
 import { SessionClient } from './sessions/SessionClient.js';
+import { QuizStore } from './storage/QuizStore.js';
 import { SessionStore } from './sessions/SessionStore.js';
 import { App } from './ui/App.js';
 import { PanelSplitter } from './ui/PanelSplitter.js';
@@ -71,12 +72,12 @@ async function main() {
       backup: new ProgressBackup(window.localStorage), reloadRestored,
       leaderboard: LEADERBOARD.url && LEADERBOARD.key ? new LeaderboardClient(LEADERBOARD) : null,
       standings: LEADERBOARD.url && LEADERBOARD.key ? new StandingsClient(LEADERBOARD) : null,
-      sessions: LEADERBOARD.url && LEADERBOARD.key ? new SessionClient(LEADERBOARD) : null, sessionStore: new SessionStore(window.localStorage),
+      sessions: LEADERBOARD.url && LEADERBOARD.key ? new SessionClient(LEADERBOARD) : null, sessionStore: new SessionStore(window.localStorage), quizzes: new QuizStore(window.localStorage),
       release: { label: versionLabel(changelog, build), changelog }, shareUrl: SHARE_URL, notify: (text) => notices.show(text),
     });
     new HomeButton({ button: document.getElementById('home-btn'), bar: document.getElementById('panel-top'), panel, onHome: () => app.showMenu() });
     new MapScreen({ layout: document.querySelector('.layout'), panel, map: document.getElementById('map'), onShow: () => mapView.refreshSize() });
-    // A shared session link (#join=CODE) opens the join screen, #restored the backup screen; the hash is then cleared so a reload shows the menu.
+    // A shared session link (#join=CODE) opens the join screen, #quiz=... a shared quiz, #restored the backup screen; the hash is then cleared so a reload shows the menu.
     const openLink = () => { if (app.openLink(location.hash)) { history.replaceState(null, '', location.pathname + location.search); return true; } return false; };
     if (!openLink()) app.showStart();
     window.addEventListener('hashchange', openLink);

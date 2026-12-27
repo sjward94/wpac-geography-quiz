@@ -574,3 +574,29 @@ h2.prompt { font-size: var(--fd-md); }
 .medal-count { display: flex; align-items: center; gap: 5px; justify-content: flex-end; }
 .medal-count i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 .medal-count.gold i { background: #e0b23a; } .medal-count.silver i { background: #c9ced6; } .medal-count.bronze i { background: #c88445; }
+/* Putting together a quiz for a group session (SessionSetupView, QuizEditView, PlacePickView, QuizListView). */
+.stepper { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.stepper-label { flex: 1; }
+.stepper button { width: 44px; padding: 0; font-size: var(--fs-lg); }
+.stepper input { width: 4em; min-height: 44px; text-align: center; font-size: var(--fs-md); border-radius: 8px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); appearance: textfield; -moz-appearance: textfield; }
+.stepper input::-webkit-inner-spin-button { display: none; }
+.wide-row { width: 100%; margin-bottom: 12px; }
+.quiz-questions { margin: 8px 0; padding: 0; list-style: none; counter-reset: q; }
+.quiz-questions li { counter-increment: q; border-bottom: 1px solid var(--border); padding: 8px 0 4px; }
+.quiz-q { display: flex; align-items: center; gap: 8px; }
+.quiz-q::before { content: counter(q); flex: none; width: 1.6em; text-align: center; color: var(--muted); font-size: var(--fs-sm); }
+.quiz-q-place { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+.quiz-q select { flex: none; }
+.quiz-q-tools { padding-left: calc(1.6em + 4px); }
+.quiz-card { margin: 8px 0; }
+.quiz-card .fine:empty, .round-bar .fine:empty { display: none; }
+.round-bar > .fine { flex-basis: 100%; margin: 0; overflow-wrap: anywhere; }
+.pick-filters { display: flex; gap: 8px; margin: 6px 0; }
+.pick-filters select { flex: 1; min-width: 0; min-height: 44px; }
+.pick-row { width: 100%; text-align: left; border: 0; padding: 6px 0; display: flex; }
+.pick-row:disabled { opacity: 0.5; }
+/* Selects follow the theme here, and tick boxes keep their size beside long text. */
+.quiz-q select, .pick-filters select { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+.row input[type=checkbox] { flex: none; }
+.mode-switch:not(.has-badges) span { justify-content: center; }
