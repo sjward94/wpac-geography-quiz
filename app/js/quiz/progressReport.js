@@ -23,17 +23,26 @@ export function progressByCategory(locations, progress) {
   return [...rows.values()].filter((r) => r.total > 0);
 }
 
+/** Answers a place needs before its miss rate says much: 1 missed of 1 is not a 100% weak spot. */
+export const MIN_ANSWERS = 4;
+
 /**
- * Places missed most often (at least once), worst first; ties go to the one least far along the path.
- * @returns {{loc: object, missed: number, seen: number}[]}
+ * Places missed at least once, by the share of their answers that were wrong (highest first; ties go
+ * to more misses, then the least far along the path). Places answered fewer than MIN_ANSWERS times
+ * are kept apart in `early`, so one unlucky first try doesn't outrank a real weak spot.
+ * @returns {{ranked: MissRow[], early: MissRow[]}} up to `limit` of each
+ * @typedef {{loc: object, p: object, missed: number, seen: number, rate: number}} MissRow
  */
 export function mostMissed(locations, progress, limit = 8) {
-  return locations
+  const rows = locations
     .map((loc) => ({ loc, p: progress.get(loc.id) }))
     .filter(({ p }) => p && p.seen > p.right)
-    .map(({ loc, p }) => ({ loc, missed: p.seen - p.right, seen: p.seen, pos: pathPosition(p), p }))
-    .sort((a, b) => b.missed - a.missed || a.pos - b.pos || a.loc.name.localeCompare(b.loc.name))
-    .slice(0, limit);
+    .map(({ loc, p }) => ({ loc, p, missed: p.seen - p.right, seen: p.seen, rate: (p.seen - p.right) / p.seen, pos: pathPosition(p) }))
+    .sort((a, b) => b.rate - a.rate || b.missed - a.missed || a.pos - b.pos || a.loc.name.localeCompare(b.loc.name));
+  return {
+    ranked: rows.filter((r) => r.seen >= MIN_ANSWERS).slice(0, limit),
+    early: rows.filter((r) => r.seen < MIN_ANSWERS).slice(0, limit),
+  };
 }
 
 /**

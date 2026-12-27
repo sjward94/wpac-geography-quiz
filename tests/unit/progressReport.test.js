@@ -18,13 +18,44 @@ describe('progress report', () => {
     ]);
   });
 
-  it('lists places missed most, worst first, and leaves out ones never missed', () => {
-    const locs = ['a', 'b', 'c'].map((id) => loc(id));
-    progress.record('a', { correct: false });
-    progress.record('b', { correct: false });
-    progress.record('b', { correct: false });
-    progress.record('c', { correct: true });
-    expect(mostMissed(locs, progress).map((m) => [m.loc.id, m.missed, m.seen])).toEqual([['b', 2, 2], ['a', 1, 1]]);
+  describe('mostMissed', () => {
+    const answer = (id, missed, right) => {
+      for (let i = 0; i < missed; i += 1) progress.record(id, { correct: false });
+      for (let i = 0; i < right; i += 1) progress.record(id, { correct: true });
+    };
+    const ids = (rows) => rows.map((m) => m.loc.id);
+    const report = (names, limit) => mostMissed(names.map((id) => loc(id)), progress, limit);
+
+    it('ranks by share of answers missed, not by how many misses', () => {
+      answer('often', 6, 14); // 30%, most misses
+      answer('weak', 3, 1); // 75%
+      answer('never', 0, 5);
+      const { ranked, early } = report(['often', 'weak', 'never', 'unseen']);
+      expect(ranked.map((m) => [m.loc.id, m.missed, m.seen, m.rate])).toEqual([['weak', 3, 4, 0.75], ['often', 6, 20, 0.3]]);
+      expect(early).toEqual([]);
+    });
+
+    it('puts more misses first when the share is the same', () => {
+      answer('a', 2, 2);
+      answer('b', 4, 4);
+      expect(ids(report(['a', 'b']).ranked)).toEqual(['b', 'a']);
+    });
+
+    it('keeps places with fewer than 4 answers apart, however high their share', () => {
+      answer('once', 1, 0);
+      answer('three', 2, 1);
+      answer('enough', 1, 3);
+      const { ranked, early } = report(['three', 'once', 'enough']);
+      expect(ids(ranked)).toEqual(['enough']);
+      expect(ids(early)).toEqual(['once', 'three']);
+    });
+
+    it('limits each list on its own', () => {
+      ['a', 'b'].forEach((id) => answer(id, 4, 0));
+      ['c', 'd'].forEach((id) => answer(id, 1, 0));
+      const { ranked, early } = report(['a', 'b', 'c', 'd'], 1);
+      expect([ids(ranked), ids(early)]).toEqual([['a'], ['c']]);
+    });
   });
 
   it('counts places at each stage of the learning path', () => {

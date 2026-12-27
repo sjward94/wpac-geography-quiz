@@ -25,7 +25,7 @@ A small web app to practice **unclassified** geography of the Western and Northw
 - Drill one area: tap This map view (or pick Area: An area I pick on the map), zoom the map to the area, then tap Start.
 - Sound and vibration on answers, with an on/off switch in ⚙️ Settings & help.
 - Daily challenge: the same 10 places for everyone each day, asked as 4 Name it, 3 Find it and 3 Type it, with a score to share in a group chat (no server needed).
-- Progress screen: day streak, % mastered per category and the places you miss most, with one tap to practice them.
+- Progress screen: day streak, % mastered per category and the places you miss the largest share of the time, with one tap to practice them. Places answered fewer than 4 times are listed apart under "Too soon to tell".
 - Mode switch in learning order (Study / Cards / Name it / Find it / Type it), each with a badge for places ready or 🔒 and Level switch (1 Basic to 5 Expert, each includes the easier ones) above the quick-start buttons, both remembered per device.
 - Every answer, right or wrong, shows the place's category, other names and a short fact.
 - Smart review: a 10-question round at your chosen Level and mode with only the places that mode can help with now: due for review (the ones you miss most in that mode first, spaced out over days as you get them right) and, except in Type it, places you have never seen (easiest first). When nothing is left it says you are caught up, offers the next mode or Level with places ready and says when the next places will be ready. Progress stays on the device. See [docs/smart-review.md](docs/smart-review.md).

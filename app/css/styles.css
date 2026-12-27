@@ -469,6 +469,7 @@ button.wide { width: 100%; min-height: 50px; font-size: var(--fs-lg); margin-top
 .path-legend { list-style: none; padding: 0; margin: 2px 0 4px; display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--fs-sm); color: var(--muted); }
 .path-legend i.key { margin: 0; }
 ul.missed li .path-pips { margin: 2px 0 6px; }
+.missed-most .too-soon { margin-top: 12px; }
 .mode-chip { display: inline-block; padding: 0 8px; border-radius: 10px; background: var(--mode); color: #fff; font-weight: 600; font-size: var(--fs-sm); }
 
 .path-diagram { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 8px 0; }
